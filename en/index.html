@@ -43,6 +43,7 @@ button,select,input{font:inherit}
   </div>
   <div class="kpis" id="kpis"></div>
 </header>
+<div class="vtabs" role="tablist" aria-label="Switch view"><button type="button" role="tab" data-view="list" aria-selected="true">List</button><button type="button" role="tab" data-view="map" aria-selected="false">Map</button></div>
 
 <style>
 .wrap{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);height:calc(100vh - 128px);min-height:560px}
@@ -88,7 +89,36 @@ dt{color:var(--muted)}dd{margin:0}
 .zoombar{position:absolute;z-index:500;top:10px;left:56px;display:flex;gap:6px;flex-wrap:wrap}
 .zoombar button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-height:36px;cursor:pointer;font-size:13px;box-shadow:0 1px 4px rgba(0,0,0,.2)}
 .mapbox{position:relative;height:100%}
-@media(max-width:800px){.wrap{grid-template-columns:1fr;height:auto}.mapbox{height:62vh;min-height:380px}.side{border-left:0;overflow:visible}.list{overflow:visible}}
+.vtabs{display:none}
+.plink{display:inline-block;margin-top:6px;font-weight:700}
+@media(max-width:800px){
+ .top{padding:12px 16px 10px;gap:6px;border-bottom-width:3px}
+ .top h1{font-size:21px;line-height:1.25}
+ .top p{display:none}
+ .kpis{display:none}
+ .mnav{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;margin-top:8px;scrollbar-width:none;font-size:14px}
+ .mnav::-webkit-scrollbar{display:none}
+ .vtabs{display:flex;position:sticky;top:0;z-index:1100;background:var(--card);border-bottom:1px solid var(--line);box-shadow:0 2px 6px rgba(0,0,0,.08)}
+ .vtabs button{flex:1;min-height:48px;border:0;background:none;color:var(--muted);font-weight:700;font-size:16px;border-bottom:3px solid transparent;cursor:pointer}
+ .vtabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--court)}
+ .wrap{grid-template-columns:1fr;height:auto;min-height:0}
+ body[data-view=list] .mapbox{display:none}
+ body[data-view=map] .side,body[data-view=map] .notes{display:none}
+ .mapbox{height:calc(100dvh - 49px);min-height:360px}
+ .side{border-left:0;overflow:visible}
+ .filters{padding:10px 12px;gap:8px}
+ #kinds,#opts{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -12px;padding:0 12px}
+ #kinds::-webkit-scrollbar,#opts::-webkit-scrollbar{display:none}
+ .chip{flex:none;min-height:40px;padding:6px 12px}
+ .list{overflow:visible;padding:10px 12px 24px}
+ .card{padding:12px}
+ .card h3{font-size:16.5px}
+ .card[data-kind=court] dl :is(dt,dd):nth-of-type(n+3),.card[data-kind=public] dl :is(dt,dd):nth-of-type(n+3){display:none}
+ .card[data-kind=court] .src,.card[data-kind=public] .src{display:none}
+ .links a{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:999px;text-decoration:none}
+ .zoombar{left:52px;top:8px}
+ .legend{font-size:11.5px}
+}
 </style>
 <main class="wrap">
   <div class="mapbox">
@@ -179,7 +209,7 @@ legend.addTo(map);
 const markers={};
 DATA.forEach(d=>{
   const m=L.marker([d.lat,d.lng],{icon:L.divIcon({className:'',html:`<div class="pin ${d.kind}"></div>`,iconSize:[16,16],iconAnchor:[8,8]}),title:d.name,keyboard:true});
-  m.bindPopup(()=>`<b>${esc(d.name)}</b><br>${esc(d.inout_t)}${d.courts&&d.courts!=='확인 필요'?' | '+esc(d.courts):''}<br>Paddles: ${esc(d.paddle_t)}<br><span style="color:#667">${esc(d.addr)}</span>`);
+  m.bindPopup(()=>`<b>${esc(d.name)}</b><br>${esc(d.inout_t)}${d.courts&&d.courts!=='확인 필요'?' | '+esc(d.courts):''}<br>Paddles: ${esc(d.paddle_t)}<br><span style="color:#667">${esc(d.addr)}</span>${d.kind!=='club'?`<br><a class="plink" href="courts/${esc(d.id)}.html">Details</a>`:''}`);
   m.on('click',()=>select(d.id,false));
   markers[d.id]=m;
 });
@@ -208,7 +238,7 @@ function card(d){
   if(hasChat(d))tags.push('<span class="tag">Open chat</span>');
   if(d.approx)tags.push('<span class="tag warn">Approx. location</span>');
   if(d.stale)tags.push('<span class="tag warn">May be outdated</span>');
-  return `<article class="card${st.sel===d.id?' on':''}" data-id="${esc(d.id)}" tabindex="0">
+  return `<article class="card${st.sel===d.id?' on':''}" data-id="${esc(d.id)}" data-kind="${d.kind}" tabindex="0">
   <h3><span class="dot" style="background:${k.c}"></span>${esc(d.name)}</h3>
   <div class="addr">${esc(d.addr)}</div><div class="addr" lang="ko">${esc(d.name_ko)}</div>
   <div class="tags">${tags.join('')}</div>
@@ -252,6 +282,13 @@ const restyle=()=>{prov.setStyle(landStyle);gu.setStyle(guStyle)};
 new MutationObserver(restyle).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',restyle);
 render();
+const mq=matchMedia('(max-width:800px)');
+let firstMap=true;
+function setView(v){document.body.dataset.view=v;document.querySelectorAll('.vtabs [data-view]').forEach(b=>b.setAttribute('aria-selected',b.dataset.view===v));
+  if(v==='map'){map.invalidateSize();if(firstMap&&mq.matches&&!st.sel){map.fitBounds(VIEWS.sudo)}firstMap=false}else{window.scrollTo({top:0})}}
+document.querySelector('.vtabs').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b)setView(b.dataset.view)});
+document.getElementById('list').addEventListener('click',e=>{if(!mq.matches||e.target.closest('a'))return;const c=e.target.closest('.card');if(c){firstMap=false;setView('map')}},true);
+setView('list');
 }
 </script>
 </body>

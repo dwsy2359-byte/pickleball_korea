@@ -324,6 +324,8 @@ for d in PLACES:
 t = TPL
 reps = [
  ('<html lang="ko">', '<html lang="en">'),
+ ('aria-label="보기 전환"><button type="button" role="tab" data-view="list" aria-selected="true">목록</button><button type="button" role="tab" data-view="map" aria-selected="false">지도</button>', 'aria-label="Switch view"><button type="button" role="tab" data-view="list" aria-selected="true">List</button><button type="button" role="tab" data-view="map" aria-selected="false">Map</button>'),
+ ('class="plink" href="courts/${esc(d.id)}.html">자세히 보기</a>', 'class="plink" href="courts/${esc(d.id)}.html">Details</a>'),
  ('<title>전국 피클볼 코트 지도</title>', '<title>Pickleball courts in Seoul and Korea: map, open play, paddle rental</title>\n<meta name="description" content="Map of %d pickleball courts in Seoul and Korea with drop-in open play prices, paddle rental and booking info in English.">' % len(ED)),
  ('<h1>어디서 피클볼 치지? 전국 코트와 모임 지도</h1>', '<h1>Where to play pickleball in Korea</h1>'),
  ('<p>유료 코트, 공공 코트, 동호회와 오픈채팅을 한 지도에 모았어요. 실내/실외, 패들 대여, 요금까지 필터로 바로 걸러 보세요.</p>',
