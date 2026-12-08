@@ -1,7 +1,7 @@
 """Build the bilingual pickleball site into ../site.
 SITE_URL: set your domain (e.g. https://pickle-lab.kr) to add canonical, hreflang and sitemap.xml."""
 import json, os, re, shutil, html
-from en_data import EN, EN_REGION, REVIEW_KO, REVIEW_EN
+from en_data import EN, EN_REGION, REVIEW_KO, REVIEW_EN, CLUB_EN
 
 SITE_URL = 'https://dwsy2359-byte.github.io/pickleball_korea'   # <- 도메인을 사면 여기를 바꾸세요 (끝에 / 없이)
 UPDATED_KO = '2026년 12월 8일'
@@ -38,7 +38,7 @@ EN_NAV = [('en/', 'Map'), ('en/courts/', 'Courts'), ('en/guide/visitors.html', '
 def rel(depth, target):
     return '../' * depth + target if target else ('../' * depth or './')
 
-def shell(lang, depth, path, alt, title, desc, body, jsonld=None):
+def shell(lang, depth, path, alt, title, desc, body, jsonld=None, pair=True):
     nav = KO_NAV if lang == 'ko' else EN_NAV
     links = ''.join(f'<a href="{rel(depth, t)}"{" aria-current=page" if t == path else ""}>{e(n)}</a>' for t, n in nav)
     other = '<a class="lang" href="%s" hreflang="%s">%s</a>' % (rel(depth, alt), 'en' if lang == 'ko' else 'ko', 'English' if lang == 'ko' else '한국어')
@@ -46,7 +46,8 @@ def shell(lang, depth, path, alt, title, desc, body, jsonld=None):
     if SITE_URL:
         head_extra += f'<link rel="canonical" href="{SITE_URL}/{path}">'
         ko_p, en_p = (path, alt) if lang == 'ko' else (alt, path)
-        head_extra += f'<link rel="alternate" hreflang="ko" href="{SITE_URL}/{ko_p}"><link rel="alternate" hreflang="en" href="{SITE_URL}/{en_p}"><meta property="og:url" content="{SITE_URL}/{path}">'
+        if pair: head_extra += f'<link rel="alternate" hreflang="ko" href="{SITE_URL}/{ko_p}"><link rel="alternate" hreflang="en" href="{SITE_URL}/{en_p}">'
+        head_extra += f'<meta property="og:url" content="{SITE_URL}/{path}">'
     if jsonld:
         head_extra += '<script type="application/ld+json">' + json.dumps(jsonld, ensure_ascii=False) + '</script>'
     foot = ('정보 기준일 ' + UPDATED_KO + '. 요금과 운영 시간은 바뀔 수 있어요. 방문 전에 예약 페이지를 꼭 확인하세요. 빠진 곳이나 바뀐 정보는 인스타그램 @pickle_lab으로 알려 주세요.') if lang == 'ko' else \
@@ -180,7 +181,7 @@ wfile('courts/index.html', shell('ko', 1, 'courts/', 'en/courts/', '전국 피�
       f'<p class="crumb"><a href="../">지도</a> / 코트 목록</p><h1>전국 피클볼 코트 목록</h1><p class="lede">유료 코트와 공공 코트 {len(PLACES)}곳이에요. 이름을 누르면 요금, 패들, 예약 방법이 나와요.</p>' + court_list('ko')))
 wfile('en/courts/index.html', shell('en', 2, 'en/courts/', 'courts/', 'Pickleball courts in Seoul and Korea: prices, paddle rental, booking',
       f'{len(PLACES)} pickleball courts in Seoul, Gyeonggi, Incheon and Jeonju with drop-in open play prices, court rental fees and paddle rental, in English.',
-      f'<p class="crumb"><a href="../">Map</a> / Courts</p><h1>Pickleball courts in Korea</h1><p class="lede">{len(PLACES)} private and public courts. Tap a name for prices, paddle rental and how to book.</p>' + court_list('en')))
+      f'<p class="crumb"><a href="../">Map</a> / Courts</p><h1>Pickleball courts in Korea</h1><p class="lede">{len(PLACES)} private and public courts. Tap a name for prices, paddle rental and how to book. Also see <a href="../guide/seoul.html">Seoul by neighborhood</a> and <a href="../guide/outside-seoul.html">courts and clubs outside Seoul</a>.</p>' + court_list('en')))
 
 # ---------- guides ----------
 def solo_items(lang):
@@ -253,6 +254,7 @@ body = f'''<p class="crumb"><a href="../">Map</a> / Visitor guide</p>
 <h2>Drop in alone: open play courts</h2>
 <p>Open play means you pay a per-person fee and the venue matches you into games by level. This is the easiest way in if you are traveling solo.</p>
 {solo_items('en')}
+<p>Looking for a court near your hotel? See <a href="seoul.html">Seoul by neighborhood</a>. Traveling beyond Seoul? See <a href="outside-seoul.html">Busan, Jeju, Incheon and other cities</a>.</p>
 <h2>Handy locations for visitors</h2>
 <ul>
 <li><a href="../courts/plab_morerally.html">PLAB More Rally Hongdae</a> is in Hongdae, a popular area for visitors. You sign up alone and play in a rotation.</li>
@@ -286,6 +288,84 @@ body = f'''<p class="crumb"><a href="../">Map</a> / Visitor guide</p>
 </table>'''
 wfile('en/guide/visitors.html', shell('en', 2, 'en/guide/visitors.html', 'guide/solo.html', 'Pickleball in Seoul for visitors: open play, paddle rental, booking tips',
       'Where to play pickleball in Seoul as a traveler: drop-in open play courts, free paddle rental, booking tips and useful Korean phrases.', body))
+
+# ---------- extra English guides (search landing pages) ----------
+def en_item(i, depth=''):
+    n = EN[i]; d = next(x for x in PLACES if x['id'] == i)
+    rows = [n[1] + ' | ' + n[3]]
+    if d['kind'] == 'court': rows.append('Drop-in: ' + n[5])
+    rows += ['Court: ' + n[6], 'Paddles: ' + n[7]]
+    return f'<li><a href="{depth}../courts/{i}.html"><b>{e(n[0])}</b></a>' + ''.join(f'<span>{e(r)}</span>' for r in rows) + '</li>'
+
+SEOUL_AREAS = [
+    ('Gangnam and Seocho (Banpo, Bangbae)', ['spomotive', 'pickles_seoul', 'dufox']),
+    ('Jamsil and Songpa (Lotte World Mall, Seokchon Lake)', ['fila', 'happickle']),
+    ('Hongdae, Sinchon and Yeonhui', ['plab_morerally', 'ytennis', 'yonsei']),
+    ('Yongsan', ['mmove_ys', 'secondrally']),
+    ('Seoul Forest, Gwangjin and the east Han River', ['picklebox', 'gongteo', 'gwangnaru']),
+    ('Yeongdeungpo', ['picklezone']),
+    ('Dongdaemun (Dapsimni)', ['hill']),
+]
+_seoul = {d['id'] for d in PLACES if d['region'] == '서울'}
+_listed = {i for _, ids in SEOUL_AREAS for i in ids}
+assert _seoul == _listed, _seoul ^ _listed
+
+drop_in = [i for i in _seoul if PLACES and next(x for x in PLACES if x['id'] == i)['kind'] == 'court' and EN[i][5].startswith('Open play ₩')]
+free_pad = [i for i in _seoul if EN[i][7].startswith('Free')]
+def names(ids): return ', '.join(f'<a href="../courts/{i}.html">{e(EN[i][0])}</a>' for i in sorted(ids, key=lambda i: EN[i][0]))
+
+body = f'''<p class="crumb"><a href="../">Map</a> / <a href="visitors.html">Visitor guide</a> / Seoul by neighborhood</p>
+<h1>Where to play pickleball in Seoul, by neighborhood</h1>
+<p class="lede">{len(_seoul)} pickleball courts in Seoul grouped by area, so you can find one near your hotel. Each entry shows the drop-in (open play) price, the court rental fee and whether you can borrow a paddle.</p>
+<h2>Quick picks</h2>
+<ul>
+<li><b>Traveling solo:</b> open play with a listed per-person price at {names(drop_in)}.</li>
+<li><b>No paddle:</b> free paddles at {names(free_pad)}. Check each page for the conditions.</li>
+<li><b>On a budget:</b> <a href="../courts/gwangnaru.html">Gwangnaru Hangang Park</a> has public outdoor courts from ₩4,000 per hour, booked through the Seoul public reservation site. Bring your own gear.</li>
+<li><b>Winter or rain:</b> pick an indoor court. Almost every private court in Seoul is indoors.</li>
+</ul>
+''' + ''.join(f'<h2>{e(h)}</h2><ul class="list plain">' + ''.join(en_item(i) for i in ids) + '</ul>' for h, ids in SEOUL_AREAS) + f'''
+<h2>Before you book</h2>
+<ul>
+<li>Most booking pages are in Korean. The <a href="visitors.html">visitor guide</a> explains how booking works and has a few Korean phrases.</li>
+<li>Each court page shows the Korean name. Paste it into Naver Map, which usually works better in Korea than Google Maps for directions.</li>
+<li>Prices are in Korean won as of {UPDATED_EN} and change often.</li>
+</ul>
+<p>Outside Seoul? See <a href="outside-seoul.html">pickleball in Busan, Jeju, Incheon and other cities</a>.</p>'''
+wfile('en/guide/seoul.html', shell('en', 2, 'en/guide/seoul.html', 'courts/', 'Pickleball in Seoul by neighborhood: Gangnam, Hongdae, Jamsil, Yongsan',
+      f'Find a pickleball court near you in Seoul: {len(_seoul)} courts in Gangnam, Hongdae, Jamsil, Yongsan and more, with drop-in prices and paddle rental.', body, pair=False))
+
+def club_item(cid):
+    n, area, io, fee, pad, join = CLUB_EN[cid]
+    return f'<li><b>{e(n)}</b><span>{e(area)} | {e(io)}</span><span>Fee: {e(fee)}</span><span>Paddles: {e(pad)}</span><span>How to join: {e(join)}</span></li>'
+
+_clubs = {d['id'] for d in L if d['kind'] == 'club' and d['region'] not in ('서울',) and d['id'] not in ('c_gwangmyeong_nova', 'c_gspc', 'c_paju', 'c_goyang', 'c_yongin')}
+assert _clubs == set(CLUB_EN), _clubs ^ set(CLUB_EN)
+gg = [d['id'] for d in PLACES if d['region'] == '경기']
+CITY = [('Busan', ['c_busan']), ('Jeju', ['c_jeju']), ('Daegu', ['c_daegu']), ('Daejeon', ['c_daejeon']), ('Gwangju', ['c_gwangju']),
+        ('Other cities', ['c_ulsan', 'c_cheongju', 'c_chuncheon', 'c_jinju', 'c_yecheon'])]
+assert sorted(sum((c for _, c in CITY), []) + ['c_songdo', 'c_seongnam']) == sorted(CLUB_EN)
+
+body = f'''<p class="crumb"><a href="../">Map</a> / <a href="visitors.html">Visitor guide</a> / Outside Seoul</p>
+<h1>Pickleball outside Seoul: Busan, Jeju, Incheon and more</h1>
+<p class="lede">Outside the Seoul area, pickleball in Korea mostly happens in local clubs rather than private courts. Here is what we found city by city, from courts near Incheon Airport to clubs in Busan and Jeju.</p>
+<h2>How local clubs work</h2>
+<ul>
+<li>Clubs often play in school or public gyms at set times. Several listed below charge a small guest fee.</li>
+<li>They organize in Korean through Daangn (Karrot) groups, Naver Cafe, Band and KakaoTalk open chats. Send a short message before you go and ask whether guests are welcome that day.</li>
+<li>Details below were found online and many are not confirmed. Treat them as a starting point.</li>
+</ul>
+<h2>Near Incheon Airport and Incheon</h2>
+<ul class="list plain">{en_item('picklehere')}{club_item('c_songdo')}</ul>
+<h2>Gyeonggi (day trips from Seoul)</h2>
+<ul class="list plain">{''.join(en_item(i) for i in gg)}{club_item('c_seongnam')}</ul>
+<h2>Jeonju</h2>
+<ul class="list plain">{en_item('sportsbox')}</ul>
+''' + ''.join(f'<h2>{e(h)}</h2><ul class="list plain">' + ''.join(club_item(c) for c in cs) + '</ul>' for h, cs in CITY) + f'''
+<p>Staying in Seoul? See <a href="seoul.html">pickleball in Seoul by neighborhood</a>.</p>
+<p class="small">Club information as of {UPDATED_EN}. Know a club that welcomes visitors? Tell us on Instagram @pickle_lab.</p>'''
+wfile('en/guide/outside-seoul.html', shell('en', 2, 'en/guide/outside-seoul.html', '', 'Pickleball in Busan, Jeju, Incheon and other Korean cities',
+      'Where to play pickleball outside Seoul: clubs in Busan, Jeju, Daegu, Daejeon and Gwangju, courts near Incheon Airport and day trips in Gyeonggi.', body, pair=False))
 
 # ---------- map pages ----------
 TPL = open(os.path.join(BASE, 'template.html')).read()

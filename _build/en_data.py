@@ -97,3 +97,24 @@ REVIEW_EN = {
  'picklist': ('⭐⭐⭐⭐⭐', ['High ceilings and a well-kept facility']),
  'p316': ('⭐⭐⭐⭐', ['New venue, so open play spots are hard to get', 'Clean facility']),
 }
+
+# club id: (name, area, indoor/outdoor, fee, paddles, how to join)  -- translated from data.json, keep in sync
+CLUB_EN = {
+ 'c_busan': ("Busan Pickleball Club (Paddleship) / Yeonje-gu Pickleball Association", "Yeonje-gu, Busan", "Indoor",
+   "Not confirmed (free lessons when you join)", "Free loan", "Daangn (Karrot) group '부산피클볼클럽(Pickleball)'"),
+ 'c_daegu': ("Daegu Pickleball Association / Suseong-gu clubs", "Suseong-gu, Daegu", "Outdoor",
+   "Phoenix club: ₩50,000 joining fee + ₩300,000 per year. Other clubs not confirmed", "Not confirmed", "Daangn (Karrot) groups"),
+ 'c_daejeon': ("Daejeon Seo-gu and Daedeok-gu associations, Mokwon University club", "Seo-gu, Daejeon", "Indoor",
+   "Seo-gu guest fee ₩3,000 (Hanbat club ₩10,000 per year). Others not confirmed", "Not confirmed", "Naver Cafe '대전 서구피클볼협회'. Mokwon club by email"),
+ 'c_gwangju': ("Pickle Core Club Gwangju", "Buk-gu, Gwangju", "Indoor",
+   "₩2,000 per visit (membership and lessons free)", "Free loan", "Daangn (Karrot) group '광주 피클볼 피클코어로'"),
+ 'c_jeju': ("Jeju City Pickleball Association (JPA)", "Jeju City, Jeju", "Indoor and outdoor",
+   "Not confirmed (the Jeju City Sports Council pickleball class is free)", "Not confirmed", "Not confirmed (ask a member club)"),
+ 'c_ulsan': ("Ulsan Pickleball Association / DNV", "Ulju-gun, Ulsan", "Indoor", "Not confirmed", "Not confirmed", "Not confirmed"),
+ 'c_cheongju': ("Cheongju Pickleball Association", "Cheongju, Chungbuk", "Outdoor", "Not confirmed", "Not confirmed", "Not confirmed (ask each club)"),
+ 'c_chuncheon': ("P17 Pickleball Club", "Chuncheon, Gangwon", "Indoor and outdoor", "Not confirmed", "Not confirmed", "KakaoTalk open chat 'P17피클볼'"),
+ 'c_jinju': ("Jinju Sports Club Pickleball", "Jinju, Gyeongnam", "Indoor", "₩80,000 per month (lesson program)", "Not confirmed", "Online sign-up on the Jinju Sports Club website"),
+ 'c_yecheon': ("Yecheon Pickleball Club", "Yecheon, Gyeongbuk", "Indoor", "Not confirmed", "Not confirmed", "Daangn (Karrot) group '예천피클볼클럽(예피)'"),
+ 'c_songdo': ("Songdo Pickleball Club / Incheon Cheomdan Pickleball Club", "Yeonsu-gu (Songdo), Incheon", "Indoor and outdoor", "Not confirmed", "Not confirmed", "Not confirmed"),
+ 'c_seongnam': ("Dandae Elementary School gym group", "Seongnam, Gyeonggi", "Indoor", "Drop-in ₩3,000 per visit. Club fee not confirmed", "Not confirmed", "See the court's page on Pickleheads"),
+}
