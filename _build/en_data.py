@@ -55,7 +55,7 @@ EN = {
    "Free paddle and ball sets (limited)", "Court rental", "sportsbox.kr (bookings by phone)"),
  'plab_morerally': ("PLAB More Rally Hongdae", "Mapo-gu, Seoul", "5F, 77 Wausan-ro, Mapo-gu, Seoul", "Indoor", "1 court",
    "Open play ₩20,000 / 2 hrs, beginner session ₩25,000 (December promo ₩5,000 to ₩10,000)", "Not confirmed",
-   "Paid rental (price not confirmed)", "PLAB social match: sign up alone, 3 to 7 players rotate", "PLAB web or app (pickleball.plabfootball.com)"),
+   "Free rental until the end of December 2026 (not confirmed after that)", "PLAB social match: sign up alone, 3 to 7 players rotate", "PLAB web or app (pickleball.plabfootball.com)"),
  'pickles_seoul': ("PICKLES SEOUL Bangbae", "Seocho-gu, Seoul", "1F Hwaryeon Hall, 230 Dongjak-daero, Seocho-gu, Seoul (8 min walk from Gubanpo Station)", "Indoor", "1 court (converts to 2 drill courts)",
    "Open play available, fee not confirmed", "Not confirmed (₩35,000 to ₩55,000 per hour per an outside site, Sept 2026)",
    "Paddle and indoor shoe rental (price not public)", "Open play, court rental, lessons (open 24/7)", "KakaoTalk channel pf.kakao.com/_xnrxhbX"),

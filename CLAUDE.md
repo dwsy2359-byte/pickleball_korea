@@ -2,6 +2,8 @@
 
 Static bilingual (KO/EN) site served by GitHub Pages from the repo root (main branch).
 
+Read HANDOFF.md first: current status, pending tasks and unconfirmed assumptions. Reply to the owner in Korean.
+
 - Source of truth: `_build/data.json` (courts, public courts, clubs). English text: `_build/en_data.py` (EN for courts, CLUB_EN for clubs outside Seoul). Map page template: `_build/template.html`.
 - Never hand-edit generated files in the root (index.html, en/, courts/, guide/, sitemap.xml). Edit `_build/` and run `cd _build && python3 build.py`.
 - Every place in data.json (except clubs) needs an EN entry, and the build asserts this. Adding a club outside Seoul needs a CLUB_EN entry and a place in the CITY list in build.py.
