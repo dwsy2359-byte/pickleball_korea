@@ -58,6 +58,7 @@ def shell(lang, depth, path, alt, title, desc, body, jsonld=None, pair=True):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google-site-verification" content="FRLkRJIcq67wMaHWDtt4MD71DZ3Ggm_lXDJ4Hkw3MSA" />
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:type" content="website">
