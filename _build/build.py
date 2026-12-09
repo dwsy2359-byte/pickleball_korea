@@ -3,7 +3,7 @@ SITE_URL: set your domain (e.g. https://pickle-lab.kr) to add canonical, hreflan
 import json, os, re, shutil, html
 from en_data import EN, EN_REGION, REVIEW_KO, REVIEW_EN, CLUB_EN, CLUB_PROG_EN, EXTRA_EN
 
-SITE_URL = 'https://dwsy2359-byte.github.io/pickleball_korea'   # <- 도메인을 사면 여기를 바꾸세요 (끝에 / 없이)
+SITE_URL = 'https://playpickleballkorea.com'   # <- 도메인을 사면 여기를 바꾸세요 (끝에 / 없이)
 UPDATED_KO = '2026년 12월 9일'
 UPDATED_EN = 'December 9, 2026'
 ROOT = os.path.dirname(os.path.abspath(__file__))
