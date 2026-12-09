@@ -410,6 +410,13 @@ from urllib.parse import quote
 TPL = open(os.path.join(BASE, 'template.html')).read()
 PROV = open(os.path.join(BASE, 'geo/prov_s.json')).read()
 SEOUL = open(os.path.join(BASE, 'geo/seoul_s.json')).read()
+# subway lines, stations and the Han River from OpenStreetMap (made by tools/osm_rail.py)
+HAN = open(os.path.join(BASE, 'geo/han.json')).read()
+_sub = json.load(open(os.path.join(BASE, 'geo/subway.json')))
+def subway_js(lang):
+    i = 0 if lang == 'ko' else 1
+    return json.dumps({'lines': [{'n': l['ko'] if lang == 'ko' else l['en'], 'c': l['c'], 'g': l['g']} for l in _sub['lines']],
+                       'st': [[a, b, (ko, en)[i]] for a, b, ko, en in _sub['st']]}, ensure_ascii=False, separators=(',', ':'))
 GU_EN = {'강동구': 'Gangdong-gu', '송파구': 'Songpa-gu', '강남구': 'Gangnam-gu', '서초구': 'Seocho-gu', '관악구': 'Gwanak-gu',
          '동작구': 'Dongjak-gu', '영등포구': 'Yeongdeungpo-gu', '금천구': 'Geumcheon-gu', '구로구': 'Guro-gu', '강서구': 'Gangseo-gu',
          '양천구': 'Yangcheon-gu', '마포구': 'Mapo-gu', '서대문구': 'Seodaemun-gu', '은평구': 'Eunpyeong-gu', '노원구': 'Nowon-gu',
@@ -478,7 +485,7 @@ TX = {
             empty='조건에 맞는 곳이 없어요. 필터를 줄여 보세요.', reset='필터 초기화',
             near='가까운 순', nearOff='가까운 순 해제', locating='위치 확인 중',
             locErr='위치를 가져오지 못했어요. 브라우저의 위치 권한을 확인해 주세요.',
-            start='all', mstart='sudo', attrib='경계: southkorea-maps (통계청 2013)',
+            start='all', mstart='sudo', attrib='경계: southkorea-maps (통계청 2013) | 지하철, 한강: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> 기여자',
             day='요일', anyDay='모든 요일', today='오늘', dayNames=list('월화수목금토일'), lesson='레슨',
             tagLesson='레슨', tagGuest='게스트 참여', tagKphone='한국 번호 필요', tagUnmanned='무인 운영'),
  'en': dict(kinds={'court': 'Private courts', 'public': 'Public courts', 'club': 'Clubs'}, kind1={'court': 'Private court', 'public': 'Public court', 'club': 'Club'}, regions=[EN_REGION[r] for r in KO_ORDER if r in EN_REGION],
@@ -490,7 +497,7 @@ TX = {
             empty='No matches. Try fewer filters.', reset='Reset filters',
             near='Nearest first', nearOff='Clear distance sort', locating='Finding you',
             locErr='Could not get your location. Check the location permission in your browser.',
-            start='sudo', mstart='sudo', attrib='Boundaries: southkorea-maps (Statistics Korea 2013)',
+            start='sudo', mstart='sudo', attrib='Boundaries: southkorea-maps (Statistics Korea 2013) | Subway, Han River: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> contributors',
             day='Day', anyDay='Any day', today='Today', dayNames=['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], lesson='Lessons',
             tagLesson='Lessons', tagGuest='Guests OK', tagKphone='Korean phone needed', tagUnmanned='Self-service (no staff)'),
 }
@@ -505,6 +512,7 @@ NOTES = {
 <li>'요일' 필터는 출처에 운영 요일이나 모임 요일이 적힌 곳만 보여 줘요. 매일 여는 곳이라도 요일이 안 적혀 있으면 빠질 수 있어요.</li>
 <li>'레슨' 필터는 레슨, 강습, 원데이 클래스, 클리닉이 안내된 곳이에요.</li>
 <li>'게스트 참여' 태그는 게스트비나 게스트 신청 방법이 나와 있는 동호회예요.</li>
+<li>수도권 지하철 노선과 한강은 위치를 가늠하는 용도예요. 지도를 확대하면 역 이름이 보이고, 노선을 누르면 노선 이름이 나와요. 노선 모양은 단순하게 줄였어요.</li>
 </ul></div>
 <div><h2>꼭 확인하세요</h2><p>{UPDATED_KO} 기준으로 모은 정보예요. 핀은 주소 기준 대략 위치이고, '대략 위치' 표시는 동네 단위로만 찍었어요. 요금과 시간은 자주 바뀌니 네이버 지도나 예약 페이지에서 최신 정보를 확인한 뒤 방문하세요.</p>
 <p>'가까운 순'은 내 위치를 이 브라우저 안에서만 써요. 이 사이트는 위치를 서버로 보내거나 저장하지 않아요.</p></div>
@@ -518,6 +526,7 @@ NOTES = {
 <li>The "Open play" filter shows private courts that list drop-in play for individuals. Some have not published the fee.</li>
 <li>The "Day" filter shows only places whose source lists opening days or club days. A place that opens daily can be missing if no source says so.</li>
 <li>"Korean phone needed" and "Self-service (no staff)" are shown only where a source says so. Other places may have the same rules.</li>
+<li>Subway lines and the Han River in the Seoul area help you get your bearings. Zoom in to see station names, and tap a line to see its name. Line shapes are simplified.</li>
 </ul></div>
 <div><h2>Please check before you go</h2><p>Information as of {UPDATED_EN}. Pins are approximate. Prices and hours change often, so open the court page or the booking page before visiting.</p>
 <p>The Google Maps button searches the street address. The Naver Map button opens the venue on Naver Map. "Copy" puts the Korean name on your clipboard so you can paste it into a map app or show it to a taxi driver.</p>
@@ -558,7 +567,7 @@ def map_page(lang):
         assert '{{%s}}' % k in t, k
         t = t.replace('{{%s}}' % k, v)
     assert '{{' not in t, t[t.index('{{'):t.index('{{') + 40]
-    t = t.replace('__DATA__', js(rows)).replace('__T__', js(tx)).replace('__PROV__', PROV).replace('__SEOUL__', SEOUL if lang == 'ko' else SEOUL_EN)
+    t = t.replace('__DATA__', js(rows)).replace('__T__', js(tx)).replace('__PROV__', PROV).replace('__HAN__', HAN).replace('__SUB__', subway_js(lang)).replace('__SEOUL__', SEOUL if lang == 'ko' else SEOUL_EN)
     wfile(path + 'index.html', t); PAGES.append((path, alt))
 
 map_page('ko')
