@@ -274,8 +274,10 @@ function links(d,short){
   return det+(T.googleFirst?gm+nv:nv+gm);
 }
 const markers={};
+const OFF=[[0,0],[18,0],[-18,0],[0,18],[0,-18]];
 DATA.forEach(d=>{
-  const m=L.marker([d.lat,d.lng],{icon:L.divIcon({className:'',html:`<div class="pin ${d.k}"></div>`,iconSize:[16,16],iconAnchor:[8,8]}),title:d.name,keyboard:true});
+  const o=OFF[d.off%OFF.length];
+  const m=L.marker([d.lat,d.lng],{icon:L.divIcon({className:'',html:`<div class="pin ${d.k}"></div>`,iconSize:[16,16],iconAnchor:[8-o[0],8-o[1]],popupAnchor:[o[0],o[1]]}),title:d.name,keyboard:true});
   m.bindPopup(()=>`<div class="pop"><span class="kb ${d.k}">${esc(T.kind1[d.k])}</span><b>${esc(d.name)}</b>${d.ko?`<div lang="ko">${esc(d.ko)}</div>`:''}<div class="sub">${esc(d.iot)}${d.cts?' | '+esc(d.cts):''}</div>${d.pr.length?`<div>${esc(d.pr[0][0])}: ${esc(d.pr[0][1])}</div>`:''}<div class="plinks">${links(d,true)}</div></div>`);
   m.on('click',()=>select(d.id,false));
   markers[d.id]=m;

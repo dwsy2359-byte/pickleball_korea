@@ -4,7 +4,7 @@ claude.ai 채팅에서 하던 사이트 작업을 Claude Code로 넘기면서 �
 
 ## 현재 상태
 - 사이트: https://dwsy2359-byte.github.io/pickleball_korea/ (GitHub Pages, main 브랜치 루트에서 배포)
-- 데이터: 52곳 (유료 코트 21, 공공 코트 5, 동호회 26). 코트 상세 페이지 26개 (KO/EN)
+- 데이터: 60곳 (유료 코트 25, 공공 코트 7, 동호회 28). 코트 상세 페이지 32개 (KO/EN). 영어 지도 45곳 (코트 32 + 게스트 받는 동호회 13)
 - 영어 가이드: en/guide/visitors.html, en/guide/seoul.html, en/guide/outside-seoul.html
 - SEO: canonical, hreflang, sitemap.xml, robots.txt, JSON-LD (SportsActivityLocation) 들어가 있음
 - 구글 서치콘솔: 소유권 확인 메타 태그가 모든 페이지 head에 들어가 있음 (build.py의 shell 함수와 template.html). 서치콘솔 화면에서 소유권 확인을 마쳤는지는 확인 필요
@@ -15,6 +15,7 @@ claude.ai 채팅에서 하던 사이트 작업을 Claude Code로 넘기면서 �
 - data.json을 바꾸면 블로그 표와 카드뉴스는 자동으로 안 바뀐다. 바뀐 내용을 작업 끝에 주인에게 알려 줄 것.
 
 ## 남은 작업
+0. 2027년 3월 말: 오크밸리 피클볼 파크 재개장(2027-03-26 예정) 뒤 요금과 운영을 다시 확인하고 추가 여부 판단. 성남시청공원 코트는 겨울에 스케이트장으로 바뀌니 봄에 운영 재확인.
 1. 2027년 1월 초: 플랩 모어랠리 홍대 패들 무료 대여는 2026년 12월까지. 주인에게 1월 이후 요금을 받아서 data.json과 en_data.py 수정.
 2. 영어 가이드 추가 후보: 외국인 검색어 기준 (예: Gangnam, Jamsil 단독 페이지). 데이터에 있는 사실만 쓸 것.
 3. 도메인을 사면 build.py의 SITE_URL만 바꾸고 다시 빌드. 서치콘솔에 새 도메인을 다시 등록해야 하고, GoatCounter 사이트 설정의 도메인도 바꿔야 할 수 있다 (확인 필요).
@@ -29,9 +30,16 @@ claude.ai 채팅에서 하던 사이트 작업을 Claude Code로 넘기면서 �
   - 지도: 요일 선택(오늘 포함, 한국 시간 기준), 레슨 필터, 게스트 참여/무인 운영/한국 번호 필요 태그, 위쪽 인스타 DM 안내 상자.
   - 영어 지도에 guest가 true인 동호회 11곳이 나온다. 영어 문구는 en_data.py의 CLUB_EN과 CLUB_PROG_EN.
   - foreign, surface, space의 영어는 en_data.py의 EXTRA_EN. 빌드가 키가 맞는지 확인한다. 상세 페이지에서 값이 없으면 "확인 필요"로 나온다.
-  - 노션 사이트(pickleballkorea.notion.site)는 제3자 자료라서 값마다 "(Pickleball in Korea 기준/평가)"로 출처를 붙였다. 그 사이트에는 있고 우리 데이터에는 없는 곳(Banyan Tree Club, J Field Tennis 인천, Oak Valley, Landmark Pickleball 역삼, Pickleball Haus, Team Charles Tennis, 성남시청 코트, 강동구 피클볼장 7면, Gang Paddle, Psick, Yonkle)은 조사 후보로만 남겨 둠.
+  - 노션 사이트(pickleballkorea.notion.site)는 제3자 자료라서 값마다 "(Pickleball in Korea 기준/평가)"로 출처를 붙였다.
+- 2026-12-09 노션에만 있던 곳 반영 (조사: 피클):
+  - 추가: jfield1977, landmark, pickleball_haus, team_charles, seongnam_cityhall, gangdong_pickleball, c_gangpaddle, c_psick.
+  - 연클(Yonkle)은 핀을 따로 만들지 않고 yonsei 항목에 함께 적었다. 행주IC 피클볼장은 c_goyang과 같은 곳이라 그 항목에 무료 정보만 보강했다.
+  - 제외: 반얀트리 클럽 앤 스파 (투숙객/회원 전용, 2026-09-02부터 코트 이용 중단), 오크밸리 피클볼 파크 (동계 휴장 2026-11-30 ~ 2027-03-26).
+  - 거의 같은 위치(약 60m 안)의 핀은 좌표는 그대로 두고 지도에서만 아이콘을 18px씩 옆으로 옮긴다 (build.py map_rows의 off, template.html의 OFF).
 
 ## 아직 확인 안 된 것 (가정)
+- 팀찰스 테니스 선릉점: 요금(시간당 2만 5천원)은 노션 사이트에만 있고, 일요일 대관 시간(18~22시)이 시설 운영시간(토, 일 07~16시)과 맞지 않는다. 화면에도 확인 필요로 적어 둠.
+- 랜드마크 피클볼: 24시간 운영과 A/B/C 요금은 2025년 3월 방문기 기준이라 오래됐을 수 있음.
 - 엠무브 가격 (평일 2만 5천 / 주말 3만 5천)은 주인이 지점을 안 밝혀서 기흥점(mmove_gh)에 넣었다. 노션 사이트의 'MMOVE Sports Lounge'(Inside Lotte Premium Outlet, 같은 가격)와 맞아서 기흥점일 가능성이 높아졌지만, 주인 확인은 아직.
 - 노션 사이트의 'MMOVE Padel Lounge'(서울 중심, 2면, 시간당 7만원)가 엠무브 용산점(mmove_ys)인지는 확인 안 돼서 반영하지 않았다.
 - 루트 피클볼 하남: 우리 데이터는 24시간 무인, 노션 사이트는 매일 05~01시. 운영 시간은 고치지 않았다.

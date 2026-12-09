@@ -4,8 +4,8 @@ import json, os, re, shutil, html
 from en_data import EN, EN_REGION, REVIEW_KO, REVIEW_EN, CLUB_EN, CLUB_PROG_EN, EXTRA_EN
 
 SITE_URL = 'https://dwsy2359-byte.github.io/pickleball_korea'   # <- 도메인을 사면 여기를 바꾸세요 (끝에 / 없이)
-UPDATED_KO = '2026년 12월 8일'
-UPDATED_EN = 'December 8, 2026'
+UPDATED_KO = '2026년 12월 9일'
+UPDATED_EN = 'December 9, 2026'
 ROOT = os.path.dirname(os.path.abspath(__file__))
 BASE = ROOT
 OUT = os.path.dirname(ROOT)
@@ -336,11 +336,11 @@ def en_item(i, depth=''):
     return f'<li><a href="{depth}../courts/{i}.html"><b>{e(n[0])}</b></a>' + ''.join(f'<span>{e(r)}</span>' for r in rows) + '</li>'
 
 SEOUL_AREAS = [
-    ('Gangnam and Seocho (Banpo, Bangbae)', ['spomotive', 'pickles_seoul', 'dufox']),
+    ('Gangnam and Seocho (Banpo, Bangbae, Yeoksam, Seolleung)', ['spomotive', 'pickles_seoul', 'dufox', 'landmark', 'team_charles']),
     ('Jamsil and Songpa (Lotte World Mall, Seokchon Lake)', ['fila', 'happickle']),
     ('Hongdae, Sinchon and Yeonhui', ['plab_morerally', 'ytennis', 'yonsei']),
     ('Yongsan', ['mmove_ys', 'secondrally']),
-    ('Seoul Forest, Gwangjin and the east Han River', ['picklebox', 'gongteo', 'gwangnaru']),
+    ('Seoul Forest, Gwangjin and Gangdong (east Seoul)', ['picklebox', 'gongteo', 'gwangnaru', 'gangdong_pickleball']),
     ('Yeongdeungpo', ['picklezone']),
     ('Dongdaemun (Dapsimni)', ['hill']),
 ]
@@ -394,7 +394,7 @@ body = f'''<p class="crumb"><a href="../">Map</a> / <a href="visitors.html">Visi
 <li>Details below were found online and many are not confirmed. Treat them as a starting point.</li>
 </ul>
 <h2>Near Incheon Airport and Incheon</h2>
-<ul class="list plain">{en_item('picklehere')}{club_item('c_songdo')}</ul>
+<ul class="list plain">{en_item('picklehere')}{en_item('jfield1977')}{club_item('c_songdo')}</ul>
 <h2>Gyeonggi (day trips from Seoul)</h2>
 <ul class="list plain">{''.join(en_item(i) for i in gg)}{club_item('c_seongnam')}</ul>
 <h2>Jeonju</h2>
@@ -449,7 +449,7 @@ def map_rows(lang):
             n, area, io, fee, pad, join = CLUB_EN[d['id']]
             r.update(name=n, ko=d['name'], rg=EN_REGION[d['region']], pr=[['Fee', fee]], where=area,
                      iot='Indoor/outdoor not confirmed' if d['inout'] == '확인 필요' else io,
-                     cts={'3면': '3 courts', '5면 (카펫)': '5 courts (carpet)'}.get(d['courts'], ''),
+                     cts={'3면': '3 courts', '5면 (카펫)': '5 courts (carpet)'}.get(d['courts'], ''),  # new guest clubs with courts need a line here
                      padt=pad, prog=CLUB_PROG_EN[d['id']], join=join, park='', src='',
                      ch=bool(re.search(r'open chat|open\.kakao', join, re.I)))
             r['s'] = ' '.join([n, d['name'], area, r['rg'], r['prog'], join]).lower()
@@ -462,6 +462,10 @@ def map_rows(lang):
                      ch=bool(re.search(r'open chat|open\.kakao', n[9], re.I)))
             r['s'] = ' '.join([n[0], d['name'], n[2], n[1], r['rg'], n[8], n[9]]).lower()
         rows.append(r)
+    # places within about 60 m of each other get a pixel offset slot so pins do not hide each other
+    near = lambda a, b: abs(a['lat'] - b['lat']) < 0.0006 and abs(a['lng'] - b['lng']) < 0.0007
+    for i, r in enumerate(rows):
+        r['off'] = sum(1 for x in rows[:i] if near(x, r))
     return rows
 
 TX = {
@@ -567,5 +571,5 @@ open(os.path.join(OUT, '.nojekyll'), 'w').write('')
 open(os.path.join(OUT, 'robots.txt'), 'w').write('User-agent: *\nAllow: /\n' + (f'Sitemap: {SITE_URL}/sitemap.xml\n' if SITE_URL else ''))
 if SITE_URL:
     urls = sorted(set(p for p, _ in PAGES))
-    open(os.path.join(OUT, 'sitemap.xml'), 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'<url><loc>{SITE_URL}/{u}</loc><lastmod>2026-12-08</lastmod></url>\n' for u in urls) + '</urlset>\n')
+    open(os.path.join(OUT, 'sitemap.xml'), 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'<url><loc>{SITE_URL}/{u}</loc><lastmod>2026-12-09</lastmod></url>\n' for u in urls) + '</urlset>\n')
 print('pages', len(set(p for p, _ in PAGES)))
