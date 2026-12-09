@@ -422,7 +422,11 @@ reps = [
  ('''<section class="notes">''', '''<section class="notes" hidden data-ko>'''),
  ("const KIND={court:{t:'유료 코트',c:'#17457a'},public:{t:'공공 코트',c:'#1f9e74'},club:{t:'동호회/모임',c:'#e0662f'}};", "const KIND={court:{t:'Private courts',c:'#17457a'},public:{t:'Public courts',c:'#1f9e74'}};"),
  ("const st={kinds:new Set(['court','public','club'])", "const st={kinds:new Set(['court','public'])"),
- ('<span>패들 무료대여</span></div>`', '<span>Free paddle rental</span></div>`'),
+ ('<span>패들 무료대여</span></button>`', '<span>Free paddle rental</span></button>`'),
+ ('title="${v.t}만 보기"', 'title="Show ${v.t} only"'),
+ ('title="패들 무료대여만 보기"', 'title="Show free paddle rental only"'),
+ ('<span class="gl">유형</span>', '<span class="gl">Type</span>'),
+ ('<span class="gl">조건</span>', '<span class="gl">Filter</span>'),
  ('<button class="chip" type="button" data-o="paddle" aria-pressed="false">패들 무료대여만</button><button class="chip" type="button" data-o="openchat" aria-pressed="false">오픈채팅 있는 곳</button>', '<button class="chip" type="button" data-o="paddle" aria-pressed="false">Free paddles only</button><button class="chip" type="button" data-o="openchat" aria-pressed="false">KakaoTalk open chat</button>'),
  ("const order=['서울','경기','인천','부산','대구','대전','광주','울산','강원','충북','충남','전북','경북','경남','제주'];", "const order=['Seoul','Gyeonggi','Incheon','Jeonbuk'];"),
  ('<option value="">전체 지역</option>', '<option value="">All areas</option>'),
@@ -445,7 +449,7 @@ reps = [
  ('<div class="links"><a href="${naver(d)}" target="_blank" rel="noopener">네이버 지도에서 보기</a></div>', '<div class="links"><a href="courts/${esc(d.id)}.html">Details</a><a href="${naver(d)}" target="_blank" rel="noopener">Open in Naver Map</a></div>'),
  ('<div class="src">출처: ${d.src.map(esc).join(\', \')}</div>', ''),
  ("`${vis.length}곳 표시 중 (전체 ${DATA.length}곳)`", "`Showing ${vis.length} of ${DATA.length}`"),
- ("'<div class=\"empty\">조건에 맞는 곳이 없어요. 필터를 줄여 보세요.</div>'", "'<div class=\"empty\">No matches. Try fewer filters.</div>'"),
+ ("'<div class=\"empty\">조건에 맞는 곳이 없어요. 필터를 줄여 보세요.<br><button type=\"button\" id=\"reset2\">Reset filters</button></div>'", "'<div class=\"empty\">No matches. Try fewer filters.<br><button type=\"button\" id=\"reset2\">Reset filters</button></div>'"),
  ("d.region==='서울'?13:11", "d.region==='Seoul'?13:11"),
 ]
 for a, b in reps: t = must(t, a, b)
