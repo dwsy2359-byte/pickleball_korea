@@ -37,18 +37,19 @@ button,select,input{font:inherit}
 .kpi b{font:700 28px/1 "IBM Plex Sans KR",sans-serif}
 .kpi span{font-size:13px;color:#cfe0f3}
 .kpi i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;border:2px solid #fff}
+.kpi i.court{border-color:var(--ball)}
 </style>
 <header class="top">
   <div>
     <h1>어디서 피클볼 치지? 전국 코트와 모임 지도</h1>
-    <p>유료 코트, 공공 코트, 동호회와 오픈채팅을 한 지도에 모았어요. 실내/실외, 패들 대여, 요금까지 필터로 바로 걸러 보세요.</p>
+    <p>피클볼장, 공공 코트, 동호회와 오픈채팅을 한 지도에 모았어요. 실내/실외, 패들 대여, 요금까지 필터로 바로 걸러 보세요.</p>
   </div>
   <div class="kpis" id="kpis"></div>
 </header>
 <div class="vtabs" role="tablist" aria-label="보기 전환"><button type="button" role="tab" data-view="list" aria-selected="true">목록</button><button type="button" role="tab" data-view="map" aria-selected="false">지도</button></div>
 
 <style>
-.wrap{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);height:calc(100vh - 128px);min-height:560px}
+.wrap{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);height:calc(100vh - var(--toph,180px));min-height:560px}
 #map{height:100%;background:light-dark(#cfe3f3,#0b2036)}
 .leaflet-container{font:inherit}
 .side{display:flex;flex-direction:column;border-left:1px solid var(--line);background:var(--bg);overflow:hidden}
@@ -57,13 +58,14 @@ button,select,input{font:inherit}
 .chip{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:7px 13px;min-height:40px;cursor:pointer;font-size:14px;display:inline-flex;align-items:center;gap:6px}
 .chip[aria-pressed=true]{background:var(--court);border-color:var(--court);color:#fff}
 .chip .dot{width:11px;height:11px;border-radius:50%;box-shadow:0 0 0 2px #fff}
+.chip .dot.court{box-shadow:0 0 0 2px var(--ball)}
 .grp{display:flex;gap:8px;align-items:flex-start}
 .gl{flex:none;font-size:12.5px;font-weight:700;color:var(--muted);padding-top:11px;width:2.2em}
 .grp>.row{flex:1}
 .fl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .fl select,.fl input{width:100%;min-height:42px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);color:var(--ink);font-size:16px}
 .fl input{grid-column:1/-1}
-.count{font-size:14px;color:var(--muted);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.count{font-size:14px;color:var(--muted);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .count button{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;padding:0 4px;min-height:40px;font-size:14px}
 .empty button{margin-top:10px;border:1px solid var(--court);background:var(--court);color:#fff;border-radius:999px;padding:8px 16px;min-height:40px;cursor:pointer}
 .list{overflow-y:auto;padding:12px 16px 24px;display:grid;gap:10px;align-content:start}
@@ -96,7 +98,7 @@ dt{color:var(--muted)}dd{margin:0}
 .zoombar button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-height:36px;cursor:pointer;font-size:13px;box-shadow:0 1px 4px rgba(0,0,0,.2)}
 .mapbox{position:relative;height:100%}
 .vtabs{display:none}
-.plink{display:inline-block;margin-top:6px;font-weight:700}
+.plinks{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-weight:700}
 @media(max-width:800px){
  .top{padding:12px 16px 10px;gap:6px;border-bottom-width:3px}
  .top h1{font-size:21px;line-height:1.25}
@@ -164,7 +166,7 @@ dt{color:var(--muted)}dd{margin:0}
   <div>
     <h2>이 지도 읽는 법</h2>
     <ul>
-      <li>파란 원 + 노란 테두리: 민간 유료 코트 (대관, 오픈플레이, 레슨)</li>
+      <li>파란 원 + 노란 테두리: 피클볼장 (민간 운영: 대관, 오픈플레이, 레슨)</li>
       <li>초록 원: 공공 코트 (구청, 시 운영)</li>
       <li>주황 마름모: 동호회, 협회, 오픈채팅 모임 (주 활동 장소 기준)</li>
       <li>노란 '패들 무료대여' 태그는 출처에 대여가 명시된 곳만 붙였어요.</li>
@@ -186,14 +188,14 @@ dt{color:var(--muted)}dd{margin:0}
 const DATA=__DATA__;
 const PROV=__PROV__;
 const SEOUL=__SEOUL__;
-const KIND={court:{t:'유료 코트',c:'#17457a'},public:{t:'공공 코트',c:'#1f9e74'},club:{t:'동호회/모임',c:'#e0662f'}};
+const KIND={court:{t:'피클볼장',c:'#17457a'},public:{t:'공공 코트',c:'#1f9e74'},club:{t:'동호회/모임',c:'#e0662f'}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const st={kinds:new Set(['court','public','club']),paddle:false,openchat:false,region:'',inout:'',q:'',sel:null};
 
-document.getElementById('kpis').innerHTML=Object.entries(KIND).map(([k,v])=>`<button type="button" class="kpi" data-kk="${k}" aria-pressed="false" title="${v.t}만 보기"><b>${DATA.filter(d=>d.kind===k).length}</b><span><i style="background:${v.c}"></i>${v.t}</span></button>`).join('')+`<button type="button" class="kpi" data-ko="paddle" aria-pressed="false" title="패들 무료대여만 보기"><b>${DATA.filter(d=>d.paddle==='무료대여').length}</b><span>패들 무료대여</span></button>`;
+document.getElementById('kpis').innerHTML=Object.entries(KIND).map(([k,v])=>`<button type="button" class="kpi" data-kk="${k}" aria-pressed="false" title="${v.t}만 보기"><b>${DATA.filter(d=>d.kind===k).length}</b><span><i class="${k}" style="background:${v.c}"></i>${v.t}</span></button>`).join('')+`<button type="button" class="kpi" data-ko="paddle" aria-pressed="false" title="패들 무료대여만 보기"><b>${DATA.filter(d=>d.paddle==='무료대여').length}</b><span>패들 무료대여</span></button>`;
 
 const kinds=document.getElementById('kinds');
-kinds.innerHTML=Object.entries(KIND).map(([k,v])=>`<button class="chip" type="button" data-k="${k}" aria-pressed="true"><span class="dot" style="background:${v.c}"></span>${v.t}</button>`).join('');
+kinds.innerHTML=Object.entries(KIND).map(([k,v])=>`<button class="chip" type="button" data-k="${k}" aria-pressed="true"><span class="dot ${k}" style="background:${v.c}"></span>${v.t}</button>`).join('');
 const opts=document.getElementById('opts');
 opts.innerHTML=`<button class="chip" type="button" data-o="paddle" aria-pressed="false">패들 무료대여만</button><button class="chip" type="button" data-o="openchat" aria-pressed="false">오픈채팅 있는 곳</button>`;
 const regions=[...new Set(DATA.map(d=>d.region))];
@@ -213,19 +215,20 @@ SEOUL.features.forEach(f=>{const b=L.geoJSON(f).getBounds().getCenter();labels.a
 map.on('zoomend',()=>{map.getZoom()>=11?labels.addTo(map):labels.remove()});
 
 const legend=L.control({position:'bottomleft'});
-legend.onAdd=()=>{const d=L.DomUtil.create('div','legend');d.innerHTML=`<span><i class="pin court"></i>유료 코트</span><br><span><i class="pin public"></i>공공 코트</span><br><span><i class="pin club"></i>동호회/모임</span>`;return d};
+legend.onAdd=()=>{const d=L.DomUtil.create('div','legend');d.innerHTML=`<span><i class="pin court"></i>피클볼장</span><br><span><i class="pin public"></i>공공 코트</span><br><span><i class="pin club"></i>동호회/모임</span>`;return d};
 legend.addTo(map);
 
 const markers={};
 DATA.forEach(d=>{
   const m=L.marker([d.lat,d.lng],{icon:L.divIcon({className:'',html:`<div class="pin ${d.kind}"></div>`,iconSize:[16,16],iconAnchor:[8,8]}),title:d.name,keyboard:true});
-  m.bindPopup(()=>`<b>${esc(d.name)}</b><br>${esc(d.inout)}${d.courts&&d.courts!=='확인 필요'?' | '+esc(d.courts):''}<br>패들: ${esc(d.paddle)}<br><span style="color:#667">${esc(d.addr)}</span>${d.kind!=='club'?`<br><a class="plink" href="courts/${esc(d.id)}.html">자세히 보기</a>`:''}`);
+  m.bindPopup(()=>`<b>${esc(d.name)}</b><br>${esc(d.inout)}${d.courts&&d.courts!=='확인 필요'?' | '+esc(d.courts):''}<br>패들: ${esc(d.paddle)}<br><span style="color:#667">${esc(d.addr)}</span><div class="plinks">${d.kind!=='club'?`<a href="courts/${esc(d.id)}.html">자세히 보기</a>`:''}<a href="${naver(d)}" target="_blank" rel="noopener">네이버 지도</a><a href="${esc(d.gmap)}" target="_blank" rel="noopener">구글 지도</a></div>`);
   m.on('click',()=>select(d.id,false));
   markers[d.id]=m;
 });
 const VIEWS={all:[[33.0,125.0],[38.7,130.0]],seoul:[[37.43,126.79],[37.70,127.18]],sudo:[[37.15,126.45],[37.85,127.35]]};
 document.getElementById('zoombar').addEventListener('click',e=>{const v=e.target.dataset.v;if(v)map.fitBounds(VIEWS[v])});
-map.fitBounds(VIEWS.all);
+const START='all';
+map.fitBounds(VIEWS[START]);
 
 const hasChat=d=>/오픈채팅|open\.kakao|당근 모임/.test(d.join);
 function match(d){
@@ -257,7 +260,7 @@ function card(d){
   ${d.program?`<dt>운영</dt><dd>${esc(d.program)}</dd>`:''}
   <dt>참여</dt><dd>${esc(d.join)}</dd>
   ${d.parking?`<dt>주차</dt><dd>${esc(d.parking)}</dd>`:''}</dl>
-  <div class="links"><a href="${naver(d)}" target="_blank" rel="noopener">네이버 지도에서 보기</a></div>
+  <div class="links"><a href="${naver(d)}" target="_blank" rel="noopener">네이버 지도에서 보기</a><a href="${esc(d.gmap)}" target="_blank" rel="noopener">구글 지도에서 보기</a></div>
   <div class="src">출처: ${d.src.map(esc).join(', ')}</div>
 </article>`;
 }
@@ -292,13 +295,15 @@ document.getElementById('inout').addEventListener('change',e=>{st.inout=e.target
 document.getElementById('q').addEventListener('input',e=>{st.q=e.target.value.trim();render()});
 function doReset(){st.kinds=new Set(Object.keys(KIND));st.paddle=st.openchat=false;st.region=st.inout=st.q='';
   document.getElementById('region').value='';document.getElementById('inout').value='';document.getElementById('q').value='';
-  kinds.querySelectorAll('[data-k]').forEach(x=>x.setAttribute('aria-pressed','true'));opts.querySelectorAll('[data-o]').forEach(x=>x.setAttribute('aria-pressed','false'));render();map.fitBounds(VIEWS.all)}
+  kinds.querySelectorAll('[data-k]').forEach(x=>x.setAttribute('aria-pressed','true'));opts.querySelectorAll('[data-o]').forEach(x=>x.setAttribute('aria-pressed','false'));render();map.fitBounds(VIEWS[START])}
 document.getElementById('reset').addEventListener('click',doReset);
 document.getElementById('list').addEventListener('click',e=>{if(e.target.id==='reset2')doReset()});
 document.getElementById('kpis').addEventListener('click',e=>{const b=e.target.closest('.kpi');if(!b)return;
   if(b.dataset.kk){const k=b.dataset.kk;st.kinds=(st.kinds.size===1&&st.kinds.has(k))?new Set(Object.keys(KIND)):new Set([k])}
   else st.paddle=!st.paddle;
   render()});
+const topH=()=>document.documentElement.style.setProperty('--toph',document.querySelector('.top').offsetHeight+'px');
+topH();addEventListener('resize',topH);document.fonts&&document.fonts.ready.then(()=>{topH();map.invalidateSize()});
 const restyle=()=>{prov.setStyle(landStyle);gu.setStyle(guStyle)};
 new MutationObserver(restyle).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',restyle);
