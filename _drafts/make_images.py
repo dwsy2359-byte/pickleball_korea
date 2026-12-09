@@ -73,8 +73,8 @@ IMAGES['thumb_10k'] = (1080, 1080, '''
 <span class="pill" style="background:#ff3b30;color:#fff;font-size:38px;padding:12px 30px">서울 실내 코트</span>
 <div class="d" style="font-size:118px;line-height:1.1;margin-top:60px">피클볼 코트가</div>
 <div class="d" style="font-size:230px;line-height:1.05;color:#ffe14d">시간당<br>1만원?</div>
-<div style="margin-top:34px;font-size:52px;font-weight:900">넷이 나누면 <span style="color:#ffe14d">1인 2,500원</span></div>
-<div class="foot" style="padding:0 76px 66px;font-size:26px;font-weight:500;color:#aaa"><span>세컨드랠리 용산점 심야(24~06시) 기준, 2026년 12월 9일</span><span>pickle_lab</span></div>
+<div style="margin-top:34px;font-size:52px;font-weight:900">6명이 나누면 <span style="color:#ffe14d">1인 약 1,700원</span></div>
+<div class="foot" style="padding:0 76px 66px;font-size:26px;font-weight:500;color:#aaa"><span>세컨드랠리 용산점 심야(24~06시) 기준, 2026년 12월 9일. 인원 제한은 예약 때 확인</span></div>
 </div>''')
 
 # 4. 본문 카드: 무료 코트 4곳 (1080x1350)
@@ -100,7 +100,7 @@ IMAGES['card_free'] = (1080, 1350, '''
 # 5. 본문 카드: 상황별 고르기 (1080x1350)
 PICK = [
     ('🙋', '혼자 가요', '오픈플레이 하는 곳', '스포모티브, 피클존, 해피클, 모어랠리 홍대, 피클히어'),
-    ('👥', '넷이서 쳐요', '코트 대관', '세컨드랠리, 해피클, 피클박스, 휠라'),
+    ('👥', '6명 이상 모였어요', '코트 대관', '세컨드랠리, 해피클, 휠라, 루트 하남 (인원 제한은 예약 때 확인)'),
     ('💸', '돈 안 쓰고 싶어요', '무료 코트', '강동 전용구장, 고양 행주, 과천, 파주 산내'),
     ('🏓', '패들이 없어요', '무료 대여', '휠라, 피클박스, 세컨드랠리, 공터, 모어랠리(12월까지)'),
     ('❄️', '겨울이에요', '실내 코트로', '광나루는 11월부터 07~18시, 조명 없음'),
