@@ -1,4 +1,4 @@
-EN_REGION = {'서울': 'Seoul', '경기': 'Gyeonggi', '인천': 'Incheon', '전북': 'Jeonbuk'}
+EN_REGION = {'서울': 'Seoul', '경기': 'Gyeonggi', '인천': 'Incheon', '전북': 'Jeonbuk', '대전': 'Daejeon', '광주': 'Gwangju'}
 
 # id: (name, area, addr, inout, courts, solo, court, paddle, program, join)
 EN = {
@@ -26,7 +26,7 @@ EN = {
  'hill': ("Hill Pickleball (Hill Spo Park) Dapsimni", "Dongdaemun-gu, Seoul", "2F Hill Spo Park, 209 Dapsimni-ro, Dongdaemun-gu, Seoul", "Indoor", "4 courts",
    "Weekday auto-matching open play, fee not confirmed", "Weekday ₩20,000 to ₩30,000, weekend ₩30,000 to ₩40,000 per hour",
    "Paid ₩2,000 (1 ball included)", "Open play, court rental. Note: another business in the building announced it will close at the end of December. Check that pickleball is still running.", "Baseline app (opens 10 days ahead at 9:00), KakaoTalk open chat"),
- 'picklezone': ("PickleZone Yeongdeungpo", "Yeongdeungpo-gu, Seoul", "B1, 73 Dosin-ro, Yeongdeungpo-gu, Seoul", "Indoor", "Not confirmed",
+ 'picklezone': ("PickleZone Yeongdeungpo", "Yeongdeungpo-gu, Seoul", "B1, 73 Dosin-ro, Yeongdeungpo-gu, Seoul", "Indoor", "1 court (per Pickleball in Korea)",
    "Open play ₩20,000 / 2 hrs", "₩35,000 to ₩40,000 per hour",
    "Paid ₩3,000 (indoor shoes ₩3,000 extra)", "Open play, court rental, lessons (8:00 to 24:00)", "Naver Booking"),
  'dufox': ("Dufox Pickleball Academy", "Gangnam-gu, Seoul", "B1, 40 Nonhyeon-ro 175-gil, Gangnam-gu, Seoul", "Indoor", "Not confirmed",
@@ -117,4 +117,64 @@ CLUB_EN = {
  'c_yecheon': ("Yecheon Pickleball Club", "Yecheon, Gyeongbuk", "Indoor", "Not confirmed", "Not confirmed", "Daangn (Karrot) group '예천피클볼클럽(예피)'"),
  'c_songdo': ("Songdo Pickleball Club / Incheon Cheomdan Pickleball Club", "Yeonsu-gu (Songdo), Incheon", "Indoor and outdoor", "Not confirmed", "Not confirmed", "Not confirmed"),
  'c_seongnam': ("Dandae Elementary School gym group", "Seongnam, Gyeonggi", "Indoor", "Drop-in ₩3,000 per visit. Club fee not confirmed", "Not confirmed", "See the court's page on Pickleheads"),
+}
+# clubs that list a guest fee or guest sign-up ('guest' in data.json), shown on the English map
+CLUB_EN.update({
+ 'c_tts': ("T.T.S Pickleball Club (Tudeolsae)", "Eunpyeong-gu, Seoul", "Indoor",
+   "Guests ₩8,000 to ₩15,000. Monthly fee not confirmed", "Not confirmed", "Instagram @t.t.s_pickleball_club (a Mapo-gu Pickleball Association club)"),
+ 'c_nowon': ("Nowon-gu Pickleball Association", "Nowon-gu, Seoul", "Indoor",
+   "Guests ₩10,000 to ₩15,000 (The One Club). Association monthly fee not confirmed", "Free loan (practice paddles and balls from the association)",
+   "KakaoTalk open chat open.kakao.com/o/pXI0oKZh, Naver Cafe nowonpickle"),
+ 'c_mapo': ("Mapo-gu Pickleball Association / Mapia", "Mapo-gu, Seoul", "Indoor",
+   "Member clubs charge guests ₩8,000 to ₩15,000. Association fee not confirmed", "Not confirmed", "Ask the pickleball division of the Mapo-gu Sports Council"),
+ 'c_yangcheon': ("Yangcheon-gu Pickleball Union", "Yangcheon-gu, Seoul", "Indoor and outdoor",
+   "Joining fee ₩30,000, then ₩10,000 for once a week or ₩25,000 for twice a week or more. Guests ₩5,000", "Not confirmed",
+   "Band, KakaoTalk open chat open.kakao.com/o/giNFH8gf"),
+ 'c_piki': ("piki pickleball club", "Yongsan-gu, Seoul", "Indoor", "Guests ₩10,000. Membership fee not confirmed", "Not confirmed", "KakaoTalk open chat"),
+ 'c_gwangmyeong_nova': ("Gwangmyeong Nova Pickleball Club", "Gwangmyeong, Gyeonggi", "Indoor",
+   "Membership and guest fees not published (not confirmed)", "Free loan (trial paddles, number not stated)",
+   "KakaoTalk open chat open.kakao.com/o/gfAAqL7h, Daangn (Karrot) group (guests sign up in advance)"),
+ 'c_gspc': ("Gwangmyeong Shiners Pickleball Club (G.S.P.C.)", "Gwangmyeong, Gyeonggi", "Indoor",
+   "₩30,000 joining fee + ₩20,000 per month. Guests ₩5,000", "Free paddles and balls",
+   "KakaoTalk open chat open.kakao.com/o/gAks0MZg, Daangn (Karrot) group (full members accepted in February and August)"),
+ 'c_520': ("Club520 Hwigyeong", "Dongdaemun-gu, Seoul", "Indoor",
+   "Court ₩30,000 per hour on weekdays, ₩40,000 on weekends. Intro one-day class ₩30,000 to ₩40,000", "Not confirmed",
+   "Daangn (Karrot) group, Naver Booking, club520.org"),
+})
+
+# schedule line for the clubs on the English map
+CLUB_PROG_EN = {
+ 'c_tts': "Sat 13:00 to 17:00 at Jeungsan Elementary (intermediate and up), Sun 9:00 to 13:00 at Ahyeon Elementary (beginners and up)",
+ 'c_nowon': "Nowon Middle School Tue, Wed, Thu 19:00 to 21:00. Cheongwon High School Sun 13:00 to 18:00. One-day class on Dec 13 (₩10,000)",
+ 'c_mapo': "Member clubs play at Ahyeon Elementary, Jeungsan Elementary, Seongwon Elementary, Mangwon Nadeulmok Gym and PickleZone",
+ 'c_yangcheon': "Thu 18:30 Sinseo Elementary, Sat 18:00 Gangsin Middle School, Wed and Fri 18:40 Yangseo Middle School",
+ 'c_piki': "Sat 13:00 to 17:00 (a group for people in their 20s and 30s)",
+ 'c_gwangmyeong_nova': "Mon to Fri 19:00 to 22:00 at Gwangmyeong Buk Middle School. The Sunday venue differs by source (Bitgaon or Soha Middle School)",
+ 'c_gspc': "Weekday evenings and Sun 17:00 to 21:00 at Haan Elementary, Sat 13:00 to 17:00 at Gureumsan Elementary",
+ 'c_520': "Tue to Fri 17:00 to 21:00, Sat and Sun 9:00 to 20:00 (closed Mon). Open play, clinics, leagues",
+ 'c_daejeon': "Dunwon Middle School Mon and Thu 18:00 to 21:00, Hanbat Elementary Sat and Sun 14:00 to 18:00, Mokwon University Wed 18:00 to 21:00",
+ 'c_seongnam': "Weekend courts (3 wooden courts), registered games on Sunday",
+ 'c_gwangju': "Tue and Thu 18:00 (December schedule). Moving to a school gym in March 2027",
+}
+
+# booking notes for visitors, surface, ceiling and space. Keys must match data.json 'foreign', 'surface', 'space'
+_NAVER = "Naver Booking has accepted passport verification for foreign visitors since June 2026 (Naver announcement). Not tested at this venue"
+_PIK = " (per Pickleball in Korea)"
+EXTRA_EN = {
+ 'gwangnaru': dict(foreign="The Seoul public reservation site asks for identity verification when you sign up. Pickleball in Korea says you need a Korean phone number to book",
+                   surface="Hard court" + _PIK, space="Tight space around the courts (rated by Pickleball in Korea)"),
+ 'root': dict(foreign="Self-service, no staff on site. Pickleball in Korea says you need a Korean phone number to book",
+              surface="Hard court" + _PIK, space="Tight space around the court (rated by Pickleball in Korea)"),
+ 'happickle': dict(foreign="Self-service, no staff on site (6:00 to 24:00). " + _NAVER),
+ 'picklebox': dict(foreign="Self-service, no staff on site (24 hrs). " + _NAVER),
+ 'mmove_ys': dict(foreign="Ask by Instagram DM (no Korean app needed)"),
+ 'mmove_gh': dict(foreign="Ask by Instagram DM (no Korean app needed)", surface="Hard court" + _PIK,
+                  space="Average space around the courts (rated by Pickleball in Korea)"),
+ 'spomotive': dict(foreign=_NAVER, surface="Plywood hard court" + _PIK,
+                   space="Alpha Court has a double-height ceiling, the private court has a lower ceiling. Good space around the courts (rated by Pickleball in Korea)"),
+ 'fila': dict(foreign=_NAVER), 'gongteo': dict(foreign=_NAVER), 'ytennis': dict(foreign=_NAVER), 'tennisbox': dict(foreign=_NAVER),
+ 'picklezone': dict(foreign=_NAVER, surface="Hard court" + _PIK, space="Tight space around the court (rated by Pickleball in Korea)"),
+ 'picklist': dict(foreign=_NAVER, space="High ceiling (pickle_lab visit)"),
+ 'picklehere': dict(surface="Acrylic"),
+ 'plab_morerally': dict(space="Very low ceiling, very narrow on the sides (pickle_lab visit)"),
 }

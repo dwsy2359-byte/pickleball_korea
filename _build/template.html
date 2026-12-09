@@ -46,6 +46,8 @@ button,select,input{font:inherit}
 .intro{padding:20px 18px 8px}
 .intro h1{font-size:23px;line-height:1.3;text-wrap:balance}
 .intro p{margin:6px 0 0;color:var(--muted);font-size:14.5px}
+.intro .ask{margin-top:10px;background:var(--court2);border-left:4px solid var(--ball);border-radius:8px;padding:8px 12px;color:var(--ink);font-size:14px}
+.intro .ask a{font-weight:700}
 
 .tools{position:sticky;top:0;z-index:20;background:var(--bg);padding:10px 18px;border-bottom:1px solid var(--line);display:grid;gap:9px}
 .srow{display:flex;gap:8px}
@@ -170,6 +172,7 @@ dl{margin:0}dd{margin:0}
     <div class="intro">
       <h1>{{h1}}</h1>
       <p>{{lede}}</p>
+      <p class="ask">{{ask}}</p>
     </div>
     <div class="tools">
       <div class="srow">
@@ -217,16 +220,20 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=(s,o)=>s.replace(/\{(\w+)\}/g,(_,k)=>o[k]);
 const unk=v=>/^(확인 필요|not confirmed)$/i.test(String(v).trim());
-const st={kinds:new Set(),inout:'',paddle:false,open:false,chat:false,region:'',q:'',sel:null,me:null};
+const st={kinds:new Set(),inout:'',paddle:false,open:false,lesson:false,chat:false,region:'',day:'',q:'',sel:null,me:null};
 const mq=matchMedia('(max-width:800px)');
 
 /* ---------- filters ---------- */
-const OPTS=[['paddle',d=>d.pad==='무료대여',T.free],['open',d=>d.op,T.open],['chat',d=>d.ch,T.chat]].filter(o=>DATA.some(o[1]));
+const OPTS=[['paddle',d=>d.pad==='무료대여',T.free],['open',d=>d.op,T.open],['lesson',d=>d.ls,T.lesson],['chat',d=>d.ch,T.chat]].filter(o=>DATA.some(o[1]));
+const WD='월화수목금토일';
+const todayIdx=()=>{const w=new Intl.DateTimeFormat('en-US',{weekday:'short',timeZone:'Asia/Seoul'}).format(new Date());return ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].indexOf(w)};
+const dayChar=()=>st.day==='today'?WD[todayIdx()]:st.day;
 const IO=[['실내',T.indoor],['실외',T.outdoor]];
 const n=f=>DATA.filter(f).length;
 const regions=[...new Set(DATA.map(d=>d.rg))].sort((a,b)=>T.regions.indexOf(a)-T.regions.indexOf(b));
 $('#chips').innerHTML=
   `<select class="rsel" id="region" aria-label="${esc(T.region)}"><option value="">${esc(T.allRegions)}</option>${regions.map(r=>`<option>${esc(r)}</option>`).join('')}</select>`+
+  `<select class="rsel" id="day" aria-label="${esc(T.day)}"><option value="">${esc(T.anyDay)}</option><option value="today">${esc(T.today)} (${esc(T.dayNames[todayIdx()])})</option>${T.dayNames.map((t,i)=>`<option value="${WD[i]}">${esc(t)}</option>`).join('')}</select>`+
   KINDS.map(k=>`<button class="chip" type="button" data-k="${k}" aria-pressed="false"><span class="dot ${k}" style="background:${COL[k]}"></span>${esc(T.kinds[k])}<small>${n(d=>d.k===k)}</small></button>`).join('')+
   '<span class="sep" aria-hidden="true"></span>'+
   IO.map(([v,t])=>`<button class="chip" type="button" data-io="${v}" aria-pressed="false">${esc(t)}</button>`).join('')+
@@ -237,6 +244,7 @@ function match(d){
   if(st.inout&&!d.io.includes(st.inout))return false;
   for(const [k,f] of OPTS)if(st[k]&&!f(d))return false;
   if(st.region&&d.rg!==st.region)return false;
+  if(st.day&&!d.days.includes(dayChar()))return false;
   if(st.q&&!d.s.includes(st.q.toLowerCase()))return false;
   return true;
 }
@@ -284,6 +292,10 @@ function card(d){
   else if(d.pad==='유료대여')tags.push(`<span class="tag">${esc(T.tagPaid)}</span>`);
   else if(d.pad==='대여가능')tags.push(`<span class="tag">${esc(T.tagRent)}</span>`);
   if(d.op)tags.push(`<span class="tag">${esc(T.tagOpen)}</span>`);
+  if(d.ls)tags.push(`<span class="tag">${esc(T.tagLesson)}</span>`);
+  if(d.gs)tags.push(`<span class="tag yes">${esc(T.tagGuest)}</span>`);
+  if(d.um)tags.push(`<span class="tag warn">${esc(T.tagUnmanned)}</span>`);
+  if(d.kp)tags.push(`<span class="tag warn">${esc(T.tagKphone)}</span>`);
   if(d.ch)tags.push(`<span class="tag">${esc(T.tagChat)}</span>`);
   if(d.ap)tags.push(`<span class="tag warn">${esc(T.tagApprox)}</span>`);
   if(d.stale)tags.push(`<span class="tag warn">${esc(T.tagStale)}</span>`);
@@ -308,6 +320,7 @@ function render(){
   $('#chips').querySelectorAll('[data-io]').forEach(b=>b.setAttribute('aria-pressed',st.inout===b.dataset.io));
   $('#chips').querySelectorAll('[data-o]').forEach(b=>b.setAttribute('aria-pressed',st[b.dataset.o]));
   $('#region').classList.toggle('on',!!st.region);
+  $('#day').classList.toggle('on',!!st.day);
   $('#near').setAttribute('aria-pressed',!!st.me);
   $('#neart').textContent=st.me?T.nearOff:T.near;
   const ids=new Set(vis.map(d=>d.id));
@@ -331,8 +344,9 @@ $('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   render()});
 $('#region').addEventListener('change',e=>{st.region=e.target.value;render();
   const v=DATA.filter(match);if(v.length)map.fitBounds(L.latLngBounds(v.map(d=>[d.lat,d.lng])).pad(.3),{maxZoom:12})});
+$('#day').addEventListener('change',e=>{st.day=e.target.value;render()});
 $('#q').addEventListener('input',e=>{st.q=e.target.value.trim();render()});
-function doReset(){st.kinds.clear();st.inout=st.region=st.q='';st.paddle=st.open=st.chat=false;$('#region').value='';$('#q').value='';render();map.fitBounds(VIEWS[mq.matches?T.mstart:T.start])}
+function doReset(){st.kinds.clear();st.inout=st.region=st.day=st.q='';st.paddle=st.open=st.lesson=st.chat=false;$('#region').value='';$('#day').value='';$('#q').value='';render();map.fitBounds(VIEWS[mq.matches?T.mstart:T.start])}
 $('#reset').addEventListener('click',doReset);
 const msg=t=>{$('#msg').textContent=t||''};
 $('#near').addEventListener('click',()=>{

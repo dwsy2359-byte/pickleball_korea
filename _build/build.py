@@ -1,7 +1,7 @@
 """Build the bilingual pickleball site into ../site.
 SITE_URL: set your domain (e.g. https://pickle-lab.kr) to add canonical, hreflang and sitemap.xml."""
 import json, os, re, shutil, html
-from en_data import EN, EN_REGION, REVIEW_KO, REVIEW_EN, CLUB_EN
+from en_data import EN, EN_REGION, REVIEW_KO, REVIEW_EN, CLUB_EN, CLUB_PROG_EN, EXTRA_EN
 
 SITE_URL = 'https://dwsy2359-byte.github.io/pickleball_korea'   # <- 도메인을 사면 여기를 바꾸세요 (끝에 / 없이)
 UPDATED_KO = '2026년 12월 8일'
@@ -13,6 +13,13 @@ OUT = os.path.dirname(ROOT)
 L = json.load(open(os.path.join(BASE, 'data.json')))
 PLACES = [d for d in L if d['kind'] != 'club']
 assert set(d['id'] for d in PLACES) == set(EN), set(d['id'] for d in PLACES) ^ set(EN)
+EXTRA = ('foreign', 'surface', 'space')
+for d in L:  # every visitor/surface/space note needs its English line
+    ks = {k for k in EXTRA if d.get(k)}
+    assert ks == set(EXTRA_EN.get(d['id'], {})), (d['id'], ks)
+GUEST_CLUBS = [d for d in L if d['kind'] == 'club' and d.get('guest')]
+assert {d['id'] for d in GUEST_CLUBS} == set(CLUB_PROG_EN) and set(CLUB_PROG_EN) <= set(CLUB_EN), {d['id'] for d in GUEST_CLUBS} ^ set(CLUB_PROG_EN)
+assert all(d['region'] in EN_REGION for d in GUEST_CLUBS)
 e = html.escape
 
 def split_price(p):
@@ -104,18 +111,23 @@ def shell(lang, depth, path, alt, title, desc, body, jsonld=None, pair=True):
 # ---------- court pages ----------
 def facts_ko(d):
     solo, court = split_price(d['price'])
-    rows = [('지역', d['region'] + ' ' + d['gu']), ('주소', d['addr']), ('실내/실외', d['inout']), ('코트', d['courts'])]
+    rows = [('지역', d['region'] + ' ' + d['gu']), ('주소', d['addr']), ('실내/실외', d['inout']), ('코트', d['courts']),
+            ('바닥', d.get('surface') or '확인 필요'), ('층고, 여유 공간', d.get('space') or '확인 필요')]
     if solo: rows.append(('1인 요금', solo))
     rows.append(('코트 대관' if d['kind'] == 'court' else '이용료', court))
     rows += [('패들', d['paddle'] + (' (' + d['paddle_note'] + ')' if d.get('paddle_note') else '')), ('운영', d.get('program') or ''), ('예약, 참여', d['join'])]
     if d.get('parking'): rows.append(('주차', d['parking']))
+    rows.append(('외국인 예약 참고', d.get('foreign') or '확인 필요'))
     return rows
 
 def facts_en(d):
     n, area, addr, io, courts, solo, court, paddle, prog, join = EN[d['id']]
-    rows = [('Area', area), ('Address', addr), ('Indoor / outdoor', io), ('Courts', courts)]
+    x = EXTRA_EN.get(d['id'], {})
+    rows = [('Area', area), ('Address', addr), ('Indoor / outdoor', io), ('Courts', courts),
+            ('Surface', x.get('surface') or 'Not confirmed'), ('Ceiling and space', x.get('space') or 'Not confirmed')]
     if d['kind'] == 'court': rows.append(('Solo (per person)', solo))
-    rows += [('Court rental' if d['kind'] == 'court' else 'Fee', court), ('Paddles', paddle), ('Program', prog), ('How to book', join)]
+    rows += [('Court rental' if d['kind'] == 'court' else 'Fee', court), ('Paddles', paddle), ('Program', prog), ('How to book', join),
+             ('Booking as a visitor', x.get('foreign') or 'Not confirmed')]
     return rows
 
 def table(rows):
@@ -293,6 +305,8 @@ body = f'''<p class="crumb"><a href="../">Map</a> / Visitor guide</p>
 <h2>How booking works</h2>
 <ul>
 <li>Most courts take bookings through Naver Booking, KakaoTalk or Korean apps such as Racketime and Baseline. These pages are usually in Korean.</li>
+<li>Since June 2026, Naver lets foreign visitors verify their Naver account with a passport, which opens Naver Booking without a Korean phone number. Some venues may still ask for a Korean number. Each court page has a "Booking as a visitor" line with what we know.</li>
+<li>Some courts are self-service with no staff on site, and some booking systems need a Korean phone number. The map marks these where a source says so.</li>
 <li>Instagram DMs and KakaoTalk channels are often the easiest way to ask in English. Some courts list them on their court page here.</li>
 <li>Each court page shows the Korean name. Copy it into Naver Map or show it to a taxi driver.</li>
 <li>Same-day cancellations are often non-refundable. Check the policy before paying.</li>
@@ -364,11 +378,11 @@ def club_item(cid):
     return f'<li><b>{e(n)}</b><span>{e(area)} | {e(io)}</span><span>Fee: {e(fee)}</span><span>Paddles: {e(pad)}</span><span>How to join: {e(join)}</span></li>'
 
 _clubs = {d['id'] for d in L if d['kind'] == 'club' and d['region'] not in ('서울',) and d['id'] not in ('c_gwangmyeong_nova', 'c_gspc', 'c_paju', 'c_goyang', 'c_yongin')}
-assert _clubs == set(CLUB_EN), _clubs ^ set(CLUB_EN)
+assert _clubs <= set(CLUB_EN), _clubs - set(CLUB_EN)
 gg = [d['id'] for d in PLACES if d['region'] == '경기']
 CITY = [('Busan', ['c_busan']), ('Jeju', ['c_jeju']), ('Daegu', ['c_daegu']), ('Daejeon', ['c_daejeon']), ('Gwangju', ['c_gwangju']),
         ('Other cities', ['c_ulsan', 'c_cheongju', 'c_chuncheon', 'c_jinju', 'c_yecheon'])]
-assert sorted(sum((c for _, c in CITY), []) + ['c_songdo', 'c_seongnam']) == sorted(CLUB_EN)
+assert sorted(sum((c for _, c in CITY), []) + ['c_songdo', 'c_seongnam']) == sorted(_clubs)
 
 body = f'''<p class="crumb"><a href="../">Map</a> / <a href="visitors.html">Visitor guide</a> / Outside Seoul</p>
 <h1>Pickleball outside Seoul: Busan, Jeju, Incheon and more</h1>
@@ -405,10 +419,11 @@ def open_play(d):
 
 def map_rows(lang):
     rows = []
-    for d in (L if lang == 'ko' else PLACES):
+    for d in (L if lang == 'ko' else PLACES + GUEST_CLUBS):
         nv = naver(d) if d['kind'] != 'club' else (d.get('naver') or 'https://map.naver.com/p/search/' + quote(d['name']))
         r = dict(id=d['id'], k=d['kind'], lat=d['lat'], lng=d['lng'], io=d['inout'], pad=d['paddle'], op=open_play(d),
-                 ap=bool(d.get('approx')), stale=bool(d.get('stale')), nv=nv, gm=gmap(d))
+                 ap=bool(d.get('approx')), stale=bool(d.get('stale')), nv=nv, gm=gmap(d),
+                 days=d.get('days', ''), ls=bool(d.get('lesson')), gs=bool(d.get('guest')), kp=bool(d.get('kphone')), um=bool(d.get('unmanned')))
         if lang == 'ko':
             solo, court = split_price(d['price'])
             if d['kind'] == 'court' and solo: pr = [['1인', solo], ['대관', court]]
@@ -421,6 +436,14 @@ def map_rows(lang):
                      prog=d.get('program') or '', join=d['join'], park=d.get('parking') or '', src=', '.join(d['src']),
                      ch=bool(re.search(r'오픈채팅|open\.kakao|당근 모임', d['join'])))
             r['s'] = ' '.join([d['name'], d['addr'], d['gu'], d['region'], r['prog'], d['join']]).lower()
+        elif d['kind'] == 'club':
+            n, area, io, fee, pad, join = CLUB_EN[d['id']]
+            r.update(name=n, ko=d['name'], rg=EN_REGION[d['region']], pr=[['Fee', fee]], where=area,
+                     iot='Indoor/outdoor not confirmed' if d['inout'] == '확인 필요' else io,
+                     cts={'3면': '3 courts', '5면 (카펫)': '5 courts (carpet)'}.get(d['courts'], ''),
+                     padt=pad, prog=CLUB_PROG_EN[d['id']], join=join, park='', src='',
+                     ch=bool(re.search(r'open chat|open\.kakao', join, re.I)))
+            r['s'] = ' '.join([n, d['name'], area, r['rg'], r['prog'], join]).lower()
         else:
             n = EN[d['id']]
             pr = [['Drop-in', n[5]], ['Court', n[6]]] if d['kind'] == 'court' else [['Fee', n[6]]]
@@ -442,8 +465,10 @@ TX = {
             empty='조건에 맞는 곳이 없어요. 필터를 줄여 보세요.', reset='필터 초기화',
             near='가까운 순', nearOff='가까운 순 해제', locating='위치 확인 중',
             locErr='위치를 가져오지 못했어요. 브라우저의 위치 권한을 확인해 주세요.',
-            start='all', mstart='sudo', attrib='경계: southkorea-maps (통계청 2013)'),
- 'en': dict(kinds={'court': 'Private courts', 'public': 'Public courts'}, kind1={'court': 'Private court', 'public': 'Public court'}, regions=[EN_REGION[r] for r in KO_ORDER if r in EN_REGION],
+            start='all', mstart='sudo', attrib='경계: southkorea-maps (통계청 2013)',
+            day='요일', anyDay='모든 요일', today='오늘', dayNames=list('월화수목금토일'), lesson='레슨',
+            tagLesson='레슨', tagGuest='게스트 참여', tagKphone='한국 번호 필요', tagUnmanned='무인 운영'),
+ 'en': dict(kinds={'court': 'Private courts', 'public': 'Public courts', 'club': 'Clubs'}, kind1={'court': 'Private court', 'public': 'Public court', 'club': 'Club'}, regions=[EN_REGION[r] for r in KO_ORDER if r in EN_REGION],
             region='Area', allRegions='All areas', indoor='Indoor', outdoor='Outdoor', free='Free paddles', open='Open play', chat='Open chat',
             tagFree='Free paddles', tagPaid='Paid paddle rental', tagRent='Paddle rental', tagOpen='Open play', tagChat='Open chat',
             tagApprox='Approx. location', tagStale='May be outdated', paddle='Paddles', program='Program', join='Book', parking='Parking', src='',
@@ -452,7 +477,9 @@ TX = {
             empty='No matches. Try fewer filters.', reset='Reset filters',
             near='Nearest first', nearOff='Clear distance sort', locating='Finding you',
             locErr='Could not get your location. Check the location permission in your browser.',
-            start='sudo', mstart='sudo', attrib='Boundaries: southkorea-maps (Statistics Korea 2013)'),
+            start='sudo', mstart='sudo', attrib='Boundaries: southkorea-maps (Statistics Korea 2013)',
+            day='Day', anyDay='Any day', today='Today', dayNames=['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], lesson='Lessons',
+            tagLesson='Lessons', tagGuest='Guests OK', tagKphone='Korean phone needed', tagUnmanned='Self-service (no staff)'),
 }
 
 NOTES = {
@@ -462,6 +489,9 @@ NOTES = {
 <li>주황 마름모: 동호회, 협회, 오픈채팅 모임 (주 활동 장소 기준)</li>
 <li>노란 '패들 무료대여' 태그는 출처에 대여가 명시된 곳만 붙였어요.</li>
 <li>'오픈플레이' 필터는 1인 참가가 안내된 피클볼장만 보여 줘요. 참가비가 확인 안 된 곳도 들어 있어요.</li>
+<li>'요일' 필터는 출처에 운영 요일이나 모임 요일이 적힌 곳만 보여 줘요. 매일 여는 곳이라도 요일이 안 적혀 있으면 빠질 수 있어요.</li>
+<li>'레슨' 필터는 레슨, 강습, 원데이 클래스, 클리닉이 안내된 곳이에요.</li>
+<li>'게스트 참여' 태그는 게스트비나 게스트 신청 방법이 나와 있는 동호회예요.</li>
 </ul></div>
 <div><h2>꼭 확인하세요</h2><p>{UPDATED_KO} 기준으로 모은 정보예요. 핀은 주소 기준 대략 위치이고, '대략 위치' 표시는 동네 단위로만 찍었어요. 요금과 시간은 자주 바뀌니 네이버 지도나 예약 페이지에서 최신 정보를 확인한 뒤 방문하세요.</p>
 <p>'가까운 순'은 내 위치를 이 브라우저 안에서만 써요. 이 사이트는 위치를 서버로 보내거나 저장하지 않아요.</p></div>
@@ -471,7 +501,10 @@ NOTES = {
 <li>Blue pins with a yellow ring are private courts (rental, open play, lessons).</li>
 <li>Green pins are public courts run by the city or district.</li>
 <li>"Free paddles" is shown only where the venue says so.</li>
+<li>Orange diamonds are local clubs that list a guest fee or a way for guests to sign up. They organize in Korean, so message them before you go.</li>
 <li>The "Open play" filter shows private courts that list drop-in play for individuals. Some have not published the fee.</li>
+<li>The "Day" filter shows only places whose source lists opening days or club days. A place that opens daily can be missing if no source says so.</li>
+<li>"Korean phone needed" and "Self-service (no staff)" are shown only where a source says so. Other places may have the same rules.</li>
 </ul></div>
 <div><h2>Please check before you go</h2><p>Information as of {UPDATED_EN}. Pins are approximate. Prices and hours change often, so open the court page or the booking page before visiting.</p>
 <p>The Google Maps button searches the street address. The Naver Map button opens the venue on Naver Map. "Copy" puts the Korean name on your clipboard so you can paste it into a map app or show it to a taxi driver.</p>
@@ -491,19 +524,20 @@ def map_page(lang):
         f = dict(title='전국 피클볼 코트 지도: 오픈플레이, 패들 대여, 요금 | pickle_lab',
                  desc='서울, 경기, 인천, 지방 피클볼장, 공공 코트, 동호회 %d곳을 한 지도에. 실내/실외, 패들 대여, 1인 요금까지 필터로 찾아보세요.' % len(rows),
                  h1='어디서 피클볼 치지? 전국 코트와 모임 지도',
-                 lede='피클볼장, 공공 코트, 동호회와 오픈채팅을 한 지도에 모았어요. 실내/실외, 패들 대여, 오픈플레이로 거르고, 내 위치에서 가까운 순으로도 볼 수 있어요.',
+                 lede='피클볼장, 공공 코트, 동호회와 오픈채팅을 한 지도에 모았어요. 요일, 실내/실외, 패들 대여, 오픈플레이, 레슨으로 거르고, 내 위치에서 가까운 순으로도 볼 수 있어요.',
                  search_ph='이름, 동네 검색', search_label='검색', view_label='보기 전환', list='목록', map='지도',
                  filter_label='필터', panel_label='장소 목록', map_label='피클볼 장소 지도')
     else:
         path, alt, depth = 'en/', '', 1
         f = dict(title='Pickleball courts in Seoul and Korea: map, open play, paddle rental',
-                 desc='Map of %d pickleball courts in Seoul and Korea with drop-in open play prices, paddle rental and booking info in English.' % len(rows),
+                 desc='Map of %d pickleball courts and guest-friendly clubs in Seoul and Korea with drop-in open play prices, paddle rental and booking info in English.' % len(rows),
                  h1='Where to play pickleball in Korea',
-                 lede='Private and public pickleball courts on one map, with drop-in prices and paddle rental. Filter by area, indoor or outdoor, open play and free paddles, or sort by distance from you.',
+                 lede='Private and public pickleball courts, plus local clubs that take guests, on one map with drop-in prices and paddle rental. Filter by area, day, indoor or outdoor, open play, lessons and free paddles, or sort by distance from you.',
                  search_ph='Search name or area', search_label='Search', view_label='Switch view', list='List', map='Map',
                  filter_label='Filters', panel_label='Places', map_label='Pickleball map')
     f = {k: e(v) for k, v in f.items()}
-    f.update(lang=lang, near=e(tx['near']), reset=e(tx['reset']), foot=FOOT[lang], vis=VIS[lang], notes=NOTES[lang],
+    ask = ('빠진 곳, 바뀐 요금, 궁금한 점은 인스타그램 ' + IG + ' DM으로 보내 주세요.') if lang == 'ko' else ('Questions, or spotted a missing court or a price change? Send a DM on Instagram ' + IG + '.')
+    f.update(lang=lang, ask=ask, near=e(tx['near']), reset=e(tx['reset']), foot=FOOT[lang], vis=VIS[lang], notes=NOTES[lang],
              bar=topbar(lang, depth, path, alt), head_extra=head_links(lang, path, alt),
              zoom=''.join(f'<button type="button" data-v="{v}">{e(t)}</button>' for v, t in zoom))
     t = TPL

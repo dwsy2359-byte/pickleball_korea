@@ -24,9 +24,17 @@ claude.ai 채팅에서 하던 사이트 작업을 Claude Code로 넘기면서 �
 - _build/template.html 하나로 KO/EN 지도 페이지를 만든다. 정적 문구는 {{키}} 자리표시, 화면 문구는 build.py의 TX, 메모 문단은 NOTES에 있다.
 - '오픈플레이' 필터는 en_data.py의 1인 요금 줄(EN[id][5])에 open play가 있고 "No open play", "open play not confirmed"가 아닌 피클볼장이다. 이 줄을 고치면 필터 결과도 바뀐다.
 - 구글 지도 링크: 코트는 도로명 주소(층, 호수, 괄호 메모 제외), 동호회는 핀 좌표로 검색한다 (build.py의 gmap).
+- 2026-12-09 추가 (참고 사이트 Pickleball in Korea 노션 검토 후):
+  - data.json 새 필드: days (운영/모임 요일, 출처에 요일이 적힌 곳만), lesson, guest, kphone (한국 번호 필요), unmanned (무인 운영), foreign (외국인 예약 참고), surface (바닥), space (층고, 여유 공간).
+  - 지도: 요일 선택(오늘 포함, 한국 시간 기준), 레슨 필터, 게스트 참여/무인 운영/한국 번호 필요 태그, 위쪽 인스타 DM 안내 상자.
+  - 영어 지도에 guest가 true인 동호회 11곳이 나온다. 영어 문구는 en_data.py의 CLUB_EN과 CLUB_PROG_EN.
+  - foreign, surface, space의 영어는 en_data.py의 EXTRA_EN. 빌드가 키가 맞는지 확인한다. 상세 페이지에서 값이 없으면 "확인 필요"로 나온다.
+  - 노션 사이트(pickleballkorea.notion.site)는 제3자 자료라서 값마다 "(Pickleball in Korea 기준/평가)"로 출처를 붙였다. 그 사이트에는 있고 우리 데이터에는 없는 곳(Banyan Tree Club, J Field Tennis 인천, Oak Valley, Landmark Pickleball 역삼, Pickleball Haus, Team Charles Tennis, 성남시청 코트, 강동구 피클볼장 7면, Gang Paddle, Psick, Yonkle)은 조사 후보로만 남겨 둠.
 
 ## 아직 확인 안 된 것 (가정)
-- 엠무브 가격 (평일 2만 5천 / 주말 3만 5천)은 주인이 지점을 안 밝혀서 기흥점(mmove_gh)에 넣었다.
+- 엠무브 가격 (평일 2만 5천 / 주말 3만 5천)은 주인이 지점을 안 밝혀서 기흥점(mmove_gh)에 넣었다. 노션 사이트의 'MMOVE Sports Lounge'(Inside Lotte Premium Outlet, 같은 가격)와 맞아서 기흥점일 가능성이 높아졌지만, 주인 확인은 아직.
+- 노션 사이트의 'MMOVE Padel Lounge'(서울 중심, 2면, 시간당 7만원)가 엠무브 용산점(mmove_ys)인지는 확인 안 돼서 반영하지 않았다.
+- 루트 피클볼 하남: 우리 데이터는 24시간 무인, 노션 사이트는 매일 05~01시. 운영 시간은 고치지 않았다.
 - 피클즈서울(pickles_seoul)은 온라인에서 확인이 안 돼서 approx 표시.
 - 410 피클볼 남양주(p410)는 가격 말고는 대부분 확인 필요.
 - 316 피클볼 광명(p316)은 당근 게시글 하나가 출처.
