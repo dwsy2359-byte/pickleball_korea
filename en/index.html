@@ -127,6 +127,7 @@ dl{margin:0}dd{margin:0}
 .notes ul{margin:0;padding-left:1.1em}
 .foot{border-top:1px solid var(--line);padding:20px max(4vw,16px) 40px;color:var(--muted);font-size:14px;text-align:center}
 .foot p{margin:0}
+.foot .vis{margin-top:8px;font-size:13px}.foot .vis b{font-weight:700;color:var(--ink)}
 
 @media(max-width:800px){
  .bar{padding:10px 14px;gap:6px 14px}
@@ -203,8 +204,15 @@ dl{margin:0}dd{margin:0}
 <div><h2>New to playing in Korea?</h2><p>Read the <a href="guide/visitors.html">visitor guide</a> for open play, paddle rental, booking tips and useful Korean phrases. Staying in Seoul? See <a href="guide/seoul.html">Seoul by neighborhood</a>. Traveling further? See <a href="guide/outside-seoul.html">Busan, Jeju, Incheon and other cities</a>.</p></div>
 </section>
 <!-- AD SLOT: 광고 단위 코드를 여기에 -->
-<footer class="foot"><p>Information as of December 8, 2026. Prices and hours change often, so check the booking page before you go. Spotted a missing court or a change? Tell us on Instagram <a href="https://www.instagram.com/pickle.lab.korea/" rel="noopener">@pickle.lab.korea</a>.</p></footer>
+<footer class="foot"><p>Information as of December 8, 2026. Prices and hours change often, so check the booking page before you go. Spotted a missing court or a change? Tell us on Instagram <a href="https://www.instagram.com/pickle.lab.korea/" rel="noopener">@pickle.lab.korea</a>.</p><p class="vis" id="vis" hidden><b></b> visitors so far</p></footer>
 
+<script>
+(function(){var v=document.getElementById('vis');if(!v||!window.fetch)return;
+var u='https://picklelab.goatcounter.com/counter/TOTAL.json',n=0;
+function go(){fetch(u).then(function(r){return r.ok?r.json():Promise.reject()}).then(function(d){
+var c=d&&d.count;if(!c||c==='0')return;v.querySelector('b').textContent=c;v.hidden=false}).catch(function(){})}
+setTimeout(go,1500)})();
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {

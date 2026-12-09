@@ -47,6 +47,7 @@ EN_NAV = [('en/', 'Map'), ('en/courts/', 'Courts'), ('en/guide/visitors.html', '
 def rel(depth, target):
     return '../' * depth + target if target else ('../' * depth or './')
 
+VIS = {'ko': '누적 방문자 <b></b>명', 'en': '<b></b> visitors so far'}
 IG_URL = 'https://www.instagram.com/pickle.lab.korea/'
 IG = '<a href="' + IG_URL + '" rel="noopener">@pickle.lab.korea</a>'
 # FOOT holds HTML (the Instagram link), so it is inserted without escaping
@@ -502,7 +503,7 @@ def map_page(lang):
                  search_ph='Search name or area', search_label='Search', view_label='Switch view', list='List', map='Map',
                  filter_label='Filters', panel_label='Places', map_label='Pickleball map')
     f = {k: e(v) for k, v in f.items()}
-    f.update(lang=lang, near=e(tx['near']), reset=e(tx['reset']), foot=FOOT[lang], notes=NOTES[lang],
+    f.update(lang=lang, near=e(tx['near']), reset=e(tx['reset']), foot=FOOT[lang], vis=VIS[lang], notes=NOTES[lang],
              bar=topbar(lang, depth, path, alt), head_extra=head_links(lang, path, alt),
              zoom=''.join(f'<button type="button" data-v="{v}">{e(t)}</button>' for v, t in zoom))
     t = TPL
