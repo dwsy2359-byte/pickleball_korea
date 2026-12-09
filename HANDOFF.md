@@ -6,6 +6,7 @@ claude.ai 채팅에서 하던 사이트 작업을 Claude Code로 넘기면서 �
 - 사이트: https://playpickleballkorea.com/ (GitHub Pages, main 브랜치 루트에서 배포). 도메인은 2026-12-09 Cloudflare에서 구입. Cloudflare DNS에 GitHub Pages A 레코드 4개와 www CNAME(dwsy2359-byte.github.io), GitHub 소유 확인 TXT 레코드가 있고 모두 DNS only(회색 구름)여야 한다. 루트의 CNAME 파일은 지우지 말 것
 - 데이터: 60곳 (유료 코트 25, 공공 코트 7, 동호회 28). 코트 상세 페이지 32개 (KO/EN). 영어 지도 45곳 (코트 32 + 게스트 받는 동호회 13)
 - 영어 가이드: en/guide/visitors.html, en/guide/seoul.html, en/guide/outside-seoul.html
+- 사이트 배포: .nojekyll 없이 GitHub Pages 기본 Jekyll로 올린다 (2026-12-09부터). 밑줄로 시작하는 폴더(_build, _drafts)와 _config.yml의 exclude(CLAUDE.md, HANDOFF.md)는 사이트에 안 올라간다. 생성 HTML에 front matter를 넣지 말 것 (넣으면 Jekyll이 내용을 바꾼다). 새 내부 파일을 루트에 두면 _config.yml exclude에 추가할 것
 - SEO: canonical, hreflang, sitemap.xml, robots.txt, JSON-LD (SportsActivityLocation) 들어가 있음
 - 구글 서치콘솔: 소유권 확인 메타 태그가 모든 페이지 head에 들어가 있음 (build.py의 shell 함수와 template.html). 서치콘솔 화면에서 소유권 확인을 마쳤는지는 확인 필요
 - 방문자 집계: GoatCounter (사이트 코드 picklelab, 대시보드 picklelab.goatcounter.com). 스크립트는 build.py의 shell 함수와 template.html 두 곳에 있다. 새 페이지를 다른 방식으로 만들면 이 스크립트도 넣을 것. 집계가 실제로 되는지는 주인이 대시보드에서 확인 필요
@@ -13,6 +14,8 @@ claude.ai 채팅에서 하던 사이트 작업을 Claude Code로 넘기면서 �
 ## 이 저장소 밖에 있는 것 (Claude Code에서 못 고침)
 - 네이버 블로그 글, 인스타 카드뉴스, claude.ai 지도 아티팩트. 이것들은 claude.ai 채팅에서 관리한다.
 - data.json을 바꾸면 블로그 표와 카드뉴스는 자동으로 안 바뀐다. 바뀐 내용을 작업 끝에 주인에게 알려 줄 것.
+- 네이버 블로그 원고와 사진은 `_drafts/`에서 만든다 (2026-12-09부터). `python3 _drafts/make_blog.py`는 data.json으로 붙여넣기용 원고(blog_2026-12-09.html: 총정리 글 1, 후기 글 2, 블로그 구성 안내)를, `python3 _drafts/make_images.py`는 썸네일과 본문 카드(_drafts/img)를 만든다. 사이트 빌드와 무관하고 사이트에는 안 올라간다.
+- 블로그, 사진, 가이드에서 코트 대관 추천은 "6명 이상 모이면 대관"으로 쓰고 1인 요금도 6명으로 나눈다 (주인 기준). 최대 4명인 곳(피클박스)은 대관 추천에서 뺀다.
 
 ## 남은 작업
 0. 2027년 3월 말: 오크밸리 피클볼 파크 재개장(2027-03-26 예정) 뒤 요금과 운영을 다시 확인하고 추가 여부 판단. 성남시청공원 코트는 겨울에 스케이트장으로 바뀌니 봄에 운영 재확인.
