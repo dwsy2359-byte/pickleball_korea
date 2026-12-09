@@ -97,7 +97,8 @@ def rnd(p):
 
 def clean_en(v):
     # 'Jongno 3(sam)-ga' -> 'Jongno 3-ga': drop every bracketed part in English names
-    return re.sub(r'\s+', ' ', re.sub(r'\s*\([^)]*\)', '', v or '')).strip().replace('\u00b7', '/')
+    v = re.sub(r'\s+', ' ', re.sub(r'\s*\([^)]*\)', '', v or '')).strip().replace('\u00b7', '/')
+    return re.sub(r' Station$', '', v) if ' ' in v[:-8] else v   # keep 'Seoul Station'
 
 # ---------- rail ----------
 rail = json.load(open(os.path.join(SRC, 'rail.json')))['elements']
