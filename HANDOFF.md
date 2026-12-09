@@ -19,8 +19,8 @@ claude.ai 채팅에서 하던 사이트 작업을 Claude Code로 넘기면서 �
 1. 2027년 1월 초: 플랩 모어랠리 홍대 패들 무료 대여는 2026년 12월까지. 주인에게 1월 이후 요금을 받아서 data.json과 en_data.py 수정.
 2. 영어 가이드 추가 후보: 외국인 검색어 기준 (예: Gangnam, Jamsil 단독 페이지). 데이터에 있는 사실만 쓸 것.
 3. 도메인 연결 마무리: SITE_URL은 새 도메인으로 바꿈. 남은 것: 저장소 Settings > Pages의 Enforce HTTPS 체크(인증서 발급 뒤), 옛 github.io 주소가 새 도메인으로 넘어가는지 확인, 서치콘솔에 새 도메인 등록과 사이트맵 제출, GoatCounter 사이트 설정의 도메인 확인 (모두 확인 필요).
-5. 애드센스 신청 전: 개인정보처리방침, 소개, 연락처 페이지(KO/EN)와 모든 페이지 하단 링크. 영어 지역 가이드 추가 (2번).
-4. 애드센스 승인 뒤: shell 함수의 AdSense 주석 자리에 코드. 지도 페이지(index.html, en/index.html)는 _build/template.html의 head 주석과 AD SLOT 주석 자리에 따로 넣는다. 쿠팡 파트너스: guide/paddle.html의 숨긴 section(aff)에 링크 넣고 hidden 제거. 대가성 문구는 이미 있음.
+4. 애드센스 신청 전: 개인정보처리방침, 소개, 연락처 페이지(KO/EN)와 모든 페이지 하단 링크. 영어 지역 가이드 추가 (2번).
+5. 애드센스 승인 뒤: shell 함수의 AdSense 주석 자리에 코드. 지도 페이지(index.html, en/index.html)는 _build/template.html의 head 주석과 AD SLOT 주석 자리에 따로 넣는다. 쿠팡 파트너스: guide/paddle.html의 숨긴 section(aff)에 링크 넣고 hidden 제거. 대가성 문구는 이미 있음.
 
 ## 지도 페이지 구조 (2026-12-09 새 디자인)
 - _build/template.html 하나로 KO/EN 지도 페이지를 만든다. 정적 문구는 {{키}} 자리표시, 화면 문구는 build.py의 TX, 메모 문단은 NOTES에 있다.
