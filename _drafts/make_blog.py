@@ -1,7 +1,7 @@
 # 네이버 블로그 원고 생성기 (사이트 빌드와 무관)
 # 사용: python3 _drafts/make_blog.py  ->  _drafts/blog_2026-12-09.html, _drafts/img/*.png
 # 스마트에디터는 붙여넣을 때 HTML 태그와 style 속성을 변환해 주므로, 모든 서식을 style로 직접 넣는다.
-import json, html, os, subprocess, tempfile
+import json, html, os, re, subprocess, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TMP = tempfile.gettempdir()
@@ -45,12 +45,16 @@ def TAG(tx, bg, fg):
 def LINK():
     return P('🗺 %s<br><a href="%s" style="color:%s;">%s</a>' % (B('전국 피클볼 코트 지도 (실내, 패들 무료, 오늘 여는 곳 필터)'), SITE, BLUE, SITE))
 def TABLE(rows, head):
-    td = 'border:1px solid #d9d9d9;padding:8px 10px;font-size:15px;vertical-align:top;'
+    td = 'border:1px solid #d9d9d9;padding:7px 8px;font-size:14px;line-height:1.55;vertical-align:top;'
     s = '<table style="border-collapse:collapse;width:100%;margin:6px 0 14px;"><tr>'
     s += ''.join('<td style="%sbackground-color:#f3f5f7;font-weight:bold;">%s</td>' % (td, h) for h in head) + '</tr>'
     for r in rows:
         s += '<tr>' + ''.join('<td style="%s">%s</td>' % (td, c) for c in r) + '</tr>'
     return s + '</table>'
+
+
+def SUB(tx):
+    return '<br><span style="font-size:12px;color:#777;">%s</span>' % tx
 
 
 def tags(p):
@@ -94,28 +98,129 @@ def name_line(p):
     return P('%s %s' % (B(E(p['name'])), tags(p)), 'margin:22px 0 4px;font-size:17px;')
 
 
-def court_block(p):
-    one, court = split_price(p)
-    rows = [('📍', p['addr']), ('🙋', '혼자: ' + one)]
-    if court:
-        rows.append(('🏟', '코트: ' + court))
-    rows += [('🏓', '패들: ' + paddle_txt(p)), ('📲', '예약: ' + p['join'])]
-    if p['id'] in EXTRA:
-        rows.append(('💡', EXTRA[p['id']]))
-    return name_line(p) + lines(rows)
+# ---------- 총정리 글의 표 (data.json을 줄인 표기, 자세한 값은 지도 카드) ----------
+# 코트: (혼자 칠 때, 대관 1시간, 패들)
+COURT_SHORT = {
+    'spomotive': ('오픈플레이 2시간 2만원', '5만~12만원', '유료'),
+    'fila': ('오픈플레이 화, 토 (요금 확인 필요)', '평일 낮 4만원, 저녁/주말 5만원', '무료'),
+    'happickle': ('오픈플레이 2시간 2만 5천원', '평일 4만원, 주말 5만원', '확인 필요'),
+    'picklebox': ('없음 (프라이빗 대관)', '5만 5천원 (최대 4명)', '무료'),
+    'gongteo': ('없음 (원데이 클래스 4만원)', '3만 5천~4만 5천원', '무료'),
+    'mmove_ys': ('오픈플레이 (요금 확인 필요)', '4만~6만원', '무료 (오픈플레이)'),
+    'secondrally': ('없음 (개인 대관만)', '심야 1만, 아침 2만, 주간 3만원', '무료'),
+    'hill': ('평일 오토매칭 (요금 확인 필요)', '평일 2만~3만원, 주말 3만~4만원', '유료 2천원'),
+    'picklezone': ('오픈플레이 2시간 2만원', '3만 5천~4만원', '유료 3천원'),
+    'plab_morerally': ('오픈플레이 2시간 2만원', '확인 필요', '무료 (12월까지)'),
+    'pickles_seoul': ('오픈플레이 (요금 확인 필요)', '확인 필요', '대여 가능'),
+    'landmark': ('없음 (클럽 모임은 1/N)', '4만~8만원', '무료 (2025년 기준)'),
+    'team_charles': ('확인 필요', '2만 5천원 (확인 필요)', '확인 필요'),
+    'tennisbox': ('없음 (머신, 레슨 중심)', '4만 4천원 (4인 기준)', '확인 필요'),
+    'picklehere': ('오픈플레이 3시간 1만 2천~1만 5천원', '평일 3만원, 주말 4만원', '유료'),
+    'root': ('없음 (모임은 1/N)', '평일 3만원, 주말 4만원', '무료'),
+    'picklist': ('오픈플레이 3시간 1만 5천원 (5월 기준)', '평일 3만원, 주말 4만원', '확인 필요'),
+    'mmove_gh': ('원데이 클래스 1만원', '평일 2만 5천원, 주말 3만 5천원', '유료 3천원'),
+    'sportsbox': ('없음', '2만 5천원', '무료'),
+    'p316': ('오픈플레이 (요금 확인 필요)', '3만 2천~4만원 (시간대별)', '확인 필요'),
+    'p410': ('확인 필요', '평일 2만 5천원, 주말 3만 5천원', '확인 필요'),
+    'jfield1977': ('확인 필요', '평일 2만 4천원, 주말 3만 2천원', '지참'),
+    'pickleball_haus': ('확인 필요', '평일 3만 3천원, 주말 4만 4천원', '확인 필요'),
+}
+# 공공 코트: (요금, 알아둘 점)
+PUB_SHORT = {
+    'gwangnaru': ('1시간 평일 4천원, 주말 5,200원', '서울시 공공서비스예약 14일 전 10시. 11월부터 07~18시, 조명 없음'),
+    'gangdong_pickleball': ('무료', '평일은 현장 오픈플레이, 주말은 클럽 초대 필요. 야간 조명'),
+    'seongnam_cityhall': ('무료', '예약 없이 이용. 겨울엔 스케이트장으로 바뀜'),
+    'gwacheon': ('무료 (2027년 6월까지)', '11월 30일 개장. 예약 절차 확인 필요'),
+    'paju_sannae': ('무료 (2시간 타임)', '월, 목, 토. 파주시청 예약, 패들과 실내화 지참'),
+    'suwon_seryu': ('확인 필요', '11월 25일 개관. 예약 방법 미공개'),
+    'yonsei': ('외부인 이용 불가', '연세대 구성원 초청으로만'),
+}
+assert set(COURT_SHORT) == {p['id'] for p in D if p['kind'] == 'court'} - {'dufox', 'ytennis'}
+assert set(PUB_SHORT) == {p['id'] for p in D if p['kind'] == 'public'}
+
+NEWMARK = ' <span style="color:#027a37;font-weight:bold;font-size:12px;">NEW</span>'
+DAYS = '월화수목금토일'
 
 
-def public_block(p):
-    rows = [('📍', p['addr']), ('🏟', p['courts'] + ', ' + p['inout']), ('💰', p['price']),
-            ('🕒', p['program']), ('📲', p['join']), ('🏓', '패들: ' + paddle_txt(p))]
-    return name_line(p) + lines(rows)
+def area(p):
+    return p['gu'] if p['region'] == '서울' else p['region'] + ' ' + p['gu']
 
 
-def club_block(p):
-    rows = [('🗓', p['program']), ('💰', p['price']), ('🙋', p['join'])]
-    if p['paddle'] == '무료대여':
-        rows.append(('🏓', '패들 무료 대여'))
-    return name_line(p) + lines(rows)
+def outdoor(p):
+    io = p['inout']
+    return '실외' if io.startswith('실외') else ('일부 실외' if '+' in io else '')
+
+
+def name_cell(p, extra):
+    sub = ' | '.join(x for x in [area(p), outdoor(p)] + extra if x)
+    return B(E(short(p['name']))) + (NEWMARK if p['id'] in NEW else '') + SUB(E(sub))
+
+
+def court_table(lst):
+    rows = []
+    for p in lst:
+        solo, rent, pad = COURT_SHORT[p['id']]
+        rows.append([name_cell(p, ['패들 ' + pad]), E(solo), E(rent)])
+    return TABLE(rows, ['코트', '혼자 칠 때', '대관 (1시간)'])
+
+
+def public_table(lst):
+    rows = []
+    for p in lst:
+        fee, note = PUB_SHORT[p['id']]
+        n = p['courts'].split(' (')[0]
+        rows.append([name_cell(p, [n if '확인' not in n else '']), E(fee), E(note)])
+    rows.insert(2, [B('고양 행주 피클볼장') + SUB('경기 고양시 | 실외 | 9면'), '무료',
+                    E('매일 07~22시 자유 이용, 조명. 고양시피클볼협회가 씀')])
+    return TABLE(rows, ['코트', '요금', '알아둘 점'])
+
+
+def fmt_days(s):
+    if not s:
+        return '클럽별'
+    if len(s) == 7:
+        return '매일'
+    idx = [DAYS.index(c) for c in s]
+    out, i = [], 0
+    while i < len(idx):
+        j = i
+        while j + 1 < len(idx) and idx[j + 1] == idx[j] + 1:
+            j += 1
+        out.append(DAYS[idx[i]] + ('~' + DAYS[idx[j]] if j - i >= 2 else ''))
+        if 1 <= j - i < 2:
+            out.append(DAYS[idx[j]])
+        i = j + 1
+    return ', '.join(out)
+
+
+JOIN_KEYS = ['오픈채팅', '당근', '네이버 예약', '인스타', '밴드', '네이버 카페', '소모임', '스포츠클럽포털', '홈페이지', 'Pickleheads', '이메일', '체육회']
+FEE_SHORT = {'c_psick': '게스트 무료', 'c_seongnam': '드롭인 3천원', 'c_gwangju': '입장료 2천원',
+             'c_gangpaddle': '게스트 DM 문의', 'c_gps': '월 1만원 + 코트비 1/N', 'c_520': '코트 1시간 3만~4만원',
+             'c_daejeon': '게스트 3천원 (서구)', 'c_songpa': '실내 월 3만원, 야외 무료', 'c_jinju': '강습 월 8만원',
+             'c_goyang': '가입비 3만원 + 월 1만원', 'c_gspc': '게스트 5천원', 'c_yangcheon': '게스트 5천원',
+             'c_daegu': 'Phoenix 가입비 5만원 + 연 30만원', 'c_busan': '가입 시 무료 강습', 'c_yongin': '클럽별 (예: PP클럽 월 6만~10만원)'}
+
+
+def club_fee(p):
+    if p['id'] in FEE_SHORT:
+        return FEE_SHORT[p['id']]
+    m = re.search(r'게스트 ([0-9천만~ ]+원)', p['price'])
+    return '게스트 ' + m.group(1) if m else '확인 필요'
+
+
+def club_join(p):
+    if p['id'] == 'c_mapo':
+        return '마포구체육회 문의'
+    ks = [k for k in JOIN_KEYS if k in p['join']]
+    return ', '.join(ks) if ks else '확인 필요'
+
+
+def club_table(lst):
+    rows = []
+    for p in lst:
+        extra = ['패들 무료'] if p['paddle'] == '무료대여' else []
+        rows.append([name_cell(p, extra), E(fmt_days(p.get('days', ''))), E(club_fee(p)) + SUB(E(club_join(p)))])
+    return TABLE(rows, ['모임', '요일', '회비, 참여'])
 
 
 courts = [p for p in D if p['kind'] == 'court']
@@ -144,7 +249,7 @@ A = h.append
 A(P(B('%s 업데이트 | 유료 코트 25, 공공 코트 7, 동호회 28' % DATE), 'color:%s;font-size:15px;' % GREEN))
 A(P('피클볼 칠 곳을 찾다 보면 네이버 예약, 인스타, 당근, 오픈채팅을 다 뒤져야 하더라고요. 그래서 전국 60곳을 한 번에 모았어요. 글보다 지도가 편하신 분은 아래 링크부터 눌러 보세요.'))
 A(LINK())
-A(SMALL('요금과 운영 시간은 자주 바뀌어요. 가기 전에 예약 페이지를 한 번 더 확인해 주세요. 직접 가 본 곳의 별점 후기는 블로그의 \'피클볼장 방문 후기\' 카테고리에 따로 모았어요.'))
+A(SMALL('표는 비교하기 쉽게 줄여 썼고, 실외라고 안 적힌 곳은 실내예요. 주소, 예약 방법, 운영 시간은 지도에서 이름을 누르면 나와요. 요금과 운영 시간은 자주 바뀌어요. 가기 전에 예약 페이지를 한 번 더 확인해 주세요. 직접 가 본 곳의 별점 후기는 블로그의 \'피클볼장 방문 후기\' 카테고리에 따로 모았어요.'))
 
 A(H('📌 이번 업데이트 (12월 9일)'))
 A(P(B('새로 넣은 곳 8곳') + '<br>'
@@ -170,22 +275,19 @@ A(TABLE([
 
 A(H('1. 서울 유료 코트 (%d곳)' % len(seoul_c)))
 A(P('대부분 코트 1~2면이라 예약은 필수예요. 레슨 위주로는 논현동 듀폭스 피클볼 아카데미, 연희동 Y테니스아카데미 피클볼센터도 있어요.'))
-for p in seoul_c:
-    A(court_block(p))
+A(court_table(seoul_c))
+A(SMALL('💡 힐피클볼: ' + EXTRA['hill']))
 A(H('2. 경기, 인천, 지방 유료 코트 (%d곳)' % len(other_c)))
-for p in other_c:
-    A(court_block(p))
-A(H('3. 무료, 공공 코트 (%d곳)' % len(pubs)))
-A(P('고양 행주 피클볼장 (9면, 매일 07~22시, 무료)은 고양시피클볼협회가 쓰는 곳이라 4번 동호회에 함께 적었어요.'))
-for p in pubs:
-    A(public_block(p))
+A(court_table(other_c))
+A(SMALL('💡 피클리스트: ' + EXTRA['picklist']))
+A(H('3. 무료, 공공 코트 (%d곳 + 고양 행주)' % len(pubs)))
+A(public_table(pubs))
 A(P('광진구민체육센터처럼 구 시설관리공단에서 피클볼 강좌를 여는 곳도 늘고 있어요. 동네 시설관리공단 예약 사이트에서 \'피클볼\'로 검색해 보세요. 이런 강좌는 패들 지참인 곳이 많아요.', 'margin-top:20px;'))
 A(H('4. 동호회와 오픈채팅 (%d곳)' % len(clubs)))
 A(P('피클볼은 복식이 기본이라 처음 보는 사람과 섞여 치는 게 자연스러워요. 같이 칠 사람이 없으면 동호회부터 들어가 보세요.'))
 for g, lst in club_groups:
-    A(H3(g))
-    for p in lst:
-        A(club_block(p))
+    A(H3('%s (%d곳)' % (g, len(lst))))
+    A(club_table(lst))
 A(P('우리 동네가 없으면 토픽(totalpickleball.kr) 클럽 찾기나 카톡 오픈채팅에서 \'동네 이름 + 피클볼\'로 검색해 보세요.', 'margin-top:20px;'))
 A(H('5. 패들 없어도 되는 곳'))
 A(P(B('무료 대여 (%d곳)' % len(free_pad)) + '<br>' + E(', '.join(free_pad))))
@@ -224,7 +326,8 @@ for k, (i, n, one, good, bad) in enumerate(REVIEWS, 1):
     if court:
         rows.append(('🏟', '코트: ' + court))
     rows += [('🏓', '패들: ' + paddle_txt(p)), ('📲', '예약: ' + p['join'])]
-    A(P(B('기본 정보'), 'margin:14px 0 2px;font-size:15px;') + lines(rows))
+    lab = {'📍': '주소', '🙋': '혼자', '🏟': '대관', '🏓': '패들', '📲': '예약'}
+    A(TABLE([[B(lab[ic]), E(tx.split(': ', 1)[1] if ic != '📍' else tx)] for ic, tx in rows], ['기본 정보', '']))
 A(H('마치며'))
 A(P('새로 가 보는 곳이 생기면 이 글에 계속 추가할게요. 다른 코트와 동호회까지 보고 싶으시면 블로그 공지의 전국 총정리 글이나 지도를 봐 주세요.'))
 A(LINK())
