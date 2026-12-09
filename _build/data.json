@@ -741,6 +741,48 @@
   ]
  },
  {
+  "id": "c_piki",
+  "kind": "club",
+  "name": "piki pickleball club",
+  "region": "서울",
+  "gu": "용산구",
+  "addr": "한강중 실내 체육관 (용산구)",
+  "lat": 37.5215,
+  "lng": 126.971,
+  "inout": "실내",
+  "courts": "",
+  "price": "확인 필요",
+  "paddle": "확인 필요",
+  "paddle_note": "",
+  "program": "토 13~17시 (2030 모임)",
+  "join": "카카오톡 오픈채팅",
+  "approx": true,
+  "src": [
+   "직접 확인 (2026-12-09)"
+  ]
+ },
+ {
+  "id": "c_today_pickle",
+  "kind": "club",
+  "name": "오늘부터 피클볼",
+  "region": "서울",
+  "gu": "성동구",
+  "addr": "성수공고 (성동구) / 신도림 (대관 일정에 따라 변경)",
+  "lat": 37.5445,
+  "lng": 127.056,
+  "inout": "실내",
+  "courts": "",
+  "price": "확인 필요",
+  "paddle": "무료대여",
+  "paddle_note": "패들 무료 대여",
+  "program": "성수공고: 수 19~21시, 토, 일 10:30~13:30 / 신도림: 대관 일정에 따라 변경",
+  "join": "소모임 앱",
+  "approx": true,
+  "src": [
+   "직접 확인 (2026-12-09)"
+  ]
+ },
+ {
   "id": "c_gwangmyeong_nova",
   "kind": "club",
   "name": "광명노바피클볼클럽",
