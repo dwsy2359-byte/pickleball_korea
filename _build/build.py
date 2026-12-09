@@ -567,7 +567,7 @@ map_page('en')
 # ---------- assets, seo files ----------
 os.makedirs(os.path.join(OUT, 'assets'), exist_ok=True)
 shutil.copy(os.path.join(ROOT, 'site.css'), os.path.join(OUT, 'assets/site.css'))
-open(os.path.join(OUT, '.nojekyll'), 'w').write('')
+# .nojekyll은 만들지 않는다: Jekyll이 _build, _drafts와 _config.yml의 exclude를 사이트에서 뺀다
 open(os.path.join(OUT, 'robots.txt'), 'w').write('User-agent: *\nAllow: /\n' + (f'Sitemap: {SITE_URL}/sitemap.xml\n' if SITE_URL else ''))
 if SITE_URL:
     urls = sorted(set(p for p, _ in PAGES))
