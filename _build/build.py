@@ -48,8 +48,11 @@ def rel(depth, target):
     return '../' * depth + target if target else ('../' * depth or './')
 
 VIS = {'ko': '누적 방문자 <b></b>명', 'en': '<b></b> visitors so far'}
-FOOT = {'ko': '정보 기준일 ' + UPDATED_KO + '. 요금과 운영 시간은 바뀔 수 있어요. 방문 전에 예약 페이지를 꼭 확인하세요. 빠진 곳이나 바뀐 정보는 인스타그램 @pickle_lab으로 알려 주세요.',
-        'en': 'Information as of ' + UPDATED_EN + '. Prices and hours change often, so check the booking page before you go. Spotted a missing court or a change? Tell us on Instagram @pickle_lab.'}
+IG_URL = 'https://www.instagram.com/pickle.lab.korea/'
+IG = '<a href="' + IG_URL + '" rel="noopener">@pickle.lab.korea</a>'
+# FOOT holds HTML (the Instagram link), so it is inserted without escaping
+FOOT = {'ko': '정보 기준일 ' + UPDATED_KO + '. 요금과 운영 시간은 바뀔 수 있어요. 방문 전에 예약 페이지를 꼭 확인하세요. 빠진 곳이나 바뀐 정보는 인스타그램 ' + IG + '로 알려 주세요.',
+        'en': 'Information as of ' + UPDATED_EN + '. Prices and hours change often, so check the booking page before you go. Spotted a missing court or a change? Tell us on Instagram ' + IG + '.'}
 
 def topbar(lang, depth, path, alt):
     nav = KO_NAV if lang == 'ko' else EN_NAV
@@ -94,7 +97,7 @@ def shell(lang, depth, path, alt, title, desc, body, jsonld=None, pair=True):
 {body}
 <!-- AD SLOT: 광고 단위 코드를 여기에 -->
 </main>
-<footer class="foot"><p>{e(foot)}</p></footer>
+<footer class="foot"><p>{foot}</p></footer>
 </body>
 </html>'''
 
@@ -384,7 +387,7 @@ body = f'''<p class="crumb"><a href="../">Map</a> / <a href="visitors.html">Visi
 <ul class="list plain">{en_item('sportsbox')}</ul>
 ''' + ''.join(f'<h2>{e(h)}</h2><ul class="list plain">' + ''.join(club_item(c) for c in cs) + '</ul>' for h, cs in CITY) + f'''
 <p>Staying in Seoul? See <a href="seoul.html">pickleball in Seoul by neighborhood</a>.</p>
-<p class="small">Club information as of {UPDATED_EN}. Know a club that welcomes visitors? Tell us on Instagram @pickle_lab.</p>'''
+<p class="small">Club information as of {UPDATED_EN}. Know a club that welcomes visitors? Tell us on Instagram {IG}.</p>'''
 wfile('en/guide/outside-seoul.html', shell('en', 2, 'en/guide/outside-seoul.html', '', 'Pickleball in Busan, Jeju, Incheon and other Korean cities',
       'Where to play pickleball outside Seoul: clubs in Busan, Jeju, Daegu, Daejeon and Gwangju, courts near Incheon Airport and day trips in Gyeonggi.', body, pair=False))
 
@@ -500,7 +503,7 @@ def map_page(lang):
                  search_ph='Search name or area', search_label='Search', view_label='Switch view', list='List', map='Map',
                  filter_label='Filters', panel_label='Places', map_label='Pickleball map')
     f = {k: e(v) for k, v in f.items()}
-    f.update(lang=lang, near=e(tx['near']), reset=e(tx['reset']), foot=e(FOOT[lang]), vis=VIS[lang], notes=NOTES[lang],
+    f.update(lang=lang, near=e(tx['near']), reset=e(tx['reset']), foot=FOOT[lang], vis=VIS[lang], notes=NOTES[lang],
              bar=topbar(lang, depth, path, alt), head_extra=head_links(lang, path, alt),
              zoom=''.join(f'<button type="button" data-v="{v}">{e(t)}</button>' for v, t in zoom))
     t = TPL

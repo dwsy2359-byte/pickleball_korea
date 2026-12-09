@@ -8,5 +8,5 @@ Read HANDOFF.md first: current status, pending tasks and unconfirmed assumptions
 - Never hand-edit generated files in the root (index.html, en/, courts/, guide/, sitemap.xml). Edit `_build/` and run `cd _build && python3 build.py`.
 - Every place in data.json (except clubs) needs an EN entry, and the build asserts this. Adding a club outside Seoul needs a CLUB_EN entry and a place in the CITY list in build.py.
 - Writing rules: never use the middle dot character (the build fails on it). Do not invent facts; unknown values are "확인 필요" / "Not confirmed". No AI or Claude marks visible to readers.
-- Owner: Instagram @pickle_lab. Commit as `-c user.name="pickle_lab" -c user.email="dwsy2359-byte@users.noreply.github.com"`.
+- Owner: Instagram @pickle.lab.korea (https://www.instagram.com/pickle.lab.korea/); "pickle_lab" stays as the site brand name. Commit as `-c user.name="pickle_lab" -c user.email="dwsy2359-byte@users.noreply.github.com"`.
 - After pushing, check the Pages deploy: `gh api repos/dwsy2359-byte/pickleball_korea/actions/runs --jq '.workflow_runs[0] | .status+" "+.conclusion'`.
