@@ -410,6 +410,15 @@ from urllib.parse import quote
 TPL = open(os.path.join(BASE, 'template.html')).read()
 PROV = open(os.path.join(BASE, 'geo/prov_s.json')).read()
 SEOUL = open(os.path.join(BASE, 'geo/seoul_s.json')).read()
+GU_EN = {'강동구': 'Gangdong-gu', '송파구': 'Songpa-gu', '강남구': 'Gangnam-gu', '서초구': 'Seocho-gu', '관악구': 'Gwanak-gu',
+         '동작구': 'Dongjak-gu', '영등포구': 'Yeongdeungpo-gu', '금천구': 'Geumcheon-gu', '구로구': 'Guro-gu', '강서구': 'Gangseo-gu',
+         '양천구': 'Yangcheon-gu', '마포구': 'Mapo-gu', '서대문구': 'Seodaemun-gu', '은평구': 'Eunpyeong-gu', '노원구': 'Nowon-gu',
+         '도봉구': 'Dobong-gu', '강북구': 'Gangbuk-gu', '성북구': 'Seongbuk-gu', '중랑구': 'Jungnang-gu', '동대문구': 'Dongdaemun-gu',
+         '광진구': 'Gwangjin-gu', '성동구': 'Seongdong-gu', '용산구': 'Yongsan-gu', '중구': 'Jung-gu', '종로구': 'Jongno-gu'}
+_sg = json.loads(SEOUL)
+assert {f['properties']['n'] for f in _sg['features']} == set(GU_EN)
+for f in _sg['features']: f['properties']['n'] = GU_EN[f['properties']['n']]
+SEOUL_EN = json.dumps(_sg, ensure_ascii=False, separators=(',', ':'))  # district labels on the English map
 KO_ORDER = ['서울', '경기', '인천', '부산', '대구', '대전', '광주', '울산', '강원', '충북', '충남', '전북', '경북', '경남', '제주']
 
 def open_play(d):
@@ -545,7 +554,7 @@ def map_page(lang):
         assert '{{%s}}' % k in t, k
         t = t.replace('{{%s}}' % k, v)
     assert '{{' not in t, t[t.index('{{'):t.index('{{') + 40]
-    t = t.replace('__DATA__', js(rows)).replace('__T__', js(tx)).replace('__PROV__', PROV).replace('__SEOUL__', SEOUL)
+    t = t.replace('__DATA__', js(rows)).replace('__T__', js(tx)).replace('__PROV__', PROV).replace('__SEOUL__', SEOUL if lang == 'ko' else SEOUL_EN)
     wfile(path + 'index.html', t); PAGES.append((path, alt))
 
 map_page('ko')
