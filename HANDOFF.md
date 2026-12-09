@@ -26,6 +26,7 @@ claude.ai 채팅에서 하던 사이트 작업을 Claude Code로 넘기면서 �
 - _build/template.html 하나로 KO/EN 지도 페이지를 만든다. 정적 문구는 {{키}} 자리표시, 화면 문구는 build.py의 TX, 메모 문단은 NOTES에 있다.
 - '오픈플레이' 필터는 en_data.py의 1인 요금 줄(EN[id][5])에 open play가 있고 "No open play", "open play not confirmed"가 아닌 피클볼장이다. 이 줄을 고치면 필터 결과도 바뀐다.
 - 구글 지도 링크: 코트는 도로명 주소(층, 호수, 괄호 메모 제외), 동호회는 핀 좌표로 검색한다 (build.py의 gmap).
+- 지하철 노선, 역 이름, 한강 (2026-12-09 추가): OpenStreetMap 데이터(ODbL, 지도 출처에 표기 필수)를 _build/tools/osm_rail.py로 줄여 _build/geo/subway.json, han.json에 넣었다. 빌드는 인터넷을 쓰지 않는다. 데이터를 새로 받으려면 osm_rail.py 맨 위 설명의 Overpass 질의로 rail.json, han.json, stations.json을 받아 한 폴더에 두고 실행한다. Overpass 서버(overpass-api.de, overpass.kumi.systems, overpass.private.coffee)는 이 저장소 클라우드 환경에서 자주 실패해서 여러 번 재시도해야 했다. 영어 이름이 없는 역(부천시청)은 한국어로 보인다.
 - 2026-12-09 추가 (참고 사이트 Pickleball in Korea 노션 검토 후):
   - data.json 새 필드: days (운영/모임 요일, 출처에 요일이 적힌 곳만), lesson, guest, kphone (한국 번호 필요), unmanned (무인 운영), foreign (외국인 예약 참고), surface (바닥), space (층고, 여유 공간).
   - 지도: 요일 선택(오늘 포함, 한국 시간 기준), 레슨 필터, 게스트 참여/무인 운영/한국 번호 필요 태그, 위쪽 인스타 DM 안내 상자.
