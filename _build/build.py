@@ -47,20 +47,29 @@ EN_NAV = [('en/', 'Map'), ('en/courts/', 'Courts'), ('en/guide/visitors.html', '
 def rel(depth, target):
     return '../' * depth + target if target else ('../' * depth or './')
 
-def shell(lang, depth, path, alt, title, desc, body, jsonld=None, pair=True):
+FOOT = {'ko': '정보 기준일 ' + UPDATED_KO + '. 요금과 운영 시간은 바뀔 수 있어요. 방문 전에 예약 페이지를 꼭 확인하세요. 빠진 곳이나 바뀐 정보는 인스타그램 @pickle_lab으로 알려 주세요.',
+        'en': 'Information as of ' + UPDATED_EN + '. Prices and hours change often, so check the booking page before you go. Spotted a missing court or a change? Tell us on Instagram @pickle_lab.'}
+
+def topbar(lang, depth, path, alt):
     nav = KO_NAV if lang == 'ko' else EN_NAV
     links = ''.join(f'<a href="{rel(depth, t)}"{" aria-current=page" if t == path else ""}>{e(n)}</a>' for t, n in nav)
     other = '<a class="lang" href="%s" hreflang="%s">%s</a>' % (rel(depth, alt), 'en' if lang == 'ko' else 'ko', 'English' if lang == 'ko' else '한국어')
-    head_extra = ''
+    return f'<header class="bar"><a class="brand" href="{rel(depth, nav[0][0])}">pickle_lab</a><nav>{links}{other}</nav></header>'
+
+def head_links(lang, path, alt, pair=True):
+    h = ''
     if SITE_URL:
-        head_extra += f'<link rel="canonical" href="{SITE_URL}/{path}">'
+        h += f'<link rel="canonical" href="{SITE_URL}/{path}">'
         ko_p, en_p = (path, alt) if lang == 'ko' else (alt, path)
-        if pair: head_extra += f'<link rel="alternate" hreflang="ko" href="{SITE_URL}/{ko_p}"><link rel="alternate" hreflang="en" href="{SITE_URL}/{en_p}">'
-        head_extra += f'<meta property="og:url" content="{SITE_URL}/{path}">'
+        if pair: h += f'<link rel="alternate" hreflang="ko" href="{SITE_URL}/{ko_p}"><link rel="alternate" hreflang="en" href="{SITE_URL}/{en_p}">'
+        h += f'<meta property="og:url" content="{SITE_URL}/{path}">'
+    return h
+
+def shell(lang, depth, path, alt, title, desc, body, jsonld=None, pair=True):
+    head_extra = head_links(lang, path, alt, pair)
     if jsonld:
         head_extra += '<script type="application/ld+json">' + json.dumps(jsonld, ensure_ascii=False) + '</script>'
-    foot = ('정보 기준일 ' + UPDATED_KO + '. 요금과 운영 시간은 바뀔 수 있어요. 방문 전에 예약 페이지를 꼭 확인하세요. 빠진 곳이나 바뀐 정보는 인스타그램 @pickle_lab으로 알려 주세요.') if lang == 'ko' else \
-           ('Information as of ' + UPDATED_EN + '. Prices and hours change often, so check the booking page before you go. Spotted a missing court or a change? Tell us on Instagram @pickle_lab.')
+    foot = FOOT[lang]
     PAGES.append((path, alt))
     return f'''<!DOCTYPE html>
 <html lang="{lang}">
@@ -78,7 +87,7 @@ def shell(lang, depth, path, alt, title, desc, body, jsonld=None, pair=True):
 <!-- AdSense: 승인 받은 뒤 애드센스 head 코드를 여기에 넣으세요 -->
 </head>
 <body>
-<header class="bar"><a class="brand" href="{rel(depth, nav[0][0])}">pickle_lab</a><nav>{links}{other}</nav></header>
+{topbar(lang, depth, path, alt)}
 <main class="page">
 {body}
 <!-- AD SLOT: 광고 단위 코드를 여기에 -->
@@ -378,95 +387,130 @@ wfile('en/guide/outside-seoul.html', shell('en', 2, 'en/guide/outside-seoul.html
       'Where to play pickleball outside Seoul: clubs in Busan, Jeju, Daegu, Daejeon and Gwangju, courts near Incheon Airport and day trips in Gyeonggi.', body, pair=False))
 
 # ---------- map pages ----------
+from urllib.parse import quote
 TPL = open(os.path.join(BASE, 'template.html')).read()
 PROV = open(os.path.join(BASE, 'geo/prov_s.json')).read()
 SEOUL = open(os.path.join(BASE, 'geo/seoul_s.json')).read()
+KO_ORDER = ['서울', '경기', '인천', '부산', '대구', '대전', '광주', '울산', '강원', '충북', '충남', '전북', '경북', '경남', '제주']
 
-def must(t, a, b):
-    assert a in t, a[:60]
-    return t.replace(a, b)
+def open_play(d):
+    # private courts whose English drop-in line lists open play (fee may be unconfirmed)
+    s = EN[d['id']][5].lower() if d['kind'] == 'court' else ''
+    return 'open play' in s and not s.startswith('no ') and 'open play not confirmed' not in s
 
-NAVCSS = '''<style>.mnav{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:14px}.mnav a{color:#fff;text-decoration:none;border-bottom:2px solid var(--ball);padding-bottom:1px}.mnav a.lang{border:1px solid #fff;border-radius:999px;padding:2px 10px}</style>'''
+def map_rows(lang):
+    rows = []
+    for d in (L if lang == 'ko' else PLACES):
+        nv = naver(d) if d['kind'] != 'club' else (d.get('naver') or 'https://map.naver.com/p/search/' + quote(d['name']))
+        r = dict(id=d['id'], k=d['kind'], lat=d['lat'], lng=d['lng'], io=d['inout'], pad=d['paddle'], op=open_play(d),
+                 ap=bool(d.get('approx')), stale=bool(d.get('stale')), nv=nv, gm=gmap(d))
+        if lang == 'ko':
+            solo, court = split_price(d['price'])
+            if d['kind'] == 'court' and solo: pr = [['1인', solo], ['대관', court]]
+            else: pr = [['이용료' if d['kind'] == 'public' else '요금', d['price']]]
+            r.update(name=d['name'], ko='', rg=d['region'], pr=pr,
+                     where=d['addr'] if d['addr'].startswith(d['region']) else d['region'] + ' ' + d['gu'] + ' | ' + d['addr'],
+                     iot='실내/실외 확인 필요' if d['inout'] == '확인 필요' else d['inout'],
+                     cts='' if d['courts'] == '확인 필요' else d['courts'],
+                     padt=d['paddle'] + (' - ' + d['paddle_note'] if d.get('paddle_note') else ''),
+                     prog=d.get('program') or '', join=d['join'], park=d.get('parking') or '', src=', '.join(d['src']),
+                     ch=bool(re.search(r'오픈채팅|open\.kakao|당근 모임', d['join'])))
+            r['s'] = ' '.join([d['name'], d['addr'], d['gu'], d['region'], r['prog'], d['join']]).lower()
+        else:
+            n = EN[d['id']]
+            pr = [['Drop-in', n[5]], ['Court', n[6]]] if d['kind'] == 'court' else [['Fee', n[6]]]
+            r.update(name=n[0], ko=d['name'], rg=EN_REGION[d['region']], pr=pr, where=n[2],
+                     iot='Indoor/outdoor not confirmed' if d['inout'] == '확인 필요' else n[3],
+                     cts='' if n[4] == 'Not confirmed' else n[4], padt=n[7], prog=n[8], join=n[9], park='', src='',
+                     ch=bool(re.search(r'open chat|open\.kakao', n[9], re.I)))
+            r['s'] = ' '.join([n[0], d['name'], n[2], n[1], r['rg'], n[8], n[9]]).lower()
+        rows.append(r)
+    return rows
 
-# Korean map
-t = TPL
-t = must(t, '<title>전국 피클볼 코트 지도</title>', '<title>전국 피클볼 코트 지도: 오픈플레이, 패들 대여, 요금 | pickle_lab</title>\n<meta name="description" content="서울, 경기, 인천, 지방 피클볼장, 공공 코트, 동호회 %d곳을 한 지도에. 실내/실외, 패들 대여, 1인 요금까지 필터로 찾아보세요.">' % len(L))
-t = must(t, '</header>', '</header>'.replace('</header>', '') + '</header>')
-t = must(t, '<p>피클볼장, 공공 코트, 동호회와 오픈채팅을 한 지도에 모았어요. 실내/실외, 패들 대여, 요금까지 필터로 바로 걸러 보세요.</p>',
-         '<p>피클볼장, 공공 코트, 동호회와 오픈채팅을 한 지도에 모았어요. 실내/실외, 패들 대여, 요금까지 필터로 바로 걸러 보세요.</p>' + NAVCSS +
-         '<nav class="mnav"><a href="courts/">코트 목록</a><a href="guide/solo.html">혼자 치는 법</a><a href="guide/paddle.html">패들 대여</a><a class="lang" href="en/" hreflang="en">English</a></nav>')
-t = must(t, '<div class="links"><a href="${naver(d)}"',
-         '<div class="links">${d.kind!==\'club\'?`<a href="courts/${esc(d.id)}.html">자세히 보기</a>`:\'\'}<a href="${naver(d)}"')
-t = must(t, '2026년 12월 7일 웹 검색으로 모은 정보예요.', UPDATED_KO + ' 기준으로 모은 정보예요.')
-t = must(t, '</section>\n\n<script src', '</section>\n<!-- AD SLOT: 광고 단위 코드를 여기에 -->\n\n<script src')
-t = t.replace('__DATA__', json.dumps([dict(d, gmap=gmap(d)) for d in L], ensure_ascii=False, separators=(',', ':'))).replace('__PROV__', PROV).replace('__SEOUL__', SEOUL)
-wfile('index.html', t); PAGES.append(('', 'en/'))
+TX = {
+ 'ko': dict(kinds={'court': '피클볼장', 'public': '공공 코트', 'club': '동호회/모임'}, kind1={'court': '피클볼장', 'public': '공공 코트', 'club': '동호회/모임'}, regions=KO_ORDER,
+            region='지역', allRegions='전체 지역', indoor='실내', outdoor='실외', free='무료 패들', open='오픈플레이', chat='오픈채팅',
+            tagFree='패들 무료대여', tagPaid='패들 유료대여', tagRent='패들 대여', tagOpen='오픈플레이', tagChat='오픈채팅/모임',
+            tagApprox='대략 위치', tagStale='정보 오래됨', paddle='패들', program='운영', join='참여', parking='주차', src='출처',
+            details='자세히 보기', naver='네이버 지도', google='구글 지도', naverS='네이버 지도', googleS='구글 지도', googleFirst=False,
+            copy='', copied='', count='{n}곳 표시 중 (전체 {t}곳)', countNear='{n}곳, 가까운 순',
+            empty='조건에 맞는 곳이 없어요. 필터를 줄여 보세요.', reset='필터 초기화',
+            near='가까운 순', nearOff='가까운 순 해제', locating='위치 확인 중',
+            locErr='위치를 가져오지 못했어요. 브라우저의 위치 권한을 확인해 주세요.',
+            start='all', mstart='sudo', attrib='경계: southkorea-maps (통계청 2013)'),
+ 'en': dict(kinds={'court': 'Private courts', 'public': 'Public courts'}, kind1={'court': 'Private court', 'public': 'Public court'}, regions=[EN_REGION[r] for r in KO_ORDER if r in EN_REGION],
+            region='Area', allRegions='All areas', indoor='Indoor', outdoor='Outdoor', free='Free paddles', open='Open play', chat='Open chat',
+            tagFree='Free paddles', tagPaid='Paid paddle rental', tagRent='Paddle rental', tagOpen='Open play', tagChat='Open chat',
+            tagApprox='Approx. location', tagStale='May be outdated', paddle='Paddles', program='Program', join='Book', parking='Parking', src='',
+            details='Details', naver='Naver Map', google='Google Maps', naverS='Naver Map', googleS='Google Maps', googleFirst=True,
+            copy='Copy', copied='Copied', count='Showing {n} of {t}', countNear='{n} places, nearest first',
+            empty='No matches. Try fewer filters.', reset='Reset filters',
+            near='Nearest first', nearOff='Clear distance sort', locating='Finding you',
+            locErr='Could not get your location. Check the location permission in your browser.',
+            start='sudo', mstart='sudo', attrib='Boundaries: southkorea-maps (Statistics Korea 2013)'),
+}
 
-# English map (courts and public courts only)
-ED = []
-for d in PLACES:
-    n = EN[d['id']]
-    solo, court = n[5], n[6]
-    price = (('Solo: ' + solo + ' / Court: ' + court) if d['kind'] == 'court' else court)
-    ED.append(dict(id=d['id'], kind=d['kind'], lat=d['lat'], lng=d['lng'], region=EN_REGION[d['region']], gu=n[1], name=n[0], name_ko=d['name'],
-                   addr=n[2], inout=d['inout'], inout_t=n[3], courts=n[4] if n[4] != 'Not confirmed' else '확인 필요', price=price, paddle=d['paddle'], paddle_t=n[7], paddle_note='',
-                   program=n[8], join=n[9], naver=d.get('naver'), gmap=gmap(d), approx=d.get('approx'), stale=d.get('stale'), src=d['src']))
-t = TPL
-reps = [
- ('<html lang="ko">', '<html lang="en">'),
- ('aria-label="보기 전환"><button type="button" role="tab" data-view="list" aria-selected="true">목록</button><button type="button" role="tab" data-view="map" aria-selected="false">지도</button>', 'aria-label="Switch view"><button type="button" role="tab" data-view="list" aria-selected="true">List</button><button type="button" role="tab" data-view="map" aria-selected="false">Map</button>'),
- ('<a href="courts/${esc(d.id)}.html">자세히 보기</a>`:\'\'}<a href="${naver(d)}" target="_blank" rel="noopener">네이버 지도</a><a href="${esc(d.gmap)}" target="_blank" rel="noopener">구글 지도</a></div>',
-  '<a href="courts/${esc(d.id)}.html">Details</a>`:\'\'}<a href="${esc(d.gmap)}" target="_blank" rel="noopener">Google Maps</a><a href="${naver(d)}" target="_blank" rel="noopener">Naver Map</a></div>'),
- ("const START='all';", "const START='sudo';"),
- ('<title>전국 피클볼 코트 지도</title>', '<title>Pickleball courts in Seoul and Korea: map, open play, paddle rental</title>\n<meta name="description" content="Map of %d pickleball courts in Seoul and Korea with drop-in open play prices, paddle rental and booking info in English.">' % len(ED)),
- ('<h1>어디서 피클볼 치지? 전국 코트와 모임 지도</h1>', '<h1>Where to play pickleball in Korea</h1>'),
- ('<p>피클볼장, 공공 코트, 동호회와 오픈채팅을 한 지도에 모았어요. 실내/실외, 패들 대여, 요금까지 필터로 바로 걸러 보세요.</p>',
-  '<p>Private and public pickleball courts on one map, with drop-in prices and paddle rental. Filter by indoor or outdoor, area and free paddles.</p>' + NAVCSS +
-  '<nav class="mnav"><a href="courts/">Court list</a><a href="guide/visitors.html">Visitor guide</a><a class="lang" href="../" hreflang="ko">한국어</a></nav>'),
- ('aria-label="피클볼 장소 지도"', 'aria-label="Pickleball map"'),
- ('<button data-v="all">전국</button><button data-v="seoul">서울</button><button data-v="sudo">수도권</button>', '<button data-v="all">All Korea</button><button data-v="seoul">Seoul</button><button data-v="sudo">Seoul area</button>'),
- ('aria-label="지역"', 'aria-label="Area"'),
- ('aria-label="실내 실외"', 'aria-label="Indoor or outdoor"'),
- ('<option value="">실내/실외 전체</option><option value="실내">실내 있음</option><option value="실외">실외 있음</option>', '<option value="">Indoor/outdoor</option><option value="실내">Indoor</option><option value="실외">Outdoor</option>'),
- ('placeholder="이름, 동네, 오픈채팅 검색" aria-label="검색"', 'placeholder="Search name or area" aria-label="Search"'),
- ('필터 초기화', 'Reset filters'),
- ('''<section class="notes">''', '''<section class="notes" hidden data-ko>'''),
- ("const KIND={court:{t:'피클볼장',c:'#17457a'},public:{t:'공공 코트',c:'#1f9e74'},club:{t:'동호회/모임',c:'#e0662f'}};", "const KIND={court:{t:'Private courts',c:'#17457a'},public:{t:'Public courts',c:'#1f9e74'}};"),
- ("const st={kinds:new Set(['court','public','club'])", "const st={kinds:new Set(['court','public'])"),
- ('<span>패들 무료대여</span></button>`', '<span>Free paddle rental</span></button>`'),
- ('title="${v.t}만 보기"', 'title="Show ${v.t} only"'),
- ('title="패들 무료대여만 보기"', 'title="Show free paddle rental only"'),
- ('<span class="gl">유형</span>', '<span class="gl">Type</span>'),
- ('<span class="gl">조건</span>', '<span class="gl">Filter</span>'),
- ('<button class="chip" type="button" data-o="paddle" aria-pressed="false">패들 무료대여만</button><button class="chip" type="button" data-o="openchat" aria-pressed="false">오픈채팅 있는 곳</button>', '<button class="chip" type="button" data-o="paddle" aria-pressed="false">Free paddles only</button><button class="chip" type="button" data-o="openchat" aria-pressed="false">KakaoTalk open chat</button>'),
- ("const order=['서울','경기','인천','부산','대구','대전','광주','울산','강원','충북','충남','전북','경북','경남','제주'];", "const order=['Seoul','Gyeonggi','Incheon','Jeonbuk'];"),
- ('<option value="">전체 지역</option>', '<option value="">All areas</option>'),
- ("addAttribution('경계: southkorea-maps (통계청 2013)')", "addAttribution('Boundaries: southkorea-maps (Statistics Korea 2013)')"),
- ('<span><i class="pin court"></i>피클볼장</span><br><span><i class="pin public"></i>공공 코트</span><br><span><i class="pin club"></i>동호회/모임</span>', '<span><i class="pin court"></i>Private court</span><br><span><i class="pin public"></i>Public court</span>'),
- ("${esc(d.inout)}${d.courts&&d.courts!=='확인 필요'?' | '+esc(d.courts):''}<br>패들: ${esc(d.paddle)}", "${esc(d.inout_t)}${d.courts&&d.courts!=='확인 필요'?' | '+esc(d.courts):''}<br>Paddles: ${esc(d.paddle_t)}"),
- ("const hasChat=d=>/오픈채팅|open\\.kakao|당근 모임/.test(d.join);", "const hasChat=d=>/open chat|open\\.kakao/i.test(d.join);"),
- ("const t=(d.name+d.addr+d.gu+d.region+d.program+d.join).toLowerCase();", "const t=(d.name+d.name_ko+d.addr+d.gu+d.region+d.program+d.join).toLowerCase();"),
- ("const naver=d=>d.naver||'https://map.naver.com/p/search/'+encodeURIComponent(d.kind==='club'?d.name:d.name.replace(/\\(.*?\\)/g,'').trim());", "const naver=d=>d.naver||'https://map.naver.com/p/search/'+encodeURIComponent(d.name_ko.replace(/\\(.*?\\)/g,'').trim());"),
- ("const tags=[`<span class=\"tag\">${d.inout==='확인 필요'?'실내/실외 확인 필요':esc(d.inout)}</span>`];", "const tags=[`<span class=\"tag\">${esc(d.inout_t)}</span>`];"),
- ("tags.push('<span class=\"tag yes\">패들 무료대여</span>')", "tags.push('<span class=\"tag yes\">Free paddles</span>')"),
- ("tags.push('<span class=\"tag\">패들 유료대여</span>')", "tags.push('<span class=\"tag\">Paid paddle rental</span>')"),
- ("tags.push('<span class=\"tag\">패들 대여</span>')", "tags.push('<span class=\"tag\">Paddle rental</span>')"),
- ("tags.push('<span class=\"tag\">오픈채팅/모임</span>')", "tags.push('<span class=\"tag\">Open chat</span>')"),
- ("tags.push('<span class=\"tag warn\">대략 위치</span>')", "tags.push('<span class=\"tag warn\">Approx. location</span>')"),
- ("tags.push('<span class=\"tag warn\">정보 오래됨</span>')", "tags.push('<span class=\"tag warn\">May be outdated</span>')"),
- ("<div class=\"addr\">${d.addr.startsWith(d.region)?esc(d.addr):esc(d.region+' '+d.gu)+' | '+esc(d.addr)}</div>", "<div class=\"addr\">${esc(d.addr)}</div><div class=\"addr\" lang=\"ko\">${esc(d.name_ko)}</div>"),
- ("<dl><dt>요금</dt><dd>${esc(d.price)}</dd>\n  <dt>패들</dt><dd>${esc(d.paddle)}${d.paddle_note?' - '+esc(d.paddle_note):''}</dd>\n  ${d.program?`<dt>운영</dt><dd>${esc(d.program)}</dd>`:''}\n  <dt>참여</dt><dd>${esc(d.join)}</dd>",
-  "<dl><dt>Price</dt><dd>${esc(d.price)}</dd>\n  <dt>Paddles</dt><dd>${esc(d.paddle_t)}</dd>\n  ${d.program?`<dt>Program</dt><dd>${esc(d.program)}</dd>`:''}\n  <dt>Book</dt><dd>${esc(d.join)}</dd>"),
- ('<div class="links"><a href="${naver(d)}" target="_blank" rel="noopener">네이버 지도에서 보기</a><a href="${esc(d.gmap)}" target="_blank" rel="noopener">구글 지도에서 보기</a></div>', '<div class="links"><a href="courts/${esc(d.id)}.html">Details</a><a href="${esc(d.gmap)}" target="_blank" rel="noopener">Open in Google Maps</a><a href="${naver(d)}" target="_blank" rel="noopener">Open in Naver Map</a></div>'),
- ('<div class="src">출처: ${d.src.map(esc).join(\', \')}</div>', ''),
- ("`${vis.length}곳 표시 중 (전체 ${DATA.length}곳)`", "`Showing ${vis.length} of ${DATA.length}`"),
- ("'<div class=\"empty\">조건에 맞는 곳이 없어요. 필터를 줄여 보세요.<br><button type=\"button\" id=\"reset2\">Reset filters</button></div>'", "'<div class=\"empty\">No matches. Try fewer filters.<br><button type=\"button\" id=\"reset2\">Reset filters</button></div>'"),
- ("d.region==='서울'?13:11", "d.region==='Seoul'?13:11"),
-]
-for a, b in reps: t = must(t, a, b)
-t = t.replace('<section class="notes" hidden data-ko>', '<section class="notes"><div><h2>How to read this map</h2><ul><li>Blue pins with a yellow ring are private courts (rental, open play, lessons).</li><li>Green pins are public courts run by the city or district.</li><li>"Free paddles" is shown only where the venue says so.</li></ul></div><div><h2>Please check before you go</h2><p>Information as of ' + UPDATED_EN + '. Pins are approximate. Prices and hours change often, so open the court page or Naver Map before visiting.</p></div><div><h2>New to playing in Korea?</h2><p>Read the <a href="guide/visitors.html">visitor guide</a> for open play, paddle rental, booking tips and useful Korean phrases.</p></div></section><section hidden>', 1)
-t = t.replace('__DATA__', json.dumps(ED, ensure_ascii=False, separators=(',', ':'))).replace('__PROV__', PROV).replace('__SEOUL__', SEOUL)
-wfile('en/index.html', t); PAGES.append(('en/', ''))
+NOTES = {
+ 'ko': f'''<div><h2>이 지도 읽는 법</h2><ul>
+<li>파란 원 + 노란 테두리: 피클볼장 (민간 운영: 대관, 오픈플레이, 레슨)</li>
+<li>초록 원: 공공 코트 (구청, 시 운영)</li>
+<li>주황 마름모: 동호회, 협회, 오픈채팅 모임 (주 활동 장소 기준)</li>
+<li>노란 '패들 무료대여' 태그는 출처에 대여가 명시된 곳만 붙였어요.</li>
+<li>'오픈플레이' 필터는 1인 참가가 안내된 피클볼장만 보여 줘요. 참가비가 확인 안 된 곳도 들어 있어요.</li>
+</ul></div>
+<div><h2>꼭 확인하세요</h2><p>{UPDATED_KO} 기준으로 모은 정보예요. 핀은 주소 기준 대략 위치이고, '대략 위치' 표시는 동네 단위로만 찍었어요. 요금과 시간은 자주 바뀌니 네이버 지도나 예약 페이지에서 최신 정보를 확인한 뒤 방문하세요.</p>
+<p>'가까운 순'은 내 위치를 이 브라우저 안에서만 써요. 이 사이트는 위치를 서버로 보내거나 저장하지 않아요.</p></div>
+<div><h2>더 찾아보기</h2><p>동호회 목록은 토픽(totalpickleball.kr), 코트 목록은 피클볼피플(pickleballpeople.co.kr)과 Pickleheads에 더 있어요. 카카오톡 오픈채팅에서 '지역명 피클볼'로 검색하면 번개 모임도 많이 나와요.</p>
+<p><a href="courts/">코트 목록</a>, <a href="guide/solo.html">혼자 치는 법</a>, <a href="guide/paddle.html">패들 대여 되는 곳</a>도 정리해 뒀어요.</p></div>''',
+ 'en': f'''<div><h2>How to read this map</h2><ul>
+<li>Blue pins with a yellow ring are private courts (rental, open play, lessons).</li>
+<li>Green pins are public courts run by the city or district.</li>
+<li>"Free paddles" is shown only where the venue says so.</li>
+<li>The "Open play" filter shows private courts that list drop-in play for individuals. Some have not published the fee.</li>
+</ul></div>
+<div><h2>Please check before you go</h2><p>Information as of {UPDATED_EN}. Pins are approximate. Prices and hours change often, so open the court page or the booking page before visiting.</p>
+<p>The Google Maps button searches the street address. The Naver Map button opens the venue on Naver Map. "Copy" puts the Korean name on your clipboard so you can paste it into a map app or show it to a taxi driver.</p>
+<p>"Nearest first" uses your location only in this browser. This site does not send or store it.</p></div>
+<div><h2>New to playing in Korea?</h2><p>Read the <a href="guide/visitors.html">visitor guide</a> for open play, paddle rental, booking tips and useful Korean phrases. Staying in Seoul? See <a href="guide/seoul.html">Seoul by neighborhood</a>. Traveling further? See <a href="guide/outside-seoul.html">Busan, Jeju, Incheon and other cities</a>.</p></div>''',
+}
+
+def js(o):
+    return json.dumps(o, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
+
+def map_page(lang):
+    rows = map_rows(lang)
+    tx = TX[lang]
+    zoom = [('all', '전국'), ('seoul', '서울'), ('sudo', '수도권')] if lang == 'ko' else [('all', 'All Korea'), ('seoul', 'Seoul'), ('sudo', 'Seoul area')]
+    if lang == 'ko':
+        path, alt, depth = '', 'en/', 0
+        f = dict(title='전국 피클볼 코트 지도: 오픈플레이, 패들 대여, 요금 | pickle_lab',
+                 desc='서울, 경기, 인천, 지방 피클볼장, 공공 코트, 동호회 %d곳을 한 지도에. 실내/실외, 패들 대여, 1인 요금까지 필터로 찾아보세요.' % len(rows),
+                 h1='어디서 피클볼 치지? 전국 코트와 모임 지도',
+                 lede='피클볼장, 공공 코트, 동호회와 오픈채팅을 한 지도에 모았어요. 실내/실외, 패들 대여, 오픈플레이로 거르고, 내 위치에서 가까운 순으로도 볼 수 있어요.',
+                 search_ph='이름, 동네 검색', search_label='검색', view_label='보기 전환', list='목록', map='지도',
+                 filter_label='필터', panel_label='장소 목록', map_label='피클볼 장소 지도')
+    else:
+        path, alt, depth = 'en/', '', 1
+        f = dict(title='Pickleball courts in Seoul and Korea: map, open play, paddle rental',
+                 desc='Map of %d pickleball courts in Seoul and Korea with drop-in open play prices, paddle rental and booking info in English.' % len(rows),
+                 h1='Where to play pickleball in Korea',
+                 lede='Private and public pickleball courts on one map, with drop-in prices and paddle rental. Filter by area, indoor or outdoor, open play and free paddles, or sort by distance from you.',
+                 search_ph='Search name or area', search_label='Search', view_label='Switch view', list='List', map='Map',
+                 filter_label='Filters', panel_label='Places', map_label='Pickleball map')
+    f = {k: e(v) for k, v in f.items()}
+    f.update(lang=lang, near=e(tx['near']), reset=e(tx['reset']), foot=e(FOOT[lang]), notes=NOTES[lang],
+             bar=topbar(lang, depth, path, alt), head_extra=head_links(lang, path, alt),
+             zoom=''.join(f'<button type="button" data-v="{v}">{e(t)}</button>' for v, t in zoom))
+    t = TPL
+    for k, v in f.items():
+        assert '{{%s}}' % k in t, k
+        t = t.replace('{{%s}}' % k, v)
+    assert '{{' not in t, t[t.index('{{'):t.index('{{') + 40]
+    t = t.replace('__DATA__', js(rows)).replace('__T__', js(tx)).replace('__PROV__', PROV).replace('__SEOUL__', SEOUL)
+    wfile(path + 'index.html', t); PAGES.append((path, alt))
+
+map_page('ko')
+map_page('en')
 
 # ---------- assets, seo files ----------
 os.makedirs(os.path.join(OUT, 'assets'), exist_ok=True)
