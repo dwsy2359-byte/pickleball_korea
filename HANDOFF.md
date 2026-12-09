@@ -4,7 +4,7 @@ claude.ai 채팅에서 하던 사이트 작업을 Claude Code로 넘기면서 �
 
 ## 현재 상태
 - 사이트: https://dwsy2359-byte.github.io/pickleball_korea/ (GitHub Pages, main 브랜치 루트에서 배포)
-- 데이터: 50곳 (유료 코트 21, 공공 코트 5, 동호회 24). 코트 상세 페이지 26개 (KO/EN)
+- 데이터: 52곳 (유료 코트 21, 공공 코트 5, 동호회 26). 코트 상세 페이지 26개 (KO/EN)
 - 영어 가이드: en/guide/visitors.html, en/guide/seoul.html, en/guide/outside-seoul.html
 - SEO: canonical, hreflang, sitemap.xml, robots.txt, JSON-LD (SportsActivityLocation) 들어가 있음
 - 구글 서치콘솔: 소유권 확인 메타 태그가 모든 페이지 head에 들어가 있음 (build.py의 shell 함수와 template.html). 서치콘솔 화면에서 소유권 확인을 마쳤는지는 확인 필요
