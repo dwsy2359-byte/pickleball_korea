@@ -1,0 +1,177 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>블로그 개편 제안과 원고</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;background:#f2f3f5;color:#222;line-height:1.7}
+.wrap{display:flex;gap:24px;max-width:1200px;margin:0 auto;padding:24px;align-items:flex-start}
+.prop{flex:1;min-width:0;background:#fff;border-radius:12px;padding:24px}
+.phone{width:420px;flex:none;position:sticky;top:12px}
+.bar{display:flex;gap:8px;align-items:center;margin-bottom:8px}.bar button{background:#03c75a;color:#fff;border:0;border-radius:8px;padding:10px 14px;font-size:15px;font-weight:700;cursor:pointer}
+#msg{font-size:13px;color:#555}
+#post{background:#fff;border-radius:12px;padding:20px 18px;max-height:calc(100vh - 80px);overflow:auto;font-size:15px}
+h1{font-size:22px;line-height:1.4;margin:6px 0 12px}h2{font-size:18px;margin:26px 0 10px}h3{font-size:16px;margin:20px 0 8px;color:#03a14a}
+table.sum{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}table.sum th,table.sum td{border:1px solid #ddd;padding:8px;vertical-align:top;text-align:left}table.sum th{background:#f6f7f9}
+.kicker{font-size:13px;color:#03a14a;font-weight:700;margin:0}.small{font-size:13px;color:#666}
+.link{background:#f6f7f9;border:1px solid #e3e5e8;border-radius:8px;padding:12px}
+.box{border-left:4px solid #03c75a;background:#f3fbf6;margin:8px 0;padding:12px 14px;font-size:14px}
+.card,.club{border-top:1px solid #eee;padding:12px 0}.card p,.club p{margin:2px 0}.nm{font-size:16px}
+.ln{font-size:14px}.note{color:#8a5a00}
+.rv{margin:8px 0 0;padding:10px 12px;background:#fff8e1;border-left:4px solid #f5b400;font-size:14px}
+.tg{display:inline-block;font-size:11px;font-weight:700;padding:1px 6px;border-radius:4px;background:#eef0f3;color:#444;vertical-align:2px}
+.tg.out{background:#dff1ff;color:#0a5fa8}.tg.new{background:#e2f7e9;color:#027a37}
+hr{border:0;border-top:2px solid #e3e5e8;margin:22px 0}
+@media(max-width:900px){.wrap{flex-direction:column;padding:12px}.phone{width:100%;position:static}#post{max-height:none}}
+</style></head><body>
+<div class="wrap"><div class="prop">
+<h1>네이버 블로그 개편 제안 (2026년 12월 9일)</h1>
+<p class="small">아래 오른쪽(모바일에서는 아래쪽) 원고는 data.json 기준으로 자동 생성했어요. '원고 복사'를 누른 뒤 스마트에디터에 붙여 넣으면 됩니다.</p>
+
+<h2>A. 지금 글에서 바꾸면 좋은 점</h2>
+<table class="sum">
+<tr><th>지금</th><th>문제</th><th>제안</th></tr>
+<tr><td>본문 "전국 50곳", 링크 카드 "60곳"</td><td>숫자가 서로 달라 신뢰도가 떨어짐</td><td>맨 위 한 줄에 "유료 25, 공공 7, 동호회 28" 고정</td></tr>
+<tr><td>"색깔 보는 법" 범례 3번 반복</td><td>모바일 앱에서는 셀 색이 잘 안 보이고, 범례를 읽어야 표가 이해됨</td><td>색 대신 글자 태그 [실외] [NEW] [무인] [레슨]</td></tr>
+<tr><td>4칸짜리 표 (이름/주소, 요금 2줄, 후기)</td><td>휴대폰 화면에서 칸이 좁아 글자가 세로로 쪼개짐</td><td>한 곳당 카드 1개: 이름, 📍주소, 🙋혼자, 🏟코트, 🏓패들, 📲예약 줄</td></tr>
+<tr><td>후기 별점이 표 안에 흩어짐</td><td>제목의 "내돈내산 후기"가 어디 있는지 안 보임</td><td>"⭐ 직접 가 본 곳 5"를 목록 앞에 따로 두고, 카드 안에는 인용구로</td></tr>
+<tr><td>목록부터 시작</td><td>읽는 사람은 "나는 어디 가야 하지"가 먼저 궁금함</td><td>"30초 요약: 상황별로 고르기" 표를 목록 앞에</td></tr>
+<tr><td>패들 표가 따로 길게 있음</td><td>같은 내용이 카드와 중복</td><td>카드에 패들 줄을 넣고, 5번은 이름만 한 줄씩 요약</td></tr>
+<tr><td>업데이트 날짜만 있음</td><td>뭐가 바뀌었는지 다시 온 사람이 알 수 없음</td><td>맨 위 "📌 이번 업데이트" 상자 (새로 넣은 곳, 바뀐 곳)</td></tr>
+<tr><td>지도 링크가 앞에 한 번</td><td>긴 글 끝에서 다시 위로 올라가야 함</td><td>글 처음과 끝에 지도 링크 카드 2번</td></tr>
+</table>
+
+<h2>B. 스마트에디터에서 이렇게 만드세요</h2>
+<table class="sum">
+<tr><th>원고 요소</th><th>에디터에서 쓸 것</th></tr>
+<tr><td>큰 제목 (1. 서울 유료 코트 등)</td><td>본문 '소제목' 스타일, 앞에 이모지 하나</td></tr>
+<tr><td>📌 이번 업데이트</td><td>인용구 '버티컬 라인' 또는 '박스' 스타일</td></tr>
+<tr><td>카드 사이 구분</td><td>구분선 (짧은 선 스타일), 큰 단락 사이에만</td></tr>
+<tr><td>내 후기</td><td>인용구 '따옴표' 스타일, 별점 이모지</td></tr>
+<tr><td>지도 링크</td><td>주소를 붙여 넣으면 자동으로 링크 카드가 생겨요 (글 처음과 끝)</td></tr>
+<tr><td>주소</td><td>'장소' 첨부를 쓰면 지도 썸네일이 생기지만 글이 길어져서, 직접 가 본 5곳만 추천</td></tr>
+<tr><td>태그 [실외] [NEW]</td><td>글자 배경색 (실외는 하늘색, NEW는 연두색) 2색만</td></tr>
+<tr><td>대표 이미지</td><td>지도 화면 캡처 + 큰 글씨 "전국 60곳 지도 | 12월 업데이트"</td></tr>
+</table>
+
+<h2>C. 블로그 전체 구성</h2>
+<table class="sum">
+<tr><th>항목</th><th>제안</th></tr>
+<tr><td>카테고리</td><td>📍 피클볼 코트 지도 (이 글, 공지로 고정)<br>🏓 코트 방문 후기 (한 곳 한 글)<br>🔰 피클볼 입문 (장비, 규칙, 패들 고르기)<br>👥 동호회 탐방<br>🤖 AI 비서 피클 실험<br>💼 직장인 생활 팁 (카카오톡 글은 여기로)</td></tr>
+<tr><td>공지</td><td>이 글을 공지로 등록해서 블로그 첫 화면 맨 위에 고정</td></tr>
+<tr><td>프로필 소개 첫 줄</td><td>"전국 피클볼 코트 60곳 지도 운영 중 playpickleballkorea.com" (블로그에 들어온 사람이 바로 지도로 가게)</td></tr>
+<tr><td>시리즈 글</td><td>이 글은 '허브'로 두고, 직접 가 본 곳마다 후기 글을 따로 써서 이 글 카드 아래에 링크. 후기 글 끝에는 "전국 지도와 다른 코트는 여기" 링크로 다시 허브로</td></tr>
+<tr><td>검색 키워드 글 (나중에)</td><td>서울 실내 피클볼장, 무료 피클볼장, 피클볼 패들 대여, 피클볼 동호회처럼 검색어 하나에 글 하나. 내용은 지도 데이터에서 그대로 뽑기</td></tr>
+<tr><td>제목</td><td>"피클볼 어디서 치지? 전국 코트, 동호회 60곳 지도와 직접 가 본 후기" (지금 제목의 '소모임', '총정리 및'은 빼서 짧게)</td></tr>
+</table>
+<p class="small">기존 글의 주소(URL)와 공감, 조회수를 살리려면 새 글을 쓰지 말고 지금 글을 '수정'해서 원고를 바꿔 넣는 걸 추천해요.</p>
+</div>
+<div class="phone"><div class="bar"><button onclick="cp()">원고 복사</button><span id="msg">모바일 화면 너비로 본 원고</span></div>
+<div id="post"><p class="kicker">2026년 12월 9일 업데이트 | 유료 코트 25, 공공 코트 7, 동호회 28</p>
+<h1>피클볼 어디서 치지? 전국 코트, 동호회 60곳 지도와 직접 가 본 후기</h1>
+<p>피클볼 칠 곳을 찾다 보면 네이버 예약, 인스타, 당근, 오픈채팅을 다 뒤져야 하더라고요. 그래서 한 번에 모았어요. 글보다 지도가 편하신 분은 아래 링크부터 눌러 보세요. 실내만, 패들 무료만, 오늘 여는 곳만 골라 볼 수 있어요.</p>
+<p class="link">🗺 <b>전국 피클볼 코트 지도</b><br><a href="https://playpickleballkorea.com/">https://playpickleballkorea.com/</a></p>
+<p class="small">요금과 운영 시간은 자주 바뀌어요. 가기 전에 예약 페이지를 한 번 더 확인해 주세요.</p>
+<hr>
+<h2>📌 이번 업데이트 (12월 9일)</h2>
+<blockquote class="box"><b>새로 넣은 곳 8곳</b><br>유료 코트: 랜드마크 피클볼 역삼, 팀찰스 테니스 선릉점, 제이필드1977 송도, 피클볼 하우스 하남 감일<br>무료 코트: 강동구 피클볼 전용구장 (7면), 성남시청공원 피클볼장<br>동호회: 깡패들 클럽, 피식클럽 (둘 다 강동 전용구장, 일요일)<br><br><b>바뀐 내용</b><br>플랩 모어랠리 홍대: 패들 유료에서 무료 대여로 (12월까지)<br>고양 행주 피클볼장: 9면, 매일 07~22시 무료 자유 이용, 조명 있음<br>오늘부터 피클볼: 장소를 성진학교로 바로잡고 수요일 저녁 추가<br>piki pickleball club: 게스트 1만원<br>피클존 영등포: 코트 1면<br>연세대: 학생 동아리 연클 정보 추가</blockquote>
+<h2>⚡ 30초 요약: 상황별로 고르기</h2>
+<table class="sum"><tr><th>이럴 때</th><th>여기로</th></tr><tr><td>혼자 가요</td><td>오픈플레이 하는 곳: 스포모티브, 피클존, 해피클, 플랩 모어랠리 홍대, 피클히어 영종</td></tr><tr><td>넷이서 쳐요</td><td>코트 대관: 세컨드랠리 (심야 시간당 1만원), 해피클, 피클박스, 휠라</td></tr><tr><td>돈 안 쓰고 싶어요</td><td>실외: 강동구 전용구장 (평일 오픈플레이), 고양 행주, 과천 / 실내: 파주 산내 체육관 (예약). 성남시청공원은 겨울엔 스케이트장</td></tr><tr><td>패들이 없어요</td><td>무료 대여: 휠라, 피클박스, 세컨드랠리, 공터, 모어랠리 (12월까지)</td></tr><tr><td>겨울이에요</td><td>실내 코트로. 광나루는 11월부터 07~18시, 조명 없음</td></tr><tr><td>외국인 친구와</td><td>영어 지도: playpickleballkorea.com/en/</td></tr></table>
+<hr>
+<h2>⭐ 직접 가 본 곳 5</h2>
+<p>내돈내산으로 쳐 본 곳만 별점을 달았어요.</p>
+<p class="ln"><b>스포모티브</b> ⭐⭐⭐⭐⭐<br>서울 코트 중 최고 (인스타에 자주 보임). 높은 층고의 개방감이 상쾌함</p>
+<p class="ln"><b>피클리스트 파주</b> ⭐⭐⭐⭐⭐<br>높은 층고 및 잘 관리된 시설</p>
+<p class="ln"><b>피클존</b> ⭐⭐⭐⭐<br>깔끔한 시설, 아쉬운 교통편, 친절한 강사님</p>
+<p class="ln"><b>316 피클볼</b> ⭐⭐⭐⭐<br>시설 깔끔함. 만들어진 지 얼마 안 돼서 오픈플레이 구하기가 어려움</p>
+<p class="ln"><b>플랩 모어랠리 홍대</b> ⭐<br>층고 매우 낮음, 좌우 폭 매우 좁음. 신발, 패들 무료 대여. 편리한 매칭 시스템</p>
+<hr>
+<h2>1. 서울 유료 코트 (13곳)</h2>
+<p>대부분 코트 1~2면이라 예약은 필수예요. 레슨 위주로는 논현동 듀폭스 피클볼 아카데미, 연희동 Y테니스아카데미 피클볼센터도 있어요.</p>
+<div class="card"><p class="nm"><b>스포모티브 (SPOMOTIVE) 반포</b> <span class="tg">레슨</span></p><p class="ln">📍 서울 서초구 고무래로 18-4 지하 2층</p><p class="ln">🙋 혼자: 오픈플레이 2시간 2만원 (일부 3만원)</p><p class="ln">🏟 코트: 1시간 5만~12만원 (시간대별)</p><p class="ln">🏓 패들: 유료 (금액 안내 없음)</p><p class="ln">📲 예약: reserve.spomotive.com (네이버 예약 병행)</p><blockquote class="rv">내 후기 ⭐⭐⭐⭐⭐<br>서울 코트 중 최고 (인스타에 자주 보임). 높은 층고의 개방감이 상쾌함</blockquote></div>
+<div class="card"><p class="nm"><b>휠라 피클볼 클럽 (롯데월드몰)</b> <span class="tg">레슨</span></p><p class="ln">📍 서울 송파구 올림픽로 300 롯데월드몰 3층</p><p class="ln">🙋 혼자: 오픈플레이(화, 토) 참가비 확인 필요</p><p class="ln">🏟 코트: 평일 낮 4만원, 평일 저녁/주말 5만원</p><p class="ln">🏓 패들: 무료 대여 (체험용 패들 무료, 공은 직접 준비 (매장 구매 가능))</p><p class="ln">📲 예약: 네이버 예약</p></div>
+<div class="card"><p class="nm"><b>해피클 석촌호수점</b> <span class="tg">무인</span> <span class="tg">레슨</span></p><p class="ln">📍 서울 송파구 송파대로49길 58 지하 1층</p><p class="ln">🙋 혼자: 오픈플레이 2시간 2만 5천원 (카메라파이 등록 세션)</p><p class="ln">🏟 코트: 평일 4만원, 주말/공휴일 5만원 (평일 18시 전 3만 2천원)</p><p class="ln">🏓 패들: 확인 필요 (시타용 패들 비치, 대여 비용 안내 없음)</p><p class="ln">📲 예약: 네이버 예약</p></div>
+<div class="card"><p class="nm"><b>피클박스 (테니스포레) 서울숲</b> <span class="tg">무인</span> <span class="tg">레슨</span></p><p class="ln">📍 서울 성동구 서울숲2길 32-14 갤러리아포레 지하 1층 B102호</p><p class="ln">🙋 혼자: 오픈플레이 없음 (1~4인 프라이빗)</p><p class="ln">🏟 코트: 1시간 5만 5천원 (최대 4명)</p><p class="ln">🏓 패들: 무료 대여 (패들과 연습공 무료 (예약 상품명에 명시))</p><p class="ln">📲 예약: 네이버 예약</p></div>
+<div class="card"><p class="nm"><b>공터 피클볼</b> <span class="tg">레슨</span></p><p class="ln">📍 서울 광진구 아차산로73길 28 지층 101호 (광나루역 1번 출구)</p><p class="ln">🙋 혼자: 오픈플레이 없음 (원데이 클래스 30분 4만원)</p><p class="ln">🏟 코트: 1시간 3만 5천~4만 5천원</p><p class="ln">🏓 패들: 무료 대여 (패들과 공 무료 (실내화는 지참))</p><p class="ln">📲 예약: 네이버 예약, 오픈채팅</p></div>
+<div class="card"><p class="nm"><b>엠무브 용산점 (아이파크몰 루프탑)</b> <span class="tg out">실외</span> <span class="tg">레슨</span></p><p class="ln">📍 서울 용산구 한강대로23길 55 아이파크몰 더루프탑 7층</p><p class="ln">🙋 혼자: 오픈플레이 참가비 확인 필요</p><p class="ln">🏟 코트: 1시간 4만~6만원</p><p class="ln">🏓 패들: 무료 대여 (오픈플레이 참가 시 무료 (단독 대관은 확인 필요))</p><p class="ln">📲 예약: 인스타그램 DM @mmove.padel, 오픈채팅</p></div>
+<div class="card"><p class="nm"><b>세컨드랠리 용산점</b> </p><p class="ln">📍 서울 용산구 한강대로15길 23 삼정빌딩 5층</p><p class="ln">🙋 혼자: 오픈플레이 없음 (개인 대관만)</p><p class="ln">🏟 코트: 아침 2만원, 주간 3만원, 심야 1만원 (시간당, 라켓타임 앱)</p><p class="ln">🏓 패들: 무료 대여 (피클볼 패들 4개, 공 4개 무료 대여)</p><p class="ln">📲 예약: 라켓타임 앱</p></div>
+<div class="card"><p class="nm"><b>힐피클볼 (힐스포파크) 답십리</b> </p><p class="ln">📍 서울 동대문구 답십리로 209 힐스포파크 2층</p><p class="ln">🙋 혼자: 오토매칭 오픈플레이 참가비 확인 필요</p><p class="ln">🏟 코트: 평일 2만~3만원, 주말 3만~4만원</p><p class="ln">🏓 패들: 유료 대여 (1회 2,000원 (볼 1개 포함))</p><p class="ln">📲 예약: 베이스라인 앱 (10일 전 09시 오픈), 오픈채팅 open.kakao.com/o/gvvxmmni</p><p class="ln note">💡 같은 건물 &#x27;클럽 롤러 힐&#x27;이 12월 말 문 닫는다는 공지가 있어요. 피클볼 코트도 닫는지는 몰라서 예약 전에 꼭 물어보세요.</p></div>
+<div class="card"><p class="nm"><b>피클존 (PickleZone) 영등포</b> <span class="tg">레슨</span></p><p class="ln">📍 서울 영등포구 도신로 73 지하 1층</p><p class="ln">🙋 혼자: 오픈플레이 2시간 2만원</p><p class="ln">🏟 코트: 1시간 3만 5천~4만원</p><p class="ln">🏓 패들: 유료 대여 (3,000원 (실내화 대여 3,000원 별도))</p><p class="ln">📲 예약: 네이버 예약</p><blockquote class="rv">내 후기 ⭐⭐⭐⭐<br>깔끔한 시설, 아쉬운 교통편, 친절한 강사님</blockquote></div>
+<div class="card"><p class="nm"><b>플랩 모어랠리 홍대</b> </p><p class="ln">📍 서울 마포구 와우산로 77 5층</p><p class="ln">🙋 혼자: 오픈플레이 2시간 2만원, 비기너 2만 5천원 (12월 이벤트 5천~1만원)</p><p class="ln">🏟 코트: 예약 요금 확인 필요</p><p class="ln">🏓 패들: 무료 대여 (2026년 12월까지 무료 대여 (그 뒤는 확인 필요))</p><p class="ln">📲 예약: 플랩 웹/앱 pickleball.plabfootball.com</p><blockquote class="rv">내 후기 ⭐<br>층고 매우 낮음, 좌우 폭 매우 좁음. 신발, 패들 무료 대여. 편리한 매칭 시스템</blockquote></div>
+<div class="card"><p class="nm"><b>피클즈서울 (PICKLES SEOUL) 방배</b> <span class="tg">레슨</span></p><p class="ln">📍 서울 서초구 동작대로 230 1층 (방배동 화련회관, 구반포역 도보 8분)</p><p class="ln">🙋 혼자: 오픈플레이 운영, 요금 확인 필요</p><p class="ln">🏟 코트: 확인 필요 (외부 안내 사이트 9월 기준 1시간 3만 5천~5만 5천원, 원데이 2만~3만원)</p><p class="ln">🏓 패들: 대여 가능 (무료/유료 확인 필요) (패들, 실내화 대여 가능 (요금 미공개))</p><p class="ln">📲 예약: 카카오톡 채널 pf.kakao.com/_xnrxhbX 문의 (요금도 채널 안내)</p></div>
+<div class="card"><p class="nm"><b>랜드마크 피클볼 역삼 (Landmark Pickleball)</b> <span class="tg new">NEW</span> <span class="tg">레슨</span></p><p class="ln">📍 서울 강남구 강남대로 308 랜드마크타워 지하 1층 108호</p><p class="ln">🙋 혼자: 구장 상품 없음 (클럽 모임은 코트비 1/N, 약 7천~1만 2천원)</p><p class="ln">🏟 코트: 1시간 4만~8만원 (Pickleball in Korea 기준). 2025년 3월 방문기 기준 A 5만, B 4만, C(단식, 레슨) 3만원</p><p class="ln">🏓 패들: 무료 대여 (패들 9개와 공 비치 (2025년 3월 방문기, 2026년 7월 영문 가이드))</p><p class="ln">📲 예약: 플레이큐브 앱 또는 현장 키오스크 결제, 인스타그램 DM @pickleball_yeoksam</p></div>
+<div class="card"><p class="nm"><b>팀찰스 테니스 선릉점 (Team Charles Tennis)</b> <span class="tg new">NEW</span> <span class="tg">레슨</span></p><p class="ln">📍 서울 강남구 테헤란로77길 23 케이엠빌딩 지하 1층</p><p class="ln">🙋 혼자: 확인 필요</p><p class="ln">🏟 코트: 1시간 2만 5천원 (Pickleball in Korea 기준, 구장 자료로는 확인 안 됨)</p><p class="ln">🏓 패들: 확인 필요 (강남 피클볼 정모는 패들 무료 대여 안내. 개인 대관 때 대여 여부는 확인 필요)</p><p class="ln">📲 예약: 카카오톡 채널 또는 네이버 플레이스 톡톡 문의, 전화 0507-1418-2850</p></div>
+<hr>
+<h2>2. 경기, 인천, 지방 유료 코트 (10곳)</h2>
+<div class="card"><p class="nm"><b>조이피클볼 분당 (구 테니스박스)</b> <span class="tg">레슨</span></p><p class="ln">📍 경기 성남시 분당구 정자로76번길 7 대명빌딩 지하 1층</p><p class="ln">🙋 혼자: 오픈플레이 없음 (머신, 레슨 중심)</p><p class="ln">🏟 코트: 1시간 4만 4천원 (4인 기준, 1인 추가 5,500원)</p><p class="ln">🏓 패들: 확인 필요 (홈페이지에 &#x27;예약 시 문의&#x27;로만 안내)</p><p class="ln">📲 예약: 네이버 예약, joypickleball.club</p></div>
+<div class="card"><p class="nm"><b>피클히어 (Pickle Here) 영종</b> <span class="tg">레슨</span></p><p class="ln">📍 인천 영종구 백운로107번길 52-16</p><p class="ln">🙋 혼자: 오픈플레이 평일 1만 2천원, 주말 1만 5천원 (3시간)</p><p class="ln">🏟 코트: 평일 3만원, 주말/공휴일 4만원</p><p class="ln">🏓 패들: 유료 대여 (장비 대여 가능 (금액 확인 필요))</p><p class="ln">📲 예약: 라켓타임 racketime.com/picklehere, 인스타 @picklehere_gh</p></div>
+<div class="card"><p class="nm"><b>루트 피클볼 하남 (루트테니스 앤 피클볼)</b> <span class="tg">무인</span></p><p class="ln">📍 경기 하남시 신우실로 83 1층 111호</p><p class="ln">🙋 혼자: 구장 상품 없음 (개인 모임은 코트비 1/N)</p><p class="ln">🏟 코트: 평일 3만원, 주말/공휴일 4만원</p><p class="ln">🏓 패들: 무료 대여 (패들, 볼, 운동화 무료 (구장 안내 기준, 예약 페이지에는 표기 없음))</p><p class="ln">📲 예약: 365d24h.net</p></div>
+<div class="card"><p class="nm"><b>피클리스트 파주</b> </p><p class="ln">📍 경기 파주시 탄현면 소리개길 74-110</p><p class="ln">🙋 혼자: 오픈채팅 오픈플레이 3시간 1만 5천원 (2026년 5월 기준, 현재가 확인 필요)</p><p class="ln">🏟 코트: 평일 3만원, 주말/공휴일 4만원</p><p class="ln">🏓 패들: 확인 필요</p><p class="ln">📲 예약: 네이버 예약, 오픈채팅 open.kakao.com/o/p8Oi7Lqi</p><p class="ln note">💡 코트 4면에 샤워실까지 있는 전용 구장이라 대회도 자주 열려요. 12월 12일 피클볼 히어로즈 토너먼트.</p><blockquote class="rv">내 후기 ⭐⭐⭐⭐⭐<br>높은 층고 및 잘 관리된 시설</blockquote></div>
+<div class="card"><p class="nm"><b>엠무브 롯데 기흥점</b> <span class="tg out">실외</span> <span class="tg">레슨</span></p><p class="ln">📍 경기 용인시 기흥구 신고매로 124 롯데프리미엄아울렛 기흥점 루프탑</p><p class="ln">🙋 혼자: 원데이 클래스 1만원, 오픈플레이 확인 필요</p><p class="ln">🏟 코트: 평일 2만 5천원, 주말 3만 5천원</p><p class="ln">🏓 패들: 유료 대여 (3,000원 (2024년 기준, 2026 가격표엔 없음))</p><p class="ln">📲 예약: 인스타그램 DM</p></div>
+<div class="card"><p class="nm"><b>스포츠박스 전주</b> </p><p class="ln">📍 전북 전주시 덕진구 초당길 50</p><p class="ln">🙋 혼자: 오픈플레이 없음 (지역 클럽 &#x27;전피클&#x27; 별도)</p><p class="ln">🏟 코트: 1시간 2만 5천원 (평일, 주말 동일)</p><p class="ln">🏓 패들: 무료 대여 (라켓과 공 세트 무료 (수량 한정))</p><p class="ln">📲 예약: sportsbox.kr (예약은 전화)</p></div>
+<div class="card"><p class="nm"><b>316 피클볼 (316 PICKLEBALL) 광명</b> <span class="tg">레슨</span></p><p class="ln">📍 경기 광명시 소하동 (상세 주소 확인 필요)</p><p class="ln">🙋 혼자: 오픈플레이 운영, 요금 확인 필요</p><p class="ln">🏟 코트: 평일 오전(06~12시) 3만 2천원, 오후(12~17시) 3만 6천원, 저녁(17~24시) 4만원, 주말/공휴일 4만원</p><p class="ln">🏓 패들: 확인 필요</p><p class="ln">📲 예약: 카카오톡 오픈채팅 &#x27;316pickleball&#x27;로 신청</p><blockquote class="rv">내 후기 ⭐⭐⭐⭐<br>시설 깔끔함. 만들어진 지 얼마 안 돼서 오픈플레이 구하기가 어려움</blockquote></div>
+<div class="card"><p class="nm"><b>410 피클볼 남양주</b> </p><p class="ln">📍 경기 남양주시 (상세 주소 확인 필요)</p><p class="ln">🙋 혼자: 확인 필요</p><p class="ln">🏟 코트: 평일 2만 5천원, 주말 3만 5천원</p><p class="ln">🏓 패들: 확인 필요</p><p class="ln">📲 예약: 확인 필요</p></div>
+<div class="card"><p class="nm"><b>제이필드1977 송도 (J Field 1977)</b> <span class="tg new">NEW</span> <span class="tg">레슨</span></p><p class="ln">📍 인천 연수구 하모니로178번길 11 (피클볼 코트 1층)</p><p class="ln">🙋 혼자: 확인 필요</p><p class="ln">🏟 코트: 1시간 평일 2만 4천원, 주말/공휴일 3만 2천원 (코트당 최대 6명)</p><p class="ln">🏓 패들: 개인 지참 (대관 때 패들 대여 불가, 패들과 실내화 지참 (예약 안내))</p><p class="ln">📲 예약: 라켓타임 racketime.com/jfield (결제하면 바로 예약 확정)</p></div>
+<div class="card"><p class="nm"><b>피클볼 하우스 하남 감일 (Pickleball Haus)</b> <span class="tg new">NEW</span> <span class="tg">무인</span> <span class="tg">레슨</span></p><p class="ln">📍 경기 하남시 감일중앙로 89 4층 403호</p><p class="ln">🙋 혼자: 확인 필요</p><p class="ln">🏟 코트: 1시간 평일 3만 3천원, 주말 4만 4천원 (10회권 평일 30만원, 주말 40만원)</p><p class="ln">🏓 패들: 확인 필요 (예약 페이지에 패들, 공 대여 항목 없음)</p><p class="ln">📲 예약: 365d24h.net 예약 (한국 휴대폰 본인인증 필요), 예약 10분 전부터 출입 (Pickleball in Korea 기준)</p></div>
+<hr>
+<h2>3. 무료, 공공 코트 (7곳 + 고양 행주)</h2>
+<p>고양 행주 피클볼장 (9면, 매일 07~22시, 무료 자유 이용)은 고양시피클볼협회가 쓰는 곳이라 동호회 쪽에 함께 적었어요.</p>
+<div class="card"><p class="nm"><b>광나루한강공원 피클볼장</b> <span class="tg out">실외</span></p><p class="ln">📍 서울 강동구 선사로 83-106 (광나루한강공원)</p><p class="ln">🏟 14면, 실외</p><p class="ln">💰 1시간 평일 4,000원 / 주말 5,200원</p><p class="ln">🕒 코트 대관만 (오픈플레이 없음), 11월부터 07~18시, 조명 없음</p><p class="ln">📲 서울시 공공서비스예약 (14일 전 10시 오픈, 최대 3시간)</p><p class="ln">🏓 패들: 확인 필요 (공식 안내에 대여 없음 (2026년 5월 행사 때만 무료 대여))</p></div>
+<div class="card"><p class="nm"><b>강동구 피클볼 전용구장 (강명저류지)</b> <span class="tg new">NEW</span> <span class="tg out">실외</span></p><p class="ln">📍 서울 강동구 상일로12길 83</p><p class="ln">🏟 7면 (2026년 4면에서 확장), 실외</p><p class="ln">💰 무료 (Pickleball in Korea 기준, 공식 요금표 확인 안 됨)</p><p class="ln">🕒 평일 오픈플레이 (패들 랙 방식, 4명 나가고 4명 들어감), 주말은 클럽 시간으로 초대받은 게스트만. 06~22시 (한국 피클볼 가이드) 또는 일출~22시 (Pickleball in Korea). 야간 조명</p><p class="ln">📲 평일은 현장 방문, 주말은 소속 클럽 초대 필요. 문의 강동구체육회 02-427-7330</p><p class="ln">🏓 패들: 확인 필요</p></div>
+<div class="card"><p class="nm"><b>성남시청공원 피클볼장 (저류지 체육시설)</b> <span class="tg new">NEW</span> <span class="tg out">실외</span></p><p class="ln">📍 경기 성남시 중원구 여수대로 196 (시청공원 저류지 체육시설)</p><p class="ln">🏟 4면 (Pickleball in Korea 기준), 실외</p><p class="ln">💰 무료 개방</p><p class="ln">🕒 자유 이용, 동호회 활동. 매일 09~18시 (시설 안내 기준). 동절기에는 야외 스케이트장으로 바뀜. 조명 있음</p><p class="ln">📲 예약 없이 현장 이용. 관리 성남도시개발공사. 동호회는 성남중원위더스피클볼클럽 문의</p><p class="ln">🏓 패들: 확인 필요</p></div>
+<div class="card"><p class="nm"><b>과천 문원꿈나라체육소공원 피클볼 전용구장</b> <span class="tg out">실외</span></p><p class="ln">📍 경기 과천시 문원동 115-18</p><p class="ln">🏟 3면, 실외</p><p class="ln">💰 무료 (2027년 6월 30일까지, 이후 유료 예정)</p><p class="ln">🕒 2026년 11월 30일 개장</p><p class="ln">📲 예약 절차 확인 필요 (시민 누구나 이용)</p><p class="ln">🏓 패들: 확인 필요</p></div>
+<div class="card"><p class="nm"><b>파주 산내 다목적 실내체육관</b> </p><p class="ln">📍 경기 파주시 남북로 254</p><p class="ln">🏟 1면 (정원 8명), 실내</p><p class="ln">💰 무료 (2시간 타임제)</p><p class="ln">🕒 피클볼은 월, 목, 토 / 09:30~21:30 타임제, 2, 4번째 월요일 휴관</p><p class="ln">📲 파주시청 홈페이지 온라인 예약 (선착순)</p><p class="ln">🏓 패들: 개인 지참 (입장 안내에 &#x27;라켓 개인 지참&#x27;만 있음)</p></div>
+<div class="card"><p class="nm"><b>수원 세류 어울림센터 피클볼 전용구장</b> </p><p class="ln">📍 경기 수원시 권선구 정조로 460 (세류 어울림센터 2층)</p><p class="ln">🏟 확인 필요 (전용 구장 1곳), 실내</p><p class="ln">💰 확인 필요</p><p class="ln">🕒 2026년 11월 25일 개관</p><p class="ln">📲 예약 방법 확인 필요 (통합예약 미등록)</p><p class="ln">🏓 패들: 확인 필요</p></div>
+<div class="card"><p class="nm"><b>연세대 스포츠과학관 (연세피클볼클럽, 연클)</b> </p><p class="ln">📍 서울 서대문구 연세로 50</p><p class="ln">🏟 확인 필요, 실내</p><p class="ln">💰 외부인 단독 이용 불가 (구성원 초청, 동아리 대관만)</p><p class="ln">🕒 연세 피클볼 토너먼트 개최 (2026년 11월 제11회). 학생 동아리 연클 (@yonkle_official)이 교내 체육관에서 주 2회 이상 운동 (연세대 학생 대상)</p><p class="ln">📲 연세대 구성원 초청으로만 참여 가능. 연세대 학생은 연클 인스타그램 DM이나 모집 공고로 가입</p><p class="ln">🏓 패들: 확인 필요</p></div>
+<p>광진구민체육센터처럼 구 시설관리공단에서 피클볼 강좌를 여는 곳도 늘고 있어요. 동네 시설관리공단 예약 사이트에서 '피클볼'로 검색해 보세요. 이런 강좌는 패들 지참인 곳이 많아요.</p>
+<hr>
+<h2>4. 동호회와 오픈채팅 (28곳)</h2>
+<p>피클볼은 복식이 기본이라 처음 보는 사람과 섞여 치는 게 자연스러워요. 같이 칠 사람이 없으면 동호회부터 들어가 보세요.</p>
+<h3>서울</h3>
+<div class="club"><p class="nm"><b>송파피클볼클럽</b> <span class="tg out">일부 실외</span></p><p class="ln">🗓 토, 일 14~17시 방산중 / 화, 목 10~12시 올림픽공원 (평일 시간은 출처마다 다름)</p><p class="ln">💰 실내 월 3만원, 야외 무료 / 게스트비 확인 필요</p><p class="ln">🙋 스포츠클럽포털 (사전 문의 필수)</p></div>
+<div class="club"><p class="nm"><b>투덜새 피클볼 클럽 (T.T.S)</b> </p><p class="ln">🗓 토 13~17시 증산초 (중상급), 일 09~13시 아현초 (초보~)</p><p class="ln">💰 게스트 8천~1만 5천원 / 월회비 확인 필요</p><p class="ln">🙋 인스타 @t.t.s_pickleball_club (마포구피클볼협회 산하)</p></div>
+<div class="club"><p class="nm"><b>노원구피클볼협회</b> <span class="tg">레슨</span></p><p class="ln">🗓 노원중 화, 수, 목 19~21시 / 청원고 일 13~18시 / 12/13 원데이 클래스(1만원)</p><p class="ln">💰 게스트 1만~1만 5천원 (더원클럽) / 협회 월회비 확인 필요</p><p class="ln">🙋 오픈채팅 open.kakao.com/o/pXI0oKZh, 네이버 카페 nowonpickle</p><p class="ln">🏓 패들 무료 대여</p></div>
+<div class="club"><p class="nm"><b>마포구피클볼협회 / 마피아</b> </p><p class="ln">🗓 산하 클럽별로 아현초, 증산초, 성원초, 망원나들목체육관, 피클존에서 운영</p><p class="ln">💰 산하 클럽 게스트 8천~1만 5천원 / 협회 회비 확인 필요</p><p class="ln">🙋 마포구체육회 피클볼 종목단체 문의</p></div>
+<div class="club"><p class="nm"><b>서울 양천구 피클볼연합</b> <span class="tg out">일부 실외</span></p><p class="ln">🗓 목 18:30 신서초, 토 18시 강신중, 수, 금 18:40 양서중</p><p class="ln">💰 가입비 3만원 + 주 1회 1만원 / 주 2회 이상 2만 5천원 / 게스트 5천원</p><p class="ln">🙋 밴드, 오픈채팅 open.kakao.com/o/giNFH8gf</p></div>
+<div class="club"><p class="nm"><b>클럽520 휘경</b> <span class="tg">레슨</span></p><p class="ln">🗓 화~금 17~21시, 토, 일 09~20시 (월 휴무), 오픈플레이, 클리닉, 리그</p><p class="ln">💰 코트 1시간 평일 3만원, 주말 4만원 / 입문 원데이 3만~4만원</p><p class="ln">🙋 당근 모임, 네이버 예약, club520.org</p></div>
+<div class="club"><p class="nm"><b>강남구 피클볼 클럽 GPS</b> </p><p class="ln">🗓 화, 수, 목 저녁 스포모티브 / 수 저녁, 주말 오전 랜드마크 / 토 오전 수도공고</p><p class="ln">💰 월 1만원 (연 10만원), 가입비 없음 / 유료 코트는 1/N (7천~1만 8천원)</p><p class="ln">🙋 오픈채팅 open.kakao.com/o/geZnR8dh (승인 후 회비 납부)</p></div>
+<div class="club"><p class="nm"><b>piki pickleball club</b> </p><p class="ln">🗓 토 13~17시 (2030 모임)</p><p class="ln">💰 게스트 1만원 / 회비 확인 필요</p><p class="ln">🙋 카카오톡 오픈채팅</p></div>
+<div class="club"><p class="nm"><b>오늘부터 피클볼</b> </p><p class="ln">🗓 성진학교: 수 19~21시, 토, 일 10:30~13:30 / 신도림: 대관 일정에 따라 변경</p><p class="ln">💰 확인 필요</p><p class="ln">🙋 소모임 앱</p><p class="ln">🏓 패들 무료 대여</p></div>
+<div class="club"><p class="nm"><b>깡패들 클럽 (Gang Paddle, 강동)</b> <span class="tg new">NEW</span> <span class="tg out">실외</span></p><p class="ln">🗓 일 09~12시 (동계 기준, 하계 08~11시) 강동구 피클볼 전용구장. 회원 20~30대 위주, 초보 참여 가능</p><p class="ln">💰 게스트 참석은 DM 문의 / 회비, 게스트비 비공개 (확인 필요)</p><p class="ln">🙋 인스타그램 @kkang__pb DM, 당근 모임 &#x27;강동구/피클볼/깡패들 클럽&#x27;</p></div>
+<div class="club"><p class="nm"><b>피식클럽 (PSIK)</b> <span class="tg new">NEW</span> <span class="tg out">실외</span></p><p class="ln">🗓 일 13~16시 강동구 피클볼 전용구장 (광나루 코트도 보조로 사용). 회원 20~30대 위주. 강동구피클볼협회 소속</p><p class="ln">💰 게스트 무료 / 월회비 2만원 (Pickleball in Korea 기준)</p><p class="ln">🙋 인스타그램 @psik_pb DM (@p.sick_pickleballclub도 함께 씀)</p></div>
+<h3>경기, 인천</h3>
+<div class="club"><p class="nm"><b>광명노바피클볼클럽</b> </p><p class="ln">🗓 월~금 19~22시 광명북중 / 일요일 장소는 출처마다 다름 (빛가온중, 소하중)</p><p class="ln">💰 회비, 게스트비 비공개 (확인 필요)</p><p class="ln">🙋 오픈채팅 open.kakao.com/o/gfAAqL7h, 당근 모임 (게스트 사전 신청)</p><p class="ln">🏓 패들 무료 대여</p></div>
+<div class="club"><p class="nm"><b>광명 샤이너스 피클볼 클럽 (G.S.P.C.)</b> </p><p class="ln">🗓 평일 저녁, 일 17~21시 하안초 / 토 13~17시 구름산초</p><p class="ln">💰 입회비 3만원 + 월 2만원 / 게스트 5천원</p><p class="ln">🙋 오픈채팅 open.kakao.com/o/gAks0MZg, 당근 모임 (정회원 접수 2월, 8월)</p><p class="ln">🏓 패들 무료 대여</p></div>
+<div class="club"><p class="nm"><b>금촌피클볼클럽 / 파주 스누피</b> </p><p class="ln">🗓 금촌: 월, 화, 수 18~22시 (타임별 15명) / 스누피: 월, 수, 금 20~22시</p><p class="ln">💰 확인 필요</p><p class="ln">🙋 금촌: 오픈채팅 open.kakao.com/o/sD8vzcwg, 스포츠클럽포털</p></div>
+<div class="club"><p class="nm"><b>고양시피클볼협회</b> <span class="tg out">일부 실외</span></p><p class="ln">🗓 행주 피클볼장 매일 07~22시 자유 이용 (행주IC 고가 하부, 조명), 한류초, 화정초, 정발고 체육관, 알미공원</p><p class="ln">💰 가입비 3만원 + 월 1만원 / 게스트비 확인 필요. 행주 피클볼장 이용은 무료 (유료화 조례 유예 중, 바뀔 수 있음)</p><p class="ln">🙋 goyangpickleball.or.kr, 밴드 band.us/@picklekorea</p></div>
+<div class="club"><p class="nm"><b>용인시피클볼협회</b> <span class="tg out">일부 실외</span></p><p class="ln">🗓 갈곡초 목, 금 18~21시, 일 17~21시 / 9개 클럽, 주 12회 실내 코트</p><p class="ln">💰 클럽별 별도 (예: PP클럽 월 6만~10만원)</p><p class="ln">🙋 당근 카페 &#x27;용인시피클볼협회&#x27;에서 클럽 선택</p></div>
+<div class="club"><p class="nm"><b>성남 단대초 체육관 모임</b> </p><p class="ln">🗓 주말 코트 (목재 3면), 일요일 등록 게임</p><p class="ln">💰 드롭인 1회 3천원 / 클럽 회비 확인 필요</p><p class="ln">🙋 Pickleheads 코트 페이지</p></div>
+<div class="club"><p class="nm"><b>인천 송도 피클볼 클럽 / 인천첨단피클볼클럽</b> <span class="tg out">일부 실외</span></p><p class="ln">🗓 송도: 화, 금 19~22시, 토 09~13시 푸름공원 / 월, 수 19~21시 장애인국민체육관</p><p class="ln">💰 확인 필요</p><p class="ln">🙋 확인 필요</p></div>
+<h3>지방</h3>
+<div class="club"><p class="nm"><b>부산 연제구피클볼협회 / 부산피클볼클럽 (패들쉽)</b> <span class="tg">레슨</span></p><p class="ln">🗓 연제초 월, 수, 금 18~21시 / 패들쉽 명장초 월, 수, 금 17:30~20:30</p><p class="ln">💰 확인 필요 (가입 시 무료 강습)</p><p class="ln">🙋 당근 모임 &#x27;부산피클볼클럽(Pickleball)&#x27;</p><p class="ln">🏓 패들 무료 대여</p></div>
+<div class="club"><p class="nm"><b>대구시피클볼협회 / 수성구 연맹 외</b> <span class="tg out">실외</span></p><p class="ln">🗓 Phoenix 월, 수 18~21시 / Sam 화, 목, 금 18~21시 / 라온 월, 수, 금 오후</p><p class="ln">💰 Phoenix 가입비 5만원 + 연 30만원 / 그 외 확인 필요</p><p class="ln">🙋 당근 모임</p></div>
+<div class="club"><p class="nm"><b>대전 서구/대덕구 협회, 목원대 클럽</b> </p><p class="ln">🗓 둔원중 월, 목 18~21시 / 한밭초 토, 일 14~18시 / 목원대 수 18~21시</p><p class="ln">💰 서구 게스트 3천원 (한밭클럽 연회비 1만원) / 그 외 확인 필요</p><p class="ln">🙋 네이버 카페 &#x27;대전 서구피클볼협회&#x27;, 목원대는 이메일</p></div>
+<div class="club"><p class="nm"><b>광주 피클코어 클럽</b> <span class="tg">레슨</span></p><p class="ln">🗓 화, 목 18시 (12월 일정), 2027년 3월 학교 체육관으로 이동 예정</p><p class="ln">💰 회비, 레슨 무료 / 1회 입장료 2천원</p><p class="ln">🙋 당근 모임 &#x27;광주 피클볼 피클코어로&#x27;</p><p class="ln">🏓 패들 무료 대여</p></div>
+<div class="club"><p class="nm"><b>청주시피클볼협회</b> <span class="tg out">실외</span></p><p class="ln">🗓 협회 대회 거점, 상시 모임은 클럽별 (흥덕초, 서현중, 율봉공원 등)</p><p class="ln">💰 확인 필요</p><p class="ln">🙋 확인 필요 (클럽별 문의)</p></div>
+<div class="club"><p class="nm"><b>울산피클볼협회 / DNV</b> </p><p class="ln">🗓 월평초 월, 수, 금 18:30~21시 / 삼산초 토, 일 13~17:30</p><p class="ln">💰 확인 필요</p><p class="ln">🙋 확인 필요</p></div>
+<div class="club"><p class="nm"><b>진주스포츠클럽 피클볼</b> <span class="tg">레슨</span></p><p class="ln">🗓 오전반 월, 수, 금, 토, 일 10~12시</p><p class="ln">💰 월 8만원 (강습 프로그램)</p><p class="ln">🙋 (사)진주스포츠클럽 홈페이지 온라인 수강신청</p></div>
+<div class="club"><p class="nm"><b>춘천 P17피클볼클럽</b> <span class="tg out">일부 실외</span></p><p class="ln">🗓 P17 코트 토, 일 10~12시 / 소양초 화, 목 18:30~20:30</p><p class="ln">💰 확인 필요</p><p class="ln">🙋 오픈채팅 &#x27;P17피클볼&#x27;</p></div>
+<div class="club"><p class="nm"><b>제주시피클볼협회 (JPA)</b> <span class="tg out">일부 실외</span></p><p class="ln">🗓 시그마클럽 탐라중 화, 목 19~22시, 삼화초 월, 수, 금, 토 19~22시</p><p class="ln">💰 확인 필요 (제주시체육회 피클볼교실은 무료)</p><p class="ln">🙋 확인 필요 (소속 클럽 문의)</p></div>
+<div class="club"><p class="nm"><b>예천피클볼클럽</b> </p><p class="ln">🗓 월, 수, 금 18~22시, 초보 환영</p><p class="ln">💰 확인 필요</p><p class="ln">🙋 당근 모임 &#x27;예천피클볼클럽(예피)&#x27;</p></div>
+<p>우리 동네가 없으면 토픽(totalpickleball.kr) 클럽 찾기나 카톡 오픈채팅에서 '동네 이름 + 피클볼'로 검색해 보세요.</p>
+<hr>
+<h2>5. 패들 없어도 되는 곳</h2>
+<p><b>무료 대여 (15곳)</b><br>휠라 피클볼 클럽, 피클박스, 공터 피클볼, 엠무브 용산점, 세컨드랠리 용산점, 루트 피클볼 하남, 스포츠박스 전주, 플랩 모어랠리 홍대, 랜드마크 피클볼 역삼, 노원구피클볼협회, 오늘부터 피클볼, 광명노바피클볼클럽, 광명 샤이너스 피클볼 클럽, 부산 연제구피클볼협회 / 부산피클볼클럽, 광주 피클코어 클럽</p>
+<p><b>유료 대여 (5곳)</b><br>스포모티브, 힐피클볼, 피클존, 피클히어, 엠무브 롯데 기흥점</p>
+<p><b>꼭 챙겨 갈 곳</b><br>제이필드1977 송도, 파주 산내 다목적 실내체육관, 구민체육센터 강좌</p>
+<p class="small">시설 안내나 예약 화면에 적힌 것만 모았어요. 랜드마크 피클볼은 2025년 방문기 기준이에요. 나머지는 예약할 때 물어보세요.</p>
+<hr>
+<h2>6. 처음 가기 전 체크리스트</h2>
+<p class="ln">☑ 혼자면 오픈플레이, 넷이면 대관</p><p class="ln">☑ 실내화 (밖에서 신던 운동화 안 되는 곳이 있어요)</p><p class="ln">☑ 패들과 공 (위 5번 확인)</p><p class="ln">☑ 공공 코트 예약 열리는 시간 (광나루는 14일 전 10시 선착순)</p><p class="ln">☑ 겨울엔 실내로. 실외는 바람에 공이 날아가요</p><p class="ln">☑ 취소 규정 (당일 취소 환불 안 되는 곳이 많아요)</p>
+<hr>
+<h2>마치며</h2>
+<p>정리하는 동안에도 새 코트가 계속 생겨서 업데이트할 때마다 맨 위 '이번 업데이트'에 적어 둘게요. 빠진 코트나 모임은 댓글이나 인스타 DM(@pickle.lab.korea)으로 알려 주세요. 확인하고 지도랑 같이 고쳐 둘게요.</p>
+<p class="link">🗺 지도로 다시 보기: <a href="https://playpickleballkorea.com/">https://playpickleballkorea.com/</a></p>
+<p class="small"><b>참고한 곳 (2026년 12월 9일 기준)</b><br>각 시설 네이버 예약 화면과 공식 사이트, 서울시 공공서비스예약, 미래한강본부, 과천시, 수원시, 파주시, 고양시, 성남도시개발공사, 강동구체육회 안내, 토픽, 스포츠클럽포털, 당근 모임, 라켓타임, 365d24h, 각 클럽 인스타그램과 오픈채팅 소개글, Pickleball in Korea 노션, 언론 기사</p>
+<p class="small">#피클볼 #피클볼코트 #피클볼장 #서울피클볼 #실내피클볼 #피클볼동호회 #피클볼오픈채팅 #피클볼패들대여 #광나루피클볼장 #강동구피클볼장 #무료피클볼장 #피클볼대관</p></div></div></div><script>
+async function cp(){const el=document.getElementById('post');const h=el.innerHTML,t=el.innerText;
+try{await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([h],{type:'text/html'}),'text/plain':new Blob([t],{type:'text/plain'})})]);ok()}
+catch(e){const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);document.execCommand('copy');s.removeAllRanges();ok()}}
+function ok(){document.getElementById('msg').textContent='복사됨. 스마트에디터 본문에 붙여 넣으세요.'}
+</script></body></html>
