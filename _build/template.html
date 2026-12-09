@@ -42,6 +42,7 @@ button,select,input{font:inherit}
 .mapbox{position:relative;height:100%}
 #map{height:100%;background:light-dark(#cfe3f3,#0b2036)}
 .leaflet-container{font:inherit}
+.stn{font-size:11px;line-height:1;white-space:nowrap;color:light-dark(#4a5a6c,#b9c8d8);text-shadow:0 0 2px light-dark(#fff,#0f1e30),0 0 2px light-dark(#fff,#0f1e30),0 0 3px light-dark(#fff,#0f1e30);transform:translate(6px,-50%);display:inline-block;pointer-events:none}
 
 .intro{padding:20px 18px 8px}
 .intro h1{font-size:23px;line-height:1.3;text-wrap:balance}
@@ -132,6 +133,8 @@ dl{margin:0}dd{margin:0}
 .foot .vis{margin-top:8px;font-size:13px}.foot .vis b{font-weight:700;color:var(--ink)}
 
 @media(max-width:800px){
+.leaflet-control-attribution{font-size:10px;line-height:1.35}
+.leaflet-bottom.leaflet-left .legend{margin-bottom:34px}
  .bar{padding:10px 14px;gap:6px 14px}
  .bar nav{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;scrollbar-width:none;font-size:14px;padding:2px 0;max-width:100%}
  .bar nav a{flex:none}
@@ -214,6 +217,8 @@ const DATA=__DATA__;
 const T=__T__;
 const PROV=__PROV__;
 const SEOUL=__SEOUL__;
+const HAN=__HAN__;
+const SUB=__SUB__;
 const COL={court:'#17457a',public:'#1f9e74',club:'#e0662f'};
 const KINDS=Object.keys(T.kinds);
 const $=s=>document.querySelector(s);
@@ -259,7 +264,19 @@ const dark=()=>matchMedia('(prefers-color-scheme: dark)').matches&&document.docu
 const landStyle=()=>({color:dark()?'#3a5878':'#8fb0cf',weight:1,fillColor:dark()?'#1a2e47':'#f7fafd',fillOpacity:1});
 const guStyle=()=>({color:dark()?'#2c4766':'#c3d5e7',weight:.8,fill:false});
 const prov=L.geoJSON(PROV,{style:landStyle,interactive:false}).addTo(map);
+const hanStyle=()=>({stroke:false,fillColor:dark()?'#1b4166':'#b9d8f0',fillOpacity:1});
+const han=L.geoJSON(HAN,{style:hanStyle,interactive:false}).addTo(map);
 const gu=L.geoJSON(SEOUL,{style:guStyle,interactive:false}).addTo(map);
+/* subway: lines from zoom 9, station dots from 12, names from 13 (pins stay on top) */
+map.createPane('rail').style.zIndex=420;map.createPane('stn').style.zIndex=430;
+const rails=L.layerGroup(SUB.lines.map(l=>L.polyline(l.g,{pane:'rail',color:l.c,weight:2.5,opacity:.8,lineCap:'round'}).bindTooltip(esc(l.n),{sticky:true})));
+const stDot=()=>({pane:'stn',radius:3,weight:1.2,color:dark()?'#8da2b8':'#5b6b7d',fillColor:dark()?'#0f1e30':'#fff',fillOpacity:1,interactive:false});
+const stDots=L.layerGroup(SUB.st.map(s=>L.circleMarker([s[0],s[1]],stDot())));
+const stNames=L.layerGroup(SUB.st.map(s=>L.marker([s[0],s[1]],{pane:'stn',interactive:false,keyboard:false,icon:L.divIcon({className:'',iconSize:[0,0],html:`<span class="stn">${esc(s[2])}</span>`})})));
+const railZoom=()=>{const z=map.getZoom();
+  z>=9?rails.addTo(map):rails.remove();z>=12?stDots.addTo(map):stDots.remove();z>=13?stNames.addTo(map):stNames.remove();
+  rails.eachLayer(l=>l.setStyle({weight:z<11?2:z<13?3:4}))};
+map.on('zoomend',railZoom);
 const labels=L.layerGroup();
 SEOUL.features.forEach(f=>{const c=L.geoJSON(f).getBounds().getCenter();labels.addLayer(L.marker(c,{interactive:false,icon:L.divIcon({className:'',html:`<span style="font-size:11px;color:${dark()?'#7f98b5':'#7d93ab'};white-space:nowrap;transform:translate(-50%,-50%);display:inline-block">${esc(f.properties.n)}</span>`})}))});
 map.on('zoomend',()=>{map.getZoom()>=11?labels.addTo(map):labels.remove()});
@@ -400,12 +417,13 @@ const sizes=()=>{const r=document.documentElement.style;r.setProperty('--barh',$
 sizes();addEventListener('resize',sizes);if(document.fonts)document.fonts.ready.then(sizes);
 mq.addEventListener('change',()=>{if(!mq.matches){document.body.dataset.view='list';firstMap=true}sizes()});
 
-const restyle=()=>{prov.setStyle(landStyle);gu.setStyle(guStyle)};
+const restyle=()=>{prov.setStyle(landStyle);gu.setStyle(guStyle);han.setStyle(hanStyle);stDots.eachLayer(l=>l.setStyle(stDot()))};
 new MutationObserver(restyle).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',restyle);
 
 render();
 map.fitBounds(VIEWS[T.start]);
+railZoom();
 }
 </script>
 </body>
