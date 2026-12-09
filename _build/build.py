@@ -84,6 +84,7 @@ def shell(lang, depth, path, alt, title, desc, body, jsonld=None, pair=True):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{rel(depth, 'assets/site.css')}">
+<script data-goatcounter="https://picklelab.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <!-- AdSense: 승인 받은 뒤 애드센스 head 코드를 여기에 넣으세요 -->
 </head>
 <body>
