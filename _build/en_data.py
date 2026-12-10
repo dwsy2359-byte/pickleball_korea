@@ -149,7 +149,7 @@ CLUB_EN.update({
    "Guests ₩8,000 to ₩15,000. Monthly fee not confirmed", "Not confirmed", "Instagram @t.t.s_pickleball_club (a Mapo-gu Pickleball Association club)"),
  'c_nowon': ("Nowon-gu Pickleball Association", "Nowon-gu, Seoul", "Indoor",
    "Guests ₩10,000 to ₩15,000 (The One Club). Association monthly fee not confirmed", "Free loan (practice paddles and balls from the association)",
-   "KakaoTalk open chat open.kakao.com/o/pXI0oKZh, Naver Cafe nowonpickle"),
+   "The One Pickleball Club KakaoTalk open chat open.kakao.com/o/pXI0oKZh (guests and new members), association Naver Cafe nowonpickle"),
  'c_mapo': ("Mapo-gu Pickleball Association / Mapia", "Mapo-gu, Seoul", "Indoor",
    "Member clubs charge guests ₩8,000 to ₩15,000. Association fee not confirmed", "Not confirmed", "Ask the pickleball division of the Mapo-gu Sports Council"),
  'c_yangcheon': ("Yangcheon-gu Pickleball Union", "Yangcheon-gu, Seoul", "Indoor and outdoor",
@@ -183,7 +183,7 @@ CLUB_PROG_EN = {
  'c_520': "Tue to Fri 17:00 to 21:00, Sat and Sun 9:00 to 20:00 (closed Mon). Open play, clinics, leagues",
  'c_daejeon': "Dunwon Middle School Mon and Thu 18:00 to 21:00, Hanbat Elementary Sat and Sun 14:00 to 18:00, Mokwon University Wed 18:00 to 21:00",
  'c_seongnam': "Weekend courts (3 wooden courts), registered games on Sunday",
- 'c_gwangju': "Tue and Thu 18:00 (December schedule). Moving to a school gym in March 2027",
+ 'c_gwangju': "Tue and Thu 18:00 to 20:20 at Ochi Community Center. Moving to a school gym in March 2027",
  'c_gangpaddle': "Sun 9:00 to 12:00 in winter (8:00 to 11:00 in summer) at the Gangdong-gu Pickleball Courts. Members mostly in their 20s and 30s, beginners welcome",
  'c_psick': "Sun 13:00 to 16:00 at the Gangdong-gu Pickleball Courts (also uses Gwangnaru). Members mostly in their 20s and 30s. Part of the Gangdong-gu Pickleball Association",
 }

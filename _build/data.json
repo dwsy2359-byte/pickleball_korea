@@ -924,16 +924,17 @@
   "paddle": "무료대여",
   "paddle_note": "협회에서 연습용 패들과 공 준비",
   "program": "노원중 화, 수, 목 19~21시 / 청원고 일 13~18시 / 12/13 원데이 클래스(1만원)",
-  "join": "오픈채팅 open.kakao.com/o/pXI0oKZh, 네이버 카페 nowonpickle",
+  "join": "The One 피클볼 클럽 오픈채팅 open.kakao.com/o/pXI0oKZh (게스트, 신규 가입 안내), 협회 네이버 카페 nowonpickle",
   "src": [
    "studio.camerafi.com",
    "pickleball.fashion",
-   "온라인 조사(2026-12-07)"
+   "온라인 조사(2026-12-07)",
+   "open.kakao.com 방 이름 확인 (2026-12-10)"
   ],
   "days": "화수목일",
   "lesson": true,
   "guest": true,
-  "checked": "2026-12-07"
+  "checked": "2026-12-10"
  },
  {
   "id": "c_mapo",
@@ -1013,7 +1014,7 @@
  {
   "id": "c_gps",
   "kind": "club",
-  "name": "강남구 피클볼 클럽 GPS",
+  "name": "강남구 피클볼 클럽 GPS (Gangnam Pickleball Society)",
   "region": "서울",
   "gu": "강남구",
   "addr": "랜드마크타워(역삼), 스포모티브(반포), 수도공고 체육관(개포)",
@@ -1025,14 +1026,15 @@
   "paddle": "확인 필요",
   "paddle_note": "",
   "program": "화, 수, 목 저녁 스포모티브 / 수 저녁, 주말 오전 랜드마크 / 토 오전 수도공고",
-  "join": "오픈채팅 open.kakao.com/o/geZnR8dh (승인 후 회비 납부)",
+  "join": "오픈채팅 open.kakao.com/o/geZnR8dh (승인 후 회비 납부), 가입 신청서 naver.me/Ge7Z0Ait, 인스타그램 @gangnam.pickleball",
   "approx": false,
   "src": [
    "daangn.com",
-   "온라인 조사(2026-12-07)"
+   "온라인 조사(2026-12-07)",
+   "instagram.com/gangnam.pickleball (2026-12-10 확인)"
   ],
   "days": "화수목토일",
-  "checked": "2026-12-07"
+  "checked": "2026-12-10"
  },
  {
   "id": "c_piki",
@@ -1052,11 +1054,12 @@
   "join": "카카오톡 오픈채팅",
   "approx": true,
   "src": [
-   "직접 확인 (2026-12-09)"
+   "직접 확인 (2026-12-09)",
+   "운영 시간 재확인 (2026-12-10)"
   ],
   "days": "토",
   "guest": true,
-  "checked": "2026-12-09",
+  "checked": "2026-12-10",
   "added": "2026-12-09"
  },
  {
@@ -1149,14 +1152,15 @@
   "paddle": "확인 필요",
   "paddle_note": "스누피 클럽은 임시 대여 가능 (무료/유료 미기재)",
   "program": "금촌: 월, 화, 수 18~22시 (타임별 15명) / 스누피: 월, 수, 금 20~22시",
-  "join": "금촌: 오픈채팅 open.kakao.com/o/sD8vzcwg, 스포츠클럽포털",
+  "join": "금촌: 오픈채팅 open.kakao.com/o/sD8vzcwg (가입 문의), 게스트 참여 신청 오픈채팅 open.kakao.com/o/gWyg2Z9h, 스포츠클럽포털",
   "src": [
    "sportsclub.sports.or.kr",
    "pajuminbo.com",
-   "온라인 조사(2026-12-07)"
+   "온라인 조사(2026-12-07)",
+   "open.kakao.com 방 이름 확인 (2026-12-10)"
   ],
   "days": "월화수금",
-  "checked": "2026-12-07"
+  "checked": "2026-12-10"
  },
  {
   "id": "c_goyang",
@@ -1348,17 +1352,18 @@
   "price": "회비, 레슨 무료 / 1회 입장료 2천원",
   "paddle": "무료대여",
   "paddle_note": "연습용 패들 무료",
-  "program": "화, 목 18시 (12월 일정), 2027년 3월 학교 체육관으로 이동 예정",
+  "program": "화, 목 18:00~20:20 오치복합커뮤니티센터, 2027년 3월 학교 체육관으로 이동 예정",
   "join": "당근 모임 '광주 피클볼 피클코어로'",
   "src": [
    "daangn.com",
    "cafe.daangn.com",
-   "온라인 조사(2026-12-07)"
+   "온라인 조사(2026-12-07)",
+   "당근 모임 소개글 (2026-12-10 확인)"
   ],
   "days": "화목",
   "lesson": true,
   "guest": true,
-  "checked": "2026-12-07"
+  "checked": "2026-12-10"
  },
  {
   "id": "c_cheongju",
