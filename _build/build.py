@@ -12,6 +12,9 @@ OUT = os.path.dirname(ROOT)
 
 L = json.load(open(os.path.join(BASE, 'data.json')))
 PLACES = [d for d in L if d['kind'] != 'club']
+for _d in L:  # a club's venue must be a court or public place
+    for _v in ([_d['venue']] if isinstance(_d.get('venue'), str) else _d.get('venue') or []):
+        assert _d['kind'] == 'club' and any(x['id'] == _v and x['kind'] != 'club' for x in L), (_d['id'], _v)
 assert set(d['id'] for d in PLACES) == set(EN), set(d['id'] for d in PLACES) ^ set(EN)
 EXTRA = ('foreign', 'surface', 'space')
 for d in L:  # every visitor/surface/space note needs its English line
@@ -255,6 +258,19 @@ def jsonld(d, lang):
     if SITE_URL: j['url'] = f"{SITE_URL}/{'' if lang == 'ko' else 'en/'}courts/{d['id']}.html"
     return j
 
+def venue_clubs(d, lang):  # clubs that list this place as their venue, or sit within about 60 m of it with no venue given
+    def at(c):
+        v = c.get('venue')
+        if v: return d['id'] in ([v] if isinstance(v, str) else v)
+        return abs(c['lat'] - d['lat']) < 0.0006 and abs(c['lng'] - d['lng']) < 0.0007
+    cs = [c for c in L if c['kind'] == 'club' and at(c) and (lang == 'ko' or c.get('guest'))]
+    if not cs: return ''
+    if lang == 'ko':
+        li = ''.join(f'<li><b>{e(c["name"])}</b>{(" | " + e(c["program"])) if c.get("program") else ""}<br>참여: {e(c["join"])}</li>' for c in cs)
+        return f'<section><h2>이 구장을 쓰는 동호회</h2><ul>{li}</ul></section>'
+    li = ''.join(f'<li><b>{e(CLUB_EN[c["id"]][0])}</b> | {e(CLUB_PROG_EN[c["id"]])}<br>How to join: {e(CLUB_EN[c["id"]][5])}</li>' for c in cs)
+    return f'<section><h2>Clubs that play here</h2><ul>{li}</ul></section>'
+
 for d in PLACES:
     i = d['id']
     warn_ko = '<p class="warn">이 곳은 상세 주소나 일부 정보가 아직 확인되지 않았어요. 지도 핀은 동네 기준 대략 위치예요.</p>' if d.get('approx') else ''
@@ -266,6 +282,7 @@ for d in PLACES:
 {warn_ko}
 {table(facts_ko(d))}
 <p class="btns"><a class="btn" href="{naver(d)}" target="_blank" rel="noopener">네이버 지도에서 보기</a><a class="btn" href="{gmap(d)}" target="_blank" rel="noopener">구글 지도에서 보기</a>{fav_btn('ko', i)}<a class="btn ghost" href="../">전국 지도로 돌아가기</a></p>
+{venue_clubs(d, 'ko')}
 {review('ko', i)}
 {report('ko', d)}
 {nearby('ko', d, '')}'''
@@ -281,6 +298,7 @@ for d in PLACES:
 {warn_en}
 {table(facts_en(d))}
 <p class="btns"><a class="btn" href="{gmap(d)}" target="_blank" rel="noopener">Open in Google Maps</a><a class="btn" href="{naver(d)}" target="_blank" rel="noopener">Open in Naver Map</a>{fav_btn('en', i)}<a class="btn ghost" href="../">Back to the map</a></p>
+{venue_clubs(d, 'en')}
 {review('en', i)}
 {report('en', d)}
 {nearby('en', d, '')}'''
@@ -874,10 +892,22 @@ def map_rows(lang):
                  gm='https://www.google.com/maps/search/?api=1&query=' + quote(f'{la},{ln}'), nv='https://map.naver.com/p/search/' + quote(re.sub(r'\s*\(.*?\)', '', venue.split(' | ')[0])))
         r['s'] = ' '.join([v['ko'], v['en'], venue, r['rg'], v.get('host', ''), '대회 tournament']).lower()
         rows.append(r)
-    # places within about 60 m of each other get a pixel offset slot so pins do not hide each other
     near = lambda a, b: abs(a['lat'] - b['lat']) < 0.0006 and abs(a['lng'] - b['lng']) < 0.0007
+    # clubs that play at a venue share its pin: "venue" in data.json names the court or public place (a list for several);
+    # a club with no venue joins the first court or public place within about 60 m, else the first club there
+    byid = {r['id']: r for r in rows}
     for i, r in enumerate(rows):
-        r['off'] = sum(1 for x in rows[:i] if near(x, r))
+        if r['k'] != 'club': continue
+        v = BYID[r['id']].get('venue') or []
+        g = [x for x in ([v] if isinstance(v, str) else v) if x in byid]
+        if not g:
+            h = next((x for x in rows if x['k'] in ('court', 'public') and near(x, r)), None) or next((x for x in rows[:i] if x['k'] == 'club' and not x.get('g') and near(x, r)), None)
+            g = [h['id']] if h else []
+        if g: r['g'] = g
+    # places within about 60 m of each other get a pixel offset slot so pins do not hide each other
+    pins = [r for r in rows if not r.get('g')]
+    for i, r in enumerate(pins):
+        r['off'] = sum(1 for x in pins[:i] if near(x, r))
     return rows
 
 TX = {
@@ -895,7 +925,7 @@ TX = {
             tagLesson='레슨', tagGuest='게스트 참여', tagKphone='한국 번호 필요', tagUnmanned='무인 운영',
             fav='자주 가는 곳', favAdd='자주 가는 곳에 저장', favDel='자주 가는 곳에서 빼기', favEmpty='아직 저장한 곳이 없어요. 카드의 별(☆)을 누르면 이 브라우저에 저장돼요.',
             evReg='접수', evBefore='접수 전', evOpen='접수 중', evClosed='접수 마감', evHost='주최', evWhere='장소', evSignup='신청, 안내 페이지', evCourt='코트 정보', evAll='대회 일정 전체',
-            tagNew='새로 추가', newWeek='이번 주 새로 추가된 곳', newRecent='최근 추가된 곳', newMore='새 소식 전체 보기', updates='updates.html'),
+            tagNew='새로 추가', newWeek='이번 주 새로 추가된 곳', newRecent='최근 추가된 곳', newMore='새 소식 전체 보기', updates='updates.html', memCourt='이 구장을 쓰는 동호회', memClub='같은 곳의 다른 모임'),
  'en': dict(kinds={'court': 'Private courts', 'public': 'Public courts', 'club': 'Clubs', 'event': 'Tournaments'}, kind1={'court': 'Private court', 'public': 'Public court', 'club': 'Club', 'event': 'Tournament', 'cls': 'One-day class'}, regions=[EN_REGION[r] for r in KO_ORDER if r in EN_REGION],
             region='Area', allRegions='All areas', indoor='Indoor', outdoor='Outdoor', free='Free paddles', open='Open play', chat='Open chat',
             tagFree='Free paddles', tagPaid='Paid paddle rental', tagRent='Paddle rental', tagOpen='Open play', tagChat='Open chat',
@@ -910,7 +940,7 @@ TX = {
             tagLesson='Lessons', tagGuest='Guests OK', tagKphone='Korean phone needed', tagUnmanned='Self-service (no staff)',
             fav='My courts', favAdd='Save to my courts', favDel='Remove from my courts', favEmpty='Nothing saved yet. Tap the star (☆) on a card to save it in this browser.',
             evReg='Registration', evBefore='Not open yet', evOpen='Open', evClosed='Closed', evHost='Organizer', evWhere='Venue', evSignup='Sign-up page', evCourt='Court info', evAll='All tournaments',
-            tagNew='New', newWeek='Added this week', newRecent='Recently added', newMore="See what's new", updates='updates.html'),
+            tagNew='New', newWeek='Added this week', newRecent='Recently added', newMore="See what's new", updates='updates.html', memCourt='Clubs that play here', memClub='Other groups here'),
 }
 
 NOTES = {

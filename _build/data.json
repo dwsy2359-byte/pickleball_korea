@@ -1051,7 +1051,11 @@
    "운영자 확인: 활동 장소 수도공고(토), 스포모티브(화수목), 랜드마크피클볼(일) (2026-12-10)"
   ],
   "days": "화수목토일",
-  "checked": "2026-12-10"
+  "checked": "2026-12-10",
+  "venue": [
+   "spomotive",
+   "landmark"
+  ]
  },
  {
   "id": "c_piki",
@@ -1582,7 +1586,8 @@
    "Pickleball in Korea 노션 (2026-12-09 확인)"
   ],
   "checked": "2026-12-09",
-  "added": "2026-12-09"
+  "added": "2026-12-09",
+  "venue": "gangdong_pickleball"
  },
  {
   "id": "c_psick",
@@ -1611,7 +1616,8 @@
    "https://gangdongsportal.or.kr/회원종목단체/피클볼협회/ (강동구체육회 피클볼협회 소속 클럽)"
   ],
   "checked": "2026-12-10",
-  "added": "2026-12-09"
+  "added": "2026-12-09",
+  "venue": "gangdong_pickleball"
  },
  {
   "id": "peakrally",
@@ -1665,7 +1671,8 @@
   "days": "월수금토",
   "guest": true,
   "checked": "2026-12-10",
-  "added": "2026-12-10"
+  "added": "2026-12-10",
+  "venue": "gangdong_pickleball"
  },
  {
   "id": "c_gangdong_pbclub",
@@ -1691,7 +1698,8 @@
   "days": "금토일",
   "guest": true,
   "checked": "2026-12-10",
-  "added": "2026-12-10"
+  "added": "2026-12-10",
+  "venue": "gangdong_pickleball"
  },
  {
   "id": "c_joyple",
@@ -1718,7 +1726,8 @@
   "days": "토",
   "guest": true,
   "checked": "2026-12-10",
-  "added": "2026-12-10"
+  "added": "2026-12-10",
+  "venue": "gangdong_pickleball"
  },
  {
   "id": "c_gangseo_pbclub",
@@ -1845,7 +1854,8 @@
   "days": "",
   "guest": true,
   "checked": "2026-12-10",
-  "added": "2026-12-10"
+  "added": "2026-12-10",
+  "venue": "spomotive"
  },
  {
   "id": "c_modu_pickles",
@@ -1923,7 +1933,8 @@
   "days": "토",
   "guest": true,
   "checked": "2026-12-10",
-  "added": "2026-12-10"
+  "added": "2026-12-10",
+  "venue": "picklezone"
  },
  {
   "id": "c_gapyeong_assoc",
