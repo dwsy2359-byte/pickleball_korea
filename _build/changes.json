@@ -1,5 +1,8 @@
 [
  {"date": "2026-12-10", "ids": ["peakrally"],
+  "ko": "오산 피크랠리 피클볼 라운지가 실내 코트라는 내용을 반영했어요.",
+  "en": "Peak Rally Pickleball Lounge Osan: marked as an indoor court."},
+ {"date": "2026-12-10", "ids": ["peakrally"],
   "ko": "오산 피크랠리 피클볼 라운지를 운영자 제공 정보로 추가했어요. 지도 핀은 도로 기준 대략 위치예요.",
   "en": "Added Peak Rally Pickleball Lounge in Osan from information sent by the operator. The map pin is approximate (street level)."},
  {"date": "2026-12-09", "ids": ["c_goyang", "yonsei"],

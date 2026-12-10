@@ -739,6 +739,43 @@ def ev_line(lang, v, k):
     x = v.get(k + '_' + lang) or (v.get(k) if k == 'host' else '')
     return (EV_LABEL[k][0 if lang == 'ko' else 1] + ': ' + x) if x else ''
 
+def ev_calendar(lang):  # month grid like a calendar app; each chip opens the event's details from the list below
+    import calendar as _cal
+    ko = lang == 'ko'
+    days = {}
+    for v in EVENTS:
+        a = _dt.strptime(v['start'][:10], '%Y-%m-%d'); b = _dt.strptime(v['end'][:10], '%Y-%m-%d')
+        while a <= b:
+            days.setdefault(a.strftime('%Y-%m-%d'), []).append((v, a.strftime('%Y-%m-%d') != v['start'][:10]))
+            a += _td(days=1)
+    y, m = int(TODAY_KST[:4]), int(TODAY_KST[5:7])
+    last = max(v['end'][:7] for v in EVENTS)
+    WD = ['일', '월', '화', '수', '목', '금', '토'] if ko else ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+    head = ''.join(f'<div class="cal-wd">{w}</div>' for w in WD)
+    months = ''
+    while f'{y}-{m:02d}' <= last:
+        cells = ''
+        for wk in _cal.Calendar(6).monthdatescalendar(y, m):
+            for dd in wk:
+                ds = dd.strftime('%Y-%m-%d'); out = dd.month != m
+                chips = ''
+                if not out:
+                    for v, cont in days.get(ds, []):
+                        t = '' if ('T' not in v['start'] or cont) else f'<i>{v["start"][11:16]}</i> '
+                        chips += (f'<a class="cal-ev{" cls" if v["type"] == "class" else ""}{" cont" if cont else ""}" href="#{v["id"]}" data-ev="{v["id"]}" title="{e(v[lang])}">'
+                                  f'{t}{e(v.get("short_" + lang) or v[lang])}</a>')
+                cls = 'cal-d' + (' out' if out else '') + (' sun' if dd.weekday() == 6 else ' sat' if dd.weekday() == 5 else '')
+                cells += f'<div class="{cls}" data-d="{ds}"><span class="cal-n">{dd.day}</span>{chips}</div>'
+        title = f'{y}년 {m}월' if ko else f'{_cal.month_name[m]} {y}'
+        months += f'<section class="cal-m" data-m="{y}-{m:02d}"><h3 class="cal-t">{title}</h3><div class="cal-g">{head}{cells}</div></section>'
+        y, m = (y + 1, 1) if m == 12 else (y, m + 1)
+    nav = (f'<div class="cal-bar"><button type="button" class="cal-today">{"오늘" if ko else "Today"}</button>'
+           f'<button type="button" class="cal-prev" aria-label="{"이전 달" if ko else "Previous month"}">&#8249;</button>'
+           f'<button type="button" class="cal-next" aria-label="{"다음 달" if ko else "Next month"}">&#8250;</button><b class="cal-cur"></b>'
+           f'<span class="cal-key"><i class="cal-dot"></i>{"대회" if ko else "Tournament"}<i class="cal-dot cls"></i>{"레슨, 원데이 클래스" if ko else "Class"}</span></div>')
+    dlg = f'<dialog class="cal-dlg"><button type="button" class="cal-x" aria-label="{"닫기" if ko else "Close"}">&#215;</button><div></div></dialog>'
+    return f'<div class="cal">{nav}{months}</div>{dlg}'
+
 def schedule(lang):
     depth = 0 if lang == 'ko' else 1
     ics = 'schedule.ics' if lang == 'ko' else 'en/schedule.ics'
@@ -759,22 +796,23 @@ def schedule(lang):
             lines = [when(v), (f'{"장소" if lang == "ko" else "Venue"}: ' + (pl if pl else e(where))) if (pl or where) else '',
                      e(ev_line(lang, v, 'host')), e(ev_line(lang, v, 'fee')),
                      e(EV_LABEL['reg'][0 if lang == 'ko' else 1] + ': ' + ev_reg(lang, v)) + f' <i class="evst" data-rs="{v["reg_start"]}" data-re="{v["reg_end"]}"></i>', e(note)]
-            src = f'<a href="{e(v["url"])}" target="_blank" rel="noopener">{"주최 측 안내와 신청" if lang == "ko" else "Organizer page and sign-up"}</a> ({e(v["src"])}, {"확인" if lang == "ko" else "checked"} {ldate(lang, v["checked"])})'
+            src = f'<a href="{e(v["url"])}" target="_blank" rel="noopener">{"주최 측 안내와 신청" if lang == "ko" else "Organizer page and sign-up"}</a> ({e(v["src"])})'
             lis += f'<li data-end="{v["end"][:10]}" id="{v["id"]}"><b>{e(v[lang])}</b>' + ''.join(f'<span>{x}</span>' for x in lines if x) + f'<span class="small">{src}</span></li>'
         secs += f'<h2>{tk if lang == "ko" else te}</h2><ul class="list plain">{lis}</ul>'
+    cal = ev_calendar(lang)
     if lang == 'ko':
         body = (f'<p class="crumb"><a href="./">지도</a> / 일정</p><h1>피클볼 대회와 일정</h1>'
                 f'<p class="lede">{kdate(TODAY_KST)} 기준으로 1년 안에 열리는 피클볼 대회와 강습을 주최 측 공식 페이지에서 확인해 모았어요. <a href="./#events">지도에서 대회만 보기</a>. 접수 마감과 참가 자격은 바뀔 수 있으니 신청 전에 주최 측 안내를 꼭 확인하세요. 끝난 일정은 자동으로 빠져요.</p>'
                 f'<p class="btns"><a class="btn" href="{web}">캘린더에 구독하기</a><a class="btn ghost" href="schedule.ics">일정 파일 받기 (.ics)</a></p>'
                 f'<p class="small">구독하면 아이폰 캘린더, 구글 캘린더에 일정이 들어가고 바뀐 일정도 따라 바뀌어요. 구글 캘린더는 다른 캘린더 추가 > URL로 추가에 {e(SITE_URL + "/" + ics)} 를 넣으세요.</p>'
-                + secs + f'<p>빠진 대회나 바뀐 일정은 <a href="contact.html">제보</a>해 주세요.</p>')
+                + cal + secs + f'<p>빠진 대회나 바뀐 일정은 <a href="contact.html">제보</a>해 주세요.</p>')
         return shell('ko', 0, 'schedule.html', 'en/schedule.html', '피클볼 대회 일정: 전국 대회, 강습 (캘린더 구독) | 피클볼 지도',
                      '다가오는 피클볼 대회와 강습 일정을 날짜, 장소, 참가비, 접수 방법까지 모았어요. 캘린더로 구독하면 새 일정도 자동으로 들어와요.', body, lastmod=SITE_DATE)
     body = (f'<p class="crumb"><a href="./">Map</a> / Schedule</p><h1>Pickleball tournaments and events in Korea</h1>'
             f'<p class="lede">Tournaments and classes in the year from {edate(TODAY_KST)}, checked on the organizers\' own pages. <a href="./#events">See them on the map</a>. Deadlines and eligibility can change, so confirm with the organizer before you sign up. Finished events drop off automatically. Sign-up pages are in Korean.</p>'
             f'<p class="btns"><a class="btn" href="{web}">Subscribe in your calendar</a><a class="btn ghost" href="schedule.ics">Download (.ics)</a></p>'
             f'<p class="small">Subscribing adds these sessions to Apple Calendar or Google Calendar and keeps them updated. In Google Calendar use Other calendars > From URL with {e(SITE_URL + "/" + ics)}.</p>'
-            + secs + f'<p>Know an upcoming event? <a href="contact.html">Tell us</a>.</p>')
+            + cal + secs + f'<p>Know an upcoming event? <a href="contact.html">Tell us</a>.</p>')
     return shell('en', 1, 'en/schedule.html', 'schedule.html', 'Pickleball tournaments in Korea: dates, venues, entry fees (calendar feed)',
                  'Upcoming pickleball tournaments and classes in Korea with dates, venues, entry fees and sign-up links, plus a calendar feed you can subscribe to.', body, lastmod=SITE_DATE)
 

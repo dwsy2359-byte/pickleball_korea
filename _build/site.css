@@ -62,3 +62,43 @@ button.btn.ghost{border:2px solid var(--court)}
 @media(max-width:800px){.bar{padding:10px 14px;gap:8px 14px}.bar nav{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;scrollbar-width:none;font-size:14px;max-width:100%;padding:2px 0;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}.bar nav::-webkit-scrollbar{display:none}.bar nav a{flex:none;padding:5px 12px}.bar nav a:last-child{margin-right:24px}}
 @media (prefers-color-scheme:dark){.btn.ghost,button.btn.ghost{color:#9cc3e6!important;border-color:#9cc3e6}.list.plain li a{color:#9cc3e6}}
 .list.plain li a{text-decoration:underline;text-underline-offset:2px}
+
+/* schedule month calendar */
+.cal{border:1px solid var(--line);border-radius:12px;background:var(--card);margin:20px 0 28px;overflow:hidden}
+.cal-bar{display:flex;align-items:center;gap:4px;padding:10px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.cal-today{border:1px solid var(--line);background:none;border-radius:6px;padding:7px 14px;margin-right:6px;font:inherit;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer}
+.cal-prev,.cal-next{border:0;background:none;width:36px;height:36px;border-radius:50%;font-size:26px;line-height:1;color:var(--ink);cursor:pointer}
+.cal-today:hover,.cal-prev:hover,.cal-next:hover{background:var(--court2)}
+.cal-prev:disabled,.cal-next:disabled{opacity:.3;cursor:default;background:none}
+.cal-cur{font-size:20px;font-weight:600;margin-left:6px}
+.cal-key{margin-left:auto;display:flex;align-items:center;gap:4px;font-size:12.5px;color:var(--muted)}
+.cal-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#7b3fb5;margin-left:8px}
+.cal-dot.cls{background:#0b7676}
+.cal:not(.js) .cal-bar{display:none}
+.cal-t{margin:0;padding:12px;font-size:18px}
+.cal.js .cal-t{display:none}
+.cal-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.cal-wd{text-align:center;font-size:11.5px;font-weight:600;color:var(--muted);padding:8px 0 6px;border-left:1px solid var(--line)}
+.cal-d{min-height:100px;min-width:0;display:flex;flex-direction:column;gap:2px;padding:4px 3px 6px;border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.cal-g>:nth-child(7n+1){border-left:0}
+.cal-n{align-self:center;width:24px;height:24px;line-height:24px;text-align:center;border-radius:50%;font-size:12px;font-weight:600;margin-bottom:2px}
+.cal-d.sun .cal-n,.cal-wd:nth-child(1){color:#d93025}
+.cal-d.sat .cal-n,.cal-wd:nth-child(7){color:#1a73e8}
+.cal-d.out .cal-n{opacity:.35}
+.cal-d.today .cal-n{background:#1a73e8;color:#fff}
+.cal-ev{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;background:#7b3fb5;color:#fff!important;font-size:12px;line-height:16px;padding:2px 6px;border-radius:4px;word-break:keep-all;overflow-wrap:anywhere;text-decoration:none!important}
+.cal-ev.cls{background:#0b7676}
+.cal-ev:hover{filter:brightness(1.15)}
+.cal-ev i{font-style:normal;opacity:.85}
+.cal-d.past .cal-ev{opacity:.5}
+.cal-dlg{border:0;border-radius:16px;padding:22px 22px 18px;width:min(440px,92vw);background:var(--card);color:var(--ink);box-shadow:0 12px 40px rgba(0,0,0,.35)}
+.cal-dlg::backdrop{background:rgba(0,0,0,.35)}
+.cal-dlg>div{display:flex;flex-direction:column;gap:5px}
+.cal-dlg b{font-size:17px;padding-right:26px}
+.cal-dlg span{font-size:14.5px;color:var(--muted)}
+.cal-dlg a{color:var(--court)}
+.cal-x{position:absolute;top:8px;right:10px;width:34px;height:34px;border:0;border-radius:50%;background:none;font-size:24px;line-height:1;color:var(--muted);cursor:pointer}
+.cal-x:hover{background:var(--court2)}
+.list.plain li:target{border-color:#7b3fb5;box-shadow:0 0 0 2px #7b3fb5}
+@media(max-width:560px){.cal-d{min-height:68px;padding:2px 1px 4px}.cal-ev{font-size:10px;line-height:13px;padding:1px 3px;border-radius:3px;-webkit-line-clamp:3}.cal-ev i{display:none}.cal-key{width:100%;margin:4px 0 0}.cal-cur{font-size:18px}}
+@media (prefers-color-scheme:dark){.cal-dlg a{color:#9cc3e6}.cal-d.sun .cal-n,.cal-wd:nth-child(1){color:#f28b82}.cal-d.sat .cal-n,.cal-wd:nth-child(7){color:#8ab4f8}}

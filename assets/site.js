@@ -38,6 +38,27 @@ document.querySelectorAll('.evst[data-rs]').forEach(function(b){
   b.textContent=ko?(k==='open'?'접수 중':k==='closed'?'접수 마감':'접수 전'):(k==='open'?'Open':k==='closed'?'Closed':'Not open yet');
 });
 
+/* schedule month calendar: one month at a time, today marked, chips open the event details */
+var cal=document.querySelector('.cal');
+if(cal){
+  cal.classList.add('js');
+  var ms=[].slice.call(cal.querySelectorAll('.cal-m')),cur=cal.querySelector('.cal-cur'),pv=cal.querySelector('.cal-prev'),nx=cal.querySelector('.cal-next'),mi=0,m0=0;
+  ms.forEach(function(m,k){if(m.dataset.m===today.slice(0,7))m0=k});
+  cal.querySelectorAll('.cal-d').forEach(function(d){if(d.dataset.d===today)d.classList.add('today');else if(d.dataset.d<today)d.classList.add('past')});
+  var show=function(n){mi=Math.max(0,Math.min(ms.length-1,n));ms.forEach(function(m,k){m.hidden=k!==mi});cur.textContent=ms[mi].querySelector('.cal-t').textContent;pv.disabled=mi===0;nx.disabled=mi===ms.length-1};
+  show(m0);
+  pv.onclick=function(){show(mi-1)};nx.onclick=function(){show(mi+1)};cal.querySelector('.cal-today').onclick=function(){show(m0)};
+  var dlg=document.querySelector('.cal-dlg');
+  if(dlg&&dlg.showModal){
+    cal.addEventListener('click',function(e){
+      var a=e.target.closest('.cal-ev'),li=a&&document.getElementById(a.dataset.ev);if(!li)return;
+      e.preventDefault();dlg.lastChild.innerHTML=li.innerHTML;dlg.showModal();
+    });
+    dlg.querySelector('.cal-x').onclick=function(){dlg.close()};
+    dlg.addEventListener('click',function(e){if(e.target===dlg)dlg.close()});
+  }
+}
+
 /* long copies carry the page address, so the source travels with the text */
 document.addEventListener('copy',function(e){
   var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName))return;

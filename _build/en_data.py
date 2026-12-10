@@ -23,7 +23,7 @@ EN = {
  'secondrally': ("Second Rally Yongsan", "Yongsan-gu, Seoul", "5F Samjeong Bldg, 23 Hangang-daero 15-gil, Yongsan-gu, Seoul", "Indoor", "1 space (shared with tennis)",
    "No open play (private booking only)", "Morning ₩20,000, daytime ₩30,000, late night ₩10,000 per hour",
    "Free: 4 paddles and 4 balls", "Court rental only", "Racketime app"),
- 'peakrally': ("Peak Rally Pickleball Lounge Osan", "Osan, Gyeonggi", "1F, 149-17 Oesammi-ro, Osan, Gyeonggi", "Not confirmed", "1 court",
+ 'peakrally': ("Peak Rally Pickleball Lounge Osan", "Osan, Gyeonggi", "1F, 149-17 Oesammi-ro, Osan, Gyeonggi", "Indoor", "1 court",
    "Open play through a group chat, fee not confirmed", "Weekday ₩25,000, public holiday ₩35,000 per hour. Ball machine ₩10,000 per hour",
    "Not confirmed", "Court rental, open play (group chat), lessons (1 month, 2 a week, 8 sessions, ₩250,000 per person; other lessons by phone, free consultation), ball machine. Open every day, sometimes self-service with no staff", "Phone 0507-1479-3059, KakaoTalk open chat"),
  'hill': ("Hill Pickleball (Hill Spo Park) Dapsimni", "Dongdaemun-gu, Seoul", "2F Hill Spo Park, 209 Dapsimni-ro, Dongdaemun-gu, Seoul", "Indoor", "4 courts",

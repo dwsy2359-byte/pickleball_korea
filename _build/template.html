@@ -363,7 +363,7 @@ function evCard(d){
   <dl class="price">${d.pr.map(([k,v])=>`<dt>${esc(k)}</dt><dd${unk(v)?' class="unk"':''}>${esc(v)}</dd>`).join('')}</dl>
   <dl class="meta">${meta.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
   <div class="acts">${links(d,false)}</div>
-  <p class="src">${esc(T.checked)} ${esc(d.chk)} | ${esc(T.src||'Source')}: ${esc(d.src)}</p>
+  <p class="src">${esc(T.src||'Source')}: ${esc(d.src)}</p>
 </article>`;
 }
 function card(d){
