@@ -335,17 +335,32 @@ wfile('en/courts/index.html', shell('en', 2, 'en/courts/', 'courts/', 'Picklebal
       f'<p class="crumb"><a href="../">Map</a> / Courts</p><h1>Pickleball courts in Korea</h1><p class="lede">{len(PLACES)} private and public courts. Tap a name for prices, paddle rental and how to book. Also see <a href="../guide/seoul.html">Seoul by neighborhood</a> and <a href="../guide/outside-seoul.html">courts and clubs outside Seoul</a>.</p>' + court_list('en')))
 
 # ---------- guides ----------
+# 오픈플레이 신청 화면 바로가기. 주소는 data.json의 join/naver에 적힌 것만 쓴다. None이면 data.json의 naver(없으면 네이버 지도 검색).
+# 주소를 모르는 곳(p316: 오픈채팅 이름만 앎)은 빼 둔다.
+SOLO_LINK = {
+    'plab_morerally': ('https://pickleball.plabfootball.com/', '플랩에서 신청하기', 'Sign up on PLAB'),
+    'picklezone': (None, '네이버 지도에서 예약 보기', 'Book via Naver Map'),
+    'spomotive': ('https://reserve.spomotive.com/', '예약 사이트에서 신청하기', 'Book on the SPOMOTIVE site'),
+    'happickle': (None, '네이버 지도에서 예약 보기', 'Book via Naver Map'),
+    'picklehere': ('https://racketime.com/picklehere', '라켓타임에서 신청하기', 'Book on Racketime'),
+    'picklist': ('https://open.kakao.com/o/p8Oi7Lqi', '오픈채팅에서 신청하기', 'Join via KakaoTalk open chat'),
+}
+
 def solo_items(lang):
     ids = ['plab_morerally', 'picklezone', 'spomotive', 'happickle', 'picklehere', 'picklist', 'p316']
     out = []
     for i in ids:
         d = next(x for x in PLACES if x['id'] == i)
+        btn = ''
+        if i in SOLO_LINK:
+            url, ko, en = SOLO_LINK[i]
+            btn = f'<span class="btns"><a class="btn sm" href="{e(url or naver(d))}" target="_blank" rel="noopener">{e(ko if lang == "ko" else en)}</a></span>'
         if lang == 'ko':
             solo, _ = split_price(d['price'])
-            out.append(f'<li><a href="../courts/{i}.html"><b>{e(d["name"])}</b></a><span>{e(d["region"] + " " + d["gu"])} | {e(solo)}</span><span>예약: {e(d["join"])}</span></li>')
+            out.append(f'<li><a href="../courts/{i}.html"><b>{e(d["name"])}</b></a><span>{e(d["region"] + " " + d["gu"])} | {e(solo)}</span><span>예약: {e(d["join"])}</span>{btn}</li>')
         else:
             n = EN[i]
-            out.append(f'<li><a href="../courts/{i}.html"><b>{e(n[0])}</b></a><span>{e(n[1])} | {e(n[5])}</span><span>Book: {e(n[9])}</span></li>')
+            out.append(f'<li><a href="../courts/{i}.html"><b>{e(n[0])}</b></a><span>{e(n[1])} | {e(n[5])}</span><span>Book: {e(n[9])}</span>{btn}</li>')
     return '<ul class="list plain">' + ''.join(out) + '</ul>'
 
 def paddle_items(lang, code):
@@ -365,6 +380,7 @@ body = f'''<p class="crumb"><a href="../">지도</a> / 오픈플레이</p>
 <h1>피클볼 오픈플레이: 혼자 가도 게임 되는 코트</h1>
 <p class="lede">같이 칠 사람이 없어도 괜찮아요. 오픈플레이는 1인 요금만 내고 신청하면 코트에서 레벨 맞춰 게임을 붙여 주는 방식이에요.</p>
 <h2>오픈플레이 되는 코트</h2>
+<p>버튼을 누르면 각 구장의 신청 화면이 열려요. 시간대별 남은 자리는 그 화면에서 확인하세요.</p>
 {solo_items('ko')}
 <h2>처음 갈 때 알아두면 좋은 것</h2>
 <ul>
@@ -403,7 +419,7 @@ body = f'''<p class="crumb"><a href="../">Map</a> / Visitor guide</p>
 <h1>Playing pickleball in Korea as a visitor</h1>
 <p class="lede">Visiting Seoul and want to play? You don't need a partner or your own paddle. Here is where to drop in, where to rent a paddle, and how booking works.</p>
 <h2>Drop in alone: open play courts</h2>
-<p>Open play means you pay a per-person fee and the venue matches you into games by level. This is the easiest way in if you are traveling solo.</p>
+<p>Open play means you pay a per-person fee and the venue matches you into games by level. This is the easiest way in if you are traveling solo. The buttons open each venue's own sign-up page, where you can check open spots by time slot.</p>
 {solo_items('en')}
 <p>Looking for a court near your hotel? See <a href="seoul.html">Seoul by neighborhood</a>. Traveling beyond Seoul? See <a href="outside-seoul.html">Busan, Jeju, Incheon and other cities</a>.</p>
 <h2>Handy locations for visitors</h2>
