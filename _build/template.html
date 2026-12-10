@@ -186,7 +186,7 @@ dl{margin:0}dd{margin:0}
  .lhead{padding:10px 14px 0}
  .list{padding:10px 14px 24px}
  .card{padding:13px}
- .card[data-kind=court] .meta .prog,.card[data-kind=public] .meta .prog,.card[data-kind=court] .src,.card[data-kind=public] .src{display:none}
+ .card[data-kind=court] .meta .prog,.card[data-kind=public] .meta .prog{display:none}
  .acts a{min-height:40px}
  body[data-view=list] .mapbox{display:none}
  body[data-view=map] :is(.intro,.lhead,.list,.notes,.foot){display:none}
@@ -393,7 +393,6 @@ function card(d){
   ${d.pr.length?`<dl class="price">${d.pr.map(([k,v])=>`<dt>${esc(k)}</dt>${dd(v)}`).join('')}</dl>`:''}
   <dl class="meta">${meta.map(([k,v,c])=>`<dt class="${c}">${esc(k)}</dt><dd class="${c}${unk(v)?' unk':''}">${esc(v)}</dd>`).join('')}</dl>
   <div class="acts">${links(d,false)}</div>
-  <p class="src">${esc(T.checked)} ${esc(d.chk)}${d.src?` | ${esc(T.src)}: ${esc(d.src)}`:''} | <a href="${esc(d.rp)}" target="_blank" rel="noopener">${esc(T.report)}</a></p>
 </article>`;
 }
 function render(){
