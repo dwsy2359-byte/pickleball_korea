@@ -33,17 +33,23 @@ for c in CHANGES:
     assert DATE.match(c['date']) and c['ko'] and c['en'] and all(i in BYID for i in c['ids']), c
 # regular schedules (open play, tournaments, recruiting). Pages and calendar files are made only when this has entries
 EVENTS = json.load(open(os.path.join(BASE, 'events.json')))
+KO_REGIONS = ['서울', '경기', '인천', '부산', '대구', '대전', '광주', '울산', '강원', '충북', '충남', '전북', '경북', '경남', '제주']
 EV_TYPES = {'tournament': ('대회', 'Tournaments'), 'openplay': ('오픈플레이', 'Open play'), 'class': ('강습, 클래스', 'Classes'), 'recruit': ('모집', 'Recruiting')}
 _EVT = re.compile(r'\d{4}-\d\d-\d\d(T\d\d:\d\d)?$')  # date only = all-day event
 for v in EVENTS:
     assert v['type'] in EV_TYPES and (not v.get('place') or v['place'] in BYID), v
     assert _EVT.match(v['start']) and _EVT.match(v['end']) and ('T' in v['start']) == ('T' in v['end']) and v['start'] <= v['end'], v
     assert v['ko'] and v['en'] and v.get('src') and v.get('url') and DATE.match(v.get('checked', '')), v
+    assert re.match(r'\d{4}-\d\d-\d\dT\d\d:\d\d$', v['reg_start']) and re.match(r'\d{4}-\d\d-\d\dT\d\d:\d\d$', v['reg_end']), v
+    # a place from data.json, or its own pin (lat, lng, region, where_ko/where_en and where the coordinates came from)
+    assert v.get('place') or (v.get('lat') and v.get('lng') and v.get('region') in KO_REGIONS and v.get('where_ko') and v.get('where_en') and v.get('geo_src')), v
 assert len({v['id'] for v in EVENTS}) == len(EVENTS)
-# finished events drop off at the next build (Korea date); the page also hides them in the browser (site.js)
+# update date = the build date (Korea time). Events that ended before it are dropped, and only events starting
+# within one year of it are shown (schedule page, calendar files and map). The browser also hides events that end later on.
 from datetime import datetime as _dt, timedelta as _td, timezone as _tz
 TODAY_KST = (_dt.now(_tz.utc) + _td(hours=9)).strftime('%Y-%m-%d')
-EVENTS = sorted((v for v in EVENTS if v['end'][:10] >= TODAY_KST), key=lambda v: v['start'])
+EV_UNTIL = (_dt.strptime(TODAY_KST, '%Y-%m-%d') + _td(days=365)).strftime('%Y-%m-%d')
+EVENTS = sorted((v for v in EVENTS if v['end'][:10] >= TODAY_KST and v['start'][:10] <= EV_UNTIL), key=lambda v: v['start'])
 SITE_DATE = max([d['checked'] for d in L] + [d.get('added') or '' for d in L] + [c['date'] for c in CHANGES])
 def kdate(s): y, m, d = s.split('-'); return f'{y}년 {int(m)}월 {int(d)}일'
 def edate(s):
@@ -648,7 +654,7 @@ def ics_text(lang):
     for v in EVENTS:
         d = BYID.get(v.get('place') or '')
         loc = (d['addr'] if lang == 'ko' else (EN[d['id']][2] if d['id'] in EN else CLUB_EN.get(d['id'], ['', ''])[1])) if d else v.get('where_' + lang, '')
-        extra = [x for x in (ev_line(lang, v, 'host'), ev_line(lang, v, 'fee'), ev_line(lang, v, 'reg'), v.get('note_' + lang)) if x]
+        extra = [x for x in (ev_line(lang, v, 'host'), ev_line(lang, v, 'fee'), EV_LABEL['reg'][0 if lang == 'ko' else 1] + ': ' + ev_reg(lang, v), v.get('note_' + lang)) if x]
         desc = '\n'.join(extra + [('출처: ' if lang == 'ko' else 'Source: ') + v['src'] + ' ' + v['url'], '최신 정보는 주최 측 안내를 확인하세요.' if lang == 'ko' else 'Check with the organizer before you go.'])
         url = v['url']
         L2 += ['BEGIN:VEVENT', f'UID:{v["id"]}@{SITE_URL.split("//")[1]}', 'DTSTAMP:' + stamp]
@@ -666,6 +672,34 @@ def ics_text(lang):
     return '\r\n'.join(fold(x) for x in L2) + '\r\n'
 
 EV_LABEL = {'host': ('주최', 'Organizer'), 'fee': ('참가비', 'Entry fee'), 'reg': ('접수', 'Registration')}
+WD_L = {'ko': ['월', '화', '수', '목', '금', '토', '일'], 'en': ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']}
+def ev_when(lang, v):
+    WD = WD_L[lang]; st, en = v['start'], v['end']
+    wd = lambda x: WD[_dt.strptime(x[:10], '%Y-%m-%d').weekday()]
+    if 'T' not in st:
+        a = f'{ldate(lang, st)} ({wd(st)})'
+        return a if st == en else a + f' ~ {ldate(lang, en)} ({wd(en)})'
+    m = re.search(r'BYDAY=([A-Z,]+)', v.get('rrule', ''))
+    if m:
+        days = ', '.join(WD[['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'].index(x)] for x in m.group(1).split(','))
+        return f'매주 {days} {st[11:]}~{en[11:]} ({ldate(lang, st[:10])}부터)' if lang == 'ko' else f'Every {days}, {st[11:]}~{en[11:]} (from {edate(st[:10])})'
+    return f'{ldate(lang, st[:10])} ({wd(st)}) {st[11:]}~{en[11:]}'
+def ldt(lang, x):  # registration time: month, day and time (year only when it is not the update year)
+    y, m, d = x[:10].split('-'); t = x[11:16]
+    if lang == 'ko': return (f'{y}년 ' if y != TODAY_KST[:4] else '') + f'{int(m)}월 {int(d)}일 {t}'
+    return edate(x[:10]).replace(f', {y}', '' if y == TODAY_KST[:4] else f', {y}') + ' ' + t
+def ev_reg(lang, v):
+    return f'{ldt(lang, v["reg_start"])} ~ {ldt(lang, v["reg_end"])}' + (f' ({v["reg_" + lang]})' if v.get('reg_' + lang) else '')
+def ev_geo(v):  # lat, lng, region, approx
+    d = BYID.get(v.get('place') or '')
+    return (d['lat'], d['lng'], d['region'], bool(d.get('approx'))) if d else (v['lat'], v['lng'], v['region'], bool(v.get('approx')))
+def ev_days(v):  # weekday letters the event covers, for the map's day filter
+    a = _dt.strptime(v['start'][:10], '%Y-%m-%d'); b = _dt.strptime(v['end'][:10], '%Y-%m-%d'); out = ''
+    while a <= b and len(out) < 7:
+        c = '월화수목금토일'[a.weekday()]
+        if c not in out: out += c
+        a += _td(days=1)
+    return out
 def ev_line(lang, v, k):
     x = v.get(k + '_' + lang) or (v.get(k) if k == 'host' else '')
     return (EV_LABEL[k][0 if lang == 'ko' else 1] + ': ' + x) if x else ''
@@ -676,18 +710,7 @@ def schedule(lang):
     web = 'webcal://' + SITE_URL.split('//')[1] + '/' + ics
     WD = ['월', '화', '수', '목', '금', '토', '일'] if lang == 'ko' else ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
     BY = {'MO': 0, 'TU': 1, 'WE': 2, 'TH': 3, 'FR': 4, 'SA': 5, 'SU': 6}
-    def when(v):
-        st, en = v['start'], v['end']
-        wd = lambda x: WD[_dt.strptime(x[:10], '%Y-%m-%d').weekday()]
-        if 'T' not in st:
-            a = f'{ldate(lang, st)} ({wd(st)})'
-            return a if st == en else a + f' ~ {ldate(lang, en)} ({wd(en)})'
-        m = re.search(r'BYDAY=([A-Z,]+)', v.get('rrule', ''))
-        tm = st[11:] + '~' + en[11:]
-        if m:
-            days = ', '.join(WD[BY[x]] for x in m.group(1).split(','))
-            return (f'매주 {days} {tm} ({ldate(lang, st[:10])}부터)') if lang == 'ko' else f'Every {days}, {tm} (from {edate(st[:10])})'
-        return f'{ldate(lang, st[:10])} ({wd(st)}) {tm}'
+    when = lambda v: ev_when(lang, v)
     secs = ''
     for tkey, (tk, te) in EV_TYPES.items():
         evs = sorted((v for v in EVENTS if v['type'] == tkey), key=lambda v: v['start'])
@@ -699,20 +722,21 @@ def schedule(lang):
             d = BYID.get(v.get('place') or '')
             where = v.get('where_' + lang) or ''
             lines = [when(v), (f'{"장소" if lang == "ko" else "Venue"}: ' + (pl if pl else e(where))) if (pl or where) else '',
-                     e(ev_line(lang, v, 'host')), e(ev_line(lang, v, 'fee')), e(ev_line(lang, v, 'reg')), e(note)]
+                     e(ev_line(lang, v, 'host')), e(ev_line(lang, v, 'fee')),
+                     e(EV_LABEL['reg'][0 if lang == 'ko' else 1] + ': ' + ev_reg(lang, v)) + f' <i class="evst" data-rs="{v["reg_start"]}" data-re="{v["reg_end"]}"></i>', e(note)]
             src = f'<a href="{e(v["url"])}" target="_blank" rel="noopener">{"주최 측 안내와 신청" if lang == "ko" else "Organizer page and sign-up"}</a> ({e(v["src"])}, {"확인" if lang == "ko" else "checked"} {ldate(lang, v["checked"])})'
-            lis += f'<li data-end="{v["end"][:10]}"><b>{e(v[lang])}</b>' + ''.join(f'<span>{x}</span>' for x in lines if x) + f'<span class="small">{src}</span></li>'
+            lis += f'<li data-end="{v["end"][:10]}" id="{v["id"]}"><b>{e(v[lang])}</b>' + ''.join(f'<span>{x}</span>' for x in lines if x) + f'<span class="small">{src}</span></li>'
         secs += f'<h2>{tk if lang == "ko" else te}</h2><ul class="list plain">{lis}</ul>'
     if lang == 'ko':
         body = (f'<p class="crumb"><a href="./">지도</a> / 일정</p><h1>피클볼 대회와 일정</h1>'
-                f'<p class="lede">다가오는 피클볼 대회와 강습을 주최 측 공식 페이지에서 확인해 모았어요. 접수 마감과 참가 자격은 바뀔 수 있으니 신청 전에 주최 측 안내를 꼭 확인하세요. 끝난 일정은 자동으로 빠져요.</p>'
+                f'<p class="lede">{kdate(TODAY_KST)} 기준으로 1년 안에 열리는 피클볼 대회와 강습을 주최 측 공식 페이지에서 확인해 모았어요. <a href="./#events">지도에서 대회만 보기</a>. 접수 마감과 참가 자격은 바뀔 수 있으니 신청 전에 주최 측 안내를 꼭 확인하세요. 끝난 일정은 자동으로 빠져요.</p>'
                 f'<p class="btns"><a class="btn" href="{web}">캘린더에 구독하기</a><a class="btn ghost" href="schedule.ics">일정 파일 받기 (.ics)</a></p>'
                 f'<p class="small">구독하면 아이폰 캘린더, 구글 캘린더에 일정이 들어가고 바뀐 일정도 따라 바뀌어요. 구글 캘린더는 다른 캘린더 추가 > URL로 추가에 {e(SITE_URL + "/" + ics)} 를 넣으세요.</p>'
                 + secs + f'<p>빠진 대회나 바뀐 일정은 <a href="contact.html">제보</a>해 주세요.</p>')
         return shell('ko', 0, 'schedule.html', 'en/schedule.html', '피클볼 대회 일정: 전국 대회, 강습 (캘린더 구독) | 피클볼 지도',
                      '다가오는 피클볼 대회와 강습 일정을 날짜, 장소, 참가비, 접수 방법까지 모았어요. 캘린더로 구독하면 새 일정도 자동으로 들어와요.', body, lastmod=SITE_DATE)
     body = (f'<p class="crumb"><a href="./">Map</a> / Schedule</p><h1>Pickleball tournaments and events in Korea</h1>'
-            f'<p class="lede">Upcoming tournaments and classes, checked on the organizers\' own pages. Deadlines and eligibility can change, so confirm with the organizer before you sign up. Finished events drop off automatically. Sign-up pages are in Korean.</p>'
+            f'<p class="lede">Tournaments and classes in the year from {edate(TODAY_KST)}, checked on the organizers\' own pages. <a href="./#events">See them on the map</a>. Deadlines and eligibility can change, so confirm with the organizer before you sign up. Finished events drop off automatically. Sign-up pages are in Korean.</p>'
             f'<p class="btns"><a class="btn" href="{web}">Subscribe in your calendar</a><a class="btn ghost" href="schedule.ics">Download (.ics)</a></p>'
             f'<p class="small">Subscribing adds these sessions to Apple Calendar or Google Calendar and keeps them updated. In Google Calendar use Other calendars > From URL with {e(SITE_URL + "/" + ics)}.</p>'
             + secs + f'<p>Know an upcoming event? <a href="contact.html">Tell us</a>.</p>')
@@ -792,6 +816,19 @@ def map_rows(lang):
                      ch=bool(re.search(r'open chat|open\.kakao', n[9], re.I)))
             r['s'] = ' '.join([n[0], d['name'], n[2], n[1], r['rg'], n[8], n[9]]).lower()
         rows.append(r)
+    for v in EVENTS:  # tournaments and classes in the update window
+        la, ln, rg, ap = ev_geo(v); d = BYID.get(v.get('place') or '')
+        if lang == 'ko': venue = (d['name'] + ' | ' + d['addr']) if d else v['where_ko']
+        else: venue = (EN[d['id']][0] + ' | ' + EN[d['id']][2]) if d and d['id'] in EN else v['where_en']
+        r = dict(id=v['id'], k='event', lat=la, lng=ln, io='', pad='', op=False, ap=ap, stale=False, ls=False, gs=False, kp=False, um=False, ch=False,
+                 days=ev_days(v), ad='', name=v[lang], ko='', rg=rg if lang == 'ko' else EN_REGION[rg], where=venue, iot='', cts='',
+                 dt=ev_when(lang, v), st=v['start'][:10], ed=v['end'][:10], rs=v['reg_start'], re=v['reg_end'], rg_t=ev_reg(lang, v),
+                 pr=[[EV_LABEL['fee'][0 if lang == 'ko' else 1], v.get('fee_' + lang) or ('확인 필요' if lang == 'ko' else 'Not confirmed')]],
+                 host=v.get('host', ''), note=v.get('note_' + lang) or '', url=v['url'], et=EV_TYPES[v['type']][0 if lang == 'ko' else 1],
+                 chk=ldate(lang, v['checked']), src=v['src'], plc=(d['id'] if d and d['kind'] != 'club' else ''),
+                 gm='https://www.google.com/maps/search/?api=1&query=' + quote(f'{la},{ln}'), nv='https://map.naver.com/p/search/' + quote(re.sub(r'\s*\(.*?\)', '', venue.split(' | ')[0])))
+        r['s'] = ' '.join([v['ko'], v['en'], venue, r['rg'], v.get('host', ''), '대회 tournament']).lower()
+        rows.append(r)
     # places within about 60 m of each other get a pixel offset slot so pins do not hide each other
     near = lambda a, b: abs(a['lat'] - b['lat']) < 0.0006 and abs(a['lng'] - b['lng']) < 0.0007
     for i, r in enumerate(rows):
@@ -799,12 +836,12 @@ def map_rows(lang):
     return rows
 
 TX = {
- 'ko': dict(kinds={'court': '피클볼장', 'public': '공공 코트', 'club': '동호회/모임'}, kind1={'court': '피클볼장', 'public': '공공 코트', 'club': '동호회/모임'}, regions=KO_ORDER,
+ 'ko': dict(kinds={'court': '피클볼장', 'public': '공공 코트', 'club': '동호회/모임', 'event': '대회'}, kind1={'court': '피클볼장', 'public': '공공 코트', 'club': '동호회/모임', 'event': '대회'}, regions=KO_ORDER,
             region='지역', allRegions='전체 지역', indoor='실내', outdoor='실외', free='무료 패들', open='오픈플레이', chat='오픈채팅',
             tagFree='패들 무료대여', tagPaid='패들 유료대여', tagRent='패들 대여', tagOpen='오픈플레이', tagChat='오픈채팅/모임',
             tagApprox='대략 위치', tagStale='정보 오래됨', paddle='패들', program='운영', join='참여', parking='주차', src='출처',
             details='자세히 보기', naver='네이버 지도', google='구글 지도', naverS='네이버 지도', googleS='구글 지도', googleFirst=False,
-            copy='', copied='', count='{n}곳 표시 중 (전체 {t}곳)', countNear='{n}곳, 가까운 순',
+            copy='', copied='', count='{n}개 표시 중 (전체 {t}개)', countNear='{n}개, 가까운 순', countEv='대회 {n}개, 날짜순',
             empty='조건에 맞는 곳이 없어요. 필터를 줄여 보세요.', reset='필터 초기화',
             near='가까운 순', nearOff='가까운 순 해제', locating='위치 확인 중',
             locErr='위치를 가져오지 못했어요. 브라우저의 위치 권한을 확인해 주세요.',
@@ -812,13 +849,14 @@ TX = {
             day='요일', anyDay='모든 요일', today='오늘', dayNames=list('월화수목금토일'), lesson='레슨',
             tagLesson='레슨', tagGuest='게스트 참여', tagKphone='한국 번호 필요', tagUnmanned='무인 운영',
             fav='자주 가는 곳', favAdd='자주 가는 곳에 저장', favDel='자주 가는 곳에서 빼기', favEmpty='아직 저장한 곳이 없어요. 카드의 별(☆)을 누르면 이 브라우저에 저장돼요.',
+            evReg='접수', evBefore='접수 전', evOpen='접수 중', evClosed='접수 마감', evHost='주최', evWhere='장소', evSignup='신청, 안내 페이지', evCourt='코트 정보', evAll='대회 일정 전체',
             checked='확인', report='틀린 정보 제보', tagNew='새로 추가', newWeek='이번 주 새로 추가된 곳', newRecent='최근 추가된 곳', newMore='새 소식 전체 보기', updates='updates.html'),
- 'en': dict(kinds={'court': 'Private courts', 'public': 'Public courts', 'club': 'Clubs'}, kind1={'court': 'Private court', 'public': 'Public court', 'club': 'Club'}, regions=[EN_REGION[r] for r in KO_ORDER if r in EN_REGION],
+ 'en': dict(kinds={'court': 'Private courts', 'public': 'Public courts', 'club': 'Clubs', 'event': 'Tournaments'}, kind1={'court': 'Private court', 'public': 'Public court', 'club': 'Club', 'event': 'Tournament'}, regions=[EN_REGION[r] for r in KO_ORDER if r in EN_REGION],
             region='Area', allRegions='All areas', indoor='Indoor', outdoor='Outdoor', free='Free paddles', open='Open play', chat='Open chat',
             tagFree='Free paddles', tagPaid='Paid paddle rental', tagRent='Paddle rental', tagOpen='Open play', tagChat='Open chat',
             tagApprox='Approx. location', tagStale='May be outdated', paddle='Paddles', program='Program', join='Book', parking='Parking', src='',
             details='Details', naver='Naver Map', google='Google Maps', naverS='Naver Map', googleS='Google Maps', googleFirst=True,
-            copy='Copy', copied='Copied', count='Showing {n} of {t}', countNear='{n} places, nearest first',
+            copy='Copy', copied='Copied', count='Showing {n} of {t}', countNear='{n} places, nearest first', countEv='{n} events by date',
             empty='No matches. Try fewer filters.', reset='Reset filters',
             near='Nearest first', nearOff='Clear distance sort', locating='Finding you',
             locErr='Could not get your location. Check the location permission in your browser.',
@@ -826,6 +864,7 @@ TX = {
             day='Day', anyDay='Any day', today='Today', dayNames=['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], lesson='Lessons',
             tagLesson='Lessons', tagGuest='Guests OK', tagKphone='Korean phone needed', tagUnmanned='Self-service (no staff)',
             fav='My courts', favAdd='Save to my courts', favDel='Remove from my courts', favEmpty='Nothing saved yet. Tap the star (☆) on a card to save it in this browser.',
+            evReg='Registration', evBefore='Not open yet', evOpen='Open', evClosed='Closed', evHost='Organizer', evWhere='Venue', evSignup='Sign-up page', evCourt='Court info', evAll='All tournaments',
             checked='Checked', report='Report a change', tagNew='New', newWeek='Added this week', newRecent='Recently added', newMore="See what's new", updates='updates.html'),
 }
 
@@ -834,6 +873,7 @@ NOTES = {
 <li>파란 원 + 노란 테두리: 피클볼장 (민간 운영: 대관, 오픈플레이, 레슨)</li>
 <li>초록 원: 공공 코트 (구청, 시 운영)</li>
 <li>주황 마름모: 동호회, 협회, 오픈채팅 모임 (주 활동 장소 기준)</li>
+<li>보라 별: 대회와 강습. {kdate(TODAY_KST)} 업데이트 기준으로 1년 안에 열리는 일정만 보이고, 끝난 대회는 빠져요. '대회'만 누르면 날짜순으로 볼 수 있고, <a href="schedule.html">대회 일정</a> 페이지에서 따로 볼 수도 있어요.</li>
 <li>노란 '패들 무료대여' 태그는 출처에 대여가 명시된 곳만 붙였어요.</li>
 <li>'오픈플레이' 필터는 1인 참가가 안내된 피클볼장만 보여 줘요. 참가비가 확인 안 된 곳도 들어 있어요.</li>
 <li>'요일' 필터는 출처에 운영 요일이나 모임 요일이 적힌 곳만 보여 줘요. 매일 여는 곳이라도 요일이 안 적혀 있으면 빠질 수 있어요.</li>
@@ -851,6 +891,7 @@ NOTES = {
 <li>Green pins are public courts run by the city or district.</li>
 <li>"Free paddles" is shown only where the venue says so.</li>
 <li>Orange diamonds are local clubs that list a guest fee or a way for guests to sign up. They organize in Korean, so message them before you go.</li>
+<li>Purple stars are tournaments and classes starting within one year of our update on {edate(TODAY_KST)}. Finished events are removed. Tap "Tournaments" to list them by date, or see the <a href="schedule.html">tournament page</a>.</li>
 <li>The "Open play" filter shows private courts that list drop-in play for individuals. Some have not published the fee.</li>
 <li>The "Day" filter shows only places whose source lists opening days or club days. A place that opens daily can be missing if no source says so.</li>
 <li>"Korean phone needed" and "Self-service (no staff)" are shown only where a source says so. Other places may have the same rules.</li>
@@ -872,7 +913,7 @@ def map_page(lang):
     if lang == 'ko':
         path, alt, depth = '', 'en/', 0
         f = dict(title='전국 피클볼 코트 지도: 오픈플레이, 패들 대여, 요금 | pickle_lab',
-                 desc='서울, 경기, 인천, 지방 피클볼장, 공공 코트, 동호회 %d곳을 한 지도에. 실내/실외, 패들 대여, 1인 요금까지 필터로 찾아보세요.' % len(rows),
+                 desc='서울, 경기, 인천, 지방 피클볼장, 공공 코트, 동호회 %d곳과 다가오는 대회를 한 지도에. 실내/실외, 패들 대여, 1인 요금까지 필터로 찾아보세요.' % sum(1 for r in rows if r['k'] != 'event'),
                  h1='어디서 피클볼 치지? 전국 코트와 모임 지도',
                  lede='피클볼장, 공공 코트, 동호회와 오픈채팅을 한 지도에 모았어요. 요일, 실내/실외, 패들 대여, 오픈플레이, 레슨으로 거르고, 내 위치에서 가까운 순으로도 볼 수 있어요.',
                  search_ph='이름, 동네 검색', search_label='검색', view_label='보기 전환', list='목록', map='지도',
@@ -880,7 +921,7 @@ def map_page(lang):
     else:
         path, alt, depth = 'en/', '', 1
         f = dict(title='Pickleball courts in Seoul and Korea: map, open play, paddle rental',
-                 desc='Map of %d pickleball courts and guest-friendly clubs in Seoul and Korea with drop-in open play prices, paddle rental and booking info in English.' % len(rows),
+                 desc='Map of %d pickleball courts and guest-friendly clubs in Seoul and Korea, plus upcoming tournaments, with drop-in prices, paddle rental and booking info in English.' % sum(1 for r in rows if r['k'] != 'event'),
                  h1='Where to play pickleball in Korea',
                  lede='Private and public pickleball courts, plus local clubs that take guests, on one map with drop-in prices and paddle rental. Filter by area, day, indoor or outdoor, open play, lessons and free paddles, or sort by distance from you.',
                  search_ph='Search name or area', search_label='Search', view_label='Switch view', list='List', map='Map',

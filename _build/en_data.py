@@ -1,4 +1,4 @@
-EN_REGION = {'서울': 'Seoul', '경기': 'Gyeonggi', '인천': 'Incheon', '전북': 'Jeonbuk', '대전': 'Daejeon', '광주': 'Gwangju'}
+EN_REGION = {'서울': 'Seoul', '경기': 'Gyeonggi', '인천': 'Incheon', '전북': 'Jeonbuk', '대전': 'Daejeon', '광주': 'Gwangju', '부산': 'Busan', '경북': 'Gyeongbuk'}
 
 # id: (name, area, addr, inout, courts, solo, court, paddle, program, join)
 EN = {
