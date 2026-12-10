@@ -928,7 +928,7 @@ def map_rows(lang):
 
 TX = {
  'ko': dict(kinds={'court': '피클볼장', 'public': '공공 코트', 'club': '동호회/모임', 'event': '대회'}, kind1={'court': '피클볼장', 'public': '공공 코트', 'club': '동호회/모임', 'event': '대회', 'cls': '레슨, 원데이 클래스'}, regions=KO_ORDER,
-            region='지역', allRegions='전체 지역', indoor='실내', outdoor='실외', free='무료 패들', open='오픈플레이', chat='오픈채팅',
+            region='지역', allRegions='전체 지역', sudo='수도권', sudoRegions=['서울', '경기', '인천'], rClear='선택 해제', rDone='닫기', indoor='실내', outdoor='실외', free='무료 패들', open='오픈플레이', chat='오픈채팅',
             tagFree='패들 무료대여', tagPaid='패들 유료대여', tagRent='패들 대여', tagOpen='오픈플레이', tagChat='오픈채팅/모임',
             tagApprox='대략 위치', tagStale='정보 오래됨', paddle='패들', program='운영', join='참여', parking='주차', src='출처',
             details='자세히 보기', naver='네이버 지도', google='구글 지도', naverS='네이버 지도', googleS='구글 지도', googleFirst=False,
@@ -945,7 +945,7 @@ TX = {
             guest='게스트 가능', anyDate='전체', anyDateL='날짜 전체', unit='곳', dateL='날짜', evUp='다가오는 대회', evOn='{d} 대회', evMore='대회 {n}개 모두 보기', evMoreS='{n}개 ›',
             noDays='운영 요일을 확인하지 못한 곳 {n}곳', noDaysP='출처에 운영 요일이나 모임 요일이 없어서 위 목록과 지도에서 뺐어요. 가기 전에 운영 여부를 확인해 주세요.', countDay='{d}에 칠 수 있는 곳 {n}개'),
  'en': dict(kinds={'court': 'Private courts', 'public': 'Public courts', 'club': 'Clubs', 'event': 'Tournaments'}, kind1={'court': 'Private court', 'public': 'Public court', 'club': 'Club', 'event': 'Tournament', 'cls': 'One-day class'}, regions=[EN_REGION[r] for r in KO_ORDER if r in EN_REGION],
-            region='Area', allRegions='All areas', indoor='Indoor', outdoor='Outdoor', free='Free paddles', open='Open play', chat='Open chat',
+            region='Area', allRegions='All areas', sudo='Seoul area', sudoRegions=['Seoul', 'Gyeonggi', 'Incheon'], rClear='Clear', rDone='Done', indoor='Indoor', outdoor='Outdoor', free='Free paddles', open='Open play', chat='Open chat',
             tagFree='Free paddles', tagPaid='Paid paddle rental', tagRent='Paddle rental', tagOpen='Open play', tagChat='Open chat',
             tagApprox='Approx. location', tagStale='May be outdated', paddle='Paddles', program='Program', join='Book', parking='Parking', src='',
             details='Details', naver='Naver Map', google='Google Maps', naverS='Naver Map', googleS='Google Maps', googleFirst=True,
