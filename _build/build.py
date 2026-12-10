@@ -271,37 +271,117 @@ def venue_clubs(d, lang):  # clubs that list this place as their venue, or sit w
     li = ''.join(f'<li><b>{e(CLUB_EN[c["id"]][0])}</b> | {e(CLUB_PROG_EN[c["id"]])}<br>How to join: {e(CLUB_EN[c["id"]][5])}</li>' for c in cs)
     return f'<section><h2>Clubs that play here</h2><ul>{li}</ul></section>'
 
+# court page layout (2026-12-11): colour header, tags, price box, opening days, facility grid, how to book,
+# how to get there, nearby courts in a row, and a fixed action bar on phones
+ICON = {
+ 'door': '<path d="M4 21h16M6 21V4h12v17"/><circle cx="14.5" cy="12.5" r=".8"/>',
+ 'courts': '<rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M12 5v14M3 12h18"/>',
+ 'floor': '<path d="M3 17 9 7h12l-6 10H3ZM8 17l6-10"/>',
+ 'height': '<path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/>',
+ 'paddle': '<ellipse cx="10" cy="9" rx="6" ry="6.5"/><path d="m14 14 6 6"/>',
+ 'car': '<path d="M5 16h14M6 16l1.5-5h9L18 16M6 16v3M18 16v3"/><circle cx="8.5" cy="13.5" r=".6"/><circle cx="15.5" cy="13.5" r=".6"/>',
+ 'phone': '<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/>',
+ 'key': '<circle cx="8" cy="15" r="4"/><path d="m11 12 8-8M16 7l2 2"/>',
+ 'globe': '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9S9.5 5.5 12 3Z"/>',
+}
+def ico(k): return f'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">{ICON[k]}</svg>'
+COURT_SVG = '<svg class="lines" viewBox="0 0 100 56" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><rect x="2" y="2" width="96" height="52"/><path d="M50 2v52M35 2v52M65 2v52M2 28h33M65 28h33"/></svg>'
+_DOMAIN = re.compile(r'(?:[a-z0-9-]+\.)+(?:com|co\.kr|kr|net|io|me|club)(?:/[^\s,()]*)?', re.I)
+def unk_v(v): return (not v) or '확인 필요' in v or 'not confirmed' in v.lower()
+def _op(d):  # same rule as open_play() on the map
+    s = EN[d['id']][5].lower() if d['kind'] == 'court' else ''
+    return 'open play' in s and not s.startswith('no ') and 'open play not confirmed' not in s
+
+def court_body(lang, d):
+    ko = lang == 'ko'; i = d['id']; x = EXTRA_EN.get(i, {}); n = EN[i]
+    T = (lambda a, b: a) if ko else (lambda a, b: b)
+    kind = T('피클볼장', 'Private court') if d['kind'] == 'court' else T('공공 코트', 'Public court')
+    if ko: solo, court = split_price(d['price'])
+    else: solo, court = (n[5] if d['kind'] == 'court' else ''), n[6]
+    io, cts, area, addr = (d['inout'], d['courts'], d['region'] + ' ' + d['gu'], d['addr']) if ko else (n[3], n[4], n[1], n[2])
+    # tags: only what the data says
+    tags = []
+    if _op(d): tags.append(('yes', T('오픈플레이', 'Open play')))
+    if d['paddle'] == '무료대여': tags.append(('yes', T('패들 무료대여', 'Free paddles')))
+    elif d['paddle'] in ('유료대여', '대여가능'): tags.append(('', T('패들 대여', 'Paddle rental')))
+    if d.get('lesson'): tags.append(('', T('레슨', 'Lessons')))
+    if d.get('unmanned'): tags.append(('warn', T('무인 운영', 'Self-service (no staff)')))
+    if d.get('kphone'): tags.append(('warn', T('한국 번호 필요', 'Korean phone needed')))
+    if d.get('approx'): tags.append(('warn', T('대략 위치', 'Approx. location')))
+    if d.get('added'): tags.append(('new', T(kdate(d['added']) + ' 추가', 'Added ' + edate(d['added']))))
+    tag_html = ''.join(f'<span class="tag {c}">{e(t)}</span>' for c, t in tags)
+    # price box
+    rows = ([(T('1인 요금', 'Solo (per person)'), solo)] if solo else []) + [(T('코트 대관', 'Court rental') if d['kind'] == 'court' else T('이용료', 'Fee'), court)]
+    price = '<dl class="pbox">' + ''.join(
+        f'<div><dt>{e(k)}</dt><dd{" class=unk" if unk_v(v) else ""}>{e(v or T("확인 필요", "Not confirmed"))}</dd></div>' for k, v in rows) + '</dl>'
+    # opening days (today is marked by site.js in Korea time)
+    names = list('월화수목금토일') if ko else ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+    days = d.get('days') or ''
+    week = '<div class="week">' + ''.join(f'<span class="{"y" if c in days else ""}">{t}</span>' for c, t in zip('월화수목금토일', names)) + '</div>'
+    wnote = (T('운영하거나 모이는 요일이에요. 시간은 예약 페이지에서 확인하세요.', 'Days it opens or meets. Check times on the booking page.') if days
+             else T('운영 요일은 확인 필요예요. 예약 페이지에서 날짜별 일정을 확인하세요.', 'Opening days are not confirmed. Check the booking page for dates.'))
+    week += f'<p class="small">{wnote}</p>'
+    # facilities
+    paddle = (d['paddle'] + (' (' + d['paddle_note'] + ')' if d.get('paddle_note') else '')) if ko else n[7]
+    am = [('door', T('실내/실외', 'Indoor / outdoor'), io), ('courts', T('코트', 'Courts'), cts),
+          ('floor', T('바닥', 'Surface'), d.get('surface') if ko else x.get('surface')),
+          ('height', T('층고, 여유 공간', 'Ceiling and space'), d.get('space') if ko else x.get('space')),
+          ('paddle', T('패들', 'Paddles'), paddle)]
+    if ko and d.get('parking'): am.append(('car', '주차', d['parking']))
+    am.append(('phone', T('한국 휴대폰 번호', 'Korean phone number'), T('필요', 'Needed') if d.get('kphone') else ''))
+    if d.get('unmanned'): am.append(('key', T('운영 방식', 'Staffing'), T('무인 운영', 'Self-service, no staff')))
+    am.append(('globe', T('외국인 예약 참고', 'Booking as a visitor'), d.get('foreign') if ko else x.get('foreign')))
+    amen = '<div class="amen">' + ''.join(
+        f'<div class="am{" unk" if unk_v(v) else ""}{" wide" if not unk_v(v) and len(v) > (28 if ko else 48) else ""}">{ico(k)}<div><b>{e(lbl)}</b><span>{e(T("확인 필요", "Not confirmed") if unk_v(v) else v)}</span></div></div>'
+        for k, lbl, v in am) + '</div>'
+    # how to book
+    prog, join = (d.get('program') or '', d['join']) if ko else (n[8], n[9])
+    joinbox = '<dl class="join">' + (f'<dt>{T("운영", "Program")}</dt><dd>{e(prog)}</dd>' if prog else '') + f'<dt>{T("예약, 참여", "How to book")}</dt><dd>{e(join)}</dd></dl>'
+    # how to get there
+    nv = f'<a class="btn ghost" href="{naver(d)}" target="_blank" rel="noopener">{T("네이버 지도", "Naver Map")}</a>'
+    gm = f'<a class="btn ghost" href="{gmap(d)}" target="_blank" rel="noopener">{T("구글 지도", "Google Maps")}</a>'
+    copy = f'<button class="cpy" type="button" data-copy="{e(d["addr"])}" data-done="{T("복사됨", "Copied")}">{T("주소 복사", "Copy Korean address")}</button>'
+    way = f'<div class="addr"><span>{e(addr)}</span>{copy}</div>'
+    if not ko: way += f'<p class="small">In Korean: <span lang="ko">{e(d["addr"])}</span></p>'
+    way += f'<p class="two">{nv + gm if ko else gm + nv}</p>'
+    # main button: a booking address written in the data, else Naver booking, else the how-to-book section
+    m = _DOMAIN.search(d['join']); nvb = d['join'].find('네이버 예약')
+    if m and (nvb < 0 or m.start() < nvb):
+        u = m.group(0)
+        lbl = (T('카카오톡으로 문의', 'Message on KakaoTalk') if re.match(r'(open|pf)\.kakao\.com', u, re.I)
+               else T('홈페이지 열기', 'Open website') if '전화' in d['join'] else T('예약 페이지 열기', 'Open booking page'))
+        pri = ('https://' + u, lbl, True)
+    elif nvb >= 0: pri = (naver(d), T('네이버 지도에서 예약', 'Book on Naver Map'), True)
+    else: pri = ('#join', T('참여 방법 보기', 'How to book'), False)
+    tgt = ' target="_blank" rel="noopener"' if pri[2] else ''
+    favl = T('자주 가는 곳에 저장', 'Save to my courts')
+    cta = (f'<div class="cta"><button class="sq" type="button" data-fav="{i}" data-on="★" data-off="☆" aria-pressed="false" aria-label="{favl}" title="{favl}" hidden>☆</button>'
+           f'<a class="sec" href="#way">{T("길찾기", "Directions")}</a><a class="pri" href="{e(pri[0])}"{tgt}>{e(pri[1])}</a></div>')
+    warn = ('<p class="warn">' + T('이 곳은 상세 주소나 일부 정보가 아직 확인되지 않았어요. 지도 핀은 동네 기준 대략 위치예요.',
+                                   'Some details for this place are not confirmed yet. The map pin shows the neighborhood only.') + '</p>') if d.get('approx') else ''
+    crumb = (f'<p class="crumb"><a href="../">지도</a> / <a href="./">코트 목록</a> / {e(d["region"])}</p>' if ko else
+             f'<p class="crumb"><a href="../">Map</a> / <a href="./">Courts</a> / {e(EN_REGION[d["region"]])}</p>')
+    checked = T(f'마지막 확인 {kdate(d["checked"])} (출처를 마지막으로 확인한 날)', f'Last checked {edate(d["checked"])} (when we last checked the sources)')
+    meta = f'{e(area)} | {kind} | {e(io)}' + ('' if unk_v(cts) else ' | ' + e(T('코트 ' + cts, cts)))
+    koname = '' if ko else f'<p class="ko-name">Korean name: <span lang="ko">{e(d["name"])}</span> (show this to a taxi driver or search it in Naver Map)</p>'
+    parts = [f'<article class="cp" data-kind="{d["kind"]}">', crumb, f'<div class="hero">{COURT_SVG}<span class="kb">{kind}</span></div>',
+             f'<h1>{e(d["name"] if ko else n[0])}</h1>', f'<p class="meta">{meta}</p>', koname, f'<div class="tags">{tag_html}</div>', warn, price, cta,
+             f'<section><h2>{T("운영 요일", "Opening days")}</h2>{week}</section>',
+             f'<section><h2>{T("시설 정보", "Facilities")}</h2>{amen}</section>',
+             f'<section id="join"><h2>{T("참여 방법", "How to book")}</h2>{joinbox}</section>',
+             f'<section id="way"><h2>{T("찾아오는 길", "Getting there")}</h2>{way}</section>',
+             venue_clubs(d, lang), review(lang, i), nearby(lang, d, ''), report(lang, d), f'<p class="small chk">{checked}</p>', '</article>']
+    return '\n'.join(p for p in parts if p)
+
 for d in PLACES:
     i = d['id']
-    warn_ko = '<p class="warn">이 곳은 상세 주소나 일부 정보가 아직 확인되지 않았어요. 지도 핀은 동네 기준 대략 위치예요.</p>' if d.get('approx') else ''
-    warn_en = '<p class="warn">Some details for this place are not confirmed yet. The map pin shows the neighborhood only.</p>' if d.get('approx') else ''
-    kind_ko = '피클볼장' if d['kind'] == 'court' else '공공 코트'
-    body = f'''<p class="crumb"><a href="../">지도</a> / <a href="./">코트 목록</a> / {e(d['region'])}</p>
-<h1>{e(d['name'])}</h1>
-<p class="lede">{e(d['region'] + ' ' + d['gu'])} | {kind_ko} | {e(d['inout'])}{(' | <span class="new">' + kdate(d['added']) + ' 추가</span>') if d.get('added') else ''}</p>
-{warn_ko}
-{table(facts_ko(d))}
-<p class="btns"><a class="btn" href="{naver(d)}" target="_blank" rel="noopener">네이버 지도에서 보기</a><a class="btn" href="{gmap(d)}" target="_blank" rel="noopener">구글 지도에서 보기</a>{fav_btn('ko', i)}<a class="btn ghost" href="../">전국 지도로 돌아가기</a></p>
-{venue_clubs(d, 'ko')}
-{review('ko', i)}
-{report('ko', d)}
-{nearby('ko', d, '')}'''
+    body = court_body('ko', d)
     solo, court = split_price(d['price'])
     desc = f"{d['name']} {('1인 ' + solo + ', ') if solo else ''}코트 {court}. 패들 {d['paddle']}, 예약 방법까지 정리했어요."[:150]
     wfile(f'courts/{i}.html', shell('ko', 1, f'courts/{i}.html', f'en/courts/{i}.html', f"{re.sub(r'\s*\(.*?\)', '', d['name'])} 요금, 패들 대여, 예약 방법 | 피클볼 지도", desc, body, jsonld(d, 'ko'), lastmod=page_date(d)))
 
     n = EN[i]
-    body = f'''<p class="crumb"><a href="../">Map</a> / <a href="./">Courts</a> / {e(EN_REGION[d['region']])}</p>
-<h1>{e(n[0])}</h1>
-<p class="lede">{e(n[1])} | {'Private court' if d['kind'] == 'court' else 'Public court'} | {e(n[3])}{(' | <span class="new">Added ' + edate(d['added']) + '</span>') if d.get('added') else ''}</p>
-<p class="ko-name">Korean name: <span lang="ko">{e(d['name'])}</span> (show this to a taxi driver or search it in Naver Map)</p>
-{warn_en}
-{table(facts_en(d))}
-<p class="btns"><a class="btn" href="{gmap(d)}" target="_blank" rel="noopener">Open in Google Maps</a><a class="btn" href="{naver(d)}" target="_blank" rel="noopener">Open in Naver Map</a>{fav_btn('en', i)}<a class="btn ghost" href="../">Back to the map</a></p>
-{venue_clubs(d, 'en')}
-{review('en', i)}
-{report('en', d)}
-{nearby('en', d, '')}'''
+    body = court_body('en', d)
     desc = f"{n[0]}: {n[5] + '. ' if d['kind'] == 'court' and n[5] else ''}Court {n[6]}. Paddles: {n[7]}. How to book, in English."[:155]
     wfile(f'en/courts/{i}.html', shell('en', 2, f'en/courts/{i}.html', f'courts/{i}.html', f"{n[0]}: pickleball prices, paddle rental, booking | Pickleball in Korea", desc, body, jsonld(d, 'en'), lastmod=page_date(d)))
 
@@ -870,7 +950,7 @@ def map_rows(lang):
             solo, court = split_price(d['price'])
             if d['kind'] == 'court' and solo: pr = [['1인', solo], ['대관', court]]
             else: pr = [['이용료' if d['kind'] == 'public' else '요금', d['price']]]
-            r.update(name=d['name'], ko='', rg=d['region'], pr=pr,
+            r.update(name=d['name'], ko='', rg=d['region'], pr=pr, ar=d['region'] + ' ' + d['gu'],
                      where=d['addr'] if d['addr'].startswith(d['region']) else d['region'] + ' ' + d['gu'] + ' | ' + d['addr'],
                      iot='실내/실외 확인 필요' if d['inout'] == '확인 필요' else d['inout'],
                      cts='' if d['courts'] == '확인 필요' else d['courts'],
@@ -880,7 +960,7 @@ def map_rows(lang):
             r['s'] = ' '.join([d['name'], d['addr'], d['gu'], d['region'], r['prog'], d['join']]).lower()
         elif d['kind'] == 'club':
             n, area, io, fee, pad, join = CLUB_EN[d['id']]
-            r.update(name=n, ko=d['name'], rg=EN_REGION[d['region']], pr=[['Fee', fee]], where=area,
+            r.update(name=n, ko=d['name'], rg=EN_REGION[d['region']], pr=[['Fee', fee]], where=area, ar=area,
                      iot='Indoor/outdoor not confirmed' if d['inout'] == '확인 필요' else io,
                      cts={'3면': '3 courts', '5면 (카펫)': '5 courts (carpet)', '목재 3면': '3 wooden courts'}.get(d['courts']) or (re.sub(r'^(\d+)면$', r'\1 courts', d['courts']) if re.fullmatch(r'\d+면', d['courts']) else ''),  # other court lines need an entry here
                      padt=pad, prog=CLUB_PROG_EN[d['id']], join=join, park='', src='',
@@ -889,7 +969,7 @@ def map_rows(lang):
         else:
             n = EN[d['id']]
             pr = [['Drop-in', n[5]], ['Court', n[6]]] if d['kind'] == 'court' else [['Fee', n[6]]]
-            r.update(name=n[0], ko=d['name'], rg=EN_REGION[d['region']], pr=pr, where=n[2],
+            r.update(name=n[0], ko=d['name'], rg=EN_REGION[d['region']], pr=pr, where=n[2], ar=n[1],
                      iot='Indoor/outdoor not confirmed' if d['inout'] == '확인 필요' else n[3],
                      cts='' if n[4] == 'Not confirmed' else n[4], padt=n[7], prog=n[8], join=n[9], park='', src='',
                      ch=bool(re.search(r'open chat|open\.kakao', n[9], re.I)))
@@ -943,7 +1023,7 @@ TX = {
             evReg='접수', evBefore='접수 전', evOpen='접수 중', evClosed='접수 마감', evHost='주최', evWhere='장소', evSignup='신청, 안내 페이지', evCourt='코트 정보', evAll='대회 일정 전체',
             tagNew='새로 추가', newWeek='이번 주 새로 추가된 곳', newRecent='최근 추가된 곳', newMore='새 소식 전체 보기', updates='updates.html', memCourt='이 구장을 쓰는 동호회', memClub='같은 곳의 다른 모임',
             guest='게스트 가능', anyDate='전체', anyDateL='날짜 전체', unit='곳', dateL='날짜', evUp='다가오는 대회', evOn='{d} 대회', evMore='대회 {n}개 모두 보기', evMoreS='{n}개 ›',
-            noDays='운영 요일을 확인하지 못한 곳 {n}곳', noDaysP='출처에 운영 요일이나 모임 요일이 없어서 위 목록과 지도에서 뺐어요. 가기 전에 운영 여부를 확인해 주세요.', countDay='{d}에 칠 수 있는 곳 {n}개'),
+            noDays='운영 요일을 확인하지 못한 곳 {n}곳', noDaysP='출처에 운영 요일이나 모임 요일이 없어서 위 목록과 지도에서 뺐어요. 가기 전에 운영 여부를 확인해 주세요.', countDay='{d}에 칠 수 있는 곳 {n}개', fKind='종류', fHow='참여 방법', fIO='실내/실외', fArea='지역', fSort='정렬', sortRec='추천 순', unkPrice='요금 확인 필요'),
  'en': dict(kinds={'court': 'Private courts', 'public': 'Public courts', 'club': 'Clubs', 'event': 'Tournaments'}, kind1={'court': 'Private court', 'public': 'Public court', 'club': 'Club', 'event': 'Tournament', 'cls': 'One-day class'}, regions=[EN_REGION[r] for r in KO_ORDER if r in EN_REGION],
             region='Area', allRegions='All areas', sudo='Seoul area', sudoRegions=['Seoul', 'Gyeonggi', 'Incheon'], rClear='Clear', rDone='Done', indoor='Indoor', outdoor='Outdoor', free='Free paddles', open='Open play', chat='Open chat',
             tagFree='Free paddles', tagPaid='Paid paddle rental', tagRent='Paddle rental', tagOpen='Open play', tagChat='Open chat',
@@ -960,7 +1040,7 @@ TX = {
             evReg='Registration', evBefore='Not open yet', evOpen='Open', evClosed='Closed', evHost='Organizer', evWhere='Venue', evSignup='Sign-up page', evCourt='Court info', evAll='All tournaments',
             tagNew='New', newWeek='Added this week', newRecent='Recently added', newMore="See what's new", updates='updates.html', memCourt='Clubs that play here', memClub='Other groups here',
             guest='Guests OK', anyDate='All', anyDateL='Any date', unit='', dateL='Date', evUp='Upcoming tournaments', evOn='Tournaments on {d}', evMore='See all {n} tournaments', evMoreS='All {n} ›',
-            noDays='{n} places with unknown days', noDaysP='Our sources do not list their opening days or club days, so they are left out of the list and map above. Check before you go.', countDay='{n} places to play on {d}'),
+            noDays='{n} places with unknown days', noDaysP='Our sources do not list their opening days or club days, so they are left out of the list and map above. Check before you go.', countDay='{n} places to play on {d}', fKind='Type', fHow='How to play', fIO='Indoor/outdoor', fArea='Area', fSort='Sort', sortRec='Recommended', unkPrice='Price not confirmed'),
 }
 
 NOTES = {
