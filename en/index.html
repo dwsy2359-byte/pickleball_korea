@@ -158,7 +158,9 @@ dl{margin:0}dd{margin:0}
 .newbox{margin-top:10px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px}
 .newbox h2{font-size:14px;margin:0 0 6px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
 .newbox h2 a{font-size:13px;font-weight:500}
-.newbox ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.newbox ul{list-style:none;margin:0 -12px;padding:0 12px 2px;display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px}
+.newbox ul::-webkit-scrollbar{display:none}
+.newbox li{flex:none}
 .newbox button{white-space:nowrap;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;font-size:13px;padding:2px 10px;min-height:32px;cursor:pointer}
 .newbox button:hover{border-color:var(--court)}
 .newbox .nd{margin-left:6px;color:var(--muted);font-size:12px;font-weight:600}
@@ -170,7 +172,7 @@ dl{margin:0}dd{margin:0}
 .about summary{cursor:pointer;color:var(--link);font-weight:700;font-size:14px;margin-top:4px;list-style:none;display:inline-flex;align-items:center;gap:6px;min-height:34px}
 .about summary::-webkit-details-marker{display:none}
 .about summary::before{content:"i";width:18px;height:18px;border-radius:50%;border:1.5px solid currentColor;display:inline-grid;place-items:center;font:700 12px/1 Georgia,serif}
-@media(min-width:801px){.about summary{display:none}}
+@media(min-width:1001px){.about summary{display:none}}
 .dates{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:6px 18px 10px}
 .dates::-webkit-scrollbar{display:none}
 .dt{flex:none;width:50px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:6px 0 5px;text-align:center;cursor:pointer;position:relative;line-height:1.2}
@@ -630,7 +632,7 @@ const onTab=e=>{
 document.querySelector('.vtabs').addEventListener('click',onTab);
 const tb=document.querySelector('.tabbar');if(tb)tb.addEventListener('click',onTab);
 /* the long intro stays folded on phones */
-const about=$('#about'),openAbout=()=>{if(!mq.matches)about.open=true};openAbout();
+const wide=matchMedia('(min-width:1001px)'),about=$('#about'),openAbout=()=>{if(wide.matches)about.open=true};openAbout();wide.addEventListener('change',openAbout);
 addEventListener('hashchange',()=>{if(location.hash==='#map'&&mq.matches)setView('map')});
 const sizes=()=>{const r=document.documentElement.style;r.setProperty('--barh',$('.bar').offsetHeight+'px');r.setProperty('--toolsh',$('.tools').offsetHeight+'px');map.invalidateSize()};
 sizes();addEventListener('resize',sizes);if(document.fonts)document.fonts.ready.then(sizes);
