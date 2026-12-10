@@ -346,6 +346,84 @@ A(P('새로 가 보는 곳이 생기면 이 글에 계속 추가할게요. 다�
 A(LINK())
 RV = '\n'.join(r)
 
+# ================= 글 3: 대회 일정 (새 글, 대회만. 강습 등 다른 일정은 넣지 않음) =================
+import datetime
+EV = json.load(open(os.path.join(HERE, '..', '_build', 'events.json'), encoding='utf-8'))
+NOW = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=9)   # 한국 시간
+NOWS = NOW.strftime('%Y-%m-%dT%H:%M')
+TODAY = NOWS[:10]
+WD = '월화수목금토일'
+
+
+def ev_day(t):
+    d = datetime.date.fromisoformat(t[:10])
+    return '%d/%d (%s)' % (d.month, d.day, WD[d.weekday()])
+
+
+def ev_when(e):
+    s, en = e['start'], e.get('end') or e['start']
+    if len(s) == 10:
+        return ev_day(s) + ('' if en[:10] == s[:10] else ' ~ ' + ev_day(en))
+    if en[:10] != s[:10]:
+        return '%s %s ~ %s %s' % (ev_day(s), s[11:16], ev_day(en), en[11:16])
+    return '%s %s~%s' % (ev_day(s), s[11:16], en[11:16])
+
+
+def ev_deadline(e):
+    r_ = e['reg_end']
+    t = ev_day(r_) + (' ' + r_[11:16] if len(r_) > 10 else '')
+    end = r_ if len(r_) > 10 else r_ + 'T23:59'
+    return t + (' (마감)' if end < NOWS else '')
+
+
+def ev_where(e, full=False):
+    if e.get('place'):
+        p = by[e['place']]
+        return '%s, %s' % (short(p['name']), p['addr']) if full else short(p['name'])
+    return e['where_ko'] if full else e['where_ko'].split(' (')[0]
+
+
+TOUR = sorted([e for e in EV if e['type'] == 'tournament' and (e.get('end') or e['start'])[:10] >= TODAY],
+              key=lambda x: x['start'])
+assert TOUR and all(e['type'] == 'tournament' for e in TOUR)
+months = []
+for e in TOUR:
+    m = int(e['start'][5:7])
+    if m not in months:
+        months.append(m)
+MSPAN = '%d월~%d월' % (months[0], months[-1]) if len(months) > 1 else '%d월' % months[0]
+FIRST = [e for e in TOUR if e.get('place') == 'gwangnaru']
+TITLE_EV = '피클볼 대회 일정 %s: %d개 대회 접수 마감까지 정리 (%s 기준)' % (MSPAN, len(TOUR), DATE_SHORT)
+TAGS_EV = '피클볼, 피클볼대회, 피클볼대회일정, 피클볼토너먼트, 한강리그, PnR, 피클볼동호인대회, 서울피클볼, 경기피클볼, 부산피클볼'
+v = []
+A = v.append
+A(P(B('%s 기준 | 대회 %d개' % (DATE, len(TOUR))), 'color:%s;font-size:15px;' % GREEN))
+A(P('피클볼 대회 정보는 카메라파이, 픽앤런, 협회 페이지에 흩어져 있어서 찾기가 번거롭더라고요. 주최 측 페이지에서 날짜, 장소, 참가비, 접수 마감을 확인한 대회만 모았어요.'))
+A(SMALL('참가 자격(부수, DUPR)과 세부 규정은 대회마다 달라요. 신청 전에 각 대회 요강을 꼭 확인해 주세요. 주최 측 페이지에서 일시나 장소를 확인하지 못한 대회는 넣지 않았어요.'))
+A(H('📅 한눈에 보기'))
+for m in months:
+    A(H3('%d월' % m))
+    A(TABLE([[E(ev_when(e) if len(e['start']) == 10 else ev_day(e['start'])),
+              B(E(e.get('short_ko') or e['ko'])) + SUB(E(ev_where(e))),
+              E(ev_deadline(e))] for e in TOUR if int(e['start'][5:7]) == m],
+            ['날짜', '대회', '접수 마감']))
+A(H('🏓 대회별 안내'))
+for k, e in enumerate(TOUR, 1):
+    A(H3('%d. %s' % (k, E(e['ko']))))
+    rows = [('일시', ev_when(e)), ('장소', ev_where(e, True)), ('주최', e.get('host') or '확인 필요'),
+            ('참가비', e.get('fee_ko') or '확인 필요'),
+            ('접수', '%s ~ %s' % (ev_day(e['reg_start']) + (' ' + e['reg_start'][11:16] if len(e['reg_start']) > 10 else ''), ev_deadline(e))),
+            ('신청', e.get('reg_ko') or '확인 필요')]
+    if e.get('note_ko'):
+        rows.append(('참고', e['note_ko']))
+    A(TABLE([[B(a), E(b)] for a, b in rows], ['기본 정보', '']))
+    A(P('🔗 대회 페이지: <a href="%s" style="color:%s;">%s</a>' % (E(e['url']), BLUE, E(e['url'])), 'font-size:14px;'))
+A(H('마치며'))
+A(P('새 대회가 나오면 지도 사이트 대회 일정 달력에 먼저 올려요. 달력에서 날짜를 누르면 자세한 내용이 나오고, 접수 중인지도 바로 보여요. 빠진 대회는 댓글, 카카오톡 오픈채팅(' + KAKAO + '), 인스타 DM(@pickle.lab.korea)으로 알려 주세요.'))
+A(P('📅 %s<br><a href="%sschedule.html" style="color:%s;">%sschedule.html</a>' % (B('피클볼 대회 일정 달력'), SITE, BLUE, SITE)))
+A(SMALL(B('참고한 곳 (%s 기준)' % DATE) + '<br>' + E(', '.join(dict.fromkeys(e['src'] for e in TOUR))) + '. 접수 상태는 이 글을 쓴 시점 기준이에요.'))
+EVP = '\n'.join(v)
+
 # ================= 블로그 전체 구성 안내 =================
 PROFILE = ('퇴근하면 피클볼 치는 직장인. 전국 피클볼장 %d곳 지도를 직접 만들어 운영해요. ' % TOTAL +
            '직접 가 본 코트 후기, 입문 팁, AI 비서 피클로 일 줄이는 이야기를 씁니다. '
@@ -355,6 +433,7 @@ CATS = [
     ('ㄴ 피클볼장 총정리', '하위', '글 1 (전국 %d곳), 공지로 고정' % TOTAL),
     ('ㄴ 피클볼장 방문 후기', '하위', '글 2 (내돈내산 5곳). 앞으로 한 곳 한 글'),
     ('ㄴ 피클볼 입문', '하위', '장비, 규칙, 패들 고르기 (다음 글 후보)'),
+    ('ㄴ 피클볼 대회 일정', '하위', '글 3 (대회 일정, 대회만)'),
     ('ㄴ 동호회 탐방', '하위', '가 본 동호회 후기 (다음 글 후보)'),
     ('AI 비서 피클 실험', '상위', 'AI로 일 줄인 이야기'),
     ('직장인 생활 팁', '상위', '카카오톡 새 버전 글을 여기로'),
@@ -364,7 +443,7 @@ STEPS = '''
 <li><b>블로그 관리</b>에서 <b>메뉴, 글, 동영상 관리 &gt; 블로그</b>(카테고리 관리)로 가서 아래 표대로 카테고리를 만들어요. 지금 있는 '게시판'은 이름을 '피클볼장 총정리'로 바꾸면 기존 글이 그대로 들어가요. 하위 카테고리는 '피클볼'을 선택한 상태에서 추가해요.</li>
 <li><b>기본 설정 &gt; 블로그 정보</b>의 소개글에 아래 소개글을 붙여 넣어요.</li>
 <li>카카오톡 글은 <b>글 관리</b>에서 '직장인 생활 팁'으로 옮겨요.</li>
-<li>글 1(전국 총정리)을 수정하고, 글 2(후기)를 새로 써요. 각 글 상자 안의 순서대로 하면 돼요.</li>
+<li>글 1(전국 총정리)을 수정하고, 글 2(후기)와 글 3(대회 일정)을 새로 써요. 각 글 상자 안의 순서대로 하면 돼요.</li>
 </ol>
 <p class="s">관리 메뉴 이름은 제3자 안내 글 기준이라 실제 화면과 조금 다를 수 있어요.</p>'''
 
@@ -391,6 +470,12 @@ HOW2 = '''<ol class="how"><li><b>글쓰기</b>로 새 글 열기</li>
 <li><b>발행</b> 설정에서 카테고리 '피클볼장 방문 후기', 태그 넣고 발행</li>
 <li>직접 찍은 코트 사진이 있으면 각 코트 '기본 정보' 위에 넣으면 더 좋아요</li></ol>'''
 
+HOW3 = '''<ol class="how"><li><b>글쓰기</b>로 새 글 열기</li>
+<li>본문 첫 줄에 events_cover.png 올리고, 그 아래 줄에 <b>본문 복사</b> 한 것을 <b>Ctrl+V</b></li>
+<li>제목 붙여넣기</li>
+<li><b>발행</b> 설정에서 카테고리 '피클볼 대회 일정', 태그 넣고 발행</li>
+<li>접수 상태는 원고를 만든 시점 기준이에요. 발행이 늦어지면 원고를 다시 만들어 주세요</li></ol>'''
+
 cat_rows = ''.join('<tr><td>%s</td><td>%s</td><td>%s</td></tr>' % (E(a), E(b), E(c)) for a, b, c in CATS)
 PAGE = '''<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>블로그 개편 원고</title><style>
@@ -408,7 +493,7 @@ button{background:#03c75a;color:#fff;border:0;border-radius:6px;padding:6px 10px
 <section><h2>블로그 전체 구성</h2>''' + STEPS + '''
 <table class="c"><tr><th>카테고리</th><th>종류</th><th>넣을 글</th></tr>''' + cat_rows + '''</table>
 <div class="row" style="margin-top:12px"><b>소개</b> <span id="pf">''' + E(PROFILE) + '''</span> <button onclick="cpt('pf')">소개글 복사</button></div>
-</section>''' + post_section(1, TITLE_HUB, 'hub_cover.png', HUB, TAGS_HUB, HOW1) + post_section(2, TITLE_RV, 'review_cover.png', RV, TAGS_RV, HOW2) + '''
+</section>''' + post_section(1, TITLE_HUB, 'hub_cover.png', HUB, TAGS_HUB, HOW1) + post_section(2, TITLE_RV, 'review_cover.png', RV, TAGS_RV, HOW2) + post_section(3, TITLE_EV, 'events_cover.png', EVP, TAGS_EV, HOW3) + '''
 </main><div id="msg">복사됨</div><script>
 function ok(){const m=document.getElementById('msg');m.style.display='block';setTimeout(()=>m.style.display='none',1500)}
 function sel(el){const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);return s}
@@ -444,10 +529,13 @@ rv_css = '''.l{margin-top:36px}.l div{display:flex;justify-content:space-between
 rv_rows = ''.join('<div><span>%s</span><em>%s<u>%s</u></em></div>' % (E(short(by[i]['name'])), '★' * n, '★' * (5 - n)) for i, n, *_ in REVIEWS)
 rv_html = '''<span class="k">내돈내산</span><div class="t" style="font-size:78px;margin-top:36px">피클볼장<br>직접 가 본 5곳 후기</div><div class="l">%s</div>
 <div class="f"><span>pickle_lab</span><span>@pickle.lab.korea</span></div>''' % rv_rows
-for name, css, body in [('hub_cover', hub_css, hub_html), ('review_cover', rv_css, rv_html)]:
+ev_rows = ''.join('<div><span>%s</span><em style="letter-spacing:0;color:#d7f23a">%s</em></div>' % (E(e.get('short_ko') or e['ko']), E(ev_day(e['start']).split(' ')[0])) for e in TOUR[:5])
+ev_html = '''<span class="k">%s 기준</span><div class="t" style="font-size:78px;margin-top:36px">피클볼 대회 일정<br>%s %d개</div><div class="l">%s</div>
+<div class="f"><span>playpickleballkorea.com</span><span>@pickle.lab.korea</span></div>''' % (DATE_SHORT, MSPAN, len(TOUR), ev_rows)
+for name, css, body in [('hub_cover', hub_css, hub_html), ('review_cover', rv_css, rv_html), ('events_cover', rv_css, ev_html)]:
     open(os.path.join(TMP, '_%s.html' % name), 'w', encoding='utf-8').write(BASE % (css, body))
 js = '''const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1080,height:1080}});
-for(const n of ['hub_cover','review_cover']){await p.goto('file://%s/_'+n+'.html');await p.screenshot({path:'%s/'+n+'.png'})}await b.close()})();''' % (TMP, IMG)
+for(const n of ['hub_cover','review_cover','events_cover']){await p.goto('file://%s/_'+n+'.html');await p.screenshot({path:'%s/'+n+'.png'})}await b.close()})();''' % (TMP, IMG)
 open(os.path.join(TMP, '_shot.js'), 'w').write(js)
 subprocess.run(['node', os.path.join(TMP, '_shot.js')], check=True)
 print('ok', len(PAGE), 'free', len(free_pad), 'paid', len(paid_pad))
