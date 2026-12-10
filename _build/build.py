@@ -115,11 +115,11 @@ def foot(lang, depth):
     c = rel(depth, 'contact.html' if lang == 'ko' else 'en/contact.html')
     if lang == 'ko':
         return (f'<p>정보 기준일 {UPDATED_KO}. 요금과 운영 시간은 바뀔 수 있어요. 방문 전에 예약 페이지를 꼭 확인하세요.</p>'
-                f'<p class="contact">제보와 문의: {KAKAO["ko"]} | 인스타그램 {IG} | <a href="{c}#partner">제휴, 광고 문의</a></p>'
+                f'<p class="contact">제보와 문의: {KAKAO["ko"]} | 인스타그램 {IG} | <a href="{c}#partner">제휴 문의</a></p>'
                 f'<p class="install" id="install" hidden><button type="button" hidden>홈 화면에 추가</button><span class="ios" hidden>아이폰: 사파리 아래 공유 버튼을 누르고 \'홈 화면에 추가\'를 고르세요.</span></p>'
                 f'<p class="rights">© {YEAR} pickle_lab. 직접 조사하고 정리한 정보예요. 출처를 밝힌 짧은 인용은 괜찮지만, 목록과 지도 정보를 통째로 옮기거나 자동으로 수집하는 것은 허락 없이 할 수 없어요. <a href="{c}#rights">이용 안내</a></p>')
     return (f'<p>Information as of {UPDATED_EN}. Prices and hours change often, so check the booking page before you go.</p>'
-            f'<p class="contact">Reports and questions: Instagram {IG} | {KAKAO["en"]} | <a href="{c}#partner">Partnerships and ads</a></p>'
+            f'<p class="contact">Reports and questions: Instagram {IG} | {KAKAO["en"]} | <a href="{c}#partner">Partnerships</a></p>'
             f'<p class="install" id="install" hidden><button type="button" hidden>Add to home screen</button><span class="ios" hidden>iPhone: tap the Share button in Safari, then "Add to Home Screen".</span></p>'
             f'<p class="rights">© {YEAR} pickle_lab. We research and compile this information ourselves. Short quotes with a link back are welcome. Copying the lists or map data in bulk, or collecting them automatically, is not allowed without permission. <a href="{c}#rights">Terms of use</a></p>')
 
@@ -591,36 +591,8 @@ def contact(lang):
 <li>보내 주신 내용은 예약 페이지나 공식 안내로 다시 확인한 뒤 고쳐요. 확인이 안 되는 내용은 '확인 필요'로 남겨요.</li>
 <li>고친 내용은 <a href="updates.html">새 소식</a>에 날짜와 함께 올리고, 코트 페이지의 '마지막 확인일'도 바꿔요.</li>
 </ul>
-<h2 id="partner">제휴와 광고</h2>
-<p>대회 주최, 코트와 레슨 운영, 용품 업체와의 제휴와 광고 문의를 받아요. 피클볼과 관련 있는 곳만 받고, 광고에는 '광고' 또는 '제휴' 표시를 분명히 붙여요.</p>
-<h3>광고가 바꾸지 않는 것</h3>
-<ul>
-<li>지도 핀 모양과 색, 목록 순서, 가까운 순 정렬</li>
-<li>코트 정보 (요금, 운영 시간, 패들 대여, 마지막 확인일)</li>
-<li>제보 반영과 '확인 필요' 표시 기준</li>
-<li>대회 일정에 넣는 기준 (주최 측 공식 페이지가 있는 대회만)</li>
-</ul>
-<h3>광고를 넣을 수 있는 자리</h3>
-<ul>
-<li>대회 일정 페이지 위 안내 상자 (대회 주최 측)</li>
-<li>가이드 글 끝 '제휴' 상자 (패들, 용품, 레슨)</li>
-<li>지도 옆 목록 중간의 '광고' 카드 1개 (지도 핀은 그대로)</li>
-<li>코트 페이지 아래 '이 근처 레슨, 용품' 상자</li>
-</ul>
-<p>가격은 자리와 기간에 따라 달라요. 문의해 주시면 안내해 드려요.</p>
-<h3>받지 않는 광고</h3>
-<ul>
-<li>팝업, 화면 전체를 가리는 광고, 소리가 나는 영상</li>
-<li>피클볼과 관계없는 상품</li>
-<li>사실과 다르거나 확인할 수 없는 내용 (예: '국내 최대', '1위')</li>
-<li>지도 순서나 코트 정보를 바꿔 달라는 요청</li>
-</ul>
-<h3>문의하는 곳</h3>
-<ul>
-<li>카카오톡 오픈채팅: {KAKAO["ko"]}</li>
-<li>인스타그램 DM: {IG}</li>
-<li>이메일: {MAIL}</li>
-</ul>
+<h2 id="partner">제휴 문의</h2>
+<p>대회, 코트, 레슨, 용품 관련 제휴 문의는 이메일 {MAIL}, {KAKAO["ko"]}, 인스타그램 DM {IG}로 받아요.</p>
 <h2 id="rights">정보 이용 안내</h2>
 <ul>
 <li>이 사이트의 코트 목록, 요금 정리, 지도 데이터, 후기는 pickle_lab이 직접 조사하고 정리한 것이에요.</li>
@@ -630,8 +602,8 @@ def contact(lang):
 <li>AI 학습을 위한 수집도 허락하지 않아요.</li>
 <li>함께 쓰고 싶은 곳이 있으면 이메일 {MAIL}로 먼저 연락 주세요.</li>
 </ul>'''
-        return shell('ko', 0, 'contact.html', 'en/contact.html', '제보와 제휴, 광고 문의, 정보 이용 안내 | 피클볼 지도',
-                     '빠진 피클볼 코트나 바뀐 요금을 카카오톡 오픈채팅이나 인스타그램으로 알려 주세요. 제휴와 광고 문의, 사이트 정보 이용 안내도 함께 있어요.', body, lastmod=SITE_DATE)
+        return shell('ko', 0, 'contact.html', 'en/contact.html', '제보와 제휴 문의, 정보 이용 안내 | 피클볼 지도',
+                     '빠진 피클볼 코트나 바뀐 요금을 카카오톡 오픈채팅이나 인스타그램으로 알려 주세요. 제휴 문의와 사이트 정보 이용 안내도 함께 있어요.', body, lastmod=SITE_DATE)
     body = f'''<p class="crumb"><a href="./">Map</a> / Contact</p>
 <h1>Contact and reports</h1>
 <p class="lede">Found a missing court, a new price or new opening hours? Let us know. Reports from people who play there keep this map accurate.</p>
@@ -651,13 +623,8 @@ def contact(lang):
 <li>We check the report against the booking page or an official notice before changing anything. Details we cannot confirm stay marked "Not confirmed".</li>
 <li>Changes are listed on <a href="updates.html">What's new</a> with the date, and the court page's "Last checked" date is updated.</li>
 </ul>
-<h2 id="partner">Partnerships and advertising</h2>
-<p>We welcome partnership and advertising inquiries from tournament organizers, courts, coaches and equipment shops. We only accept pickleball-related ads, and every ad is clearly labeled as an ad or a partnership.</p>
-<ul>
-<li>Ads never change map pins, the order of the list, nearest-first sorting, court details (prices, hours, paddle rental, last checked date) or how we handle reports.</li>
-<li>We do not run pop-ups, full-screen ads, video with sound, unrelated products, or claims we cannot verify.</li>
-<li>Prices depend on the placement and period. Contact us for details: Instagram DM {IG}, {KAKAO["en"]} (in Korean), or email {MAIL}.</li>
-</ul>
+<h2 id="partner">Partnerships</h2>
+<p>For partnership inquiries about tournaments, courts, coaching or equipment, contact us by email at {MAIL}, {KAKAO["en"]} (in Korean) or Instagram DM {IG}.</p>
 <h2 id="rights">Terms of use</h2>
 <ul>
 <li>The court lists, price summaries, map data and reviews on this site are researched and compiled by pickle_lab.</li>
