@@ -852,7 +852,7 @@ TX = {
             near='가까운 순', nearOff='가까운 순 해제', locating='위치 확인 중',
             locErr='위치를 가져오지 못했어요. 브라우저의 위치 권한을 확인해 주세요.',
             start='all', mstart='sudo', attrib='경계: southkorea-maps (통계청 2013) | 지하철, 한강: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> 기여자',
-            day='요일', anyDay='모든 요일', today='오늘', dayNames=list('월화수목금토일'), lesson='레슨',
+            day='요일', anyDay='모든 요일', today='오늘', dayNames=list('월화수목금토일'), lesson='레슨/원데이 클래스',
             tagLesson='레슨', tagGuest='게스트 참여', tagKphone='한국 번호 필요', tagUnmanned='무인 운영',
             fav='자주 가는 곳', favAdd='자주 가는 곳에 저장', favDel='자주 가는 곳에서 빼기', favEmpty='아직 저장한 곳이 없어요. 카드의 별(☆)을 누르면 이 브라우저에 저장돼요.',
             evReg='접수', evBefore='접수 전', evOpen='접수 중', evClosed='접수 마감', evHost='주최', evWhere='장소', evSignup='신청, 안내 페이지', evCourt='코트 정보', evAll=EV_KO + ' 일정 전체',
@@ -867,7 +867,7 @@ TX = {
             near='Nearest first', nearOff='Clear distance sort', locating='Finding you',
             locErr='Could not get your location. Check the location permission in your browser.',
             start='sudo', mstart='sudo', attrib='Boundaries: southkorea-maps (Statistics Korea 2013) | Subway, Han River: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> contributors',
-            day='Day', anyDay='Any day', today='Today', dayNames=['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], lesson='Lessons',
+            day='Day', anyDay='Any day', today='Today', dayNames=['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], lesson='Lessons/one-day classes',
             tagLesson='Lessons', tagGuest='Guests OK', tagKphone='Korean phone needed', tagUnmanned='Self-service (no staff)',
             fav='My courts', favAdd='Save to my courts', favDel='Remove from my courts', favEmpty='Nothing saved yet. Tap the star (☆) on a card to save it in this browser.',
             evReg='Registration', evBefore='Not open yet', evOpen='Open', evClosed='Closed', evHost='Organizer', evWhere='Venue', evSignup='Sign-up page', evCourt='Court info', evAll='All tournaments',
@@ -883,7 +883,7 @@ NOTES = {
 <li>노란 '패들 무료대여' 태그는 출처에 대여가 명시된 곳만 붙였어요.</li>
 <li>'오픈플레이' 필터는 1인 참가가 안내된 피클볼장만 보여 줘요. 참가비가 확인 안 된 곳도 들어 있어요.</li>
 <li>'요일' 필터는 출처에 운영 요일이나 모임 요일이 적힌 곳만 보여 줘요. 매일 여는 곳이라도 요일이 안 적혀 있으면 빠질 수 있어요.</li>
-<li>'레슨' 필터는 레슨, 강습, 원데이 클래스, 클리닉이 안내된 곳이에요. 날짜가 정해진 강습 일정(보라 별)도 함께 나와요.</li>
+<li>'레슨/원데이 클래스' 필터는 레슨, 강습, 원데이 클래스, 클리닉이 안내된 곳이에요. 날짜가 정해진 강습 일정(보라 별)도 함께 나와요.</li>
 <li>'게스트 참여' 태그는 게스트비나 게스트 신청 방법이 나와 있는 동호회예요.</li>
 <li>수도권 지하철 노선과 한강은 위치를 가늠하는 용도예요. 지도를 확대하면 역 이름이 보이고, 노선을 누르면 노선 이름이 나와요. 노선 모양은 단순하게 줄였어요.</li>
 </ul></div>
