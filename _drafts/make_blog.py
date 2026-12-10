@@ -12,7 +12,6 @@ DATE = '2026년 12월 10일'
 DATE_SHORT = '12월 10일'
 OUT = 'blog_2026-12-10.html'
 KAKAO = 'https://open.kakao.com/o/sFnSYM0i'
-EV = json.load(open(os.path.join(HERE, '..', '_build', 'events.json'), encoding='utf-8'))
 SITE = 'https://playpickleballkorea.com/'
 GREEN, BLUE, GOLD = '#03a14a', '#0a5fa8', '#b37a00'
 
@@ -247,35 +246,11 @@ paid_pad = [short(p['name']) for p in D if p['paddle'] == '유료대여']
 bring_pad = [short(p['name']) for p in D if p['paddle'] == '개인 지참']
 
 
-WD = '월화수목금토일'
-
-
-def ev_day(t):
-    import datetime
-    d = datetime.date.fromisoformat(t[:10])
-    return '%d/%d (%s)' % (d.month, d.day, WD[d.weekday()])
-
-
-def event_table():
-    today = '2026-12-10'
-    rows = []
-    for e in sorted(EV, key=lambda x: x['start']):
-        if (e.get('end') or e['start'])[:10] < today:
-            continue
-        day = ev_day(e['start'])
-        if e.get('end') and e['end'][:10] != e['start'][:10]:
-            day += ' ~ ' + ev_day(e['end'])
-        where = short(by[e['place']]['name']) if e.get('place') else e['where_ko']
-        re_ = e['reg_end']
-        dl = '%s %s' % (ev_day(re_), re_[11:16]) if len(re_) > 10 else ev_day(re_)
-        kind = '강습' if e['type'] == 'class' else '대회'
-        rows.append([E(day), B(E(e['ko'])) + SUB(E(kind + ' | ' + where)), E(e.get('fee_ko', '확인 필요')) + SUB(E('접수 마감 ' + dl))])
-    return TABLE(rows, ['날짜', '일정', '참가비'])
-
 TAGS_HUB = '피클볼, 피클볼장, 피클볼코트, 서울피클볼, 실내피클볼, 무료피클볼장, 피클볼동호회, 피클볼패들대여, 광나루피클볼장, 강동구피클볼장'
 TAGS_RV = '피클볼, 피클볼장후기, 피클볼코트, 스포모티브, 피클리스트, 피클존, 316피클볼, 플랩모어랠리, 서울피클볼, 파주피클볼'
 
 # ================= 글 1: 전국 총정리 (기존 글 수정) =================
+# 대회, 강습 일정은 이 글에 넣지 않는다 (주인 지시 2026-12-10: 대회 일정은 별도 글, 대회와 강습은 섞지 않음)
 TITLE_HUB = '피클볼 어디서 치지? 전국 피클볼장, 동호회 %d곳 총정리와 지도 (12월 업데이트)' % TOTAL
 h = []
 A = h.append
@@ -288,8 +263,7 @@ A(H('📌 이번 업데이트 (%s)' % DATE_SHORT))
 A(P(B('새로 넣은 곳') + '<br>'
     '유료 코트: 피크랠리 피클볼 라운지 오산 (실내 1면, 운영자 제공 정보)', 'font-size:15px;'))
 A(P(B('바뀐 내용') + '<br>'
-    '제이필드1977 송도: 코트당 최대 6명이라 6명 대관에 딱 맞아요<br>'
-    '지도 사이트에 대회 일정 페이지가 생겼어요 (아래 7번)', 'font-size:15px;'))
+    '제이필드1977 송도: 코트당 최대 6명이라 6명 대관에 딱 맞아요', 'font-size:15px;'))
 A(H3('지난 업데이트 (12월 9일)'))
 A(P(B('새로 넣은 곳 8곳') + '<br>'
     '유료 코트: 랜드마크 피클볼 역삼, 팀찰스 테니스 선릉점, 제이필드1977 송도, 피클볼 하우스 하남 감일<br>'
@@ -337,14 +311,10 @@ A(H('6. 처음 가기 전 체크리스트'))
 A(P('☑ 혼자면 오픈플레이, 6명 이상 모이면 대관<br>☑ 실내화 (밖에서 신던 운동화 안 되는 곳이 있어요)<br>☑ 패들과 공 (위 5번 확인)<br>'
     '☑ 공공 코트 예약 열리는 시간 (광나루는 14일 전 10시 선착순)<br>☑ 겨울엔 실내로. 실외는 바람에 공이 날아가요<br>'
     '☑ 취소 규정 (당일 취소 환불 안 되는 곳이 많아요)'))
-A(H('7. 대회와 강습 일정'))
-A(P('지도 사이트 대회 일정 페이지에 달력으로 모아 두고 매주 고쳐요. 아래는 %s 기준이에요. 접수 마감이 지난 대회는 참가할 수 없어요.' % DATE_SHORT))
-A(event_table())
-A(P('📅 ' + B('대회 일정 달력') + '<br><a href="%sschedule.html" style="color:%s;">%sschedule.html</a>' % (SITE, BLUE, SITE)))
 A(H('마치며'))
 A(P('정리하는 동안에도 새 코트가 계속 생겨서, 바뀔 때마다 맨 위 \'이번 업데이트\'에 적어 둘게요. 빠진 코트나 모임은 댓글, 카카오톡 오픈채팅(' + KAKAO + '), 인스타 DM(@pickle.lab.korea)으로 알려 주세요. 확인하고 지도랑 같이 고쳐 둘게요.'))
 A(LINK())
-A(SMALL(B('참고한 곳 (%s 기준)' % DATE) + '<br>각 시설 네이버 예약 화면과 공식 사이트, 서울시 공공서비스예약, 미래한강본부, 과천시, 수원시, 파주시, 고양시, 성남도시개발공사, 강동구체육회 안내, 토픽, 스포츠클럽포털, 당근 모임, 라켓타임, 365d24h, 각 클럽 인스타그램과 오픈채팅 소개글, Pickleball in Korea 노션, 대회 주최 측 페이지 (카메라파이 스튜디오, PnR TOUR, 각 협회), 언론 기사'))
+A(SMALL(B('참고한 곳 (%s 기준)' % DATE) + '<br>각 시설 네이버 예약 화면과 공식 사이트, 서울시 공공서비스예약, 미래한강본부, 과천시, 수원시, 파주시, 고양시, 성남도시개발공사, 강동구체육회 안내, 토픽, 스포츠클럽포털, 당근 모임, 라켓타임, 365d24h, 각 클럽 인스타그램과 오픈채팅 소개글, Pickleball in Korea 노션, 언론 기사'))
 HUB = '\n'.join(h)
 
 # ================= 글 2: 직접 가 본 곳 후기 (새 글) =================
