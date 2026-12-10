@@ -4,7 +4,7 @@ claude.ai 채팅에서 하던 사이트 작업을 Claude Code로 넘기면서 �
 
 ## 현재 상태
 - 사이트: https://playpickleballkorea.com/ (GitHub Pages, main 브랜치 루트에서 배포). 도메인은 2026-12-09 Cloudflare에서 구입. Cloudflare DNS에 GitHub Pages A 레코드 4개와 www CNAME(dwsy2359-byte.github.io), GitHub 소유 확인 TXT 레코드가 있고 모두 DNS only(회색 구름)여야 한다. 루트의 CNAME 파일은 지우지 말 것
-- 데이터: 60곳 (유료 코트 25, 공공 코트 7, 동호회 28). 코트 상세 페이지 32개 (KO/EN). 전체 80페이지 (sitemap 기준, 2026-12-10) 영어 지도 45곳 (코트 32 + 게스트 받는 동호회 13)
+- 데이터: 146곳 (유료 코트 26, 공공 코트 10, 동호회 110). 영어 지도 99곳 (2026-12-11 data.json과 빌드 결과로 확인). 코트 상세 페이지 수와 전체 페이지 수는 빌드 출력과 sitemap.xml에서 확인할 것 (예전 값 60곳, 80페이지는 오래됨)
 - 영어 가이드: en/guide/visitors.html, en/guide/seoul.html, en/guide/outside-seoul.html
 - 사이트 배포: .nojekyll 없이 GitHub Pages 기본 Jekyll로 올린다 (2026-12-09부터). 밑줄로 시작하는 폴더(_build, _drafts)와 _config.yml의 exclude(CLAUDE.md, HANDOFF.md)는 사이트에 안 올라간다. 생성 HTML에 front matter를 넣지 말 것 (넣으면 Jekyll이 내용을 바꾼다). 새 내부 파일을 루트에 두면 _config.yml exclude에 추가할 것
 - SEO: canonical, hreflang, sitemap.xml, robots.txt, JSON-LD (SportsActivityLocation) 들어가 있음
@@ -48,13 +48,22 @@ claude.ai 채팅에서 하던 사이트 작업을 Claude Code로 넘기면서 �
 5. 애드센스 승인 뒤: shell 함수의 AdSense 주석 자리에 코드. 지도 페이지(index.html, en/index.html)는 _build/template.html의 head 주석과 AD SLOT 주석 자리에 따로 넣는다. 쿠팡 파트너스: guide/paddle.html의 숨긴 section(aff)에 링크 넣고 hidden 제거. 대가성 문구는 이미 있음.
 
 ## 지도 페이지 구조 (2026-12-09 새 디자인)
+- 2026-12-11 화면 개편 (소유자 요청: 플랩 피클볼 앱처럼, 모바일은 대회를 줄이고 오픈플레이 중심으로):
+  - 날짜 띠(#dates): '전체' + 오늘부터 14일 (한국 날짜). 날짜를 고르면 장소는 그 요일(days)로, 대회는 시작일~종료일로 거른다 (st.date, onDate). 칸 아래 숫자는 다른 필터를 적용한 장소 수, 보라 점은 그날 대회. 예전 '요일' 선택 상자는 없앴다.
+  - 날짜를 골랐을 때 days가 없는 곳은 목록 맨 아래 접힌 상자(#nodays) '운영 요일을 확인하지 못한 곳 N곳'에 모은다 (지도 핀에는 안 나옴).
+  - 대회 상자(#evbox): 날짜가 없으면 다가오는 대회, 있으면 그날 대회. 접수 중/접수 전이 접수 마감보다 먼저. PC는 3줄, 모바일(800px 이하)은 1줄. 'N개 모두 보기'는 필터를 초기화하고 '대회'만 보여 준다.
+  - 모바일 목록에는 대회 카드를 넣지 않는다 ('대회' 칩이나 #events로 들어오면 나온다). 모바일 목록 순서: 오픈플레이 되는 피클볼장, 나머지 피클볼장, 공공 코트, 동호회 (가까운 순을 켜면 거리순). PC 목록은 전과 같다.
+  - 칩 순서: 지역, 오픈플레이(연두), 레슨, 무료 패들, 게스트 가능(새 필터, guest), 종류, 실내/실외, 자주 가는 곳. 모바일에서는 '자주 가는 곳' 칩을 숨기고 하단 탭의 '저장'으로 쓴다.
+  - 모바일 하단 탭(build.py map_page의 tabbar): 목록, 지도, 대회 일정(SCHED가 있을 때만), 저장. 예전 목록/지도 버튼(.vtabs)은 화면에서 숨겼고 코드는 남아 있다.
+  - 첫 설명 문단과 제보 안내는 모바일에서 '이 지도 안내와 제보 방법'(#about)으로 접힌다. PC는 펼친 상태.
+  - 카드 왼쪽에 종류 색 띠. 새 문구는 TX의 guest, anyDate, unit, dateL, evUp, evOn, evMore, evMoreS, noDays, noDaysP, countDay.
 - _build/template.html 하나로 KO/EN 지도 페이지를 만든다. 정적 문구는 {{키}} 자리표시, 화면 문구는 build.py의 TX, 메모 문단은 NOTES에 있다.
 - '오픈플레이' 필터는 en_data.py의 1인 요금 줄(EN[id][5])에 open play가 있고 "No open play", "open play not confirmed"가 아닌 피클볼장이다. 이 줄을 고치면 필터 결과도 바뀐다.
 - 구글 지도 링크: 코트는 도로명 주소(층, 호수, 괄호 메모 제외), 동호회는 핀 좌표로 검색한다 (build.py의 gmap).
 - 지하철 노선, 역 이름, 한강 (2026-12-09 추가): OpenStreetMap 데이터(ODbL, 지도 출처에 표기 필수)를 _build/tools/osm_rail.py로 줄여 _build/geo/subway.json, han.json에 넣었다. 빌드는 인터넷을 쓰지 않는다. 데이터를 새로 받으려면 osm_rail.py 맨 위 설명의 Overpass 질의로 rail.json, han.json, stations.json을 받아 한 폴더에 두고 실행한다. Overpass 서버(overpass-api.de, overpass.kumi.systems, overpass.private.coffee)는 이 저장소 클라우드 환경에서 자주 실패해서 여러 번 재시도해야 했다. 영어 이름이 없는 역(부천시청)은 한국어로 보인다.
 - 2026-12-09 추가 (참고 사이트 Pickleball in Korea 노션 검토 후):
   - data.json 새 필드: days (운영/모임 요일, 출처에 요일이 적힌 곳만), lesson, guest, kphone (한국 번호 필요), unmanned (무인 운영), foreign (외국인 예약 참고), surface (바닥), space (층고, 여유 공간).
-  - 지도: 요일 선택(오늘 포함, 한국 시간 기준), 레슨 필터, 게스트 참여/무인 운영/한국 번호 필요 태그, 위쪽 인스타 DM 안내 상자.
+  - 지도: 요일 선택(2026-12-11에 날짜 띠로 바뀜, 아래 참고), 레슨 필터, 게스트 참여/무인 운영/한국 번호 필요 태그, 위쪽 인스타 DM 안내 상자.
   - 영어 지도에 guest가 true인 동호회 11곳이 나온다. 영어 문구는 en_data.py의 CLUB_EN과 CLUB_PROG_EN.
   - foreign, surface, space의 영어는 en_data.py의 EXTRA_EN. 빌드가 키가 맞는지 확인한다. 상세 페이지에서 값이 없으면 "확인 필요"로 나온다.
   - 노션 사이트(pickleballkorea.notion.site)는 제3자 자료라서 값마다 "(Pickleball in Korea 기준/평가)"로 출처를 붙였다.

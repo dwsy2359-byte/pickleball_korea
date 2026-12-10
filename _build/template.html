@@ -167,6 +167,41 @@ dl{margin:0}dd{margin:0}
 .ctop .r{display:flex;align-items:center;gap:6px}
 .src a{color:var(--muted)}
 .foot .vis{margin-top:8px;font-size:13px}.foot .vis b{font-weight:700;color:var(--ink)}
+.about summary{cursor:pointer;color:var(--link);font-weight:700;font-size:14px;margin-top:4px;list-style:none;display:inline-flex;align-items:center;gap:6px;min-height:34px}
+.about summary::-webkit-details-marker{display:none}
+.about summary::before{content:"i";width:18px;height:18px;border-radius:50%;border:1.5px solid currentColor;display:inline-grid;place-items:center;font:700 12px/1 Georgia,serif}
+@media(min-width:801px){.about summary{display:none}}
+.dates{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:6px 18px 10px}
+.dates::-webkit-scrollbar{display:none}
+.dt{flex:none;width:50px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:6px 0 5px;text-align:center;cursor:pointer;position:relative;line-height:1.2}
+.dt:hover{border-color:var(--court)}
+.dt .w{display:block;font-size:12px;color:var(--muted)}
+.dt .n{display:block;font:700 18px/1.25 "IBM Plex Sans KR",sans-serif}
+.dt .c{display:block;font-size:10.5px;color:var(--muted)}
+.dt.sat .w{color:light-dark(#2563c9,#8ab6ff)}.dt.sun .w{color:light-dark(#d33a2c,#ff8f84)}
+.dt[aria-pressed=true]{background:var(--court);border-color:var(--court);color:#fff}
+.dt[aria-pressed=true] :is(.w,.c){color:#cfe0f3}
+.dt .ev{position:absolute;top:5px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--ev)}
+.dt.all{width:auto;padding:0 13px;font-weight:700;font-size:14px}
+.evbox{margin:0 18px 10px;border:1px solid light-dark(#e4dcf6,#3b2d5a);background:light-dark(#faf8fe,#1d1830);border-radius:14px;padding:7px 12px 6px}
+.evbox h2{font-size:13.5px;display:flex;justify-content:space-between;gap:8px;align-items:baseline;color:light-dark(#5f2c99,#cfb0f5)}
+.evbox h2 button{border:0;background:none;padding:0;min-height:30px;cursor:pointer;font-size:13px;font-weight:700;color:var(--link)}
+.evbox ul{list-style:none;margin:0;padding:0}
+.evbox li button{border:0;background:none;color:var(--ink);padding:0;cursor:pointer;width:100%;display:flex;align-items:center;gap:8px;min-height:36px;font-size:14px;text-align:left}
+.evbox li+li button{border-top:1px solid light-dark(#ece6f8,#2f2647)}
+.evbox .dd{flex:none;font-size:12.5px;font-weight:700;color:light-dark(#5f2c99,#cfb0f5);min-width:44px}
+.evbox .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.evbox .sh,.evbox .evk{display:none}
+.card{border-left:5px solid var(--kc,var(--line))}
+.card[data-kind=court]{--kc:var(--court)}.card[data-kind=public]{--kc:var(--pub)}.card[data-kind=club]{--kc:var(--club)}.card[data-kind=event]{--kc:var(--ev)}
+.chip.op{border-color:light-dark(#a9b400,#8a9400)}
+.chip.op[aria-pressed=true]{background:var(--ball);border-color:var(--ball);color:#1d2a00}
+.chip.op[aria-pressed=true] small{color:#3b4700}
+.nodays{margin:0 18px 28px;border:1px dashed var(--line);border-radius:12px;padding:10px 14px;color:var(--muted);font-size:14px}
+.nodays summary{cursor:pointer;font-weight:700;color:var(--ink);min-height:30px}
+.nodays p{margin:6px 0 0}
+.nodays .list{padding:10px 0 4px}
+.tabbar{display:none}
 
 @media(max-width:800px){
 .leaflet-container .leaflet-control-attribution{font-size:8.5px;line-height:1.25}
@@ -203,6 +238,25 @@ dl{margin:0}dd{margin:0}
  .mapbox{height:calc(100dvh - var(--toolsh,110px));min-height:340px}
  .zoombar{left:52px;top:8px}
  .legend{font-size:11.5px}
+ .intro h1{font-size:19px}
+ .vtabs{display:none}
+ .favchip{display:none}
+ .dates{padding:4px 14px 10px}
+ .evbox{margin:0 14px 10px;display:flex;align-items:center;gap:8px;padding:2px 10px}
+ .evbox ul{flex:1;min-width:0}
+ .evbox li:nth-child(n+2){display:none}
+ .evbox h2{order:2;flex:none}
+ .evbox h2 :is(.t,.lg){display:none}
+ .evbox h2 .sh{display:inline}
+ .evbox .evk{display:inline;flex:none;font-size:11.5px;font-weight:700;color:#fff;background:var(--ev);border-radius:999px;padding:2px 7px}
+ .evbox .dd{min-width:0}
+ .nodays{margin:0 14px 24px}
+ body[data-view=map] :is(.dates,.evbox,.nodays){display:none}
+ .foot{padding-bottom:110px}
+ body[data-view=map] .leaflet-bottom{bottom:76px}
+ .tabbar{display:flex;position:fixed;z-index:1100;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));width:min(380px,calc(100% - 24px));justify-content:space-around;background:color-mix(in srgb,var(--card) 94%,transparent);border:1px solid var(--line);border-radius:22px;box-shadow:0 8px 28px rgba(16,34,58,.18);padding:5px 4px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+ .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:0;background:none;color:var(--muted);font-size:11.5px;font-weight:500;line-height:1.2;text-decoration:none;min-height:46px;cursor:pointer}
+ .tab[aria-current=true],.tab[aria-pressed=true]{color:var(--link);font-weight:700}
 }
 </style>
 <script data-goatcounter="https://picklelab.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
@@ -213,10 +267,14 @@ dl{margin:0}dd{margin:0}
   <aside class="side" aria-label="{{panel_label}}">
     <div class="intro">
       <h1>{{h1}}</h1>
+      <details class="about" id="about"><summary>{{about}}</summary>
       <p>{{lede}}</p>
       <p class="ask">{{ask}}</p>
+      </details>
       <div class="newbox" id="newbox" hidden></div>
     </div>
+    <div class="dates" id="dates" role="group"></div>
+    <div class="evbox" id="evbox" hidden></div>
     <div class="tools">
       <div class="srow">
         <input id="q" type="search" placeholder="{{search_ph}}" aria-label="{{search_label}}" autocomplete="off">
@@ -230,6 +288,7 @@ dl{margin:0}dd{margin:0}
       <span class="msg" id="msg" role="status"></span>
     </div>
     <div class="list" id="list" aria-live="polite"></div>
+    <details class="nodays" id="nodays" hidden></details>
   </aside>
   <div class="mapbox">
     <div id="map" role="region" aria-label="{{map_label}}"></div>
@@ -242,6 +301,7 @@ dl{margin:0}dd{margin:0}
 </section>
 <!-- AD SLOT: 광고 단위 코드를 여기에 -->
 <footer class="foot">{{foot}}<p class="vis" id="vis" hidden>{{vis}}</p></footer>
+{{tabbar}}
 
 <script>
 (function(){var v=document.getElementById('vis');if(!v||!window.fetch)return;
@@ -266,7 +326,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=(s,o)=>s.replace(/\{(\w+)\}/g,(_,k)=>o[k]);
 const unk=v=>/^(확인 필요|not confirmed)$/i.test(String(v).trim());
-const st={kinds:new Set(),inout:'',paddle:false,open:false,lesson:false,chat:false,fav:false,region:'',day:'',q:'',sel:null,me:null};
+const st={kinds:new Set(),inout:'',paddle:false,open:false,lesson:false,guest:false,chat:false,fav:false,region:'',date:'',q:'',sel:null,me:null};
 /* favorites: kept in this browser only (same key as the court pages) */
 const FK='pl_fav';
 const FAV=new Set((()=>{try{return JSON.parse(localStorage.getItem(FK))||[]}catch(e){return []}})());
@@ -281,29 +341,36 @@ const DAY=864e5,ageDays=d=>d.ad?(Date.now()-Date.parse(d.ad+'T00:00:00+09:00'))/
 const mq=matchMedia('(max-width:800px)');
 
 /* ---------- filters ---------- */
-const OPTS=[['paddle',d=>d.pad==='무료대여',T.free],['open',d=>d.op,T.open],['lesson',d=>d.ls,T.lesson]].filter(o=>DATA.some(o[1]));
+/* open play first: the filters people use to find a game today */
+const OPTS=[['open',d=>d.op,T.open],['lesson',d=>d.ls,T.lesson],['paddle',d=>d.pad==='무료대여',T.free],['guest',d=>d.gs&&d.k!=='event',T.guest]].filter(o=>DATA.some(o[1]));
 const WD='월화수목금토일';
-const todayIdx=()=>{const w=new Intl.DateTimeFormat('en-US',{weekday:'short',timeZone:'Asia/Seoul'}).format(new Date());return ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].indexOf(w)};
-const dayChar=()=>st.day==='today'?WD[todayIdx()]:st.day;
+/* dates are Korea dates (YYYY-MM-DD); a place matches a date by its weekday, an event by its start and end */
+const kToday=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul'}).format(new Date());
+const addDays=(ds,n)=>new Date(Date.parse(ds+'T00:00:00Z')+n*DAY).toISOString().slice(0,10);
+const wdIdx=ds=>(new Date(ds+'T00:00:00Z').getUTCDay()+6)%7;
+const onDate=(d,ds)=>d.k==='event'?d.st<=ds&&ds<=d.ed:d.days.includes(WD[wdIdx(ds)]);
+const KO=document.documentElement.lang==='ko';
+const dLabel=ds=>{const[,m,dd]=ds.split('-').map(Number);return KO?`${m}월 ${dd}일 (${T.dayNames[wdIdx(ds)]})`:`${T.dayNames[wdIdx(ds)]}, ${new Date(Date.UTC(2000,m-1,dd)).toLocaleString('en',{month:'short',timeZone:'UTC'})} ${dd}`};
 const IO=[['실내',T.indoor],['실외',T.outdoor]];
 const n=f=>DATA.filter(f).length;
 const regions=[...new Set(DATA.map(d=>d.rg))].sort((a,b)=>T.regions.indexOf(a)-T.regions.indexOf(b));
 $('#chips').innerHTML=
   `<select class="rsel" id="region" aria-label="${esc(T.region)}"><option value="">${esc(T.allRegions)}</option>${regions.map(r=>`<option>${esc(r)}</option>`).join('')}</select>`+
-  `<select class="rsel" id="day" aria-label="${esc(T.day)}"><option value="">${esc(T.anyDay)}</option><option value="today">${esc(T.today)} (${esc(T.dayNames[todayIdx()])})</option>${T.dayNames.map((t,i)=>`<option value="${WD[i]}">${esc(t)}</option>`).join('')}</select>`+
-  `<button class="chip" type="button" data-o="fav" aria-pressed="false">★ ${esc(T.fav)}<small id="favn">${FAV.size}</small></button>`+
+  OPTS.map(([k,f,t])=>`<button class="chip${k==='open'?' op':''}" type="button" data-o="${k}" aria-pressed="false">${esc(t)}<small>${n(f)}</small></button>`).join('')+
+  '<span class="sep" aria-hidden="true"></span>'+
   KINDS.map(k=>`<button class="chip" type="button" data-k="${k}" aria-pressed="false"><span class="dot ${k}" style="background:${COL[k]}"></span>${esc(T.kinds[k])}<small>${n(d=>kof(d)===k)}</small></button>`).join('')+
   '<span class="sep" aria-hidden="true"></span>'+
   IO.map(([v,t])=>`<button class="chip" type="button" data-io="${v}" aria-pressed="false">${esc(t)}</button>`).join('')+
-  OPTS.map(([k,f,t])=>`<button class="chip" type="button" data-o="${k}" aria-pressed="false">${esc(t)}<small>${n(f)}</small></button>`).join('');
+  `<button class="chip favchip" type="button" data-o="fav" aria-pressed="false">★ ${esc(T.fav)}<small id="favn">${FAV.size}</small></button>`;
+$('#dates').setAttribute('aria-label',T.dateL);
 
-function match(d){
+function match(d,anyDate){
   if(st.kinds.size&&!st.kinds.has(kof(d)))return false;
   if(st.inout&&!d.io.includes(st.inout))return false;
   for(const [k,f] of OPTS)if(st[k]&&!f(d))return false;
   if(st.fav&&!FAV.has(d.id))return false;
   if(st.region&&d.rg!==st.region)return false;
-  if(st.day&&!d.days.includes(dayChar()))return false;
+  if(!anyDate&&st.date&&!onDate(d,st.date))return false;
   if(st.q&&!d.s.includes(st.q.toLowerCase()))return false;
   return true;
 }
@@ -409,24 +476,50 @@ function card(d){
   <div class="acts">${links(d,false)}</div>
 </article>`;
 }
+/* date strip: today and the next 13 days (Korea time), with how many places fit the other filters */
+function renderDates(){
+  const el=$('#dates'),x=el.scrollLeft,t0=kToday();let h=`<button class="dt all" type="button" data-date="" aria-pressed="${!st.date}">${esc(T.anyDate)}</button>`;
+  for(let i=0;i<14;i++){const ds=addDays(t0,i),w=wdIdx(ds);
+    const c=DATA.filter(d=>d.k!=='event'&&match(d,true)&&onDate(d,ds)).length,ev=DATA.some(d=>d.k==='event'&&!d.cl&&onDate(d,ds));
+    h+=`<button class="dt${w===5?' sat':w===6?' sun':''}" type="button" data-date="${ds}" aria-pressed="${st.date===ds}" aria-label="${esc(dLabel(ds))}"><span class="w">${esc(i?T.dayNames[w]:T.today)}</span><span class="n">${+ds.slice(8)}</span><span class="c">${c}${esc(T.unit)}</span>${ev?'<i class="ev"></i>':''}</button>`}
+  el.innerHTML=h;el.scrollLeft=x;
+}
+/* tournaments in a small box: the next few, or the ones on the picked date */
+function renderEv(){
+  const box=$('#evbox'),t0=kToday(),all=DATA.filter(d=>d.k==='event'&&!d.cl&&(!st.region||d.rg===st.region)).sort((a,b)=>a.st.localeCompare(b.st));
+  const pick=st.date?all.filter(d=>onDate(d,st.date)):all,cl=d=>evSt(d)[0]==='closed';
+  const show=[...pick.filter(d=>!cl(d)),...pick.filter(cl)].slice(0,3); /* still taking entries first */
+  if(!show.length){box.hidden=true;return}
+  const dd=d=>{const n=Math.round((Date.parse(d.st)-Date.parse(t0))/DAY);return n<=0?T.today:'D-'+n};
+  box.innerHTML=`<h2><span class="t">${esc(st.date?fmt(T.evOn,{d:dLabel(st.date)}):T.evUp)}</span><button type="button" data-evall><span class="lg">${esc(fmt(T.evMore,{n:all.length}))}</span><span class="sh">${esc(fmt(T.evMoreS,{n:all.length}))}</span></button></h2><ul>${show.map(d=>{const s=evSt(d);return `<li><button type="button" data-go="${esc(d.id)}"><span class="evk">${esc(T.kind1.event)}</span><span class="dd">${esc(dd(d))}</span><span class="nm">${esc(d.sn||d.name)}</span><span class="evst ${s[0]}">${esc(s[1])}</span></button></li>`}).join('')}</ul>`;
+  box.hidden=false;
+}
+const rank=d=>d.k==='court'?(d.op?0:1):d.k==='public'?2:d.k==='club'?3:4;
 function render(){
-  let vis=DATA.filter(match);
+  let vis=DATA.filter(d=>match(d));
   const evOnly=st.kinds.size===1&&st.kinds.has('event');
   if(st.me)vis=vis.slice().sort((a,b)=>dist(a)-dist(b));
   else if(evOnly)vis=vis.slice().sort((a,b)=>a.st.localeCompare(b.st));
+  /* phones: tournaments live in the small box above, the list is for places to play (open play first) */
+  let shown=vis;
+  if(mq.matches&&!st.kinds.has('event')){shown=vis.filter(d=>d.k!=='event');if(!st.me)shown=shown.slice().sort((a,b)=>rank(a)-rank(b))}
   $('#chips').querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',st.kinds.has(b.dataset.k)));
   $('#chips').querySelectorAll('[data-io]').forEach(b=>b.setAttribute('aria-pressed',st.inout===b.dataset.io));
   $('#chips').querySelectorAll('[data-o]').forEach(b=>b.setAttribute('aria-pressed',st[b.dataset.o]));
   $('#region').classList.toggle('on',!!st.region);
-  $('#day').classList.toggle('on',!!st.day);
   $('#near').setAttribute('aria-pressed',!!st.me);
   $('#neart').textContent=st.me?T.nearOff:T.near;
   const ids=new Set(vis.map(d=>d.id));
   vis.forEach(d=>(d.g||[]).forEach(h=>ids.add(h)));
   DATA.forEach(d=>{if(markers[d.id])ids.has(d.id)?markers[d.id].addTo(map):markers[d.id].remove()});
-  $('#cnt').textContent=fmt(st.me?T.countNear:evOnly?T.countEv:T.count,{n:vis.length,t:DATA.length});
+  $('#cnt').textContent=fmt(st.me?T.countNear:evOnly?T.countEv:st.date?T.countDay:T.count,{n:shown.length,t:shown===vis?DATA.length:DATA.filter(d=>d.k!=='event').length,d:st.date?dLabel(st.date):''});
   $('#favn').textContent=FAV.size;
-  $('#list').innerHTML=vis.length?vis.map(card).join(''):`<div class="empty">${esc(st.fav&&!FAV.size?T.favEmpty:T.empty)}<br><button type="button" data-reset>${esc(T.reset)}</button></div>`;
+  document.querySelectorAll('[data-saved]').forEach(b=>b.setAttribute('aria-pressed',st.fav));
+  $('#list').innerHTML=shown.length?shown.map(card).join(''):`<div class="empty">${esc(st.fav&&!FAV.size?T.favEmpty:T.empty)}<br><button type="button" data-reset>${esc(T.reset)}</button></div>`;
+  const nd=$('#nodays'),nl=st.date&&!evOnly?DATA.filter(d=>d.k!=='event'&&!d.days&&match(d,true)):[];
+  if(nl.length){nd.innerHTML=`<summary>${esc(fmt(T.noDays,{n:nl.length}))}</summary><p>${esc(T.noDaysP)}</p><div class="list">${nl.map(card).join('')}</div>`;nd.hidden=false}
+  else{nd.hidden=true;nd.innerHTML=''}
+  renderDates();renderEv();
 }
 function select(id,fly){
   st.sel=id;const d=DATA.find(x=>x.id===id);
@@ -444,10 +537,13 @@ $('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   else if(b.dataset.o)st[b.dataset.o]=!st[b.dataset.o];
   render()});
 $('#region').addEventListener('change',e=>{st.region=e.target.value;render();
-  const v=DATA.filter(match);if(v.length)map.fitBounds(L.latLngBounds(v.map(d=>[d.lat,d.lng])).pad(.3),{maxZoom:12})});
-$('#day').addEventListener('change',e=>{st.day=e.target.value;render()});
+  const v=DATA.filter(d=>match(d));if(v.length)map.fitBounds(L.latLngBounds(v.map(d=>[d.lat,d.lng])).pad(.3),{maxZoom:12})});
+$('#dates').addEventListener('click',e=>{const b=e.target.closest('[data-date]');if(!b)return;const v=b.dataset.date;st.date=st.date===v?'':v;render()});
+$('#evbox').addEventListener('click',e=>{
+  if(e.target.closest('[data-evall]')){doReset();st.kinds.add('event');render();if(mq.matches)setView('list');scrollTo({top:$('.tools').offsetTop});return}
+  const b=e.target.closest('[data-go]');if(!b)return;const d=DATA.find(x=>x.id===b.dataset.go);if(!match(d))doReset();if(mq.matches)setView('map');select(d.id,true)});
 $('#q').addEventListener('input',e=>{st.q=e.target.value.trim();render()});
-function doReset(){st.kinds.clear();st.inout=st.region=st.day=st.q='';st.paddle=st.open=st.lesson=st.chat=st.fav=false;$('#region').value='';$('#day').value='';$('#q').value='';render();map.fitBounds(VIEWS[mq.matches?T.mstart:T.start])}
+function doReset(){st.kinds.clear();st.inout=st.region=st.date=st.q='';st.paddle=st.open=st.lesson=st.guest=st.chat=st.fav=false;$('#region').value='';$('#q').value='';render();map.fitBounds(VIEWS[mq.matches?T.mstart:T.start])}
 $('#reset').addEventListener('click',doReset);
 const msg=t=>{$('#msg').textContent=t||''};
 $('#near').addEventListener('click',()=>{
@@ -460,12 +556,12 @@ $('#near').addEventListener('click',()=>{
     if(meMarker)meMarker.remove();
     meMarker=L.marker(st.me,{interactive:false,keyboard:false,zIndexOffset:2000,icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[16,16],iconAnchor:[8,8]})}).addTo(map);
     render();
-    const v=DATA.filter(match).sort((a,b)=>dist(a)-dist(b)).slice(0,4);
+    const v=DATA.filter(d=>match(d)).sort((a,b)=>dist(a)-dist(b)).slice(0,4);
     map.fitBounds(L.latLngBounds([st.me,...v.map(d=>[d.lat,d.lng])]).pad(.25),{maxZoom:13});
   },()=>{$('#neart').textContent=T.near;msg(T.locErr)},{timeout:12000,maximumAge:300000});
 });
 const list=$('#list');
-list.addEventListener('click',e=>{
+function onListClick(e){
   if(e.target.closest('[data-reset]'))return doReset();
   const sb=e.target.closest('[data-star]');
   if(sb){const id=sb.dataset.star;FAV.has(id)?FAV.delete(id):FAV.add(id);saveFav();
@@ -478,7 +574,8 @@ list.addEventListener('click',e=>{
   const c=e.target.closest('.card');if(!c)return;
   if(mq.matches)setView('map');
   select(c.dataset.id,true);
-});
+}
+list.addEventListener('click',onListClick);$('#nodays').addEventListener('click',onListClick);
 /* this week's (or the latest) additions, above the list */
 (()=>{const add=DATA.filter(d=>d.ad).sort((a,b)=>b.ad.localeCompare(a.ad)||a.name.localeCompare(b.name));if(!add.length)return;
   const adShort=a=>{const[,m,dd]=a.split('-').map(Number);return document.documentElement.lang==='ko'?`${m}월 ${dd}일`:new Date(Date.UTC(2000,m-1,dd)).toLocaleString('en',{month:'short',day:'numeric',timeZone:'UTC'})};
@@ -488,7 +585,8 @@ list.addEventListener('click',e=>{
   box.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const d=DATA.find(x=>x.id===b.dataset.go);
     if(!match(d)){doReset()}if(mq.matches)setView('map');select(d.id,true)});
 })();
-list.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('card')){if(mq.matches)setView('map');select(e.target.dataset.id,true)}});
+const onListKey=e=>{if(e.key==='Enter'&&e.target.classList.contains('card')){if(mq.matches)setView('map');select(e.target.dataset.id,true)}};
+list.addEventListener('keydown',onListKey);$('#nodays').addEventListener('keydown',onListKey);
 let hov=null;
 list.addEventListener('pointerover',e=>{const c=e.target.closest('.card');const id=c&&c.dataset.id;if(id===hov)return;if(hov)hl(hov,false);hov=id;if(id)hl(id,true)});
 list.addEventListener('pointerleave',()=>{if(hov)hl(hov,false);hov=null});
@@ -500,6 +598,7 @@ function setView(v){
   if(v==='map')listY=scrollY;
   document.body.dataset.view=v;
   document.querySelectorAll('.vtabs [data-view]').forEach(b=>b.setAttribute('aria-selected',b.dataset.view===v));
+  document.querySelectorAll('.tabbar [data-view]').forEach(b=>b.setAttribute('aria-current',b.dataset.view===v));
   if(v==='map'){
     const t=$('.tools');scrollTo({top:t.offsetTop});
     map.invalidateSize();
@@ -508,14 +607,20 @@ function setView(v){
   }else scrollTo({top:listY});
 }
 const VK='pl_view';
-document.querySelector('.vtabs').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(!b)return;const v=b.dataset.view;
+const onTab=e=>{
+  if(e.target.closest('[data-saved]')){st.fav=!st.fav;render();setView('list');scrollTo({top:$('.tools').offsetTop});return}
+  const b=e.target.closest('[data-view]');if(!b)return;const v=b.dataset.view;
   try{localStorage.setItem(VK,v)}catch(e){}
   if(v==='list'&&location.hash==='#map')history.replaceState(null,'',location.pathname+location.search);
-  setView(v)});
+  setView(v)};
+document.querySelector('.vtabs').addEventListener('click',onTab);
+const tb=document.querySelector('.tabbar');if(tb)tb.addEventListener('click',onTab);
+/* the long intro stays folded on phones */
+const about=$('#about'),openAbout=()=>{if(!mq.matches)about.open=true};openAbout();
 addEventListener('hashchange',()=>{if(location.hash==='#map'&&mq.matches)setView('map')});
 const sizes=()=>{const r=document.documentElement.style;r.setProperty('--barh',$('.bar').offsetHeight+'px');r.setProperty('--toolsh',$('.tools').offsetHeight+'px');map.invalidateSize()};
 sizes();addEventListener('resize',sizes);if(document.fonts)document.fonts.ready.then(sizes);
-mq.addEventListener('change',()=>{if(!mq.matches){document.body.dataset.view='list';firstMap=true}sizes()});
+mq.addEventListener('change',()=>{if(!mq.matches){document.body.dataset.view='list';firstMap=true}openAbout();sizes();render()});
 
 const restyle=()=>{prov.setStyle(landStyle);gu.setStyle(guStyle);han.setStyle(hanStyle);stDots.eachLayer(l=>l.setStyle(stDot()))};
 new MutationObserver(restyle).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
