@@ -826,7 +826,7 @@ def map_rows(lang):
         la, ln, rg, ap = ev_geo(v); d = BYID.get(v.get('place') or '')
         if lang == 'ko': venue = (d['name'] + ' | ' + d['addr']) if d else v['where_ko']
         else: venue = (EN[d['id']][0] + ' | ' + EN[d['id']][2]) if d and d['id'] in EN else v['where_en']
-        r = dict(id=v['id'], k='event', lat=la, lng=ln, io='', pad='', op=False, ap=ap, stale=False, ls=False, gs=False, kp=False, um=False, ch=False,
+        r = dict(id=v['id'], k='event', lat=la, lng=ln, io='', pad='', op=False, ap=ap, stale=False, ls=v['type'] == 'class', gs=False, kp=False, um=False, ch=False,
                  days=ev_days(v), ad='', name=v[lang], ko='', rg=rg if lang == 'ko' else EN_REGION[rg], where=venue, iot='', cts='',
                  dt=ev_when(lang, v), st=v['start'][:10], ed=v['end'][:10], rs=v['reg_start'], re=v['reg_end'], rg_t=ev_reg(lang, v),
                  pr=[[EV_LABEL['fee'][0 if lang == 'ko' else 1], v.get('fee_' + lang) or ('확인 필요' if lang == 'ko' else 'Not confirmed')]],
@@ -883,7 +883,7 @@ NOTES = {
 <li>노란 '패들 무료대여' 태그는 출처에 대여가 명시된 곳만 붙였어요.</li>
 <li>'오픈플레이' 필터는 1인 참가가 안내된 피클볼장만 보여 줘요. 참가비가 확인 안 된 곳도 들어 있어요.</li>
 <li>'요일' 필터는 출처에 운영 요일이나 모임 요일이 적힌 곳만 보여 줘요. 매일 여는 곳이라도 요일이 안 적혀 있으면 빠질 수 있어요.</li>
-<li>'레슨' 필터는 레슨, 강습, 원데이 클래스, 클리닉이 안내된 곳이에요.</li>
+<li>'레슨' 필터는 레슨, 강습, 원데이 클래스, 클리닉이 안내된 곳이에요. 날짜가 정해진 강습 일정(보라 별)도 함께 나와요.</li>
 <li>'게스트 참여' 태그는 게스트비나 게스트 신청 방법이 나와 있는 동호회예요.</li>
 <li>수도권 지하철 노선과 한강은 위치를 가늠하는 용도예요. 지도를 확대하면 역 이름이 보이고, 노선을 누르면 노선 이름이 나와요. 노선 모양은 단순하게 줄였어요.</li>
 </ul></div>

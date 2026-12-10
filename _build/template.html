@@ -267,7 +267,7 @@ const DAY=864e5,ageDays=d=>d.ad?(Date.now()-Date.parse(d.ad+'T00:00:00+09:00'))/
 const mq=matchMedia('(max-width:800px)');
 
 /* ---------- filters ---------- */
-const OPTS=[['paddle',d=>d.pad==='무료대여',T.free],['open',d=>d.op,T.open],['lesson',d=>d.ls,T.lesson],['chat',d=>d.ch,T.chat]].filter(o=>DATA.some(o[1]));
+const OPTS=[['paddle',d=>d.pad==='무료대여',T.free],['open',d=>d.op,T.open],['lesson',d=>d.ls,T.lesson]].filter(o=>DATA.some(o[1]));
 const WD='월화수목금토일';
 const todayIdx=()=>{const w=new Intl.DateTimeFormat('en-US',{weekday:'short',timeZone:'Asia/Seoul'}).format(new Date());return ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].indexOf(w)};
 const dayChar=()=>st.day==='today'?WD[todayIdx()]:st.day;
