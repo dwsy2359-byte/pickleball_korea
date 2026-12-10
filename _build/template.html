@@ -172,7 +172,6 @@ dl{margin:0}dd{margin:0}
 .about summary{cursor:pointer;color:var(--link);font-weight:700;font-size:14px;margin-top:4px;list-style:none;display:inline-flex;align-items:center;gap:6px;min-height:34px}
 .about summary::-webkit-details-marker{display:none}
 .about summary::before{content:"i";width:18px;height:18px;border-radius:50%;border:1.5px solid currentColor;display:inline-grid;place-items:center;font:700 12px/1 Georgia,serif}
-@media(min-width:1001px){.about summary{display:none}}
 .dates{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:6px 18px 10px}
 .dates::-webkit-scrollbar{display:none}
 .dt{flex:none;width:50px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:6px 0 5px;text-align:center;cursor:pointer;position:relative;line-height:1.2}
@@ -204,6 +203,52 @@ dl{margin:0}dd{margin:0}
 .nodays p{margin:6px 0 0}
 .nodays .list{padding:10px 0 4px}
 .tabbar{display:none}
+.fside{display:none}
+.evbox .dt2,.evbox .wh{display:none}
+.tag.new{background:light-dark(#ffe9d6,#4a2a17);color:light-dark(#a8470a,#ffb27a);font-weight:700}
+/* PC (1001px and up): filters on the left, cards in the middle, map on the right */
+@media(min-width:1001px){
+ .wrap{grid-template-columns:236px minmax(0,1fr) clamp(380px,34vw,620px)}
+ .fside{display:block;overflow-y:auto;overscroll-behavior:contain;border-right:1px solid var(--line);padding:14px 16px 28px 22px}
+ .fside h2{font-size:13.5px;margin:18px 0 8px}.fside h2:first-child{margin-top:4px}
+ .fside .chips{flex-wrap:wrap}
+ .fside .chip{min-height:34px;font-size:13.5px;padding:3px 11px}
+ .fside .rst{margin-top:20px;border:0;background:none;color:var(--link);font-weight:700;cursor:pointer;padding:0;min-height:32px;font-size:14px}
+ .side{display:flex;flex-direction:column}
+ .side>*{flex-shrink:0}
+ .intro{order:0;padding:16px 22px 2px}.intro h1{font-size:20px}
+ .tools{order:1;position:static;border-bottom:0;padding:8px 22px 6px}
+ .tools .chips{display:none}
+ .evbox{order:2;margin:6px 0 4px;border:0;background:none;padding:0 22px}
+ .dates{order:3;padding:8px 22px 8px}
+ .lhead{order:4;padding:6px 22px 0}.lhead .acts2{display:none}
+ .list{order:5;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));padding:10px 22px 28px}
+ .list .card[data-kind=event]{grid-column:1/-1}
+ .nodays{order:6;margin:0 22px 28px}
+ .evbox h2{color:var(--ink);font-size:17px;margin-bottom:8px}
+ .evbox ul{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+ .evbox ul::-webkit-scrollbar{display:none}
+ .evbox li{flex:none;width:236px}
+ .evbox li button,.evbox li+li button{display:block;height:100%;border:1px solid light-dark(#e4dcf6,#3b2d5a);background:light-dark(#f4effc,#1d1830);border-radius:16px;padding:11px 14px}
+ .evbox li button:hover{border-color:var(--ev)}
+ .evbox .dt2{display:inline;font-size:12.5px;font-weight:700;color:light-dark(#5f2c99,#cfb0f5)}
+ .evbox .dd{display:inline;font-size:12.5px}.evbox .dd::after{content:" | "}
+ .evbox .nm{display:block;font-weight:700;font-size:15px;margin:5px 0 2px}
+ .evbox .wh{display:block;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .evbox .evst{display:inline-block;margin-top:9px}
+ .card.cc{padding:0;overflow:hidden;display:flex;flex-direction:column;border-left-width:1px}
+ .cc .band{height:48px;background:var(--kc);position:relative;display:flex;justify-content:space-between;align-items:flex-start;padding:8px 6px 0 9px;overflow:hidden}
+ .cc .band svg{position:absolute;right:40px;bottom:-9px;width:80px;height:44px;opacity:.3}
+ .cc .band .kb{position:relative;background:rgba(0,0,0,.26);box-shadow:none}
+ .cc .band .star{position:relative;color:#fff;min-height:28px}
+ .cc .band .star[aria-pressed=true]{color:var(--ball)}
+ .cc .b{padding:10px 12px 12px;display:flex;flex-direction:column;gap:3px;flex:1}
+ .cc h3{font-size:15.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ .cc .mt{margin:0;font-size:12.5px;color:var(--muted)}
+ .cc .pl{margin:0;font-size:13px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ .cc .tags{margin:auto 0 0;padding-top:7px}
+ .cc .tag{font-size:12px}
+}
 
 @media(max-width:800px){
 .leaflet-container .leaflet-control-attribution{font-size:8.5px;line-height:1.25}
@@ -266,6 +311,7 @@ dl{margin:0}dd{margin:0}
 <body data-view="list">
 {{bar}}
 <main class="wrap">
+  <aside class="fside" id="fside" aria-label="{{filter_label}}"></aside>
   <aside class="side" aria-label="{{panel_label}}">
     <div class="intro">
       <h1>{{h1}}</h1>
@@ -426,7 +472,7 @@ DATA.forEach(d=>{
   if(d.g)return; /* a club at a venue is listed in that venue's popup */
   const o=OFF[d.off%OFF.length];
   const m=L.marker([d.lat,d.lng],{icon:L.divIcon({className:'',html:`<div class="pin ${d.k}${d.cl?' cls':''}"></div>${MEM[d.id]?`<b class="pc">${MEM[d.id].length}</b>`:''}`,iconSize:[16,16],iconAnchor:[8-o[0],8-o[1]],popupAnchor:[o[0],o[1]]}),title:d.name,keyboard:true});
-  m.bindPopup(()=>d.k==='event'?`<div class="pop"><span class="kb event${d.cl?' cls':''}">${esc(d.et||T.kind1.event)}</span><b>${esc(d.name)}</b><div class="when">${esc(d.dt)}</div><div class="sub">${esc(d.where)}</div><div>${esc(T.evReg)}: <span class="evst ${evSt(d)[0]}">${esc(evSt(d)[1])}</span></div><div class="plinks">${links(d,true)}</div></div>`:`<div class="pop"><span class="kb ${d.k}">${esc(T.kind1[d.k])}</span><b>${esc(d.name)}</b>${d.ko?`<div lang="ko">${esc(d.ko)}</div>`:''}<div class="sub">${esc(d.iot)}${d.cts?' | '+esc(d.cts):''}</div>${d.pr.length?`<div>${esc(d.pr[0][0])}: ${esc(d.pr[0][1])}</div>`:''}<div class="plinks">${links(d,true)}</div>${memHtml(d)}</div>`);
+  m.bindPopup(()=>d.k==='event'?`<div class="pop"><span class="kb event${d.cl?' cls':''}">${esc(d.et||T.kind1.event)}</span><b>${esc(d.name)}</b><div class="when">${esc(d.dt)}</div><div class="sub">${esc(d.where)}</div><div>${esc(T.evReg)}: <span class="evst ${evSt(d)[0]}">${esc(evSt(d)[1])}</span></div><div class="plinks">${links(d,true)}</div></div>`:`<div class="pop"><span class="kb ${d.k}">${esc(T.kind1[d.k])}</span><b>${esc(d.name)}</b>${d.ko?`<div lang="ko">${esc(d.ko)}</div>`:''}<div class="sub">${esc(d.iot)}${d.cts?' | '+esc(d.cts):''}</div>${d.pr.length?`<div>${esc(d.pr[0][0])}: ${esc(d.pr[0][1])}</div>`:''}${d.k==='club'&&d.join?`<div class="sub">${esc(T.join)}: ${esc(d.join)}</div>`:''}<div class="plinks">${links(d,true)}</div>${memHtml(d)}</div>`);
   m.on('click',()=>select(d.id,false));
   markers[d.id]=m;
 });
@@ -449,8 +495,22 @@ function evCard(d){
   <p class="src">${esc(T.src||'Source')}: ${esc(d.src)}</p>
 </article>`;
 }
+const wideQ=matchMedia('(min-width:1001px)');
+const COURT='<svg viewBox="0 0 100 56" fill="none" stroke="#fff" stroke-width="2.4" aria-hidden="true"><rect x="2" y="2" width="96" height="52"/><path d="M50 2v52M35 2v52M65 2v52M2 28h33M65 28h33"/></svg>';
+function ccard(d){
+  const t=[];if(ageDays(d)<14)t.push(`<span class="tag new">${esc(T.tagNew)}</span>`);
+  if(d.op)t.push(`<span class="tag yes">${esc(T.tagOpen)}</span>`);if(d.gs)t.push(`<span class="tag">${esc(T.tagGuest)}</span>`);
+  if(d.pad==='무료대여')t.push(`<span class="tag">${esc(T.tagFree)}</span>`);if(d.ls)t.push(`<span class="tag">${esc(T.tagLesson)}</span>`);if(d.um)t.push(`<span class="tag warn">${esc(T.tagUnmanned)}</span>`);
+  const p=d.pr[0],u=!p||unk(p[1]),on=FAV.has(d.id);
+  return `<article class="card cc${st.sel===d.id?' on':''}" data-id="${esc(d.id)}" data-kind="${d.k}" tabindex="0">
+  <div class="band">${COURT}<span class="kb ${d.k}">${esc(T.kind1[d.k])}</span><button class="star" type="button" data-star="${esc(d.id)}" aria-pressed="${on}" aria-label="${esc(on?T.favDel:T.favAdd)}" title="${esc(on?T.favDel:T.favAdd)}">${on?'★':'☆'}</button></div>
+  <div class="b"><h3>${esc(d.name.split(' (')[0])}</h3><p class="mt">${st.me?`<b class="dist">${kmText(dist(d))}</b> | `:''}${esc(d.ar)}${d.iot?' | '+esc(d.iot):''}</p>
+  <p class="pl${u?' unk':''}">${esc(u?T.unkPrice:p[0]+': '+p[1])}</p><div class="tags">${t.slice(0,3).join('')}</div></div>
+</article>`;
+}
 function card(d){
   if(d.k==='event')return evCard(d);
+  if(wideQ.matches)return ccard(d);
   const tags=[`<span class="tag">${esc(d.iot)}</span>`];
   if(d.cts)tags.push(`<span class="tag">${esc(d.cts)}</span>`);
   if(d.pad==='무료대여')tags.push(`<span class="tag yes">${esc(T.tagFree)}</span>`);
@@ -490,10 +550,10 @@ function renderDates(){
 function renderEv(){
   const box=$('#evbox'),t0=kToday(),all=DATA.filter(d=>d.k==='event'&&!d.cl&&(!st.region||d.rg===st.region)).sort((a,b)=>a.st.localeCompare(b.st));
   const pick=st.date?all.filter(d=>onDate(d,st.date)):all,cl=d=>evSt(d)[0]==='closed';
-  const show=[...pick.filter(d=>!cl(d)),...pick.filter(cl)].slice(0,3); /* still taking entries first */
+  const show=[...pick.filter(d=>!cl(d)),...pick.filter(cl)].slice(0,wideQ.matches?8:3); /* still taking entries first */
   if(!show.length){box.hidden=true;return}
   const dd=d=>{const n=Math.round((Date.parse(d.st)-Date.parse(t0))/DAY);return n<=0?T.today:'D-'+n};
-  box.innerHTML=`<h2><span class="t">${esc(st.date?fmt(T.evOn,{d:dLabel(st.date)}):T.evUp)}</span><button type="button" data-evall><span class="lg">${esc(fmt(T.evMore,{n:all.length}))}</span><span class="sh">${esc(fmt(T.evMoreS,{n:all.length}))}</span></button></h2><ul>${show.map(d=>{const s=evSt(d);return `<li><button type="button" data-go="${esc(d.id)}"><span class="evk">${esc(T.kind1.event)}</span><span class="dd">${esc(dd(d))}</span><span class="nm">${esc(d.sn||d.name)}</span><span class="evst ${s[0]}">${esc(s[1])}</span></button></li>`}).join('')}</ul>`;
+  box.innerHTML=`<h2><span class="t">${esc(st.date?fmt(T.evOn,{d:dLabel(st.date)}):T.evUp)}</span><button type="button" data-evall><span class="lg">${esc(fmt(T.evMore,{n:all.length}))}</span><span class="sh">${esc(fmt(T.evMoreS,{n:all.length}))}</span></button></h2><ul>${show.map(d=>{const s=evSt(d);return `<li><button type="button" data-go="${esc(d.id)}"><span class="evk">${esc(T.kind1.event)}</span><span class="dd">${esc(dd(d))}</span><span class="dt2">${esc(dLabel(d.st))}</span><span class="nm">${esc(d.sn||d.name)}</span><span class="wh">${esc(d.where.split(' | ')[0])}</span><span class="evst ${s[0]}">${esc(s[1])}</span></button></li>`}).join('')}</ul>`;
   box.hidden=false;
 }
 const rank=d=>d.k==='court'?(d.op?0:1):d.k==='public'?2:d.k==='club'?3:4;
@@ -504,10 +564,12 @@ function render(){
   else if(evOnly)vis=vis.slice().sort((a,b)=>a.st.localeCompare(b.st));
   /* phones: tournaments live in the small box above, the list is for places to play (open play first) */
   let shown=vis;
-  if(mq.matches&&!st.kinds.has('event')){shown=vis.filter(d=>d.k!=='event');if(!st.me)shown=shown.slice().sort((a,b)=>rank(a)-rank(b))}
-  $('#chips').querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',st.kinds.has(b.dataset.k)));
-  $('#chips').querySelectorAll('[data-io]').forEach(b=>b.setAttribute('aria-pressed',st.inout===b.dataset.io));
-  $('#chips').querySelectorAll('[data-o]').forEach(b=>b.setAttribute('aria-pressed',st[b.dataset.o]));
+  if((mq.matches||wideQ.matches)&&!st.kinds.has('event')){shown=vis.filter(d=>d.k!=='event');if(!st.me)shown=shown.slice().sort((a,b)=>rank(a)-rank(b))}
+  document.querySelectorAll('button[data-k]').forEach(b=>b.setAttribute('aria-pressed',st.kinds.has(b.dataset.k)));
+  document.querySelectorAll('button[data-io]').forEach(b=>b.setAttribute('aria-pressed',st.inout===b.dataset.io));
+  document.querySelectorAll('button[data-o]').forEach(b=>b.setAttribute('aria-pressed',st[b.dataset.o]));
+  document.querySelectorAll('button[data-r]').forEach(b=>b.setAttribute('aria-pressed',st.region===b.dataset.r));
+  document.querySelectorAll('button[data-sort]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.sort==='near')===!!st.me));
   $('#region').classList.toggle('on',!!st.region);
   $('#near').setAttribute('aria-pressed',!!st.me);
   $('#neart').textContent=st.me?T.nearOff:T.near;
@@ -533,13 +595,29 @@ function hl(id,on){const mk=pinOf(id),el=mk&&mk.getElement();if(!el)return;el.fi
 map.getContainer().addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(!b)return;const id=b.dataset.pick,d=DATA.find(x=>x.id===id);if(!match(d))doReset();if(mq.matches)setView('list');select(id,false);const el=document.querySelector(`.card[data-id="${CSS.escape(id)}"]`);if(el){el.scrollIntoView({block:'nearest',behavior:'smooth'});el.focus({preventScroll:true})}});
 
 /* ---------- events ---------- */
-$('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+function chipAct(b){
   if(b.dataset.k){const k=b.dataset.k;st.kinds.has(k)?st.kinds.delete(k):st.kinds.add(k);if(st.kinds.size===KINDS.length)st.kinds.clear()}
   else if(b.dataset.io)st.inout=st.inout===b.dataset.io?'':b.dataset.io;
   else if(b.dataset.o)st[b.dataset.o]=!st[b.dataset.o];
-  render()});
-$('#region').addEventListener('change',e=>{st.region=e.target.value;render();
-  const v=DATA.filter(d=>match(d));if(v.length)map.fitBounds(L.latLngBounds(v.map(d=>[d.lat,d.lng])).pad(.3),{maxZoom:12})});
+  render()}
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)chipAct(b)});
+const setRegion=r=>{st.region=r;$('#region').value=r;render();
+  const v=DATA.filter(d=>match(d));if(v.length)map.fitBounds(L.latLngBounds(v.map(d=>[d.lat,d.lng])).pad(.3),{maxZoom:12})};
+$('#region').addEventListener('change',e=>setRegion(e.target.value));
+/* PC left panel: the same filters as the chip row, in groups */
+const grp=(h,x)=>`<h2>${esc(h)}</h2><div class="chips">${x}</div>`;
+$('#fside').innerHTML=
+  grp(T.fKind,KINDS.map(k=>`<button class="chip" type="button" data-k="${k}" aria-pressed="false"><span class="dot ${k}" style="background:${COL[k]}"></span>${esc(T.kinds[k])}<small>${n(d=>kof(d)===k)}</small></button>`).join(''))+
+  grp(T.fHow,OPTS.map(([k,f,t])=>`<button class="chip${k==='open'?' op':''}" type="button" data-o="${k}" aria-pressed="false">${esc(t)}<small>${n(f)}</small></button>`).join('')+`<button class="chip" type="button" data-o="fav" aria-pressed="false">★ ${esc(T.fav)}</button>`)+
+  grp(T.fIO,IO.map(([v,t])=>`<button class="chip" type="button" data-io="${v}" aria-pressed="false">${esc(t)}</button>`).join(''))+
+  grp(T.fArea,[['',T.allRegions],...regions.map(r=>[r,r])].map(([v,t])=>`<button class="chip" type="button" data-r="${esc(v)}" aria-pressed="false">${esc(t)}</button>`).join(''))+
+  grp(T.fSort,`<button class="chip" type="button" data-sort="rec" aria-pressed="true">${esc(T.sortRec)}</button><button class="chip" type="button" data-sort="near" aria-pressed="false">${esc(T.near)}</button>`)+
+  `<button class="rst" type="button" data-reset>${esc(T.reset)}</button>`;
+$('#fside').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.r!==undefined)return setRegion(b.dataset.r);
+  if(b.dataset.sort){if((b.dataset.sort==='near')!==!!st.me)$('#near').click();return}
+  if(b.hasAttribute('data-reset'))return doReset();
+  chipAct(b)});
 $('#dates').addEventListener('click',e=>{const b=e.target.closest('[data-date]');if(!b)return;const v=b.dataset.date;st.date=st.date===v?'':v;render()});
 $('#evbox').addEventListener('click',e=>{
   if(e.target.closest('[data-evall]')){doReset();st.kinds.add('event');render();if(mq.matches)setView('list');scrollTo({top:$('.tools').offsetTop});return}
@@ -618,11 +696,11 @@ const onTab=e=>{
 document.querySelector('.vtabs').addEventListener('click',onTab);
 const tb=document.querySelector('.tabbar');if(tb)tb.addEventListener('click',onTab);
 /* the long intro stays folded on phones */
-const wide=matchMedia('(min-width:1001px)'),about=$('#about'),openAbout=()=>{if(wide.matches)about.open=true};openAbout();wide.addEventListener('change',openAbout);
+wideQ.addEventListener('change',()=>{sizes();render()});
 addEventListener('hashchange',()=>{if(location.hash==='#map'&&mq.matches)setView('map')});
 const sizes=()=>{const r=document.documentElement.style;r.setProperty('--barh',$('.bar').offsetHeight+'px');r.setProperty('--toolsh',$('.tools').offsetHeight+'px');map.invalidateSize()};
 sizes();addEventListener('resize',sizes);if(document.fonts)document.fonts.ready.then(sizes);
-mq.addEventListener('change',()=>{if(!mq.matches){document.body.dataset.view='list';firstMap=true}openAbout();sizes();render()});
+mq.addEventListener('change',()=>{if(!mq.matches){document.body.dataset.view='list';firstMap=true}sizes();render()});
 
 const restyle=()=>{prov.setStyle(landStyle);gu.setStyle(guStyle);han.setStyle(hanStyle);stDots.eachLayer(l=>l.setStyle(stDot()))};
 new MutationObserver(restyle).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
