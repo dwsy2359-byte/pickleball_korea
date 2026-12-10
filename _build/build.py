@@ -33,7 +33,7 @@ for c in CHANGES:
     assert DATE.match(c['date']) and c['ko'] and c['en'] and all(i in BYID for i in c['ids']), c
 # regular schedules (open play, tournaments, recruiting). Pages and calendar files are made only when this has entries
 EVENTS = json.load(open(os.path.join(BASE, 'events.json')))
-KO_REGIONS = ['서울', '경기', '인천', '부산', '대구', '대전', '광주', '울산', '강원', '충북', '충남', '전북', '경북', '경남', '제주']
+KO_REGIONS = ['서울', '경기', '인천', '부산', '대구', '대전', '광주', '울산', '세종', '강원', '충북', '충남', '전북', '전남', '경북', '경남', '제주']
 EV_TYPES = {'tournament': ('대회', 'Tournaments'), 'openplay': ('오픈플레이', 'Open play'), 'class': ('레슨, 원데이 클래스', 'Lessons, one-day classes'), 'recruit': ('모집', 'Recruiting')}
 _EVT = re.compile(r'\d{4}-\d\d-\d\d(T\d\d:\d\d)?$')  # date only = all-day event
 for v in EVENTS:
@@ -477,8 +477,10 @@ def club_item(cid):
 _clubs = {d['id'] for d in L if d['kind'] == 'club' and d['region'] not in ('서울',) and d['id'] not in ('c_gwangmyeong_nova', 'c_gspc', 'c_paju', 'c_goyang', 'c_yongin')}
 assert _clubs <= set(CLUB_EN), _clubs - set(CLUB_EN)
 gg = [d['id'] for d in PLACES if d['region'] == '경기']
-CITY = [('Busan', ['c_busan']), ('Jeju', ['c_jeju']), ('Daegu', ['c_daegu']), ('Daejeon', ['c_daejeon']), ('Gwangju', ['c_gwangju']),
-        ('Other cities', ['c_ulsan', 'c_cheongju', 'c_chuncheon', 'c_jinju', 'c_yecheon'])]
+# clubs outside Seoul, grouped by region (Incheon and the Dandae gym group are listed above)
+_city_order = ['부산', '제주', '대구', '대전', '광주', '울산', '세종', '강원', '충북', '충남', '전북', '전남', '경북', '경남', '경기']
+CITY = [(EN_REGION[r] + (' clubs' if r == '경기' else ''), [d['id'] for d in L if d['id'] in _clubs and d['region'] == r and d['id'] not in ('c_songdo', 'c_seongnam')]) for r in _city_order]
+CITY = [c for c in CITY if c[1]]
 assert sorted(sum((c for _, c in CITY), []) + ['c_songdo', 'c_seongnam']) == sorted(_clubs)
 
 body = f'''<p class="crumb"><a href="../">Map</a> / <a href="visitors.html">Visitor guide</a> / Outside Seoul</p>
@@ -815,7 +817,7 @@ _sg = json.loads(SEOUL)
 assert {f['properties']['n'] for f in _sg['features']} == set(GU_EN)
 for f in _sg['features']: f['properties']['n'] = GU_EN[f['properties']['n']]
 SEOUL_EN = json.dumps(_sg, ensure_ascii=False, separators=(',', ':'))  # district labels on the English map
-KO_ORDER = ['서울', '경기', '인천', '부산', '대구', '대전', '광주', '울산', '강원', '충북', '충남', '전북', '경북', '경남', '제주']
+KO_ORDER = KO_REGIONS
 
 def open_play(d):
     # private courts whose English drop-in line lists open play (fee may be unconfirmed)
@@ -846,7 +848,7 @@ def map_rows(lang):
             n, area, io, fee, pad, join = CLUB_EN[d['id']]
             r.update(name=n, ko=d['name'], rg=EN_REGION[d['region']], pr=[['Fee', fee]], where=area,
                      iot='Indoor/outdoor not confirmed' if d['inout'] == '확인 필요' else io,
-                     cts={'3면': '3 courts', '5면 (카펫)': '5 courts (carpet)'}.get(d['courts'], ''),  # new guest clubs with courts need a line here
+                     cts={'3면': '3 courts', '5면 (카펫)': '5 courts (carpet)', '목재 3면': '3 wooden courts'}.get(d['courts']) or (re.sub(r'^(\d+)면$', r'\1 courts', d['courts']) if re.fullmatch(r'\d+면', d['courts']) else ''),  # other court lines need an entry here
                      padt=pad, prog=CLUB_PROG_EN[d['id']], join=join, park='', src='',
                      ch=bool(re.search(r'open chat|open\.kakao', join, re.I)))
             r['s'] = ' '.join([n, d['name'], area, r['rg'], r['prog'], join]).lower()
