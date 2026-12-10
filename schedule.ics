@@ -1,0 +1,190 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//pickle_lab//schedule//KO
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:pickle_lab 피클볼 대회 일정
+X-WR-TIMEZONE:Asia/Seoul
+REFRESH-INTERVAL;VALUE=DURATION:P1D
+X-PUBLISHED-TTL:P1D
+BEGIN:VTIMEZONE
+TZID:Asia/Seoul
+BEGIN:STANDARD
+DTSTART:19700101T000000
+TZOFFSETFROM:+0900
+TZOFFSETTO:+0900
+TZNAME:KST
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:hangang-2026-12-12-xd@playpickleballkorea.com
+DTSTAMP:20261210T012746Z
+DTSTART;TZID=Asia/Seoul:20261212T120000
+DTEND;TZID=Asia/Seoul:20261212T150000
+SUMMARY:2026 주말 한강리그 동호인 피클볼대회: 혼합복식 2
+ .5 (32팀)
+DESCRIPTION:주최: 와우매니지먼트그룹\n참가비: 팀당 60\,000
+ 원\n접수: 카메라파이 스튜디오 앱\, 대회 2일 전 15시까
+ 지\n2.5 대회는 DUPR 3.0 미만 참가. 종료 시간은 주최 측 
+ 페이지에 적힌 값\n출처: 카메라파이 스튜디오 대회 페
+ 이지 https://studio.camerafi.com/ko/event/6166\n최신 정보는 주최
+  측 안내를 확인하세요.
+LOCATION:서울 강동구 선사로 83-106 (광나루한강공원)
+URL:https://studio.camerafi.com/ko/event/6166
+END:VEVENT
+BEGIN:VEVENT
+UID:nowon-class-2026-12-13@playpickleballkorea.com
+DTSTAMP:20261210T012746Z
+DTSTART;TZID=Asia/Seoul:20261213T110000
+DTEND;TZID=Asia/Seoul:20261213T123000
+SUMMARY:노원구피클볼협회 피클볼 입문 원데이 클래스
+DESCRIPTION:주최: 노원구피클볼협회\n참가비: 10\,000원\n접
+ 수: 카메라파이 스튜디오에서 티켓 구매\, 선착순 6명\n
+ 노원\, 도봉\, 강북\, 경기 북부 주민 대상. 패들과 공은 
+ 협회에서 빌려 줌\, 실내 운동화 준비\n출처: 카메라파
+ 이 스튜디오 대회 페이지 https://studio.camerafi.com/ko/event/62
+ 13\n최신 정보는 주최 측 안내를 확인하세요.
+LOCATION:청원고등학교 체육관 (서울 노원구 한글비석로)
+URL:https://studio.camerafi.com/ko/event/6213
+END:VEVENT
+BEGIN:VEVENT
+UID:hangang-2026-12-13-md@playpickleballkorea.com
+DTSTAMP:20261210T012746Z
+DTSTART;TZID=Asia/Seoul:20261213T120000
+DTEND;TZID=Asia/Seoul:20261213T150000
+SUMMARY:2026 주말 한강리그 동호인 피클볼대회: 남자복식 2
+ .5 (32팀)
+DESCRIPTION:주최: 와우매니지먼트그룹\n참가비: 팀당 60\,000
+ 원\n접수: 카메라파이 스튜디오 앱\, 대회 2일 전 15시까
+ 지\n2.5 대회는 DUPR 3.0 미만 참가. 종료 시간은 주최 측 
+ 페이지에 적힌 값\n출처: 카메라파이 스튜디오 대회 페
+ 이지 https://studio.camerafi.com/ko/event/6167\n최신 정보는 주최
+  측 안내를 확인하세요.
+LOCATION:서울 강동구 선사로 83-106 (광나루한강공원)
+URL:https://studio.camerafi.com/ko/event/6167
+END:VEVENT
+BEGIN:VEVENT
+UID:hangang-2026-12-19-ms@playpickleballkorea.com
+DTSTAMP:20261210T012746Z
+DTSTART;TZID=Asia/Seoul:20261219T120000
+DTEND;TZID=Asia/Seoul:20261219T150000
+SUMMARY:2026 주말 한강리그 동호인 피클볼대회: 남자단식 2
+ .5 (24팀)
+DESCRIPTION:주최: 와우매니지먼트그룹\n참가비: 팀당 50\,000
+ 원\n접수: 카메라파이 스튜디오 앱\, 대회 2일 전 15시까
+ 지\n2.5 대회는 DUPR 3.0 미만 참가. 종료 시간은 주최 측 
+ 페이지에 적힌 값\n출처: 카메라파이 스튜디오 대회 페
+ 이지 https://studio.camerafi.com/ko/event/6168\n최신 정보는 주최
+  측 안내를 확인하세요.
+LOCATION:서울 강동구 선사로 83-106 (광나루한강공원)
+URL:https://studio.camerafi.com/ko/event/6168
+END:VEVENT
+BEGIN:VEVENT
+UID:hangang-2026-12-20-xd@playpickleballkorea.com
+DTSTAMP:20261210T012746Z
+DTSTART;TZID=Asia/Seoul:20261220T120000
+DTEND;TZID=Asia/Seoul:20261220T150000
+SUMMARY:2026 주말 한강리그 동호인 피클볼대회: 혼합복식 2
+ .5 (32팀)
+DESCRIPTION:주최: 와우매니지먼트그룹\n참가비: 팀당 60\,000
+ 원\n접수: 카메라파이 스튜디오 앱\, 대회 2일 전 15시까
+ 지\n2.5 대회는 DUPR 3.0 미만 참가. 종료 시간은 주최 측 
+ 페이지에 적힌 값\n출처: 카메라파이 스튜디오 대회 페
+ 이지 https://studio.camerafi.com/ko/event/6169\n최신 정보는 주최
+  측 안내를 확인하세요.
+LOCATION:서울 강동구 선사로 83-106 (광나루한강공원)
+URL:https://studio.camerafi.com/ko/event/6169
+END:VEVENT
+BEGIN:VEVENT
+UID:winter-2026-12-26@playpickleballkorea.com
+DTSTAMP:20261210T012746Z
+DTSTART;TZID=Asia/Seoul:20261226T080000
+DTEND;TZID=Asia/Seoul:20261226T200000
+SUMMARY:제2회 WIN.TER PICKLEBALL ROAD TO DANANG
+DESCRIPTION:주최: WIN.TER\n참가비: 종목별 팀당 80\,000원 (1인 
+ 40\,000원)\n접수: 카메라파이 스튜디오\, 2차 접수 11월 30
+ 일 ~ 12월 16일 (정원이 차면 조기 마감)\n출처: 카메라파
+ 이 스튜디오 대회 페이지 https://studio.camerafi.com/ko/event/61
+ 43\n최신 정보는 주최 측 안내를 확인하세요.
+LOCATION:피클러 (경기 화성시 안녕남로82번길 14)
+URL:https://studio.camerafi.com/ko/event/6143
+END:VEVENT
+BEGIN:VEVENT
+UID:pnr-cup-2027-01-02@playpickleballkorea.com
+DTSTAMP:20261210T012746Z
+DTSTART;TZID=Asia/Seoul:20270102T090000
+DTEND;TZID=Asia/Seoul:20270102T150000
+SUMMARY:PnR CUP 화성 (남자복식 C7.5\, C8)
+DESCRIPTION:주최: 픽앤런 (PicknRun)\n참가비: 팀 110\,000원 (얼
+ 리버드 96\,000원은 12월 9일 마감)\n접수: 픽앤런\, 2027년 1
+ 월 1일 18시까지 (정원이 차면 조기 마감)\n두 선수 모두 
+ DUPR 계정을 픽앤런에 연동해야 함. 대한피클볼연맹(PKF) 
+ 공인\n출처: PnR TOUR 공식 사이트 https://picknrun.co.kr/ko/event
+ s/4lc6NnN8MrZW\n최신 정보는 주최 측 안내를 확인하세요.
+LOCATION:화성피클러 (경기 화성시 안녕남로82번길 14)
+URL:https://picknrun.co.kr/ko/events/4lc6NnN8MrZW
+END:VEVENT
+BEGIN:VEVENT
+UID:busan-2027-01-09@playpickleballkorea.com
+DTSTAMP:20261210T012746Z
+DTSTART;TZID=Asia/Seoul:20270109T083000
+DTEND;TZID=Asia/Seoul:20270109T180000
+SUMMARY:2027년 부산광역시피클볼협회장기 전국 피클볼대
+ 회
+DESCRIPTION:주최: 부산광역시피클볼협회\n참가비: 팀별 6만
+ 원\n접수: 협회 신청 페이지\, 2026년 11월 28일 9시 ~ 12월 1
+ 1일 18시 (입금 순 선착순)\n다른 시도 참가자는 1~3부만 
+ 출전 가능 (4~5부는 부산광역시피클볼협회 등록 회원만)
+ \n출처: 부산광역시피클볼협회 대회 신청 페이지 https://
+ busan-pickleball.netlify.app/\n최신 정보는 주최 측 안내를 확
+ 인하세요.
+LOCATION:스포원파크 실내체육관 (부산 금정구 체육공원로
+  339번길 324)
+URL:https://busan-pickleball.netlify.app/
+END:VEVENT
+BEGIN:VEVENT
+UID:pnr-classic-2027-01-16@playpickleballkorea.com
+DTSTAMP:20261210T012746Z
+DTSTART;TZID=Asia/Seoul:20270116T090000
+DTEND;TZID=Asia/Seoul:20270116T160000
+SUMMARY:PnR CUP CLASSIC 송도 (남자복식 C6\, 혼합복식 C6)
+DESCRIPTION:주최: 픽앤런 (PicknRun)\n참가비: 팀 110\,000원 (얼
+ 리버드 96\,000원은 12월 9일 마감)\n접수: 픽앤런\, 2027년 1
+ 월 15일 18시까지 (정원이 차면 조기 마감)\n팀 합산 DUPR 6
+ .000 미만\, 개인 3.500 미만. 대한피클볼연맹(PKF) 공인\n출
+ 처: PnR TOUR 공식 사이트 https://picknrun.co.kr/ko/events/rBkB8AQ7L
+ xG2\n최신 정보는 주최 측 안내를 확인하세요.
+LOCATION:인천 연수구 하모니로178번길 11 (피클볼 코트 1층)
+URL:https://picknrun.co.kr/ko/events/rBkB8AQ7LxG2
+END:VEVENT
+BEGIN:VEVENT
+UID:yeongdeok-2027-01-16@playpickleballkorea.com
+DTSTAMP:20261210T012746Z
+DTSTART;TZID=Asia/Seoul:20270116T090000
+DTEND;TZID=Asia/Seoul:20270116T170000
+SUMMARY:영덕군 피클볼협회장배 피클볼대회 한마음축제
+DESCRIPTION:주최: 영덕군피클볼협회\n참가비: 무료\n접수: 
+ 카메라파이 스튜디오\, 12월 31일 18시까지\n출처: 카메라
+ 파이 스튜디오 대회 페이지 https://studio.camerafi.com/ko/event
+ /6187\n최신 정보는 주최 측 안내를 확인하세요.
+LOCATION:강구건강활력센터 (경북 영덕군 강구면 동해대로
+  4524)
+URL:https://studio.camerafi.com/ko/event/6187
+END:VEVENT
+BEGIN:VEVENT
+UID:pnr-winter-open-2027@playpickleballkorea.com
+DTSTAMP:20261210T012746Z
+DTSTART;VALUE=DATE:20270122
+DTEND;VALUE=DATE:20270125
+SUMMARY:PnR TOUR 2027 Winter Open
+DESCRIPTION:주최: 픽앤런 (PicknRun)\n참가비: 부수별로 다름 (
+ 대회 요강 참고)\n접수: 픽앤런\, 2026년 12월 7일 18시 ~ 202
+ 7년 1월 15일 23시 30분\n매일 08시 첫 경기\, 실내 15면\, 44
+ 개 부수 최대 1\,160명. 대한피클볼연맹(PKF) 공인\n출처: P
+ nR TOUR 공식 사이트 https://picknrun.co.kr/ko/events/hRxHqM03CRm8\n
+ 최신 정보는 주최 측 안내를 확인하세요.
+LOCATION:안산 포시즌 아레나 (경기 안산시 상록구 광덕4로
+  440)
+URL:https://picknrun.co.kr/ko/events/hRxHqM03CRm8
+END:VEVENT
+END:VCALENDAR

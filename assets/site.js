@@ -26,6 +26,10 @@ if(box){
   }
 }
 
+/* schedule items whose last day has passed (Korea date) */
+var today=new Date(Date.now()+9*36e5).toISOString().slice(0,10);
+document.querySelectorAll('[data-end]').forEach(function(li){if(li.dataset.end<today)li.hidden=true});
+
 /* long copies carry the page address, so the source travels with the text */
 document.addEventListener('copy',function(e){
   var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName))return;

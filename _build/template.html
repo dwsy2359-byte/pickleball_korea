@@ -354,7 +354,7 @@ function card(d){
   ${d.pr.length?`<dl class="price">${d.pr.map(([k,v])=>`<dt>${esc(k)}</dt>${dd(v)}`).join('')}</dl>`:''}
   <dl class="meta">${meta.map(([k,v,c])=>`<dt class="${c}">${esc(k)}</dt><dd class="${c}${unk(v)?' unk':''}">${esc(v)}</dd>`).join('')}</dl>
   <div class="acts">${links(d,false)}</div>
-  <p class="src">${esc(T.checked)} ${esc(d.chk)}${d.src?` | ${esc(T.src)}: ${esc(d.src)}`:''} | <a href="${esc(d.rp)}">${esc(T.report)}</a></p>
+  <p class="src">${esc(T.checked)} ${esc(d.chk)}${d.src?` | ${esc(T.src)}: ${esc(d.src)}`:''} | <a href="${esc(d.rp)}" target="_blank" rel="noopener">${esc(T.report)}</a></p>
 </article>`;
 }
 function render(){

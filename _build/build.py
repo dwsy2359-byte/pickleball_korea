@@ -33,11 +33,17 @@ for c in CHANGES:
     assert DATE.match(c['date']) and c['ko'] and c['en'] and all(i in BYID for i in c['ids']), c
 # regular schedules (open play, tournaments, recruiting). Pages and calendar files are made only when this has entries
 EVENTS = json.load(open(os.path.join(BASE, 'events.json')))
-EV_TYPES = {'openplay': ('오픈플레이', 'Open play'), 'tournament': ('대회', 'Tournament'), 'recruit': ('모집', 'Recruiting')}
+EV_TYPES = {'tournament': ('대회', 'Tournaments'), 'openplay': ('오픈플레이', 'Open play'), 'class': ('강습, 클래스', 'Classes'), 'recruit': ('모집', 'Recruiting')}
+_EVT = re.compile(r'\d{4}-\d\d-\d\d(T\d\d:\d\d)?$')  # date only = all-day event
 for v in EVENTS:
     assert v['type'] in EV_TYPES and (not v.get('place') or v['place'] in BYID), v
-    assert re.match(r'\d{4}-\d\d-\d\dT\d\d:\d\d$', v['start']) and re.match(r'\d{4}-\d\d-\d\dT\d\d:\d\d$', v['end']), v
-    assert v['ko'] and v['en'] and v.get('src'), v
+    assert _EVT.match(v['start']) and _EVT.match(v['end']) and ('T' in v['start']) == ('T' in v['end']) and v['start'] <= v['end'], v
+    assert v['ko'] and v['en'] and v.get('src') and v.get('url') and DATE.match(v.get('checked', '')), v
+assert len({v['id'] for v in EVENTS}) == len(EVENTS)
+# finished events drop off at the next build (Korea date); the page also hides them in the browser (site.js)
+from datetime import datetime as _dt, timedelta as _td, timezone as _tz
+TODAY_KST = (_dt.now(_tz.utc) + _td(hours=9)).strftime('%Y-%m-%d')
+EVENTS = sorted((v for v in EVENTS if v['end'][:10] >= TODAY_KST), key=lambda v: v['start'])
 SITE_DATE = max([d['checked'] for d in L] + [d.get('added') or '' for d in L] + [c['date'] for c in CHANGES])
 def kdate(s): y, m, d = s.split('-'); return f'{y}년 {int(m)}월 {int(d)}일'
 def edate(s):
@@ -79,7 +85,7 @@ LASTMOD = {}  # rel path -> date for sitemap (court pages use their checked date
 KO_NAV = [('', '지도'), ('courts/', '코트 목록'), ('guide/solo.html', '혼자 치는 법'), ('guide/paddle.html', '패들 대여'), ('updates.html', '새 소식'), ('contact.html', '제보')]
 EN_NAV = [('en/', 'Map'), ('en/courts/', 'Courts'), ('en/guide/visitors.html', 'Visitor guide'), ('en/updates.html', "What's new"), ('en/contact.html', 'Contact')]
 if EVENTS:
-    KO_NAV.insert(4, ('schedule.html', '일정')); EN_NAV.insert(3, ('en/schedule.html', 'Schedule'))
+    KO_NAV.insert(4, ('schedule.html', '대회 일정')); EN_NAV.insert(3, ('en/schedule.html', 'Tournaments'))
 
 def rel(depth, target):
     return '../' * depth + target if target else ('../' * depth or './')
@@ -93,26 +99,18 @@ KAKAO = {'ko': f'<a href="{KAKAO_URL}" target="_blank" rel="noopener">카카오�
 MAIL = f'<a href="mailto:{EMAIL}">{EMAIL}</a>'
 YEAR = SITE_DATE[:4]
 
-def mailto(lang, d=None):
-    from urllib.parse import quote
-    if lang == 'ko':
-        sub = '[정보 제보] ' + (d['name'] + ' (' + d['id'] + ')' if d else '새 장소 또는 바뀐 정보')
-        body = ('장소: ' + (d['name'] if d else '') + '\n바뀐 내용:\n\n확인한 곳 (링크나 사진):\n')
-    else:
-        sub = '[Report] ' + (EN[d['id']][0] + ' (' + d['id'] + ')' if d and d['id'] in EN else (CLUB_EN[d['id']][0] + ' (' + d['id'] + ')' if d else 'New place or change'))
-        body = 'Place: ' + (sub[9:] if d else '') + '\nWhat changed:\n\nWhere you saw it (link or photo):\n'
-    return f'mailto:{EMAIL}?subject={quote(sub)}&body={quote(body)}'
+IGDM = {'ko': f'<a href="{IG_URL}" target="_blank" rel="noopener">인스타그램 DM</a>', 'en': f'<a href="{IG_URL}" target="_blank" rel="noopener">Instagram DM</a>'}
 
 def foot(lang, depth):
     # footer HTML for every page: date, contact, copyright, home screen button
     c = rel(depth, 'contact.html' if lang == 'ko' else 'en/contact.html')
     if lang == 'ko':
         return (f'<p>정보 기준일 {UPDATED_KO}. 요금과 운영 시간은 바뀔 수 있어요. 방문 전에 예약 페이지를 꼭 확인하세요.</p>'
-                f'<p class="contact">제보와 문의: {KAKAO["ko"]} | 이메일 {MAIL} | 인스타그램 {IG}</p>'
+                f'<p class="contact">제보와 문의: {KAKAO["ko"]} | 인스타그램 {IG}</p>'
                 f'<p class="install" id="install" hidden><button type="button" hidden>홈 화면에 추가</button><span class="ios" hidden>아이폰: 사파리 아래 공유 버튼을 누르고 \'홈 화면에 추가\'를 고르세요.</span></p>'
                 f'<p class="rights">© {YEAR} pickle_lab. 직접 조사하고 정리한 정보예요. 출처를 밝힌 짧은 인용은 괜찮지만, 목록과 지도 정보를 통째로 옮기거나 자동으로 수집하는 것은 허락 없이 할 수 없어요. <a href="{c}#rights">이용 안내</a></p>')
     return (f'<p>Information as of {UPDATED_EN}. Prices and hours change often, so check the booking page before you go.</p>'
-            f'<p class="contact">Reports and questions: {KAKAO["en"]} | Email {MAIL} | Instagram {IG}</p>'
+            f'<p class="contact">Reports and questions: Instagram {IG} | {KAKAO["en"]}</p>'
             f'<p class="install" id="install" hidden><button type="button" hidden>Add to home screen</button><span class="ios" hidden>iPhone: tap the Share button in Safari, then "Add to Home Screen".</span></p>'
             f'<p class="rights">© {YEAR} pickle_lab. We research and compile this information ourselves. Short quotes with a link back are welcome. Copying the lists or map data in bulk, or collecting them automatically, is not allowed without permission. <a href="{c}#rights">Terms of use</a></p>')
 
@@ -236,9 +234,9 @@ def report(lang, d):
     up = '../updates.html' if lang == 'ko' else '../updates.html'
     if lang == 'ko':
         return (f'<section class="report"><h2>정보가 바뀌었나요?</h2><p>요금, 운영 시간, 예약 방법이 달라졌거나 틀린 곳이 있으면 알려 주세요. 확인한 뒤 고치고 <a href="{up}">새 소식</a>에 반영 내역을 올려요.</p>'
-                f'<p class="btns"><a class="btn" href="{KAKAO_URL}" target="_blank" rel="noopener">카카오톡 오픈채팅으로 제보</a><a class="btn ghost" href="{e(mailto("ko", d))}">이메일로 제보</a></p></section>')
+                f'<p class="btns"><a class="btn" href="{KAKAO_URL}" target="_blank" rel="noopener">카카오톡 오픈채팅으로 제보</a><a class="btn ghost" href="{IG_URL}" target="_blank" rel="noopener">인스타그램 DM으로 제보</a></p></section>')
     return (f'<section class="report"><h2>Something changed?</h2><p>If a price, opening hours or the booking method is different, tell us. We check it, fix the page and list the change on <a href="{up}">What\'s new</a>.</p>'
-            f'<p class="btns"><a class="btn" href="{e(mailto("en", d))}">Report by email</a><a class="btn ghost" href="{KAKAO_URL}" target="_blank" rel="noopener">KakaoTalk open chat</a></p></section>')
+            f'<p class="btns"><a class="btn" href="{IG_URL}" target="_blank" rel="noopener">Send an Instagram DM</a><a class="btn ghost" href="{KAKAO_URL}" target="_blank" rel="noopener">KakaoTalk open chat</a></p></section>')
 
 def jsonld(d, lang):
     n = d['name'] if lang == 'ko' else EN[d['id']][0]
@@ -551,7 +549,7 @@ def updates(lang):
                 f'<h2>최근 추가된 곳</h2><ul class="list plain">{li_add}</ul>'
                 f'<h2>바뀐 정보</h2><ul class="list plain">{li_ch}</ul>'
                 f'<h2>확인한 지 오래된 곳</h2><p>출처를 확인한 날이 오래된 코트예요. 최근에 다녀오셨다면 바뀐 점을 알려 주세요.</p><ul class="list plain">{li_old}</ul>'
-                f'<h2>제보하기</h2><p>{KAKAO["ko"]}, 이메일 {MAIL}, 인스타그램 {IG} 어디로든 보내 주세요. <a href="contact.html">제보하는 법</a>에 보내면 좋은 내용을 정리해 뒀어요.</p>')
+                f'<h2>제보하기</h2><p>{KAKAO["ko"]}이나 인스타그램 {IG} DM으로 보내 주세요. <a href="contact.html">제보하는 법</a>에 보내면 좋은 내용을 정리해 뒀어요.</p>')
         return shell('ko', 0, 'updates.html', 'en/updates.html', '새 소식: 새로 추가된 피클볼 코트와 바뀐 정보 | 피클볼 지도',
                      '피클볼 지도에 새로 추가된 코트와 동호회, 요금이나 운영 시간이 바뀐 곳을 날짜순으로 정리했어요.', body, lastmod=SITE_DATE)
     body = (f'<p class="crumb"><a href="./">Map</a> / What\'s new</p><h1>What\'s new: added places and updates</h1>'
@@ -559,7 +557,7 @@ def updates(lang):
             f'<h2>Recently added</h2><ul class="list plain">{li_add}</ul>'
             f'<h2>Updates</h2><ul class="list plain">{li_ch}</ul>'
             f'<h2>Not checked for a while</h2><p>Courts whose sources we checked longest ago. Played there recently? Tell us what changed.</p><ul class="list plain">{li_old}</ul>'
-            f'<h2>Send a report</h2><p>Email {MAIL}, send an Instagram DM to {IG}, or join our {KAKAO["en"]} (in Korean). See <a href="contact.html">how to report</a>.</p>')
+            f'<h2>Send a report</h2><p>Send an Instagram DM to {IG}, or join our {KAKAO["en"]} (in Korean). See <a href="contact.html">how to report</a>.</p>')
     return shell('en', 1, 'en/updates.html', 'updates.html', "What's new: added pickleball courts and updates in Korea",
                  'New pickleball courts and clubs on the map, and recent price and schedule updates, newest first.', body, lastmod=SITE_DATE)
 wfile('updates.html', updates('ko'))
@@ -573,7 +571,6 @@ def contact(lang):
 <h2>보내는 곳</h2>
 <ul>
 <li>카카오톡 오픈채팅: {KAKAO["ko"]}</li>
-<li>이메일: {MAIL} (<a href="{e(mailto('ko'))}">제보 양식으로 메일 쓰기</a>)</li>
 <li>인스타그램 DM: {IG}</li>
 </ul>
 <h2>이렇게 보내 주시면 빨라요</h2>
@@ -594,16 +591,15 @@ def contact(lang):
 <li>블로그나 SNS에 일부를 인용할 때는 출처(pickle_lab)와 링크를 함께 적어 주세요.</li>
 <li>목록이나 지도 데이터를 통째로 또는 반복해서 복사하거나, 크롤링 같은 자동 수집으로 가져가 다른 사이트, 앱, 서비스에 쓰는 것은 허락 없이 할 수 없어요.</li>
 <li>AI 학습을 위한 수집도 허락하지 않아요.</li>
-<li>함께 쓰고 싶은 곳이 있으면 이메일로 먼저 연락 주세요.</li>
+<li>함께 쓰고 싶은 곳이 있으면 이메일 {MAIL}로 먼저 연락 주세요.</li>
 </ul>'''
         return shell('ko', 0, 'contact.html', 'en/contact.html', '제보와 문의, 정보 이용 안내 | 피클볼 지도',
-                     '빠진 피클볼 코트나 바뀐 요금을 카카오톡 오픈채팅, 이메일, 인스타그램으로 알려 주세요. 사이트 정보 이용 안내도 함께 있어요.', body, lastmod=SITE_DATE)
+                     '빠진 피클볼 코트나 바뀐 요금을 카카오톡 오픈채팅이나 인스타그램으로 알려 주세요. 사이트 정보 이용 안내도 함께 있어요.', body, lastmod=SITE_DATE)
     body = f'''<p class="crumb"><a href="./">Map</a> / Contact</p>
 <h1>Contact and reports</h1>
 <p class="lede">Found a missing court, a new price or new opening hours? Let us know. Reports from people who play there keep this map accurate.</p>
 <h2>Where to send it</h2>
 <ul>
-<li>Email: {MAIL} (<a href="{e(mailto('en'))}">open a report email</a>)</li>
 <li>Instagram DM: {IG}</li>
 <li>{KAKAO["en"]} (the chat is in Korean)</li>
 </ul>
@@ -625,10 +621,10 @@ def contact(lang):
 <li>When you quote part of it on a blog or social media, please credit pickle_lab with a link.</li>
 <li>Copying the lists or map data in bulk or repeatedly, or collecting them with scrapers or other automated tools for another site, app or service, is not allowed without permission.</li>
 <li>Collecting this content to train AI models is not allowed.</li>
-<li>To work with the data, email us first.</li>
+<li>To work with the data, email us first at {MAIL}.</li>
 </ul>'''
     return shell('en', 1, 'en/contact.html', 'contact.html', 'Contact, reports and terms of use | Pickleball in Korea',
-                 'Report a missing pickleball court or a price change by email, Instagram or KakaoTalk, and read the terms of use for this site.', body, lastmod=SITE_DATE)
+                 'Report a missing pickleball court or a price change on Instagram or KakaoTalk, and read the terms of use for this site.', body, lastmod=SITE_DATE)
 wfile('contact.html', contact('ko'))
 wfile('en/contact.html', contact('en'))
 
@@ -645,17 +641,22 @@ def ics_text(lang):
         out.append(b.decode()); return '\r\n'.join(out)
     t = lambda s: s.replace('-', '').replace(':', '') + '00'
     stamp = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')
-    name = 'pickle_lab 피클볼 일정' if lang == 'ko' else 'pickle_lab pickleball schedule'
+    name = 'pickle_lab 피클볼 대회 일정' if lang == 'ko' else 'pickle_lab pickleball tournaments'
     L2 = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//pickle_lab//schedule//' + lang.upper(), 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
           'X-WR-CALNAME:' + name, 'X-WR-TIMEZONE:Asia/Seoul', 'REFRESH-INTERVAL;VALUE=DURATION:P1D', 'X-PUBLISHED-TTL:P1D',
           'BEGIN:VTIMEZONE', 'TZID:Asia/Seoul', 'BEGIN:STANDARD', 'DTSTART:19700101T000000', 'TZOFFSETFROM:+0900', 'TZOFFSETTO:+0900', 'TZNAME:KST', 'END:STANDARD', 'END:VTIMEZONE']
     for v in EVENTS:
         d = BYID.get(v.get('place') or '')
         loc = (d['addr'] if lang == 'ko' else (EN[d['id']][2] if d['id'] in EN else CLUB_EN.get(d['id'], ['', ''])[1])) if d else v.get('where_' + lang, '')
-        desc = (v.get('note_' + lang) or '') + ('\n' if v.get('note_' + lang) else '') + ('출처: ' if lang == 'ko' else 'Source: ') + v['src'] + ('\n' + ('최신 정보는 주최 측 안내를 확인하세요.' if lang == 'ko' else 'Check with the organizer before you go.'))
-        url = v.get('url') or (f"{SITE_URL}/{'' if lang == 'ko' else 'en/'}courts/{d['id']}.html" if d and d['kind'] != 'club' else '')
-        L2 += ['BEGIN:VEVENT', f'UID:{v["id"]}@{SITE_URL.split("//")[1]}', 'DTSTAMP:' + stamp,
-               'DTSTART;TZID=Asia/Seoul:' + t(v['start']), 'DTEND;TZID=Asia/Seoul:' + t(v['end'])]
+        extra = [x for x in (ev_line(lang, v, 'host'), ev_line(lang, v, 'fee'), ev_line(lang, v, 'reg'), v.get('note_' + lang)) if x]
+        desc = '\n'.join(extra + [('출처: ' if lang == 'ko' else 'Source: ') + v['src'] + ' ' + v['url'], '최신 정보는 주최 측 안내를 확인하세요.' if lang == 'ko' else 'Check with the organizer before you go.'])
+        url = v['url']
+        L2 += ['BEGIN:VEVENT', f'UID:{v["id"]}@{SITE_URL.split("//")[1]}', 'DTSTAMP:' + stamp]
+        if 'T' in v['start']:
+            L2 += ['DTSTART;TZID=Asia/Seoul:' + t(v['start']), 'DTEND;TZID=Asia/Seoul:' + t(v['end'])]
+        else:  # all-day: DTEND is the day after the last day
+            nxt = (_dt.strptime(v['end'], '%Y-%m-%d') + _td(days=1)).strftime('%Y%m%d')
+            L2 += ['DTSTART;VALUE=DATE:' + v['start'].replace('-', ''), 'DTEND;VALUE=DATE:' + nxt]
         if v.get('rrule'): L2.append('RRULE:' + v['rrule'])
         L2 += ['SUMMARY:' + esc_i(v[lang]), 'DESCRIPTION:' + esc_i(desc)]
         if loc: L2.append('LOCATION:' + esc_i(loc))
@@ -663,6 +664,11 @@ def ics_text(lang):
         L2.append('END:VEVENT')
     L2.append('END:VCALENDAR')
     return '\r\n'.join(fold(x) for x in L2) + '\r\n'
+
+EV_LABEL = {'host': ('주최', 'Organizer'), 'fee': ('참가비', 'Entry fee'), 'reg': ('접수', 'Registration')}
+def ev_line(lang, v, k):
+    x = v.get(k + '_' + lang) or (v.get(k) if k == 'host' else '')
+    return (EV_LABEL[k][0 if lang == 'ko' else 1] + ': ' + x) if x else ''
 
 def schedule(lang):
     depth = 0 if lang == 'ko' else 1
@@ -672,12 +678,16 @@ def schedule(lang):
     BY = {'MO': 0, 'TU': 1, 'WE': 2, 'TH': 3, 'FR': 4, 'SA': 5, 'SU': 6}
     def when(v):
         st, en = v['start'], v['end']
+        wd = lambda x: WD[_dt.strptime(x[:10], '%Y-%m-%d').weekday()]
+        if 'T' not in st:
+            a = f'{ldate(lang, st)} ({wd(st)})'
+            return a if st == en else a + f' ~ {ldate(lang, en)} ({wd(en)})'
         m = re.search(r'BYDAY=([A-Z,]+)', v.get('rrule', ''))
         tm = st[11:] + '~' + en[11:]
         if m:
             days = ', '.join(WD[BY[x]] for x in m.group(1).split(','))
             return (f'매주 {days} {tm} ({ldate(lang, st[:10])}부터)') if lang == 'ko' else f'Every {days}, {tm} (from {edate(st[:10])})'
-        return f'{ldate(lang, st[:10])} {tm}'
+        return f'{ldate(lang, st[:10])} ({wd(st)}) {tm}'
     secs = ''
     for tkey, (tk, te) in EV_TYPES.items():
         evs = sorted((v for v in EVENTS if v['type'] == tkey), key=lambda v: v['start'])
@@ -686,23 +696,28 @@ def schedule(lang):
         for v in evs:
             pl = plink(lang, v['place'], 0) if v.get('place') else ''
             note = v.get('note_' + lang) or ''
-            lis += f'<li><b>{e(v[lang])}</b><span>{e(when(v))}</span>' + (f'<span>{pl}</span>' if pl else '') + (f'<span>{e(note)}</span>' if note else '') + f'<span class="small">{"출처" if lang == "ko" else "Source"}: {e(v["src"])}</span></li>'
+            d = BYID.get(v.get('place') or '')
+            where = v.get('where_' + lang) or ''
+            lines = [when(v), (f'{"장소" if lang == "ko" else "Venue"}: ' + (pl if pl else e(where))) if (pl or where) else '',
+                     e(ev_line(lang, v, 'host')), e(ev_line(lang, v, 'fee')), e(ev_line(lang, v, 'reg')), e(note)]
+            src = f'<a href="{e(v["url"])}" target="_blank" rel="noopener">{"주최 측 안내와 신청" if lang == "ko" else "Organizer page and sign-up"}</a> ({e(v["src"])}, {"확인" if lang == "ko" else "checked"} {ldate(lang, v["checked"])})'
+            lis += f'<li data-end="{v["end"][:10]}"><b>{e(v[lang])}</b>' + ''.join(f'<span>{x}</span>' for x in lines if x) + f'<span class="small">{src}</span></li>'
         secs += f'<h2>{tk if lang == "ko" else te}</h2><ul class="list plain">{lis}</ul>'
     if lang == 'ko':
-        body = (f'<p class="crumb"><a href="./">지도</a> / 일정</p><h1>피클볼 정기 일정: 오픈플레이, 대회, 모집</h1>'
-                f'<p class="lede">출처가 확인된 정기 일정만 모았어요. 일정은 자주 바뀌니 가기 전에 주최 측 안내를 꼭 확인하세요.</p>'
+        body = (f'<p class="crumb"><a href="./">지도</a> / 일정</p><h1>피클볼 대회와 일정</h1>'
+                f'<p class="lede">다가오는 피클볼 대회와 강습을 주최 측 공식 페이지에서 확인해 모았어요. 접수 마감과 참가 자격은 바뀔 수 있으니 신청 전에 주최 측 안내를 꼭 확인하세요. 끝난 일정은 자동으로 빠져요.</p>'
                 f'<p class="btns"><a class="btn" href="{web}">캘린더에 구독하기</a><a class="btn ghost" href="schedule.ics">일정 파일 받기 (.ics)</a></p>'
                 f'<p class="small">구독하면 아이폰 캘린더, 구글 캘린더에 일정이 들어가고 바뀐 일정도 따라 바뀌어요. 구글 캘린더는 다른 캘린더 추가 > URL로 추가에 {e(SITE_URL + "/" + ics)} 를 넣으세요.</p>'
-                + secs + f'<p>새 일정이나 바뀐 일정은 <a href="contact.html">제보</a>해 주세요.</p>')
-        return shell('ko', 0, 'schedule.html', 'en/schedule.html', '피클볼 정기 일정: 오픈플레이, 대회, 모집 (캘린더 구독) | 피클볼 지도',
-                     '피클볼 오픈플레이, 대회, 회원 모집 일정을 모았어요. 캘린더로 구독하면 바뀐 일정도 자동으로 반영돼요.', body, lastmod=SITE_DATE)
-    body = (f'<p class="crumb"><a href="./">Map</a> / Schedule</p><h1>Pickleball schedule in Korea: open play, tournaments, recruiting</h1>'
-            f'<p class="lede">Regular sessions with a source we could check. Schedules change often, so confirm with the organizer before you go.</p>'
+                + secs + f'<p>빠진 대회나 바뀐 일정은 <a href="contact.html">제보</a>해 주세요.</p>')
+        return shell('ko', 0, 'schedule.html', 'en/schedule.html', '피클볼 대회 일정: 전국 대회, 강습 (캘린더 구독) | 피클볼 지도',
+                     '다가오는 피클볼 대회와 강습 일정을 날짜, 장소, 참가비, 접수 방법까지 모았어요. 캘린더로 구독하면 새 일정도 자동으로 들어와요.', body, lastmod=SITE_DATE)
+    body = (f'<p class="crumb"><a href="./">Map</a> / Schedule</p><h1>Pickleball tournaments and events in Korea</h1>'
+            f'<p class="lede">Upcoming tournaments and classes, checked on the organizers\' own pages. Deadlines and eligibility can change, so confirm with the organizer before you sign up. Finished events drop off automatically. Sign-up pages are in Korean.</p>'
             f'<p class="btns"><a class="btn" href="{web}">Subscribe in your calendar</a><a class="btn ghost" href="schedule.ics">Download (.ics)</a></p>'
             f'<p class="small">Subscribing adds these sessions to Apple Calendar or Google Calendar and keeps them updated. In Google Calendar use Other calendars > From URL with {e(SITE_URL + "/" + ics)}.</p>'
-            + secs + f'<p>Know a regular session? <a href="contact.html">Tell us</a>.</p>')
-    return shell('en', 1, 'en/schedule.html', 'schedule.html', 'Pickleball schedule in Korea: open play, tournaments (calendar feed)',
-                 'Regular pickleball open play, tournaments and club recruiting in Korea, with a calendar feed you can subscribe to.', body, lastmod=SITE_DATE)
+            + secs + f'<p>Know an upcoming event? <a href="contact.html">Tell us</a>.</p>')
+    return shell('en', 1, 'en/schedule.html', 'schedule.html', 'Pickleball tournaments in Korea: dates, venues, entry fees (calendar feed)',
+                 'Upcoming pickleball tournaments and classes in Korea with dates, venues, entry fees and sign-up links, plus a calendar feed you can subscribe to.', body, lastmod=SITE_DATE)
 
 SCHED_FILES = ['schedule.html', 'en/schedule.html', 'schedule.ics', 'en/schedule.ics']
 if EVENTS:
@@ -747,7 +762,7 @@ def map_rows(lang):
         r = dict(id=d['id'], k=d['kind'], lat=d['lat'], lng=d['lng'], io=d['inout'], pad=d['paddle'], op=open_play(d),
                  ap=bool(d.get('approx')), stale=bool(d.get('stale')), nv=nv, gm=gmap(d),
                  days=d.get('days', ''), ls=bool(d.get('lesson')), gs=bool(d.get('guest')), kp=bool(d.get('kphone')), um=bool(d.get('unmanned')),
-                 ad=d.get('added', ''), chk=ldate(lang, d['checked']), rp=mailto(lang, d))
+                 ad=d.get('added', ''), chk=ldate(lang, d['checked']), rp=KAKAO_URL if lang == 'ko' else IG_URL)
         if lang == 'ko':
             solo, court = split_price(d['price'])
             if d['kind'] == 'court' and solo: pr = [['1인', solo], ['대관', court]]
@@ -871,7 +886,7 @@ def map_page(lang):
                  search_ph='Search name or area', search_label='Search', view_label='Switch view', list='List', map='Map',
                  filter_label='Filters', panel_label='Places', map_label='Pickleball map')
     f = {k: e(v) for k, v in f.items()}
-    ask = (f'빠진 곳, 바뀐 요금, 틀린 정보는 {KAKAO["ko"]}, 이메일 {MAIL}, 인스타그램 {IG} DM으로 알려 주세요. 반영 내역은 <a href="updates.html">새 소식</a>에 올려요.') if lang == 'ko' else (f'Spotted a missing court or a price change? Email {MAIL} or send a DM on Instagram {IG}. Fixes are listed on <a href="updates.html">What\'s new</a>.')
+    ask = (f'빠진 곳, 바뀐 요금, 틀린 정보는 {KAKAO["ko"]}이나 인스타그램 {IG} DM으로 알려 주세요. 반영 내역은 <a href="updates.html">새 소식</a>에 올려요.') if lang == 'ko' else (f'Spotted a missing court or a price change? Send a DM on Instagram {IG}. Fixes are listed on <a href="updates.html">What\'s new</a>.')
     f.update(lang=lang, ask=ask, near=e(tx['near']), reset=e(tx['reset']), foot=foot(lang, depth), vis=VIS[lang], notes=NOTES[lang],
              bar=topbar(lang, depth, path, alt), head_extra=head_links(lang, path, alt) + head_common(lang, depth),
              zoom=''.join(f'<button type="button" data-v="{v}">{e(t)}</button>' for v, t in zoom))

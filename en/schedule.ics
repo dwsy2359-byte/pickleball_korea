@@ -1,0 +1,185 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//pickle_lab//schedule//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:pickle_lab pickleball tournaments
+X-WR-TIMEZONE:Asia/Seoul
+REFRESH-INTERVAL;VALUE=DURATION:P1D
+X-PUBLISHED-TTL:P1D
+BEGIN:VTIMEZONE
+TZID:Asia/Seoul
+BEGIN:STANDARD
+DTSTART:19700101T000000
+TZOFFSETFROM:+0900
+TZOFFSETTO:+0900
+TZNAME:KST
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:hangang-2026-12-12-xd@playpickleballkorea.com
+DTSTAMP:20261210T012746Z
+DTSTART;TZID=Asia/Seoul:20261212T120000
+DTEND;TZID=Asia/Seoul:20261212T150000
+SUMMARY:Weekend Han River League amateur tournament: mixed doubles 2.5 (32
+  teams)
+DESCRIPTION:Organizer: 와우매니지먼트그룹\nEntry fee: ₩60\,000 
+ per team\nRegistration: CameraFi Studio app\, until 3 pm two days before\
+ n2.5 division: DUPR under 3.0. End time as listed on the organizer page\n
+ Source: 카메라파이 스튜디오 대회 페이지 https://studio.came
+ rafi.com/ko/event/6166\nCheck with the organizer before you go.
+LOCATION:83-106 Seonsa-ro\, Gangdong-gu\, Seoul (Gwangnaru Hangang Park)
+URL:https://studio.camerafi.com/ko/event/6166
+END:VEVENT
+BEGIN:VEVENT
+UID:nowon-class-2026-12-13@playpickleballkorea.com
+DTSTAMP:20261210T012746Z
+DTSTART;TZID=Asia/Seoul:20261213T110000
+DTEND;TZID=Asia/Seoul:20261213T123000
+SUMMARY:Nowon Pickleball Association beginner one-day class
+DESCRIPTION:Organizer: 노원구피클볼협회\nEntry fee: ₩10\,000\nRe
+ gistration: Buy a ticket on CameraFi Studio\, first 6 people\nFor residen
+ ts of Nowon\, Dobong\, Gangbuk and northern Gyeonggi. Paddles and balls p
+ rovided\, bring indoor shoes. In Korean\nSource: 카메라파이 스튜
+ 디오 대회 페이지 https://studio.camerafi.com/ko/event/6213\nCheck 
+ with the organizer before you go.
+LOCATION:Cheongwon High School gym\, Hangeulbiseok-ro\, Nowon-gu\, Seoul
+URL:https://studio.camerafi.com/ko/event/6213
+END:VEVENT
+BEGIN:VEVENT
+UID:hangang-2026-12-13-md@playpickleballkorea.com
+DTSTAMP:20261210T012746Z
+DTSTART;TZID=Asia/Seoul:20261213T120000
+DTEND;TZID=Asia/Seoul:20261213T150000
+SUMMARY:Weekend Han River League amateur tournament: men's doubles 2.5 (32
+  teams)
+DESCRIPTION:Organizer: 와우매니지먼트그룹\nEntry fee: ₩60\,000 
+ per team\nRegistration: CameraFi Studio app\, until 3 pm two days before\
+ n2.5 division: DUPR under 3.0. End time as listed on the organizer page\n
+ Source: 카메라파이 스튜디오 대회 페이지 https://studio.came
+ rafi.com/ko/event/6167\nCheck with the organizer before you go.
+LOCATION:83-106 Seonsa-ro\, Gangdong-gu\, Seoul (Gwangnaru Hangang Park)
+URL:https://studio.camerafi.com/ko/event/6167
+END:VEVENT
+BEGIN:VEVENT
+UID:hangang-2026-12-19-ms@playpickleballkorea.com
+DTSTAMP:20261210T012746Z
+DTSTART;TZID=Asia/Seoul:20261219T120000
+DTEND;TZID=Asia/Seoul:20261219T150000
+SUMMARY:Weekend Han River League amateur tournament: men's singles 2.5 (24
+  players)
+DESCRIPTION:Organizer: 와우매니지먼트그룹\nEntry fee: ₩50\,000 
+ per entry\nRegistration: CameraFi Studio app\, until 3 pm two days before
+ \n2.5 division: DUPR under 3.0. End time as listed on the organizer page\
+ nSource: 카메라파이 스튜디오 대회 페이지 https://studio.cam
+ erafi.com/ko/event/6168\nCheck with the organizer before you go.
+LOCATION:83-106 Seonsa-ro\, Gangdong-gu\, Seoul (Gwangnaru Hangang Park)
+URL:https://studio.camerafi.com/ko/event/6168
+END:VEVENT
+BEGIN:VEVENT
+UID:hangang-2026-12-20-xd@playpickleballkorea.com
+DTSTAMP:20261210T012746Z
+DTSTART;TZID=Asia/Seoul:20261220T120000
+DTEND;TZID=Asia/Seoul:20261220T150000
+SUMMARY:Weekend Han River League amateur tournament: mixed doubles 2.5 (32
+  teams)
+DESCRIPTION:Organizer: 와우매니지먼트그룹\nEntry fee: ₩60\,000 
+ per team\nRegistration: CameraFi Studio app\, until 3 pm two days before\
+ n2.5 division: DUPR under 3.0. End time as listed on the organizer page\n
+ Source: 카메라파이 스튜디오 대회 페이지 https://studio.came
+ rafi.com/ko/event/6169\nCheck with the organizer before you go.
+LOCATION:83-106 Seonsa-ro\, Gangdong-gu\, Seoul (Gwangnaru Hangang Park)
+URL:https://studio.camerafi.com/ko/event/6169
+END:VEVENT
+BEGIN:VEVENT
+UID:winter-2026-12-26@playpickleballkorea.com
+DTSTAMP:20261210T012746Z
+DTSTART;TZID=Asia/Seoul:20261226T080000
+DTEND;TZID=Asia/Seoul:20261226T200000
+SUMMARY:2nd WIN.TER Pickleball Road to Danang
+DESCRIPTION:Organizer: WIN.TER\nEntry fee: ₩80\,000 per team per event (
+ ₩40\,000 per player)\nRegistration: CameraFi Studio\, second round Nov 
+ 30 to Dec 16 (closes early when full)\nSource: 카메라파이 스튜디
+ 오 대회 페이지 https://studio.camerafi.com/ko/event/6143\nCheck wit
+ h the organizer before you go.
+LOCATION:Pickler\, 14 Annyeongnam-ro 82beon-gil\, Hwaseong\, Gyeonggi
+URL:https://studio.camerafi.com/ko/event/6143
+END:VEVENT
+BEGIN:VEVENT
+UID:pnr-cup-2027-01-02@playpickleballkorea.com
+DTSTAMP:20261210T012746Z
+DTSTART;TZID=Asia/Seoul:20270102T090000
+DTEND;TZID=Asia/Seoul:20270102T150000
+SUMMARY:PnR CUP Hwaseong (men's doubles C7.5 and C8)
+DESCRIPTION:Organizer: 픽앤런 (PicknRun)\nEntry fee: ₩110\,000 per te
+ am (early bird ₩96\,000 ended Dec 9)\nRegistration: PicknRun\, until 6 
+ pm Jan 1\, 2027 (closes early when full)\nBoth players must link a DUPR a
+ ccount to PicknRun. Sanctioned by PKF\nSource: PnR TOUR 공식 사이트 
+ https://picknrun.co.kr/ko/events/4lc6NnN8MrZW\nCheck with the organizer b
+ efore you go.
+LOCATION:Hwaseong Pickler\, 14 Annyeongnam-ro 82beon-gil\, Hwaseong\, Gyeo
+ nggi
+URL:https://picknrun.co.kr/ko/events/4lc6NnN8MrZW
+END:VEVENT
+BEGIN:VEVENT
+UID:busan-2027-01-09@playpickleballkorea.com
+DTSTAMP:20261210T012746Z
+DTSTART;TZID=Asia/Seoul:20270109T083000
+DTEND;TZID=Asia/Seoul:20270109T180000
+SUMMARY:2027 Busan Pickleball Association President's Cup (national)
+DESCRIPTION:Organizer: 부산광역시피클볼협회\nEntry fee: ₩60\,0
+ 00 per team\nRegistration: Association sign-up page\, 9 am Nov 28 to 6 pm
+  Dec 11\, 2026 (first paid\, first served)\nPlayers from outside Busan ca
+ n enter divisions 1 to 3 only (4 and 5 are for Busan association members)
+ \nSource: 부산광역시피클볼협회 대회 신청 페이지 https://
+ busan-pickleball.netlify.app/\nCheck with the organizer before you go.
+LOCATION:Spo1 Park indoor gym (스포원파크)\, 324 Cheyukgongwon-ro 339
+ beon-gil\, Geumjeong-gu\, Busan
+URL:https://busan-pickleball.netlify.app/
+END:VEVENT
+BEGIN:VEVENT
+UID:pnr-classic-2027-01-16@playpickleballkorea.com
+DTSTAMP:20261210T012746Z
+DTSTART;TZID=Asia/Seoul:20270116T090000
+DTEND;TZID=Asia/Seoul:20270116T160000
+SUMMARY:PnR CUP CLASSIC Songdo (men's and mixed doubles C6)
+DESCRIPTION:Organizer: 픽앤런 (PicknRun)\nEntry fee: ₩110\,000 per te
+ am (early bird ₩96\,000 ended Dec 9)\nRegistration: PicknRun\, until 6 
+ pm Jan 15\, 2027 (closes early when full)\nTeam DUPR total under 6.000\, 
+ each player under 3.500. Sanctioned by PKF\nSource: PnR TOUR 공식 사
+ 이트 https://picknrun.co.kr/ko/events/rBkB8AQ7LxG2\nCheck with the orga
+ nizer before you go.
+LOCATION:1F\, 11 Harmony-ro 178beon-gil\, Yeonsu-gu\, Incheon
+URL:https://picknrun.co.kr/ko/events/rBkB8AQ7LxG2
+END:VEVENT
+BEGIN:VEVENT
+UID:yeongdeok-2027-01-16@playpickleballkorea.com
+DTSTAMP:20261210T012746Z
+DTSTART;TZID=Asia/Seoul:20270116T090000
+DTEND;TZID=Asia/Seoul:20270116T170000
+SUMMARY:Yeongdeok Pickleball Association President's Cup festival
+DESCRIPTION:Organizer: 영덕군피클볼협회\nEntry fee: Free\nRegistra
+ tion: CameraFi Studio\, until 6 pm Dec 31\nSource: 카메라파이 스튜
+ 디오 대회 페이지 https://studio.camerafi.com/ko/event/6187\nCheck 
+ with the organizer before you go.
+LOCATION:Ganggu Health Center\, 4524 Donghae-daero\, Ganggu-myeon\, Yeongd
+ eok\, Gyeongbuk
+URL:https://studio.camerafi.com/ko/event/6187
+END:VEVENT
+BEGIN:VEVENT
+UID:pnr-winter-open-2027@playpickleballkorea.com
+DTSTAMP:20261210T012746Z
+DTSTART;VALUE=DATE:20270122
+DTEND;VALUE=DATE:20270125
+SUMMARY:PnR TOUR 2027 Winter Open
+DESCRIPTION:Organizer: 픽앤런 (PicknRun)\nEntry fee: Varies by division
+  (see the rules PDF)\nRegistration: PicknRun\, 6 pm Dec 7\, 2026 to 11:30
+  pm Jan 15\, 2027\nFirst matches 8 am each day\, 15 indoor courts\, 44 di
+ visions\, up to 1\,160 players. Sanctioned by PKF\nSource: PnR TOUR 공
+ 식 사이트 https://picknrun.co.kr/ko/events/hRxHqM03CRm8\nCheck with t
+ he organizer before you go.
+LOCATION:Four Season Arena (포시즌 아레나)\, 440 Gwangdeok 4-ro\, Sa
+ ngnok-gu\, Ansan\, Gyeonggi
+URL:https://picknrun.co.kr/ko/events/hRxHqM03CRm8
+END:VEVENT
+END:VCALENDAR
