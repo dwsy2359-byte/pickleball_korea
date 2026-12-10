@@ -33,12 +33,20 @@ REVIEWS = [
 ]
 
 # ---------- 인라인 스타일 조각 ----------
+BL = '<p style="margin:0;"><br></p>'   # 빈 줄 (모바일에서 단락 구분)
+
+
+def lines_split(tx):
+    # 문장마다 줄을 바꾼다 (모바일에서 한 줄에 한 문장)
+    return re.sub(r'([요다]\.|[요다]!) (?=[^<\s])', r'\1<br>', tx)
+
+
 def P(inner, st=''):
-    return '<p style="margin:0 0 10px;font-size:16px;line-height:1.8;%s">%s</p>' % (st, inner)
+    return '<p style="margin:0;font-size:16px;line-height:1.8;%s">%s</p>' % (st, lines_split(inner)) + BL
 def H(tx):
-    return '<p style="margin:34px 0 12px;font-size:21px;font-weight:bold;color:#111;">%s</p>' % tx
+    return BL + '<p style="margin:0;font-size:21px;font-weight:bold;color:#111;">%s</p>' % tx + BL
 def H3(tx):
-    return '<p style="margin:24px 0 8px;font-size:18px;font-weight:bold;color:%s;">%s</p>' % (GREEN, tx)
+    return '<p style="margin:0;font-size:18px;font-weight:bold;color:%s;">%s</p>' % (GREEN, tx)
 def B(tx):
     return '<b>%s</b>' % tx
 def SMALL(tx):
@@ -53,7 +61,7 @@ def TABLE(rows, head):
     s += ''.join('<td style="%sbackground-color:#f3f5f7;font-weight:bold;">%s</td>' % (td, h) for h in head) + '</tr>'
     for r in rows:
         s += '<tr>' + ''.join('<td style="%s">%s</td>' % (td, c) for c in r) + '</tr>'
-    return s + '</table>'
+    return s + '</table>' + BL
 
 
 def SUB(tx):
@@ -164,8 +172,8 @@ def court_table(lst):
     rows = []
     for p in lst:
         solo, rent, pad = COURT_SHORT[p['id']]
-        rows.append([name_cell(p, ['패들 ' + pad]), E(solo), E(rent)])
-    return TABLE(rows, ['코트', '혼자 칠 때', '대관 (1시간)'])
+        rows.append([name_cell(p, ['패들 ' + pad]), B('혼자: ') + E(solo) + '<br>' + B('대관 1시간: ') + E(rent)])
+    return TABLE(rows, ['코트', '요금'])
 
 
 def public_table(lst):
@@ -173,10 +181,10 @@ def public_table(lst):
     for p in lst:
         fee, note = PUB_SHORT[p['id']]
         n = p['courts'].split(' (')[0]
-        rows.append([name_cell(p, [n if '확인' not in n else '']), E(fee), E(note)])
-    rows.insert(2, [B('고양 행주 피클볼장') + SUB('경기 고양시 | 실외 | 9면'), '무료',
-                    E('매일 07~22시 자유 이용, 조명. 고양시피클볼협회가 씀')])
-    return TABLE(rows, ['코트', '요금', '알아둘 점'])
+        rows.append([name_cell(p, [n if '확인' not in n else '']), B(E(fee)) + '<br>' + E(note)])
+    rows.insert(2, [B('고양 행주 피클볼장') + SUB('경기 고양시 | 실외 | 9면'),
+                    B('무료') + '<br>' + E('매일 07~22시 자유 이용, 조명. 고양시피클볼협회가 씀')])
+    return TABLE(rows, ['코트', '요금, 알아둘 점'])
 
 
 def fmt_days(s):
@@ -223,8 +231,8 @@ def club_table(lst):
     rows = []
     for p in lst:
         extra = ['패들 무료'] if p['paddle'] == '무료대여' else []
-        rows.append([name_cell(p, extra), E(fmt_days(p.get('days', ''))), E(club_fee(p)) + SUB(E(club_join(p)))])
-    return TABLE(rows, ['모임', '요일', '회비, 참여'])
+        rows.append([name_cell(p, extra), B(E(fmt_days(p.get('days', '')))) + '<br>' + E(club_fee(p)) + SUB(E(club_join(p)))])
+    return TABLE(rows, ['모임', '요일, 회비, 참여'])
 
 
 courts = [p for p in D if p['kind'] == 'court']
@@ -254,7 +262,7 @@ TAGS_RV = '피클볼, 피클볼장후기, 피클볼코트, 스포모티브, 피�
 TITLE_HUB = '피클볼 어디서 치지? 전국 피클볼장, 동호회 %d곳 총정리와 지도 (12월 업데이트)' % TOTAL
 h = []
 A = h.append
-A(P(B('%s 업데이트 | 유료 코트 %d, 공공 코트 %d, 동호회 %d' % (DATE, NC, NP, NCL)), 'color:%s;font-size:15px;' % GREEN))
+A(P(B('%s 업데이트<br>유료 코트 %d, 공공 코트 %d, 동호회 %d' % (DATE, NC, NP, NCL)), 'color:%s;font-size:15px;' % GREEN))
 A(P('피클볼 칠 곳을 찾다 보면 네이버 예약, 인스타, 당근, 오픈채팅을 다 뒤져야 하더라고요. 그래서 전국 ' + str(TOTAL) + '곳을 한 번에 모았어요. 글보다 지도가 편하신 분은 아래 링크부터 눌러 보세요.'))
 A(LINK())
 A(SMALL('표는 비교하기 쉽게 줄여 썼고, 실외라고 안 적힌 곳은 실내예요. 주소, 예약 방법, 운영 시간은 지도에서 이름을 누르면 나와요. 요금과 운영 시간은 자주 바뀌어요. 가기 전에 예약 페이지를 한 번 더 확인해 주세요. 직접 가 본 곳의 별점 후기는 블로그의 \'피클볼장 방문 후기\' 카테고리에 따로 모았어요.'))
@@ -277,14 +285,16 @@ A(P(B('바뀐 내용') + '<br>'
     '연세대: 학생 동아리 연클 정보 추가', 'font-size:15px;'))
 
 A(H('⚡ 30초 요약: 상황별로 고르기'))
-A(TABLE([
+SUMMARY = [
     ['혼자 가요', '오픈플레이 하는 곳: 스포모티브, 피클존, 해피클, 플랩 모어랠리 홍대, 피클히어 영종'],
     ['6명 이상 모였어요', '코트 대관: 세컨드랠리 (심야 시간당 1만원), 해피클, 휠라, 루트 피클볼 하남, 제이필드1977 송도 (코트당 최대 6명)<br>인원 제한은 예약 때 확인 (피클박스는 최대 4명)'],
     ['돈 안 쓰고 싶어요', '실외: 강동구 전용구장 (평일 오픈플레이), 고양 행주, 과천<br>실내: 파주 산내 체육관 (예약)<br>성남시청공원은 겨울엔 스케이트장<br>싸게: 광나루 (1시간 평일 4천원, 예약)'],
     ['패들이 없어요', '무료 대여: 휠라, 피클박스, 세컨드랠리, 공터, 모어랠리 (12월까지)'],
     ['겨울이에요', '실내 코트로. 광나루는 11월부터 07~18시, 조명 없음'],
     ['외국인 친구와', '영어 지도: playpickleballkorea.com/en/'],
-], ['이럴 때', '여기로']))
+]
+for lab, tx in SUMMARY:
+    A(P(B('✔ ' + lab) + '<br>' + tx))
 
 A(H('1. 서울 유료 코트 (%d곳)' % len(seoul_c)))
 A(P('대부분 코트 1~2면이라 예약은 필수예요. 레슨 위주로는 논현동 듀폭스 피클볼 아카데미, 연희동 Y테니스아카데미 피클볼센터도 있어요.'))
@@ -324,8 +334,8 @@ A = r.append
 A(P(B('%s 기준 | 직접 가서 친 곳만' % DATE), 'color:%s;font-size:15px;' % GREEN))
 A(P('전국 피클볼장을 정리하면서 실제로 돈 내고 쳐 본 곳만 따로 모았어요. 별점은 순전히 제 기준이에요. 요금과 예약 정보는 %s 기준이라 가기 전에 한 번 더 확인해 주세요.' % DATE))
 A(H('⭐ 한눈에 보기'))
-A(TABLE([[E(short(by[i]['name'])), E(by[i]['region'] + ' ' + by[i]['gu']), '⭐' * n, E(one)] for i, n, one, _, _ in REVIEWS],
-        ['코트', '지역', '별점', '한 줄']))
+A(TABLE([[B(E(short(by[i]['name']))) + SUB(E(by[i]['region'] + ' ' + by[i]['gu'])), '⭐' * n + '<br>' + E(one)] for i, n, one, _, _ in REVIEWS],
+        ['코트', '별점, 한 줄']))
 for k, (i, n, one, good, bad) in enumerate(REVIEWS, 1):
     p = by[i]
     A(H('%d. %s %s' % (k, E(short(p['name'])), '⭐' * n)))
@@ -340,7 +350,7 @@ for k, (i, n, one, good, bad) in enumerate(REVIEWS, 1):
         rows.append(('🏟', '코트: ' + court))
     rows += [('🏓', '패들: ' + paddle_txt(p)), ('📲', '예약: ' + p['join'])]
     lab = {'📍': '주소', '🙋': '혼자', '🏟': '대관', '🏓': '패들', '📲': '예약'}
-    A(TABLE([[B(lab[ic]), E(tx.split(': ', 1)[1] if ic != '📍' else tx)] for ic, tx in rows], ['기본 정보', '']))
+    A(P('<br>'.join('%s %s %s' % (ic, B(lab[ic] + ':'), E(tx.split(': ', 1)[1] if ic != '📍' else tx)) for ic, tx in rows)))
 A(H('마치며'))
 A(P('새로 가 보는 곳이 생기면 이 글에 계속 추가할게요. 다른 코트와 동호회까지 보고 싶으시면 블로그 공지의 전국 총정리 글이나 지도를 봐 주세요.'))
 A(LINK())
@@ -403,10 +413,10 @@ A(SMALL('참가 자격(부수, DUPR)과 세부 규정은 대회마다 달라요.
 A(H('📅 한눈에 보기'))
 for m in months:
     A(H3('%d월' % m))
-    A(TABLE([[E(ev_when(e) if len(e['start']) == 10 else ev_day(e['start'])),
-              B(E(e.get('short_ko') or e['ko'])) + SUB(E(ev_where(e))),
-              E(ev_deadline(e))] for e in TOUR if int(e['start'][5:7]) == m],
-            ['날짜', '대회', '접수 마감']))
+    A(TABLE([[B(E(ev_when(e) if len(e['start']) == 10 else ev_day(e['start']))),
+              B(E(e.get('short_ko') or e['ko'])) + SUB(E(ev_where(e))) + SUB(E('접수 마감 ' + ev_deadline(e)))]
+             for e in TOUR if int(e['start'][5:7]) == m],
+            ['날짜', '대회']))
 A(H('🏓 대회별 안내'))
 for k, e in enumerate(TOUR, 1):
     A(H3('%d. %s' % (k, E(e['ko']))))
@@ -416,7 +426,7 @@ for k, e in enumerate(TOUR, 1):
             ('신청', e.get('reg_ko') or '확인 필요')]
     if e.get('note_ko'):
         rows.append(('참고', e['note_ko']))
-    A(TABLE([[B(a), E(b)] for a, b in rows], ['기본 정보', '']))
+    A(P('<br>'.join('%s %s' % (B('▪ ' + a + ':'), E(b)) for a, b in rows)))
     A(P('🔗 대회 페이지: <a href="%s" style="color:%s;">%s</a>' % (E(e['url']), BLUE, E(e['url'])), 'font-size:14px;'))
 A(H('마치며'))
 A(P('새 대회가 나오면 지도 사이트 대회 일정 달력에 먼저 올려요. 달력에서 날짜를 누르면 자세한 내용이 나오고, 접수 중인지도 바로 보여요. 빠진 대회는 댓글, 카카오톡 오픈채팅(' + KAKAO + '), 인스타 DM(@pickle.lab.korea)으로 알려 주세요.'))
