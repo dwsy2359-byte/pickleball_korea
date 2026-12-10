@@ -265,8 +265,7 @@ for d in PLACES:
 <p class="btns"><a class="btn" href="{naver(d)}" target="_blank" rel="noopener">네이버 지도에서 보기</a><a class="btn" href="{gmap(d)}" target="_blank" rel="noopener">구글 지도에서 보기</a>{fav_btn('ko', i)}<a class="btn ghost" href="../">전국 지도로 돌아가기</a></p>
 {review('ko', i)}
 {report('ko', d)}
-{nearby('ko', d, '')}
-<p class="small">출처: {e(', '.join(d['src']))}</p>'''
+{nearby('ko', d, '')}'''
     solo, court = split_price(d['price'])
     desc = f"{d['name']} {('1인 ' + solo + ', ') if solo else ''}코트 {court}. 패들 {d['paddle']}, 예약 방법까지 정리했어요."[:150]
     wfile(f'courts/{i}.html', shell('ko', 1, f'courts/{i}.html', f'en/courts/{i}.html', f"{re.sub(r'\s*\(.*?\)', '', d['name'])} 요금, 패들 대여, 예약 방법 | 피클볼 지도", desc, body, jsonld(d, 'ko'), lastmod=page_date(d)))
@@ -281,8 +280,7 @@ for d in PLACES:
 <p class="btns"><a class="btn" href="{gmap(d)}" target="_blank" rel="noopener">Open in Google Maps</a><a class="btn" href="{naver(d)}" target="_blank" rel="noopener">Open in Naver Map</a>{fav_btn('en', i)}<a class="btn ghost" href="../">Back to the map</a></p>
 {review('en', i)}
 {report('en', d)}
-{nearby('en', d, '')}
-<p class="small">Sources (Korean): {e(', '.join(d['src']))}</p>'''
+{nearby('en', d, '')}'''
     desc = f"{n[0]}: {n[5] + '. ' if d['kind'] == 'court' and n[5] else ''}Court {n[6]}. Paddles: {n[7]}. How to book, in English."[:155]
     wfile(f'en/courts/{i}.html', shell('en', 2, f'en/courts/{i}.html', f'courts/{i}.html', f"{n[0]}: pickleball prices, paddle rental, booking | Pickleball in Korea", desc, body, jsonld(d, 'en'), lastmod=page_date(d)))
 
@@ -618,7 +616,7 @@ def contact(lang):
 <ul>
 <li>카카오톡 오픈채팅: {KAKAO["ko"]}</li>
 <li>인스타그램 DM: {IG}</li>
-<li>이메일: {MAIL} (견적서, 세금계산서 요청은 이메일이 편해요)</li>
+<li>이메일: {MAIL}</li>
 </ul>
 <h2 id="rights">정보 이용 안내</h2>
 <ul>
@@ -833,7 +831,7 @@ def map_rows(lang):
                      iot='실내/실외 확인 필요' if d['inout'] == '확인 필요' else d['inout'],
                      cts='' if d['courts'] == '확인 필요' else d['courts'],
                      padt=d['paddle'] + (' - ' + d['paddle_note'] if d.get('paddle_note') else ''),
-                     prog=d.get('program') or '', join=d['join'], park=d.get('parking') or '', src=', '.join(d['src']),
+                     prog=d.get('program') or '', join=d['join'], park=d.get('parking') or '', src='',
                      ch=bool(re.search(r'오픈채팅|open\.kakao|당근 모임', d['join'])))
             r['s'] = ' '.join([d['name'], d['addr'], d['gu'], d['region'], r['prog'], d['join']]).lower()
         elif d['kind'] == 'club':
