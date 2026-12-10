@@ -859,7 +859,7 @@ def map_rows(lang):
         r = dict(id=d['id'], k=d['kind'], lat=d['lat'], lng=d['lng'], io=d['inout'], pad=d['paddle'], op=open_play(d),
                  ap=bool(d.get('approx')), stale=bool(d.get('stale')), nv=nv, gm=gmap(d),
                  days=d.get('days', ''), ls=bool(d.get('lesson')), gs=bool(d.get('guest')), kp=bool(d.get('kphone')), um=bool(d.get('unmanned')),
-                 ad=d.get('added', ''), chk=ldate(lang, d['checked']), rp=KAKAO_URL if lang == 'ko' else IG_URL)
+                 ad=d.get('added', ''))
         if lang == 'ko':
             solo, court = split_price(d['price'])
             if d['kind'] == 'court' and solo: pr = [['1인', solo], ['대관', court]]
@@ -923,7 +923,7 @@ TX = {
             tagLesson='레슨', tagGuest='게스트 참여', tagKphone='한국 번호 필요', tagUnmanned='무인 운영',
             fav='자주 가는 곳', favAdd='자주 가는 곳에 저장', favDel='자주 가는 곳에서 빼기', favEmpty='아직 저장한 곳이 없어요. 카드의 별(☆)을 누르면 이 브라우저에 저장돼요.',
             evReg='접수', evBefore='접수 전', evOpen='접수 중', evClosed='접수 마감', evHost='주최', evWhere='장소', evSignup='신청, 안내 페이지', evCourt='코트 정보', evAll='대회 일정 전체',
-            checked='확인', report='틀린 정보 제보', tagNew='새로 추가', newWeek='이번 주 새로 추가된 곳', newRecent='최근 추가된 곳', newMore='새 소식 전체 보기', updates='updates.html'),
+            tagNew='새로 추가', newWeek='이번 주 새로 추가된 곳', newRecent='최근 추가된 곳', newMore='새 소식 전체 보기', updates='updates.html'),
  'en': dict(kinds={'court': 'Private courts', 'public': 'Public courts', 'club': 'Clubs', 'event': 'Tournaments'}, kind1={'court': 'Private court', 'public': 'Public court', 'club': 'Club', 'event': 'Tournament', 'cls': 'One-day class'}, regions=[EN_REGION[r] for r in KO_ORDER if r in EN_REGION],
             region='Area', allRegions='All areas', indoor='Indoor', outdoor='Outdoor', free='Free paddles', open='Open play', chat='Open chat',
             tagFree='Free paddles', tagPaid='Paid paddle rental', tagRent='Paddle rental', tagOpen='Open play', tagChat='Open chat',
@@ -938,7 +938,7 @@ TX = {
             tagLesson='Lessons', tagGuest='Guests OK', tagKphone='Korean phone needed', tagUnmanned='Self-service (no staff)',
             fav='My courts', favAdd='Save to my courts', favDel='Remove from my courts', favEmpty='Nothing saved yet. Tap the star (☆) on a card to save it in this browser.',
             evReg='Registration', evBefore='Not open yet', evOpen='Open', evClosed='Closed', evHost='Organizer', evWhere='Venue', evSignup='Sign-up page', evCourt='Court info', evAll='All tournaments',
-            checked='Checked', report='Report a change', tagNew='New', newWeek='Added this week', newRecent='Recently added', newMore="See what's new", updates='updates.html'),
+            tagNew='New', newWeek='Added this week', newRecent='Recently added', newMore="See what's new", updates='updates.html'),
 }
 
 NOTES = {
