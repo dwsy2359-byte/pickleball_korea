@@ -14,7 +14,7 @@ claude.ai 채팅에서 하던 사이트 작업을 Claude Code로 넘기면서 �
 ## 이 저장소 밖에 있는 것 (Claude Code에서 못 고침)
 - 네이버 블로그 글, 인스타 카드뉴스, claude.ai 지도 아티팩트. 이것들은 claude.ai 채팅에서 관리한다.
 - data.json을 바꾸면 블로그 표와 카드뉴스는 자동으로 안 바뀐다. 바뀐 내용을 작업 끝에 주인에게 알려 줄 것.
-- 네이버 블로그 원고와 사진은 `_drafts/`에서 만든다 (2026-12-09부터). `python3 _drafts/make_blog.py`는 data.json으로 붙여넣기용 원고(blog_2026-12-09.html: 총정리 글 1, 후기 글 2, 블로그 구성 안내)를, `python3 _drafts/make_images.py`는 썸네일과 본문 카드(_drafts/img)를 만든다. 사이트 빌드와 무관하고 사이트에는 안 올라간다.
+- 네이버 블로그 원고와 사진은 `_drafts/`에서 만든다 (2026-12-09부터). `python3 _drafts/make_blog.py`는 data.json으로 붙여넣기용 원고(blog_2026-12-09.html: 총정리 글 1, 후기 글 2, 블로그 구성 안내)를, `python3 _drafts/make_images.py`는 썸네일과 본문 카드(_drafts/img)를 만든다. 대회 일정 글(글 3)용 사진(thumb_events, card_events_월, card_events_deadline)도 events.json에서 대회만 골라 만든다 (2026-12-10, 강습은 안 넣음). 접수 상태가 만든 시각 기준이라 발행 직전에 두 스크립트를 같이 다시 돌린다. 사이트 빌드와 무관하고 사이트에는 안 올라간다.
 - 블로그, 사진, 가이드에서 코트 대관 추천은 "6명 이상 모이면 대관"으로 쓰고 1인 요금도 6명으로 나눈다 (주인 기준). 최대 4명인 곳(피클박스)은 대관 추천에서 뺀다.
 
 ## 재방문 기능 (2026-12-10 추가)

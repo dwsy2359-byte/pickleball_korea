@@ -2,6 +2,7 @@
 # 사용: python3 _drafts/make_images.py  ->  _drafts/img/*.png
 # 폰트: Black Han Sans, Noto Sans KR (OFL, _drafts/fonts)
 import os, subprocess, tempfile, json
+from html import escape as E
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FONT = 'file://' + os.path.join(HERE, 'fonts')
@@ -128,6 +129,113 @@ IMAGES['thumb_review'] = (1080, 1080, '''
 <div style="margin-top:30px">''' + srow + '''</div>
 <div style="position:absolute;right:50px;top:150px;transform:rotate(12deg);border:8px solid #ff3b30;color:#ff3b30;border-radius:20px;padding:6px 20px;font-size:46px;font-weight:900;background:rgba(255,255,255,.6)">솔직 후기</div>
 </div>''')
+
+# 7~9. 대회 일정 글 (글 3) 사진: events.json의 대회(tournament)만, 끝난 대회는 뺌 (강습은 넣지 않음)
+import datetime
+EV = json.load(open(os.path.join(HERE, '..', '_build', 'events.json'), encoding='utf-8'))
+PL = {p['id']: p for p in json.load(open(os.path.join(HERE, '..', '_build', 'data.json'), encoding='utf-8'))}
+NOW = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=9)   # 한국 시간, make_blog.py와 같은 기준
+TODAY = NOW.strftime('%Y-%m-%d')
+NOWS = NOW.strftime('%Y-%m-%dT%H:%M')
+TOUR = sorted([e for e in EV if e['type'] == 'tournament' and (e.get('end') or e['start'])[:10] >= TODAY], key=lambda x: x['start'])
+assert TOUR
+WD = '월화수목금토일'
+
+
+def md(t):
+    d = datetime.date.fromisoformat(t[:10])
+    return '%d/%d' % (d.month, d.day), WD[d.weekday()]
+
+
+def ev_name(e):
+    return e.get('short_ko') or e['ko']
+
+
+def ev_place(e):
+    if e.get('place'):
+        p = PL[e['place']]
+        return p['name'].split(' (')[0], p['addr']
+    w = e['where_ko']
+    return w.split(' (')[0], (w.split(' (', 1)[1].rstrip(')') if ' (' in w else '')
+
+
+def ev_region(e):
+    a = ev_place(e)[1].split()
+    return ' '.join(a[:2]) if len(a) > 1 else '확인 필요'
+
+
+def ev_dead(e):
+    r = e['reg_end']
+    a, w = md(r)
+    end = r if len(r) > 10 else r + 'T23:59'
+    return '%s (%s)%s%s' % (a, w, ' ' + r[11:16] if len(r) > 10 else '', ' (마감)' if end < NOWS else '')
+
+
+months = list(dict.fromkeys(int(e['start'][5:7]) for e in TOUR))
+MSPAN = '%d월~%d월' % (months[0], months[-1]) if len(months) > 1 else '%d월' % months[0]
+DATE_KO = '%d년 %d월 %d일' % (NOW.year, NOW.month, NOW.day)
+reg_cnt = {}
+for e in TOUR:
+    r = ev_region(e).split()[0]
+    reg_cnt[r] = reg_cnt.get(r, 0) + 1
+chips = ''.join('<span style="background:#222;border:3px solid #ffe14d;color:#fff;border-radius:999px;padding:8px 26px;font-size:36px;font-weight:900;margin:0 14px 14px 0;display:inline-block">%s <span style="color:#ffe14d">%d</span></span>' % (r, n)
+                for r, n in sorted(reg_cnt.items(), key=lambda x: -x[1]))
+
+# 7. 썸네일 (1080x1080)
+IMAGES['thumb_events'] = (1080, 1080, '''
+<div class="c" style="width:1080px;height:1080px;background:#111;padding:80px 76px;color:#fff">
+''' + ball(360, 780, -80) + '''
+<span class="pill" style="background:#ffe14d;color:#111;font-size:38px;padding:12px 30px">%s 피클볼 대회</span>
+<div class="d" style="font-size:150px;line-height:1.1;margin-top:50px">대회 <span style="color:#ffe14d">%d개</span><br>접수 마감까지<br>한 번에</div>
+<div style="margin-top:44px">%s</div>
+<div class="foot" style="padding:0 76px 66px;font-size:30px;font-weight:500;color:#aaa"><span>%s 기준</span><span style="color:#ffe14d;font-weight:700">playpickleballkorea.com</span></div>
+</div>''' % (MSPAN, len(TOUR), chips, DATE_KO))
+
+# 8. 월별 카드 (1080x1350, 한 장에 5개까지)
+for m in months:
+    lst = [e for e in TOUR if int(e['start'][5:7]) == m]
+    for k in range(0, len(lst), 5):
+        rows = ''
+        for e in lst[k:k + 5]:
+            a, w = md(e['start'])
+            en = e.get('end') or e['start']
+            if en[:10] != e['start'][:10]:
+                w, when = '', '~%s (%s)' % md(en)
+            elif len(e['start']) > 10:
+                when = e['start'][11:16]
+            else:
+                when = ''
+            fee = (e.get('fee_ko') or '확인 필요').split(' (')[0]
+            rows += '''<div style="background:#fff;border-radius:24px;padding:18px 26px;margin-bottom:14px;display:flex;gap:24px;align-items:center">
+<div style="width:184px;flex:none;text-align:center;background:#111;color:#fff;border-radius:18px;padding:12px 0">
+<div class="d" style="font-size:50px;line-height:1.1;color:#ffe14d">%s</div><div style="font-size:25px;font-weight:700">%s %s</div></div>
+<div style="min-width:0"><div style="font-size:38px;font-weight:900;color:#111;line-height:1.25">%s</div>
+<div style="font-size:26px;font-weight:500;color:#444;margin-top:2px">%s | %s</div>
+<div style="font-size:26px;font-weight:700;color:#d92d20;margin-top:2px">접수 마감 %s <span style="color:#666;font-weight:500">| %s</span></div></div></div>''' % (
+                a, w, when, E(ev_name(e)), E(ev_region(e)), E(ev_place(e)[0]), E(ev_dead(e)), E(fee))
+        n_part = (len(lst) + 4) // 5
+        tail = '' if n_part == 1 else ' (%d/%d)' % (k // 5 + 1, n_part)
+        IMAGES['card_events_%d%s' % (m, '' if k == 0 else '_%d' % (k // 5 + 1))] = (1080, 1350, '''
+<div class="c" style="width:1080px;height:1350px;background:#fff6c7;padding:60px 56px">
+<div class="d" style="font-size:88px;line-height:1.15;color:#111">%d월 피클볼 대회%s</div>
+<div style="font-size:30px;font-weight:700;color:#555;margin:6px 0 26px">%d개 | 날짜순</div>%s
+<div style="position:absolute;left:56px;right:56px;bottom:40px;font-size:23px;color:#555;line-height:1.5">참가 자격과 세부 규정은 대회마다 달라요. 신청 전에 대회 요강을 확인해 주세요.<br>%s 기준, 주최 측 페이지 확인 | playpickleballkorea.com</div>
+</div>''' % (m, tail, len(lst), rows, DATE_KO))
+
+# 9. 접수 마감 순서 카드 (1080x1350): 만든 시점에 접수 중인 대회만, 10개까지
+DL = sorted([e for e in TOUR if (e['reg_end'] if len(e['reg_end']) > 10 else e['reg_end'] + 'T23:59') >= NOWS], key=lambda e: e['reg_end'])[:10]
+assert DL
+drow = ''.join('''<div style="display:flex;gap:26px;align-items:center;border-bottom:3px solid #2a2a2a;padding:%dpx 0">
+<div style="width:290px;flex:none;font-size:33px;font-weight:900;color:#ffe14d">%s</div>
+<div style="min-width:0"><div style="font-size:33px;font-weight:900;line-height:1.2">%s</div><div style="font-size:23px;color:#aaa;margin-top:1px">대회 %s (%s) | %s</div></div></div>''' % (
+    max(9, 30 - 2 * len(DL)), E(ev_dead(e)), E(ev_name(e)), *md(e['start']), E(ev_region(e))) for e in DL)
+IMAGES['card_events_deadline'] = (1080, 1350, '''
+<div class="c" style="width:1080px;height:1350px;background:#111;color:#fff;padding:60px 64px">
+<span class="pill" style="background:#ff3b30;color:#fff;font-size:32px;padding:8px 26px">접수 중 %d개</span>
+<div class="d" style="font-size:80px;line-height:1.12;margin:16px 0 14px">접수 마감 순서</div>%s
+<div class="foot" style="padding:0 64px 44px;font-size:24px;color:#aaa"><span>%s 기준 | 마감 시각은 주최 측 공지 기준</span><span style="color:#ffe14d">playpickleballkorea.com</span></div>
+</div>''' % (len(DL), drow, DATE_KO))
+
 
 for name, (w, h, body) in IMAGES.items():
     assert '·' not in body

@@ -481,10 +481,12 @@ HOW2 = '''<ol class="how"><li><b>글쓰기</b>로 새 글 열기</li>
 <li>직접 찍은 코트 사진이 있으면 각 코트 '기본 정보' 위에 넣으면 더 좋아요</li></ol>'''
 
 HOW3 = '''<ol class="how"><li><b>글쓰기</b>로 새 글 열기</li>
-<li>본문 첫 줄에 events_cover.png 올리고, 그 아래 줄에 <b>본문 복사</b> 한 것을 <b>Ctrl+V</b></li>
+<li>본문 첫 줄에 thumb_events.png 올리고 (대표 이미지, 차분한 쪽이 좋으면 events_cover.png), 그 아래 줄에 <b>본문 복사</b> 한 것을 <b>Ctrl+V</b></li>
+<li>'한눈에 보기' 제목 바로 아래에 card_events_deadline.png (접수 마감 순서)</li>
+<li>각 월 표(12월, 1월...) 바로 위에 card_events_월.png (예: card_events_12.png, card_events_1.png)</li>
 <li>제목 붙여넣기</li>
 <li><b>발행</b> 설정에서 카테고리 '피클볼 대회 일정', 태그 넣고 발행</li>
-<li>접수 상태는 원고를 만든 시점 기준이에요. 발행이 늦어지면 원고를 다시 만들어 주세요</li></ol>'''
+<li>접수 상태는 원고와 사진을 만든 시점 기준이에요. 발행이 늦어지면 make_blog.py와 make_images.py를 둘 다 다시 돌려 주세요 (사진의 대회 수, 마감 표시가 원고와 맞게)</li></ol>'''
 
 cat_rows = ''.join('<tr><td>%s</td><td>%s</td><td>%s</td></tr>' % (E(a), E(b), E(c)) for a, b, c in CATS)
 PAGE = '''<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
