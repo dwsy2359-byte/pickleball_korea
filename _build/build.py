@@ -133,7 +133,7 @@ def topbar(lang, depth, path, alt):
     nav = KO_NAV if lang == 'ko' else EN_NAV
     links = ''.join(f'<a href="{rel(depth, t)}"{" aria-current=page" if t == path else ""}>{e(n)}</a>' for t, n in nav)
     other = '<a class="lang" href="%s" hreflang="%s">%s</a>' % (rel(depth, alt), 'en' if lang == 'ko' else 'ko', 'English' if lang == 'ko' else '한국어')
-    return f'<header class="bar"><a class="brand" href="{rel(depth, nav[0][0])}">pickle_lab</a><nav>{links}{other}</nav></header>'
+    return f'<header class="bar"><a class="brand" href="{rel(depth, nav[0][0])}">pickle_lab</a><nav>{links}</nav>{other}</header>'
 
 def head_links(lang, path, alt, pair=True):
     h = ''
