@@ -870,7 +870,7 @@ def map_rows(lang):
             solo, court = split_price(d['price'])
             if d['kind'] == 'court' and solo: pr = [['1인', solo], ['대관', court]]
             else: pr = [['이용료' if d['kind'] == 'public' else '요금', d['price']]]
-            r.update(name=d['name'], ko='', rg=d['region'], pr=pr,
+            r.update(name=d['name'], ko='', rg=d['region'], pr=pr, ar=d['region'] + ' ' + d['gu'],
                      where=d['addr'] if d['addr'].startswith(d['region']) else d['region'] + ' ' + d['gu'] + ' | ' + d['addr'],
                      iot='실내/실외 확인 필요' if d['inout'] == '확인 필요' else d['inout'],
                      cts='' if d['courts'] == '확인 필요' else d['courts'],
@@ -880,7 +880,7 @@ def map_rows(lang):
             r['s'] = ' '.join([d['name'], d['addr'], d['gu'], d['region'], r['prog'], d['join']]).lower()
         elif d['kind'] == 'club':
             n, area, io, fee, pad, join = CLUB_EN[d['id']]
-            r.update(name=n, ko=d['name'], rg=EN_REGION[d['region']], pr=[['Fee', fee]], where=area,
+            r.update(name=n, ko=d['name'], rg=EN_REGION[d['region']], pr=[['Fee', fee]], where=area, ar=area,
                      iot='Indoor/outdoor not confirmed' if d['inout'] == '확인 필요' else io,
                      cts={'3면': '3 courts', '5면 (카펫)': '5 courts (carpet)', '목재 3면': '3 wooden courts'}.get(d['courts']) or (re.sub(r'^(\d+)면$', r'\1 courts', d['courts']) if re.fullmatch(r'\d+면', d['courts']) else ''),  # other court lines need an entry here
                      padt=pad, prog=CLUB_PROG_EN[d['id']], join=join, park='', src='',
@@ -889,7 +889,7 @@ def map_rows(lang):
         else:
             n = EN[d['id']]
             pr = [['Drop-in', n[5]], ['Court', n[6]]] if d['kind'] == 'court' else [['Fee', n[6]]]
-            r.update(name=n[0], ko=d['name'], rg=EN_REGION[d['region']], pr=pr, where=n[2],
+            r.update(name=n[0], ko=d['name'], rg=EN_REGION[d['region']], pr=pr, where=n[2], ar=n[1],
                      iot='Indoor/outdoor not confirmed' if d['inout'] == '확인 필요' else n[3],
                      cts='' if n[4] == 'Not confirmed' else n[4], padt=n[7], prog=n[8], join=n[9], park='', src='',
                      ch=bool(re.search(r'open chat|open\.kakao', n[9], re.I)))
@@ -943,7 +943,7 @@ TX = {
             evReg='접수', evBefore='접수 전', evOpen='접수 중', evClosed='접수 마감', evHost='주최', evWhere='장소', evSignup='신청, 안내 페이지', evCourt='코트 정보', evAll='대회 일정 전체',
             tagNew='새로 추가', newWeek='이번 주 새로 추가된 곳', newRecent='최근 추가된 곳', newMore='새 소식 전체 보기', updates='updates.html', memCourt='이 구장을 쓰는 동호회', memClub='같은 곳의 다른 모임',
             guest='게스트 가능', anyDate='전체', anyDateL='날짜 전체', unit='곳', dateL='날짜', evUp='다가오는 대회', evOn='{d} 대회', evMore='대회 {n}개 모두 보기', evMoreS='{n}개 ›',
-            noDays='운영 요일을 확인하지 못한 곳 {n}곳', noDaysP='출처에 운영 요일이나 모임 요일이 없어서 위 목록과 지도에서 뺐어요. 가기 전에 운영 여부를 확인해 주세요.', countDay='{d}에 칠 수 있는 곳 {n}개'),
+            noDays='운영 요일을 확인하지 못한 곳 {n}곳', noDaysP='출처에 운영 요일이나 모임 요일이 없어서 위 목록과 지도에서 뺐어요. 가기 전에 운영 여부를 확인해 주세요.', countDay='{d}에 칠 수 있는 곳 {n}개', fKind='종류', fHow='참여 방법', fIO='실내/실외', fArea='지역', fSort='정렬', sortRec='추천 순', unkPrice='요금 확인 필요'),
  'en': dict(kinds={'court': 'Private courts', 'public': 'Public courts', 'club': 'Clubs', 'event': 'Tournaments'}, kind1={'court': 'Private court', 'public': 'Public court', 'club': 'Club', 'event': 'Tournament', 'cls': 'One-day class'}, regions=[EN_REGION[r] for r in KO_ORDER if r in EN_REGION],
             region='Area', allRegions='All areas', indoor='Indoor', outdoor='Outdoor', free='Free paddles', open='Open play', chat='Open chat',
             tagFree='Free paddles', tagPaid='Paid paddle rental', tagRent='Paddle rental', tagOpen='Open play', tagChat='Open chat',
@@ -960,7 +960,7 @@ TX = {
             evReg='Registration', evBefore='Not open yet', evOpen='Open', evClosed='Closed', evHost='Organizer', evWhere='Venue', evSignup='Sign-up page', evCourt='Court info', evAll='All tournaments',
             tagNew='New', newWeek='Added this week', newRecent='Recently added', newMore="See what's new", updates='updates.html', memCourt='Clubs that play here', memClub='Other groups here',
             guest='Guests OK', anyDate='All', anyDateL='Any date', unit='', dateL='Date', evUp='Upcoming tournaments', evOn='Tournaments on {d}', evMore='See all {n} tournaments', evMoreS='All {n} ›',
-            noDays='{n} places with unknown days', noDaysP='Our sources do not list their opening days or club days, so they are left out of the list and map above. Check before you go.', countDay='{n} places to play on {d}'),
+            noDays='{n} places with unknown days', noDaysP='Our sources do not list their opening days or club days, so they are left out of the list and map above. Check before you go.', countDay='{n} places to play on {d}', fKind='Type', fHow='How to play', fIO='Indoor/outdoor', fArea='Area', fSort='Sort', sortRec='Recommended', unkPrice='Price not confirmed'),
 }
 
 NOTES = {
