@@ -1,4 +1,5 @@
 [
+ {"date": "2026-12-10", "ids": ["c_gps"], "ko": "강남구 피클볼 클럽 GPS 활동 장소를 요일별로 정리했어요: 화, 수, 목 스포모티브, 토 수도공고, 일 랜드마크 피클볼.", "en": "Gangnam Pickleball Society venues by day: Tue, Wed and Thu at Spomotive, Sat at Sudo Technical High School, Sun at Landmark Pickleball."},
  {"date": "2026-12-10", "ids": ["paju_sannae", "c_paju", "c_piki", "c_psick", "c_gps", "c_nowon", "c_yangcheon", "c_seongnam", "seongnam_cityhall", "c_today_pickle", "c_gwangmyeong_nova", "c_gspc", "c_goyang", "c_yongin", "c_daejeon", "c_jeju"],
   "ko": "전국 동호회 목록을 다시 확인해서 16곳 정보를 고쳤어요. 강남 GPS 10월 일정, 양천 오솔길공원과 연의체육공원 정모, 노원 용원초 일정, 대전 대덕구 장소, 성남 단대초 토요일 모임을 더했고, 제주 시그마클럽은 학교 체육관 사용 기간이 끝나 장소를 확인 필요로 바꿨어요.",
   "en": "Rechecked the nationwide club list and updated 16 places: the Gangnam GPS October schedule, Yangcheon park meetups, Nowon Yongwon Elementary sessions, Daedeok-gu venues in Daejeon and the Saturday group at Dandae Elementary in Seongnam. The Jeju Sigma club's school gym period has ended, so its venue is now marked not confirmed."},

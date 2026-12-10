@@ -1037,7 +1037,7 @@
   "price": "월 1만원 (연 10만원), 가입비 없음 / 유료 코트는 1/N (7천~1만 8천원)",
   "paddle": "확인 필요",
   "paddle_note": "",
-  "program": "2026-10 공지 기준: 화 20:00~22:00 스포모티브 (B3 올레벨, B4 초중급) / 수 19:00~21:00 스포모티브, 20:00~22:00 역삼 랜드마크 / 목 20:00~22:00 스포모티브 / 토 09:00~12:00 개포 수도공고 (월 2회 이상), 토 09:00~11:00 못 하는 날은 랜드마크 / 일 09:00~12:00 랜드마크. 코트비 1/N",
+  "program": "활동 장소: 화, 수, 목 스포모티브 반포 / 토 수도공고 (개포) / 일 랜드마크 피클볼 역삼. 시간은 2026년 10월 공지 기준 화, 목 20:00~22:00, 수 19:00~21:00, 토 09:00~12:00, 일 09:00~12:00 (최신 일정은 인스타그램 @gangnam.pickleball 공지 확인). 코트비 1/N",
   "join": "오픈채팅 open.kakao.com/o/geZnR8dh (승인 후 회비 납부), 가입 신청서 naver.me/Ge7Z0Ait, 인스타그램 @gangnam.pickleball, 당근 모임 '강남구 피클볼 클럽 GPS'",
   "approx": false,
   "src": [
@@ -1047,7 +1047,8 @@
    "https://form.naver.com/response/YFQF4UGJKnDrTpdjcAN7JA (GPS 강남 피클볼 클럽 가입 신청서, 2026-12-10 확인)",
    "https://www.daangn.com/kr/group-post/46ov15c74vs7/ (당근 모임, 2026-10 스케줄)",
    "https://open.kakao.com/o/geZnR8dh (강남구 피클볼 클럽 GPS 오픈채팅방)",
-   "https://rallykit.kr/courts?view=clubs (강남피클볼클럽 GPS 한 클럽 표기)"
+   "https://rallykit.kr/courts?view=clubs (강남피클볼클럽 GPS 한 클럽 표기)",
+   "운영자 확인: 활동 장소 수도공고(토), 스포모티브(화수목), 랜드마크피클볼(일) (2026-12-10)"
   ],
   "days": "화수목토일",
   "checked": "2026-12-10"
