@@ -13,6 +13,12 @@ document.querySelectorAll('[data-fav]').forEach(function(b){
   b.addEventListener('click',function(){var a=get(),i=a.indexOf(id);if(i<0)a.push(id);else a.splice(i,1);put(a);show()});
 });
 
+/* court pages: mark today (Korea time) in the opening days row, and copy the address */
+var wk=document.querySelector('.cp .week');
+if(wk){var wi=(new Date(Date.now()+9*36e5).getUTCDay()+6)%7;if(wk.children[wi])wk.children[wi].classList.add('td')}
+document.querySelectorAll('[data-copy]').forEach(function(b){var t=b.textContent;
+  b.addEventListener('click',function(){if(!navigator.clipboard)return;navigator.clipboard.writeText(b.dataset.copy).then(function(){b.textContent=b.dataset.done;setTimeout(function(){b.textContent=t},1600)},function(){})})});
+
 /* home screen: Android/desktop Chrome shows the install prompt, iPhone gets a short how-to */
 var box=document.getElementById('install');
 if(box){
