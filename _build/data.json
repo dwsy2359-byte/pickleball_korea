@@ -27,7 +27,8 @@
   "lesson": true,
   "foreign": "네이버 예약은 2026년 6월부터 여권 인증으로 외국인도 이용 가능 (네이버 발표). 이 곳에서 직접 해 보지는 않음",
   "surface": "합판 하드코트 (Pickleball in Korea 기준)",
-  "space": "알파 코트는 층고 높음 (2층 높이), 프라이빗 코트는 층고 낮음. 코트 주변 여유 좋음 (Pickleball in Korea 평가)"
+  "space": "알파 코트는 층고 높음 (2층 높이), 프라이빗 코트는 층고 낮음. 코트 주변 여유 좋음 (Pickleball in Korea 평가)",
+  "checked": "2026-12-09"
  },
  {
   "id": "fila",
@@ -53,7 +54,8 @@
   ],
   "days": "화토",
   "lesson": true,
-  "foreign": "네이버 예약은 2026년 6월부터 여권 인증으로 외국인도 이용 가능 (네이버 발표). 이 곳에서 직접 해 보지는 않음"
+  "foreign": "네이버 예약은 2026년 6월부터 여권 인증으로 외국인도 이용 가능 (네이버 발표). 이 곳에서 직접 해 보지는 않음",
+  "checked": "2026-12-07"
  },
  {
   "id": "happickle",
@@ -79,7 +81,8 @@
   ],
   "lesson": true,
   "unmanned": true,
-  "foreign": "무인 운영 (06~24시). 네이버 예약은 2026년 6월부터 여권 인증으로 외국인도 이용 가능 (네이버 발표). 이 곳에서 직접 해 보지는 않음"
+  "foreign": "무인 운영 (06~24시). 네이버 예약은 2026년 6월부터 여권 인증으로 외국인도 이용 가능 (네이버 발표). 이 곳에서 직접 해 보지는 않음",
+  "checked": "2026-12-07"
  },
  {
   "id": "picklebox",
@@ -106,7 +109,8 @@
   ],
   "lesson": true,
   "unmanned": true,
-  "foreign": "24시간 무인 운영. 네이버 예약은 2026년 6월부터 여권 인증으로 외국인도 이용 가능 (네이버 발표). 이 곳에서 직접 해 보지는 않음"
+  "foreign": "24시간 무인 운영. 네이버 예약은 2026년 6월부터 여권 인증으로 외국인도 이용 가능 (네이버 발표). 이 곳에서 직접 해 보지는 않음",
+  "checked": "2026-12-07"
  },
  {
   "id": "gongteo",
@@ -133,7 +137,8 @@
   ],
   "naver": "https://m.place.naver.com/place/2024485456/home",
   "lesson": true,
-  "foreign": "네이버 예약은 2026년 6월부터 여권 인증으로 외국인도 이용 가능 (네이버 발표). 이 곳에서 직접 해 보지는 않음"
+  "foreign": "네이버 예약은 2026년 6월부터 여권 인증으로 외국인도 이용 가능 (네이버 발표). 이 곳에서 직접 해 보지는 않음",
+  "checked": "2026-12-07"
  },
  {
   "id": "mmove_ys",
@@ -158,7 +163,8 @@
    "오픈플레이 운영 조사(2026-12-07)"
   ],
   "lesson": true,
-  "foreign": "인스타그램 DM으로 문의 (한국 앱 없이 가능)"
+  "foreign": "인스타그램 DM으로 문의 (한국 앱 없이 가능)",
+  "checked": "2026-12-07"
  },
  {
   "id": "secondrally",
@@ -179,7 +185,8 @@
   "src": [
    "secondrally.co.kr",
    "오픈플레이 운영 조사(2026-12-07)"
-  ]
+  ],
+  "checked": "2026-12-07"
  },
  {
   "id": "hill",
@@ -203,7 +210,8 @@
    "온라인 조사(2026-12-07)",
    "오픈플레이 운영 조사(2026-12-07)"
   ],
-  "days": "월화수목금"
+  "days": "월화수목금",
+  "checked": "2026-12-07"
  },
  {
   "id": "picklezone",
@@ -231,7 +239,8 @@
   "lesson": true,
   "foreign": "네이버 예약은 2026년 6월부터 여권 인증으로 외국인도 이용 가능 (네이버 발표). 이 곳에서 직접 해 보지는 않음",
   "surface": "하드코트 (Pickleball in Korea 기준)",
-  "space": "코트 주변 여유 좁음 (Pickleball in Korea 평가)"
+  "space": "코트 주변 여유 좁음 (Pickleball in Korea 평가)",
+  "checked": "2026-12-09"
  },
  {
   "id": "dufox",
@@ -255,7 +264,8 @@
    "온라인 조사(2026-12-07)",
    "오픈플레이 운영 조사(2026-12-07)"
   ],
-  "lesson": true
+  "lesson": true,
+  "checked": "2026-12-07"
  },
  {
   "id": "ytennis",
@@ -281,7 +291,8 @@
    "네이버 여권 인증 발표 (2026-06)"
   ],
   "lesson": true,
-  "foreign": "네이버 예약은 2026년 6월부터 여권 인증으로 외국인도 이용 가능 (네이버 발표). 이 곳에서 직접 해 보지는 않음"
+  "foreign": "네이버 예약은 2026년 6월부터 여권 인증으로 외국인도 이용 가능 (네이버 발표). 이 곳에서 직접 해 보지는 않음",
+  "checked": "2026-12-07"
  },
  {
   "id": "tennisbox",
@@ -308,7 +319,8 @@
    "네이버 여권 인증 발표 (2026-06)"
   ],
   "lesson": true,
-  "foreign": "네이버 예약은 2026년 6월부터 여권 인증으로 외국인도 이용 가능 (네이버 발표). 이 곳에서 직접 해 보지는 않음"
+  "foreign": "네이버 예약은 2026년 6월부터 여권 인증으로 외국인도 이용 가능 (네이버 발표). 이 곳에서 직접 해 보지는 않음",
+  "checked": "2026-12-07"
  },
  {
   "id": "picklehere",
@@ -333,7 +345,8 @@
    "직접 확인 (2026-12-08)"
   ],
   "lesson": true,
-  "surface": "아크릴"
+  "surface": "아크릴",
+  "checked": "2026-12-08"
  },
  {
   "id": "root",
@@ -363,7 +376,8 @@
   "unmanned": true,
   "foreign": "무인 운영. Pickleball in Korea는 한국 휴대폰 번호가 있어야 예약된다고 안내",
   "surface": "하드코트 (Pickleball in Korea 기준)",
-  "space": "코트 주변 여유 좁음 (Pickleball in Korea 평가)"
+  "space": "코트 주변 여유 좁음 (Pickleball in Korea 평가)",
+  "checked": "2026-12-09"
  },
  {
   "id": "picklist",
@@ -390,7 +404,8 @@
   ],
   "naver": "https://m.place.naver.com/place/2093594058/home",
   "foreign": "네이버 예약은 2026년 6월부터 여권 인증으로 외국인도 이용 가능 (네이버 발표). 이 곳에서 직접 해 보지는 않음",
-  "space": "층고 높음 (pickle_lab 방문 후기)"
+  "space": "층고 높음 (pickle_lab 방문 후기)",
+  "checked": "2026-12-08"
  },
  {
   "id": "mmove_gh",
@@ -420,7 +435,8 @@
   "lesson": true,
   "foreign": "인스타그램 DM으로 문의 (한국 앱 없이 가능)",
   "surface": "하드코트 (Pickleball in Korea 기준)",
-  "space": "코트 주변 여유 보통 (Pickleball in Korea 평가)"
+  "space": "코트 주변 여유 보통 (Pickleball in Korea 평가)",
+  "checked": "2026-12-09"
  },
  {
   "id": "sportsbox",
@@ -442,7 +458,8 @@
    "sportsbox.kr",
    "온라인 조사(2026-12-07)",
    "오픈플레이 운영 조사(2026-12-07)"
-  ]
+  ],
+  "checked": "2026-12-07"
  },
  {
   "id": "plab_morerally",
@@ -467,7 +484,8 @@
    "오픈플레이 운영 조사(2026-12-07)",
    "직접 방문 후기"
   ],
-  "space": "층고 매우 낮음, 좌우 폭 매우 좁음 (pickle_lab 방문 후기)"
+  "space": "층고 매우 낮음, 좌우 폭 매우 좁음 (pickle_lab 방문 후기)",
+  "checked": "2026-12-07"
  },
  {
   "id": "pickles_seoul",
@@ -492,7 +510,8 @@
   ],
   "approx": true,
   "days": "월화수목금토일",
-  "lesson": true
+  "lesson": true,
+  "checked": "2026-12-07"
  },
  {
   "id": "p316",
@@ -515,7 +534,8 @@
    "직접 확인 (2026-12-08)"
   ],
   "approx": true,
-  "lesson": true
+  "lesson": true,
+  "checked": "2026-12-08"
  },
  {
   "id": "p410",
@@ -536,7 +556,8 @@
   "src": [
    "직접 제보 (2026-12-08)"
   ],
-  "approx": true
+  "approx": true,
+  "checked": "2026-12-08"
  },
  {
   "id": "jfield1977",
@@ -564,7 +585,9 @@
    "pickleball.fashion (2026-12-09)",
    "tennis.co.kr 기사 (2026-12-09)",
    "카카오맵 (2026-12-09)"
-  ]
+  ],
+  "checked": "2026-12-09",
+  "added": "2026-12-09"
  },
  {
   "id": "landmark",
@@ -593,7 +616,9 @@
    "instagram.com/pickleball_yeoksam (2026-12-09)",
    "daangn.com GPS 모임 글 (2026-12-09)",
    "Pickleball in Korea 노션 (2026-12-09 확인)"
-  ]
+  ],
+  "checked": "2026-12-09",
+  "added": "2026-12-09"
  },
  {
   "id": "pickleball_haus",
@@ -623,7 +648,9 @@
    "pickleball.fashion (2026-12-09)",
    "카카오맵 (2026-12-09)",
    "Pickleball in Korea 노션 (2026-12-09 확인)"
-  ]
+  ],
+  "checked": "2026-12-09",
+  "added": "2026-12-09"
  },
  {
   "id": "team_charles",
@@ -650,7 +677,9 @@
    "rallykit.kr (2026-12-09)",
    "somoim.co.kr (2026-12-09)",
    "Pickleball in Korea 노션 (2026-12-09 확인)"
-  ]
+  ],
+  "checked": "2026-12-09",
+  "added": "2026-12-09"
  },
  {
   "id": "gwangnaru",
@@ -677,7 +706,8 @@
   "kphone": true,
   "foreign": "서울시 공공서비스예약은 가입 때 본인인증이 필요함. Pickleball in Korea는 한국 휴대폰 번호가 있어야 예약된다고 안내",
   "surface": "하드코트 (Pickleball in Korea 기준)",
-  "space": "코트 주변 여유 좁음 (Pickleball in Korea 평가)"
+  "space": "코트 주변 여유 좁음 (Pickleball in Korea 평가)",
+  "checked": "2026-12-09"
  },
  {
   "id": "gwacheon",
@@ -699,7 +729,8 @@
    "newsis.com",
    "gccity.go.kr",
    "온라인 조사(2026-12-07)"
-  ]
+  ],
+  "checked": "2026-12-07"
  },
  {
   "id": "suwon_seryu",
@@ -720,7 +751,8 @@
   "src": [
    "suwon.go.kr",
    "온라인 조사(2026-12-07)"
-  ]
+  ],
+  "checked": "2026-12-07"
  },
  {
   "id": "paju_sannae",
@@ -743,7 +775,8 @@
    "paju.go.kr",
    "온라인 조사(2026-12-07)"
   ],
-  "days": "월목토"
+  "days": "월목토",
+  "checked": "2026-12-07"
  },
  {
   "id": "yonsei",
@@ -767,7 +800,8 @@
    "instagram.com/yonkle_official (2026-12-09)",
    "dongari.yonsei.ac.kr (2026-12-09)",
    "veritas-a.com 2026-11-23 기사 (2026-12-09)"
-  ]
+  ],
+  "checked": "2026-12-09"
  },
  {
   "id": "seongnam_cityhall",
@@ -793,7 +827,9 @@
    "platformdodam.com (2026-12-09)",
    "tokti.ai (2026-12-09)",
    "Pickleball in Korea 노션 (2026-12-09 확인)"
-  ]
+  ],
+  "checked": "2026-12-09",
+  "added": "2026-12-09"
  },
  {
   "id": "gangdong_pickleball",
@@ -820,7 +856,9 @@
    "munhwa.com 2025-12-10 기사 (2026-12-09)",
    "강동구의회 의원 인스타그램 게시물 검색 결과 (2026-12-09)",
    "Pickleball in Korea 노션 (2026-12-09 확인)"
-  ]
+  ],
+  "checked": "2026-12-09",
+  "added": "2026-12-09"
  },
  {
   "id": "c_songpa",
@@ -843,7 +881,8 @@
    "rallykit.kr",
    "온라인 조사(2026-12-07)"
   ],
-  "days": "화목토일"
+  "days": "화목토일",
+  "checked": "2026-12-07"
  },
  {
   "id": "c_tts",
@@ -867,7 +906,8 @@
    "온라인 조사(2026-12-07)"
   ],
   "days": "토일",
-  "guest": true
+  "guest": true,
+  "checked": "2026-12-07"
  },
  {
   "id": "c_nowon",
@@ -892,7 +932,8 @@
   ],
   "days": "화수목일",
   "lesson": true,
-  "guest": true
+  "guest": true,
+  "checked": "2026-12-07"
  },
  {
   "id": "c_mapo",
@@ -915,7 +956,8 @@
    "pgc.kr",
    "온라인 조사(2026-12-07)"
   ],
-  "guest": true
+  "guest": true,
+  "checked": "2026-12-07"
  },
  {
   "id": "c_yangcheon",
@@ -939,7 +981,8 @@
    "온라인 조사(2026-12-07)"
   ],
   "days": "수목금토",
-  "guest": true
+  "guest": true,
+  "checked": "2026-12-07"
  },
  {
   "id": "c_520",
@@ -964,7 +1007,8 @@
   ],
   "days": "화수목금토일",
   "lesson": true,
-  "guest": true
+  "guest": true,
+  "checked": "2026-12-07"
  },
  {
   "id": "c_gps",
@@ -987,7 +1031,8 @@
    "daangn.com",
    "온라인 조사(2026-12-07)"
   ],
-  "days": "화수목토일"
+  "days": "화수목토일",
+  "checked": "2026-12-07"
  },
  {
   "id": "c_piki",
@@ -1010,7 +1055,9 @@
    "직접 확인 (2026-12-09)"
   ],
   "days": "토",
-  "guest": true
+  "guest": true,
+  "checked": "2026-12-09",
+  "added": "2026-12-09"
  },
  {
   "id": "c_today_pickle",
@@ -1032,7 +1079,9 @@
   "src": [
    "직접 확인 (2026-12-09)"
   ],
-  "days": "수토일"
+  "days": "수토일",
+  "checked": "2026-12-09",
+  "added": "2026-12-09"
  },
  {
   "id": "c_gwangmyeong_nova",
@@ -1056,7 +1105,8 @@
    "온라인 조사(2026-12-07)"
   ],
   "days": "월화수목금일",
-  "guest": true
+  "guest": true,
+  "checked": "2026-12-07"
  },
  {
   "id": "c_gspc",
@@ -1081,7 +1131,8 @@
    "직접 확인 (2026-12-08)"
   ],
   "days": "월화수목금토일",
-  "guest": true
+  "guest": true,
+  "checked": "2026-12-08"
  },
  {
   "id": "c_paju",
@@ -1104,7 +1155,8 @@
    "pajuminbo.com",
    "온라인 조사(2026-12-07)"
   ],
-  "days": "월화수금"
+  "days": "월화수금",
+  "checked": "2026-12-07"
  },
  {
   "id": "c_goyang",
@@ -1130,7 +1182,8 @@
    "goyang.go.kr (2026-12-09)",
    "pickleball.fashion (2026-12-09)"
   ],
-  "days": "월화수목금토일"
+  "days": "월화수목금토일",
+  "checked": "2026-12-09"
  },
  {
   "id": "c_yongin",
@@ -1154,7 +1207,8 @@
    "gnjn.co.kr",
    "온라인 조사(2026-12-07)"
   ],
-  "days": "목금일"
+  "days": "목금일",
+  "checked": "2026-12-07"
  },
  {
   "id": "c_seongnam",
@@ -1177,7 +1231,8 @@
    "온라인 조사(2026-12-07)"
   ],
   "days": "토일",
-  "guest": true
+  "guest": true,
+  "checked": "2026-12-07"
  },
  {
   "id": "c_songdo",
@@ -1201,7 +1256,8 @@
    "picklefriend.kr",
    "온라인 조사(2026-12-07)"
   ],
-  "days": "월화수금토"
+  "days": "월화수금토",
+  "checked": "2026-12-07"
  },
  {
   "id": "c_busan",
@@ -1225,7 +1281,8 @@
    "온라인 조사(2026-12-07)"
   ],
   "days": "월수금",
-  "lesson": true
+  "lesson": true,
+  "checked": "2026-12-07"
  },
  {
   "id": "c_daegu",
@@ -1249,7 +1306,8 @@
    "fnnews.com",
    "온라인 조사(2026-12-07)"
   ],
-  "days": "월화수목금"
+  "days": "월화수목금",
+  "checked": "2026-12-07"
  },
  {
   "id": "c_daejeon",
@@ -1273,7 +1331,8 @@
    "온라인 조사(2026-12-07)"
   ],
   "days": "월수목토일",
-  "guest": true
+  "guest": true,
+  "checked": "2026-12-07"
  },
  {
   "id": "c_gwangju",
@@ -1298,7 +1357,8 @@
   ],
   "days": "화목",
   "lesson": true,
-  "guest": true
+  "guest": true,
+  "checked": "2026-12-07"
  },
  {
   "id": "c_cheongju",
@@ -1321,7 +1381,8 @@
    "courtskorea.com",
    "ccdn.co.kr",
    "온라인 조사(2026-12-07)"
-  ]
+  ],
+  "checked": "2026-12-07"
  },
  {
   "id": "c_ulsan",
@@ -1345,7 +1406,8 @@
    "pgc.kr",
    "온라인 조사(2026-12-07)"
   ],
-  "days": "월수금토일"
+  "days": "월수금토일",
+  "checked": "2026-12-07"
  },
  {
   "id": "c_jinju",
@@ -1369,7 +1431,8 @@
    "온라인 조사(2026-12-07)"
   ],
   "days": "월수금토일",
-  "lesson": true
+  "lesson": true,
+  "checked": "2026-12-07"
  },
  {
   "id": "c_chuncheon",
@@ -1393,7 +1456,8 @@
    "pgc.kr",
    "온라인 조사(2026-12-07)"
   ],
-  "days": "화목토일"
+  "days": "화목토일",
+  "checked": "2026-12-07"
  },
  {
   "id": "c_jeju",
@@ -1416,7 +1480,8 @@
    "pgc.kr",
    "온라인 조사(2026-12-07)"
   ],
-  "days": "월화수목금토"
+  "days": "월화수목금토",
+  "checked": "2026-12-07"
  },
  {
   "id": "c_yecheon",
@@ -1440,7 +1505,8 @@
    "pgc.kr",
    "온라인 조사(2026-12-07)"
   ],
-  "days": "월수금"
+  "days": "월수금",
+  "checked": "2026-12-07"
  },
  {
   "id": "c_gangpaddle",
@@ -1465,7 +1531,9 @@
    "daangn.com (2026-12-09)",
    "tokti.ai (2026-12-09)",
    "Pickleball in Korea 노션 (2026-12-09 확인)"
-  ]
+  ],
+  "checked": "2026-12-09",
+  "added": "2026-12-09"
  },
  {
   "id": "c_psick",
@@ -1489,6 +1557,8 @@
    "instagram.com/psik_pb (2026-12-09)",
    "tokti.ai (2026-12-09)",
    "Pickleball in Korea 노션 (2026-12-09 확인)"
-  ]
+  ],
+  "checked": "2026-12-09",
+  "added": "2026-12-09"
  }
 ]

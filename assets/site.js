@@ -1,0 +1,41 @@
+/* pickle_lab shared script: favorites (this browser only), home screen install, copy source line, offline cache */
+(function(){
+var ko=document.documentElement.lang!=='en';
+var KEY='pl_fav';
+function get(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return []}}
+function put(a){try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}}
+
+/* favorite buttons on court pages: <button data-fav="id" data-on="..." data-off="..."> */
+document.querySelectorAll('[data-fav]').forEach(function(b){
+  var id=b.dataset.fav;
+  function show(){var on=get().indexOf(id)>=0;b.setAttribute('aria-pressed',on);b.textContent=on?b.dataset.on:b.dataset.off}
+  b.hidden=false;show();
+  b.addEventListener('click',function(){var a=get(),i=a.indexOf(id);if(i<0)a.push(id);else a.splice(i,1);put(a);show()});
+});
+
+/* home screen: Android/desktop Chrome shows the install prompt, iPhone gets a short how-to */
+var box=document.getElementById('install');
+if(box){
+  var btn=box.querySelector('button'),hint=box.querySelector('.ios'),ev=null;
+  var standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  if(!standalone){
+    addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e;box.hidden=false;btn.hidden=false});
+    if(/iphone|ipad|ipod/i.test(navigator.userAgent)){box.hidden=false;hint.hidden=false}
+    btn.addEventListener('click',function(){if(!ev)return;ev.prompt();ev.userChoice.then(function(){ev=null;box.hidden=true})});
+    addEventListener('appinstalled',function(){box.hidden=true});
+  }
+}
+
+/* long copies carry the page address, so the source travels with the text */
+document.addEventListener('copy',function(e){
+  var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName))return;
+  var s=String(getSelection());if(s.length<80||!e.clipboardData)return;
+  e.clipboardData.setData('text/plain',s+'\n\n'+(ko?'출처: pickle_lab ':'Source: pickle_lab ')+location.href);
+  e.preventDefault();
+});
+
+if('serviceWorker' in navigator&&location.protocol==='https:'){
+  var me=document.currentScript&&document.currentScript.src;
+  if(me)addEventListener('load',function(){navigator.serviceWorker.register(new URL('../sw.js',me).href).catch(function(){})});
+}
+})();

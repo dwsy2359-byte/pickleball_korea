@@ -1,0 +1,29 @@
+{
+ "name": "피클볼 지도 pickle_lab",
+ "short_name": "pickle_lab",
+ "lang": "ko",
+ "description": "전국 피클볼 코트와 모임 지도",
+ "start_url": "/",
+ "scope": "/",
+ "display": "standalone",
+ "background_color": "#f4f7fb",
+ "theme_color": "#17457a",
+ "icons": [
+  {
+   "src": "/assets/icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/assets/icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "/assets/icons/icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

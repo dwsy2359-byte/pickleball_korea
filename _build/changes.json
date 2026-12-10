@@ -1,0 +1,14 @@
+[
+ {"date": "2026-12-09", "ids": ["c_goyang", "yonsei"],
+  "ko": "고양 동호회에 행주 피클볼장 무료 이용 정보를 보강하고, 연세대 항목에 학생 동아리 연클(Yonkle)을 함께 적었어요.",
+  "en": "Added free-play details for Haengju Pickleball Court to the Goyang club, and added the Yonkle student club to the Yonsei entry."},
+ {"date": "2026-12-09", "ids": ["c_piki", "c_today_pickle"],
+  "ko": "piki pickleball club 게스트 참여비와 성진학교 도로명 주소를 보강하고, 두 동호회의 지도 핀 위치를 고쳤어요.",
+  "en": "Added the guest fee for piki pickleball club and the street address of Seongjin School, and corrected the map pins of both clubs."},
+ {"date": "2026-12-09", "ids": [],
+  "ko": "운영 요일, 레슨, 외국인 예약 참고, 바닥과 층고 정보를 출처가 있는 곳에 더했어요.",
+  "en": "Added opening days, lessons, visitor booking notes, court surface and ceiling height where a source lists them."},
+ {"date": "2026-12-08", "ids": ["plab_morerally"],
+  "ko": "플랩 모어랠리 홍대의 패들 무료 대여가 2026년 12월까지라는 내용을 반영했어요.",
+  "en": "PLAB More Rally Hongdae: free paddle rental runs until the end of December 2026."}
+]
