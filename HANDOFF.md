@@ -1,10 +1,10 @@
-# 인계 메모 (2026-12-09 기준)
+# 인계 메모 (2026-12-10 기준)
 
 claude.ai 채팅에서 하던 사이트 작업을 Claude Code로 넘기면서 남기는 메모. 작업 규칙은 CLAUDE.md를 따른다.
 
 ## 현재 상태
 - 사이트: https://playpickleballkorea.com/ (GitHub Pages, main 브랜치 루트에서 배포). 도메인은 2026-12-09 Cloudflare에서 구입. Cloudflare DNS에 GitHub Pages A 레코드 4개와 www CNAME(dwsy2359-byte.github.io), GitHub 소유 확인 TXT 레코드가 있고 모두 DNS only(회색 구름)여야 한다. 루트의 CNAME 파일은 지우지 말 것
-- 데이터: 60곳 (유료 코트 25, 공공 코트 7, 동호회 28). 코트 상세 페이지 32개 (KO/EN). 영어 지도 45곳 (코트 32 + 게스트 받는 동호회 13)
+- 데이터: 60곳 (유료 코트 25, 공공 코트 7, 동호회 28). 코트 상세 페이지 32개 (KO/EN). 전체 80페이지 (sitemap 기준, 2026-12-10) 영어 지도 45곳 (코트 32 + 게스트 받는 동호회 13)
 - 영어 가이드: en/guide/visitors.html, en/guide/seoul.html, en/guide/outside-seoul.html
 - 사이트 배포: .nojekyll 없이 GitHub Pages 기본 Jekyll로 올린다 (2026-12-09부터). 밑줄로 시작하는 폴더(_build, _drafts)와 _config.yml의 exclude(CLAUDE.md, HANDOFF.md)는 사이트에 안 올라간다. 생성 HTML에 front matter를 넣지 말 것 (넣으면 Jekyll이 내용을 바꾼다). 새 내부 파일을 루트에 두면 _config.yml exclude에 추가할 것
 - SEO: canonical, hreflang, sitemap.xml, robots.txt, JSON-LD (SportsActivityLocation) 들어가 있음
@@ -17,12 +17,23 @@ claude.ai 채팅에서 하던 사이트 작업을 Claude Code로 넘기면서 �
 - 네이버 블로그 원고와 사진은 `_drafts/`에서 만든다 (2026-12-09부터). `python3 _drafts/make_blog.py`는 data.json으로 붙여넣기용 원고(blog_2026-12-09.html: 총정리 글 1, 후기 글 2, 블로그 구성 안내)를, `python3 _drafts/make_images.py`는 썸네일과 본문 카드(_drafts/img)를 만든다. 사이트 빌드와 무관하고 사이트에는 안 올라간다.
 - 블로그, 사진, 가이드에서 코트 대관 추천은 "6명 이상 모이면 대관"으로 쓰고 1인 요금도 6명으로 나눈다 (주인 기준). 최대 4명인 곳(피클박스)은 대관 추천에서 뺀다.
 
+## 재방문 기능 (2026-12-10 추가)
+- 연락 수단: 카카오톡 오픈채팅 https://open.kakao.com/o/sFnSYM0i , 이메일 pickle_lab@naver.com , 인스타그램. 모든 페이지 하단, 지도 위 안내 상자, 코트 페이지 '정보가 바뀌었나요?' 상자, contact.html (KO/EN)에 있다. 주소는 build.py 위쪽 KAKAO_URL, EMAIL.
+- 이메일 제보 버튼은 제목과 양식(장소, 바뀐 내용, 확인한 곳)이 미리 채워진 mailto 링크다. 카카오톡 오픈채팅은 미리 채우기가 안 된다.
+- data.json 새 필드: checked (마지막 확인일, 모든 장소 필수, 처음 값은 src에 적힌 가장 늦은 날짜), added (사이트 공개 2026-12-08 이후 추가된 곳만, git 이력 기준). 장소 정보를 고치면 checked를 그 날짜로 바꾸고 _build/changes.json에 한 줄 (date, ids, ko, en) 추가할 것. 새 장소는 added를 넣는다. 빌드가 형식을 확인한다.
+- 새 소식 페이지 (updates.html, en/updates.html): 최근 추가된 곳(added), 바뀐 정보(changes.json), 확인한 지 오래된 코트 8곳, 제보 안내. 지도 위 '이번 주 새로 추가된 곳'은 방문자 브라우저 날짜 기준 7일 안 added, 없으면 최근 추가 8곳. 카드의 '새로 추가' 태그는 14일.
+- 정기 일정: _build/events.json이 비어 있으면 일정 페이지와 캘린더 파일을 만들지 않는다 (지금 비어 있음). 항목을 넣으면 schedule.html, en/schedule.html, schedule.ics, en/schedule.ics가 생기고 메뉴에 '일정'이 붙는다. 형식: {"id", "place"(data.json id 또는 ""), "type"(openplay/tournament/recruit), "ko", "en", "start"/"end"("2027-01-05T19:00", 한국 시간), "rrule"(선택, 예 "FREQ=WEEKLY;BYDAY=TU,SA"), "src"(필수), "url", "note_ko", "note_en", "where_ko", "where_en"(place 없을 때)}. 출처가 확인된 일정만 넣을 것.
+- 즐겨찾기: 지도 카드의 별과 코트 페이지의 '자주 가는 곳에 저장'. 브라우저 localStorage(pl_fav)에만 저장된다.
+- 홈 화면 앱(PWA): manifest.webmanifest, en/manifest.webmanifest, sw.js (페이지는 네트워크 먼저, 오프라인이면 저장본), 아이콘은 _build/icons (_build/tools/make_icons.py로 그림). 하단의 '홈 화면에 추가' 버튼은 안드로이드 크롬에서만, 아이폰은 안내 문장이 나온다. 공통 스크립트는 _build/site.js.
+- 지역 페이지 (한국어만): region/seoul.html, gyeonggi.html, incheon.html (구, 시별 코트와 동호회). 코트 페이지의 '가까운 코트'는 직선거리 가까운 6곳.
+- 정보 보호: 모든 페이지 하단 저작권 문구와 contact.html#rights 이용 안내, robots.txt에서 AI 학습 수집기(GPTBot, ClaudeBot, CCBot, Google-Extended 등, build.py의 AI_TRAIN) 차단, 80자 넘게 복사하면 출처 주소가 붙는다. 검색 엔진과 AI 검색 도구는 막지 않았다. robots.txt는 지키지 않는 수집기에는 효과가 없다.
+
 ## 남은 작업
 0. 2027년 3월 말: 오크밸리 피클볼 파크 재개장(2027-03-26 예정) 뒤 요금과 운영을 다시 확인하고 추가 여부 판단. 성남시청공원 코트는 겨울에 스케이트장으로 바뀌니 봄에 운영 재확인.
 1. 2027년 1월 초: 플랩 모어랠리 홍대 패들 무료 대여는 2026년 12월까지. 주인에게 1월 이후 요금을 받아서 data.json과 en_data.py 수정.
 2. 영어 가이드 추가 후보: 외국인 검색어 기준 (예: Gangnam, Jamsil 단독 페이지). 데이터에 있는 사실만 쓸 것.
 3. 도메인 연결 마무리: SITE_URL은 새 도메인으로 바꿈. 남은 것: 저장소 Settings > Pages의 Enforce HTTPS 체크(인증서 발급 뒤), 옛 github.io 주소가 새 도메인으로 넘어가는지 확인, 서치콘솔에 새 도메인 등록과 사이트맵 제출, GoatCounter 사이트 설정의 도메인 확인 (모두 확인 필요).
-4. 애드센스 신청 전: 개인정보처리방침, 소개, 연락처 페이지(KO/EN)와 모든 페이지 하단 링크. 영어 지역 가이드 추가 (2번).
+4. 애드센스 신청 전: 개인정보처리방침, 소개 페이지(KO/EN)와 모든 페이지 하단 링크 (연락처 페이지는 contact.html로 2026-12-10에 만듦). 영어 지역 가이드 추가 (2번).
 5. 애드센스 승인 뒤: shell 함수의 AdSense 주석 자리에 코드. 지도 페이지(index.html, en/index.html)는 _build/template.html의 head 주석과 AD SLOT 주석 자리에 따로 넣는다. 쿠팡 파트너스: guide/paddle.html의 숨긴 section(aff)에 링크 넣고 hidden 제거. 대가성 문구는 이미 있음.
 
 ## 지도 페이지 구조 (2026-12-09 새 디자인)

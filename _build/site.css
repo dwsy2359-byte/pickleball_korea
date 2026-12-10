@@ -42,3 +42,14 @@ ul.list,ul.cards{list-style:none;padding:0;display:grid;gap:10px}
 .disclosure{font-size:14px;color:var(--muted)}
 .foot{border-top:1px solid var(--line);padding:20px max(4vw,16px) 40px;color:var(--muted);font-size:14px;text-align:center}
 :focus-visible{outline:3px solid var(--ball);outline-offset:2px}
+.cards a b{display:block;color:var(--ink);font-weight:500}
+.cards a span{display:block;font-size:13.5px;color:var(--muted)}
+.report{background:var(--court2);border-radius:12px;padding:4px 18px 4px;margin-top:26px}
+.report h2{margin-top:14px}
+.report .btns{margin:12px 0 14px}
+.new{white-space:nowrap;background:var(--ball);color:#1d2a00;font-weight:700;border-radius:6px;padding:1px 7px;font-size:14px}
+button.btn{border:0;font:inherit;font-weight:700;cursor:pointer}
+button.btn.ghost{border:2px solid var(--court)}
+.foot p{margin:0 0 6px}
+.foot .rights{font-size:12.5px;max-width:760px;margin:10px auto 0}
+.foot .install button{border:0;background:var(--court);color:#fff;border-radius:999px;padding:0 16px;min-height:38px;cursor:pointer;font:inherit;font-weight:700}
