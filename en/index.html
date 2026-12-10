@@ -28,7 +28,7 @@ button,select,input{font:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
 /* top bar: same look as the other pages */
-.bar{background:var(--court);color:#fff;border-bottom:4px solid var(--ball);padding:12px max(2vw,16px);display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+.bar{background:var(--court);color:#fff;border-bottom:4px solid var(--ball);padding:12px max(2vw,16px);display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;justify-content:space-between}
 .bar a{color:#fff;text-decoration:none}
 .brand{font:700 20px/1 "IBM Plex Sans KR",sans-serif;display:inline-flex;align-items:center;gap:8px}
 .brand::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--ball);box-shadow:inset -3px -3px 0 rgba(0,0,0,.12)}
@@ -37,8 +37,10 @@ button,select,input{font:inherit}
 .bar nav a:hover{background:rgba(255,255,255,.26)}
 .bar nav a[aria-current=page]{background:var(--ball);color:#10223a}
 .bar nav a:focus-visible{outline:2px solid var(--ball);outline-offset:2px}
-.bar nav a.lang{background:transparent;border:1.5px solid rgba(255,255,255,.7);padding:5px 13px}
-.bar nav a.lang:hover{background:rgba(255,255,255,.15)}
+.bar .lang{flex:none;padding:5px 13px;border-radius:999px;border:1.5px solid rgba(255,255,255,.7);font-size:15px;font-weight:700;line-height:1.4;transition:background .15s}
+.bar .lang:hover{background:rgba(255,255,255,.15)}
+.bar .lang:focus-visible{outline:2px solid var(--ball);outline-offset:2px}
+.bar nav{margin-left:auto}
 
 /* layout */
 .wrap{display:grid;grid-template-columns:minmax(340px,420px) minmax(0,1fr);height:calc(100dvh - var(--barh,52px));min-height:520px}
@@ -167,6 +169,7 @@ dl{margin:0}dd{margin:0}
  .bar nav a{flex:none;padding:5px 12px}
  .bar nav::-webkit-scrollbar{display:none}
  .bar nav a:last-child{margin-right:24px}
+ .bar{column-gap:10px}.brand{order:0}.bar .lang{order:1;margin-right:auto;padding:3px 11px;font-size:13px;min-height:30px;display:inline-flex;align-items:center}.bar nav{order:2;flex-basis:100%;margin-left:0}
  .brand{font-size:18px;flex:none}
  .wrap{display:block;height:auto;min-height:0}
  .side{overflow:visible;border-right:0}
@@ -198,7 +201,7 @@ dl{margin:0}dd{margin:0}
 <script data-goatcounter="https://picklelab.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body data-view="list">
-<header class="bar"><a class="brand" href="../en/">pickle_lab</a><nav><a href="../en/" aria-current=page>Map</a><a href="../en/courts/">Courts</a><a href="../en/schedule.html">Tournaments</a><a href="../en/guide/visitors.html">Visitor guide</a><a href="../en/updates.html">What&#x27;s new</a><a href="../en/contact.html">Contact</a><a class="lang" href="../" hreflang="ko">한국어</a></nav></header>
+<header class="bar"><a class="brand" href="../en/">pickle_lab</a><nav><a href="../en/" aria-current=page>Map</a><a href="../en/courts/">Courts</a><a href="../en/schedule.html">Tournaments</a><a href="../en/guide/visitors.html">Visitor guide</a><a href="../en/updates.html">What&#x27;s new</a><a href="../en/contact.html">Contact</a></nav><a class="lang" href="../" hreflang="ko">한국어</a></header>
 <main class="wrap">
   <aside class="side" aria-label="Places">
     <div class="intro">
@@ -506,7 +509,12 @@ function setView(v){
     firstMap=false;
   }else scrollTo({top:listY});
 }
-document.querySelector('.vtabs').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b)setView(b.dataset.view)});
+const VK='pl_view';
+document.querySelector('.vtabs').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(!b)return;const v=b.dataset.view;
+  try{localStorage.setItem(VK,v)}catch(e){}
+  if(v==='list'&&location.hash==='#map')history.replaceState(null,'',location.pathname+location.search);
+  setView(v)});
+addEventListener('hashchange',()=>{if(location.hash==='#map'&&mq.matches)setView('map')});
 const sizes=()=>{const r=document.documentElement.style;r.setProperty('--barh',$('.bar').offsetHeight+'px');r.setProperty('--toolsh',$('.tools').offsetHeight+'px');map.invalidateSize()};
 sizes();addEventListener('resize',sizes);if(document.fonts)document.fonts.ready.then(sizes);
 mq.addEventListener('change',()=>{if(!mq.matches){document.body.dataset.view='list';firstMap=true}sizes()});
@@ -519,6 +527,8 @@ if(location.hash==='#events'&&DATA.some(d=>kof(d)==='event'))st.kinds.add('event
 render();
 map.fitBounds(VIEWS[T.start]);
 railZoom();
+/* open the map first on phones for #map links, or when the visitor last picked the map tab */
+if(mq.matches){let sv=null;try{sv=localStorage.getItem(VK)}catch(e){}if(location.hash==='#map'||sv==='map')setView('map')}
 }
 </script>
 </body>
