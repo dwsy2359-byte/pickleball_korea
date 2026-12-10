@@ -26,6 +26,18 @@ if(box){
   }
 }
 
+/* schedule items whose last day has passed (Korea date) */
+var today=new Date(Date.now()+9*36e5).toISOString().slice(0,10);
+document.querySelectorAll('[data-end]').forEach(function(li){if(li.dataset.end<today)li.hidden=true});
+
+/* registration badge on the tournament page: before, open or closed (Korea time) */
+document.querySelectorAll('.evst[data-rs]').forEach(function(b){
+  var n=Date.now(),a=Date.parse(b.dataset.rs+':00+09:00'),z=Date.parse(b.dataset.re+':00+09:00');
+  var k=n<a?'':n<=z?'open':'closed';
+  b.className='evst'+(k?' '+k:'');
+  b.textContent=ko?(k==='open'?'접수 중':k==='closed'?'접수 마감':'접수 전'):(k==='open'?'Open':k==='closed'?'Closed':'Not open yet');
+});
+
 /* long copies carry the page address, so the source travels with the text */
 document.addEventListener('copy',function(e){
   var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName))return;

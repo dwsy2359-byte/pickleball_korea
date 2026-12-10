@@ -1,4 +1,7 @@
 [
+ {"date": "2026-12-10", "ids": ["peakrally"],
+  "ko": "오산 피크랠리 피클볼 라운지를 운영자 제공 정보로 추가했어요. 지도 핀은 도로 기준 대략 위치예요.",
+  "en": "Added Peak Rally Pickleball Lounge in Osan from information sent by the operator. The map pin is approximate (street level)."},
  {"date": "2026-12-09", "ids": ["c_goyang", "yonsei"],
   "ko": "고양 동호회에 행주 피클볼장 무료 이용 정보를 보강하고, 연세대 항목에 학생 동아리 연클(Yonkle)을 함께 적었어요.",
   "en": "Added free-play details for Haengju Pickleball Court to the Goyang club, and added the Yonkle student club to the Yonsei entry."},

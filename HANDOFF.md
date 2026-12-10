@@ -18,17 +18,25 @@ claude.ai 채팅에서 하던 사이트 작업을 Claude Code로 넘기면서 �
 - 블로그, 사진, 가이드에서 코트 대관 추천은 "6명 이상 모이면 대관"으로 쓰고 1인 요금도 6명으로 나눈다 (주인 기준). 최대 4명인 곳(피클박스)은 대관 추천에서 뺀다.
 
 ## 재방문 기능 (2026-12-10 추가)
-- 연락 수단: 카카오톡 오픈채팅 https://open.kakao.com/o/sFnSYM0i , 이메일 pickle_lab@naver.com , 인스타그램. 모든 페이지 하단, 지도 위 안내 상자, 코트 페이지 '정보가 바뀌었나요?' 상자, contact.html (KO/EN)에 있다. 주소는 build.py 위쪽 KAKAO_URL, EMAIL.
-- 이메일 제보 버튼은 제목과 양식(장소, 바뀐 내용, 확인한 곳)이 미리 채워진 mailto 링크다. 카카오톡 오픈채팅은 미리 채우기가 안 된다.
+- 제보 수단: 카카오톡 오픈채팅 https://open.kakao.com/o/sFnSYM0i 과 인스타그램 DM. 모든 페이지 하단, 지도 위 안내 상자, 코트 페이지 '정보가 바뀌었나요?' 상자, 지도 카드 '틀린 정보 제보'(한국어는 오픈채팅, 영어는 인스타그램), contact.html (KO/EN)에 있다. 주소는 build.py 위쪽 KAKAO_URL, IG_URL.
+- 이메일 pickle_lab@naver.com 은 제보용으로 쓰지 않는다 (주인 요청, 2026-12-10). contact.html 이용 안내의 제휴, 데이터 이용 문의에만 남아 있다.
 - data.json 새 필드: checked (마지막 확인일, 모든 장소 필수, 처음 값은 src에 적힌 가장 늦은 날짜), added (사이트 공개 2026-12-08 이후 추가된 곳만, git 이력 기준). 장소 정보를 고치면 checked를 그 날짜로 바꾸고 _build/changes.json에 한 줄 (date, ids, ko, en) 추가할 것. 새 장소는 added를 넣는다. 빌드가 형식을 확인한다.
 - 새 소식 페이지 (updates.html, en/updates.html): 최근 추가된 곳(added), 바뀐 정보(changes.json), 확인한 지 오래된 코트 8곳, 제보 안내. 지도 위 '이번 주 새로 추가된 곳'은 방문자 브라우저 날짜 기준 7일 안 added, 없으면 최근 추가 8곳. 카드의 '새로 추가' 태그는 14일.
-- 정기 일정: _build/events.json이 비어 있으면 일정 페이지와 캘린더 파일을 만들지 않는다 (지금 비어 있음). 항목을 넣으면 schedule.html, en/schedule.html, schedule.ics, en/schedule.ics가 생기고 메뉴에 '일정'이 붙는다. 형식: {"id", "place"(data.json id 또는 ""), "type"(openplay/tournament/recruit), "ko", "en", "start"/"end"("2027-01-05T19:00", 한국 시간), "rrule"(선택, 예 "FREQ=WEEKLY;BYDAY=TU,SA"), "src"(필수), "url", "note_ko", "note_en", "where_ko", "where_en"(place 없을 때)}. 출처가 확인된 일정만 넣을 것.
+- 대회 일정: _build/events.json (2026-12-10에 11건 입력: 대회 10, 강습 1). 비어 있으면 일정 페이지와 캘린더 파일을 만들지 않는다. 있으면 schedule.html, en/schedule.html, schedule.ics, en/schedule.ics가 생기고 메뉴에 '대회 일정'이 붙는다. 빌드한 날(한국 날짜)을 기준으로 이미 끝난 일정은 빠지고, 그날부터 1년(365일) 안에 시작하는 일정만 들어간다. 다음 빌드 전에 끝나는 일정은 브라우저에서 숨긴다.
+  - 지도: 일정이 '대회' 종류(보라색 별 핀)로 함께 표시된다. '대회' 칩만 고르면 날짜순으로 정렬되고, index.html#events (영어 en/#events) 주소로 들어오면 대회만 보인다. 일정 페이지에서 '지도에서 대회만 보기'로 연결된다.
+  - 접수 상태(접수 전, 접수 중, 접수 마감)는 reg_start/reg_end와 방문자 시각(한국 시간)으로 지도 카드와 일정 페이지에서 계산한다.
+  - 형식: {"id", "type"(tournament/openplay/class/recruit), "place"(data.json id 또는 ""), "ko", "en", "start"/"end"("2027-01-05T19:00" 한국 시간, 또는 하루 종일이면 "2027-01-22"), "rrule"(선택), "where_ko"/"where_en"(place 없을 때), "host", "fee_ko"/"fee_en", "reg_start"/"reg_end"("2026-12-10T15:00" 한국 시간), "reg_ko"/"reg_en"(접수 방법), "note_ko"/"note_en", "src", "url", "checked"}. place가 없으면 "lat", "lng", "region", "geo_src"(좌표 출처), "approx"(대략 위치면 true)도 넣는다. src, url, checked, reg_start, reg_end 필수 (빌드가 확인).
+  - 좌표: 카메라파이 페이지의 latitude/longitude, 없으면 OpenStreetMap Nominatim. 안산 PnR TOUR Winter Open은 거리 수준 대략 위치(approx). 부산 협회장기는 주최 측 주소(체육공원로 339번길 324)와 OSM의 스포원파크(체육공원로399번길)가 달라 주최 측 표기를 그대로 두고 핀은 OSM 스포원파크에 찍었다.
+  - 출처는 주최 측 페이지만 쓴다: 카메라파이 스튜디오 대회 페이지(studio.camerafi.com, 페이지 안 __NEXT_DATA__에 일시, 장소, 접수 마감이 있다), PnR TOUR(pnr-tour.com, 픽앤런 접수), 협회 페이지. 토픽(totalpickleball.kr), pickleball.fashion 은 대회를 찾는 목록으로만 쓰고 값은 주최 측 페이지에서 확인한다 (두 목록은 날짜가 서로 다른 경우가 있었다).
+  - 넣지 않은 것 (2026-12-10): 가평군피클볼협회 교류전 12-19 (협회 소속 회원만), 피클볼 히어로즈 토너먼트 12-12 (접수 마감, 제복 근무자만), PnR CUP 2월 이후 일정 (장소 미정), 2027 강원 에듀 피클볼 페스티벌 1-30 (주최 측 페이지를 못 찾음).
+  - 클라우드 환경 pickle_korea 네트워크에 2026-12-10 추가한 곳: totalpickleball.kr, pickleball.fashion, pnr-tour.com, www.pickleballkoreafederation.org, studio.camerafi.com, busan-pickleball.netlify.app, picknrun.co.kr, nominatim.openstreetmap.org.
 - 즐겨찾기: 지도 카드의 별과 코트 페이지의 '자주 가는 곳에 저장'. 브라우저 localStorage(pl_fav)에만 저장된다.
 - 홈 화면 앱(PWA): manifest.webmanifest, en/manifest.webmanifest, sw.js (페이지는 네트워크 먼저, 오프라인이면 저장본), 아이콘은 _build/icons (_build/tools/make_icons.py로 그림). 하단의 '홈 화면에 추가' 버튼은 안드로이드 크롬에서만, 아이폰은 안내 문장이 나온다. 공통 스크립트는 _build/site.js.
 - 지역 페이지 (한국어만): region/seoul.html, gyeonggi.html, incheon.html (구, 시별 코트와 동호회). 코트 페이지의 '가까운 코트'는 직선거리 가까운 6곳.
 - 정보 보호: 모든 페이지 하단 저작권 문구와 contact.html#rights 이용 안내, robots.txt에서 AI 학습 수집기(GPTBot, ClaudeBot, CCBot, Google-Extended 등, build.py의 AI_TRAIN) 차단, 80자 넘게 복사하면 출처 주소가 붙는다. 검색 엔진과 AI 검색 도구는 막지 않았다. robots.txt는 지키지 않는 수집기에는 효과가 없다.
 
 ## 남은 작업
+- 매주: events.json에 새 대회 추가 (위 출처 순서대로 확인). 빌드만 다시 돌려도 끝난 대회는 빠진다.
 0. 2027년 3월 말: 오크밸리 피클볼 파크 재개장(2027-03-26 예정) 뒤 요금과 운영을 다시 확인하고 추가 여부 판단. 성남시청공원 코트는 겨울에 스케이트장으로 바뀌니 봄에 운영 재확인.
 1. 2027년 1월 초: 플랩 모어랠리 홍대 패들 무료 대여는 2026년 12월까지. 주인에게 1월 이후 요금을 받아서 data.json과 en_data.py 수정.
 2. 영어 가이드 추가 후보: 외국인 검색어 기준 (예: Gangnam, Jamsil 단독 페이지). 데이터에 있는 사실만 쓸 것.

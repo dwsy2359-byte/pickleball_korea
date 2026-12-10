@@ -17,7 +17,7 @@
    IDEA: 피클볼 코트 바닥 - 진한 코트 블루 위 라인과 형광 노란 공
    LAYOUT: 데스크톱은 왼쪽 목록 + 오른쪽 지도 (화면 높이 꽉 채움). 800px 아래는 검색/목록-지도 전환/필터가 위에 붙고 목록과 지도를 번갈아 봄
    COLOUR and TYPE: 코트 블루 #17457a, 공 노랑 #e4f03c, 공공 초록 #1f9e74, 동호회 주황 #e0662f / IBM Plex Sans KR + Noto Sans KR */
-:root{color-scheme:light dark;--bg:light-dark(#f4f7fb,#0e1a2b);--ink:light-dark(#10223a,#e6eef8);--muted:light-dark(#4f6178,#9fb2c9);--court:#17457a;--court2:light-dark(#e6eff8,#16304f);--ball:#e4f03c;--line:light-dark(#c9d7e6,#27405f);--card:light-dark(#fff,#13243a);--pub:#1f9e74;--club:#e0662f;--link:light-dark(#17457a,#9cc3e6)}
+:root{--ev:#7b3fb5;color-scheme:light dark;--bg:light-dark(#f4f7fb,#0e1a2b);--ink:light-dark(#10223a,#e6eef8);--muted:light-dark(#4f6178,#9fb2c9);--court:#17457a;--court2:light-dark(#e6eff8,#16304f);--ball:#e4f03c;--line:light-dark(#c9d7e6,#27405f);--card:light-dark(#fff,#13243a);--pub:#1f9e74;--club:#e0662f;--link:light-dark(#17457a,#9cc3e6)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);word-break:keep-all;font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
@@ -63,6 +63,7 @@ button,select,input{font:inherit}
 .chip .dot{width:10px;height:10px;border-radius:50%;flex:none}
 .chip .dot.court{box-shadow:0 0 0 2px var(--ball)}
 .chip .dot.club{border-radius:2px;transform:rotate(45deg) scale(.9)}
+.chip .dot.event{border-radius:0;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);width:13px;height:13px}
 .rsel{appearance:none;-webkit-appearance:none;padding-right:30px;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%234f6178' stroke-width='2.4' viewBox='0 0 24 24'%3E%3Cpath d='m5 9 7 7 7-7'/%3E%3C/svg%3E") no-repeat right 11px center}
 .rsel.on{background-color:var(--court);color:#fff;border-color:var(--court)}
 .sep{width:1px;height:22px;background:var(--line);flex:none}
@@ -82,6 +83,10 @@ button,select,input{font:inherit}
 .kb.court{background:var(--court);box-shadow:inset 0 -2px 0 var(--ball)}
 .kb.public{background:var(--pub)}
 .kb.club{background:var(--club)}
+.kb.event{background:var(--ev)}
+.evst{font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--court2);white-space:nowrap}
+.evst.open{background:var(--ball);color:#1d2a00}.evst.closed{color:var(--muted)}
+.when{font-weight:700;margin:4px 0 2px;font-size:14.5px}
 .dist{font-size:13px;font-weight:700;color:var(--link)}
 .card h3{font-size:17px;line-height:1.3}
 .ko{margin:3px 0 0;font-size:14px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
@@ -110,6 +115,9 @@ dl{margin:0}dd{margin:0}
 .pin.court{background:var(--court);outline:2px solid var(--ball)}
 .pin.public{background:var(--pub)}
 .pin.club{background:var(--club);border-radius:4px;transform:rotate(45deg) scale(.85)}
+.pin.event{background:var(--ev);border:0;width:20px;height:20px;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);box-shadow:none;filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+.pin.event.hl{transform:scale(1.4)}
+.legend .pin.event{width:14px;height:14px}
 .pin.hl{transform:scale(1.5)}
 .pin.club.hl{transform:rotate(45deg) scale(1.3)}
 .me{width:16px;height:16px;border-radius:50%;background:#2a7de1;border:3px solid #fff;box-shadow:0 0 0 7px rgba(42,125,225,.25),0 1px 4px rgba(0,0,0,.4)}
@@ -235,7 +243,7 @@ const PROV=__PROV__;
 const SEOUL=__SEOUL__;
 const HAN=__HAN__;
 const SUB=__SUB__;
-const COL={court:'#17457a',public:'#1f9e74',club:'#e0662f'};
+const COL={court:'#17457a',public:'#1f9e74',club:'#e0662f',event:'#7b3fb5'};
 const KINDS=Object.keys(T.kinds);
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -247,6 +255,11 @@ const FK='pl_fav';
 const FAV=new Set((()=>{try{return JSON.parse(localStorage.getItem(FK))||[]}catch(e){return []}})());
 const saveFav=()=>{try{localStorage.setItem(FK,JSON.stringify([...FAV]))}catch(e){}};
 /* new places: added within 14 days of today (Korea time) */
+const kst=s=>Date.parse(s+':00+09:00');
+const evSt=d=>{const n=Date.now();return n<kst(d.rs)?['',T.evBefore]:n<=kst(d.re)?['open',T.evOpen]:['closed',T.evClosed]};
+const evOver=d=>Date.now()>=Date.parse(d.ed+'T00:00:00+09:00')+864e5;
+/* events that ended after the last update are dropped here too */
+for(let i=DATA.length-1;i>=0;i--)if(DATA[i].k==='event'&&evOver(DATA[i]))DATA.splice(i,1);
 const DAY=864e5,ageDays=d=>d.ad?(Date.now()-Date.parse(d.ad+'T00:00:00+09:00'))/DAY:1e9;
 const mq=matchMedia('(max-width:800px)');
 
@@ -309,6 +322,10 @@ legend.onAdd=()=>{const el=L.DomUtil.create('div','legend');el.innerHTML=KINDS.m
 legend.addTo(map);
 
 function links(d,short){
+  if(d.k==='event'){const su=`<a class="pri" href="${esc(d.url)}" target="_blank" rel="noopener">${esc(T.evSignup)}</a>`;
+    const ct=d.plc?`<a href="courts/${esc(d.plc)}.html">${esc(T.evCourt)}</a>`:'';
+    const gm=`<a href="${esc(d.gm)}" target="_blank" rel="noopener">${esc(short?T.googleS:T.google)}</a>`,nv=`<a href="${esc(d.nv)}" target="_blank" rel="noopener">${esc(short?T.naverS:T.naver)}</a>`;
+    return su+ct+(T.googleFirst?gm+nv:nv+gm)}
   const nv=`<a href="${esc(d.nv)}" target="_blank" rel="noopener">${esc(short?T.naverS:T.naver)}</a>`;
   const gm=`<a href="${esc(d.gm)}" target="_blank" rel="noopener">${esc(short?T.googleS:T.google)}</a>`;
   const det=d.k!=='club'?`<a class="pri" href="courts/${esc(d.id)}.html">${esc(T.details)}</a>`:'';
@@ -319,7 +336,7 @@ const OFF=[[0,0],[18,0],[-18,0],[0,18],[0,-18]];
 DATA.forEach(d=>{
   const o=OFF[d.off%OFF.length];
   const m=L.marker([d.lat,d.lng],{icon:L.divIcon({className:'',html:`<div class="pin ${d.k}"></div>`,iconSize:[16,16],iconAnchor:[8-o[0],8-o[1]],popupAnchor:[o[0],o[1]]}),title:d.name,keyboard:true});
-  m.bindPopup(()=>`<div class="pop"><span class="kb ${d.k}">${esc(T.kind1[d.k])}</span><b>${esc(d.name)}</b>${d.ko?`<div lang="ko">${esc(d.ko)}</div>`:''}<div class="sub">${esc(d.iot)}${d.cts?' | '+esc(d.cts):''}</div>${d.pr.length?`<div>${esc(d.pr[0][0])}: ${esc(d.pr[0][1])}</div>`:''}<div class="plinks">${links(d,true)}</div></div>`);
+  m.bindPopup(()=>d.k==='event'?`<div class="pop"><span class="kb event">${esc(T.kind1.event)}</span><b>${esc(d.name)}</b><div class="when">${esc(d.dt)}</div><div class="sub">${esc(d.where)}</div><div>${esc(T.evReg)}: <span class="evst ${evSt(d)[0]}">${esc(evSt(d)[1])}</span></div><div class="plinks">${links(d,true)}</div></div>`:`<div class="pop"><span class="kb ${d.k}">${esc(T.kind1[d.k])}</span><b>${esc(d.name)}</b>${d.ko?`<div lang="ko">${esc(d.ko)}</div>`:''}<div class="sub">${esc(d.iot)}${d.cts?' | '+esc(d.cts):''}</div>${d.pr.length?`<div>${esc(d.pr[0][0])}: ${esc(d.pr[0][1])}</div>`:''}<div class="plinks">${links(d,true)}</div></div>`);
   m.on('click',()=>select(d.id,false));
   markers[d.id]=m;
 });
@@ -328,7 +345,22 @@ const VIEWS={all:[[33.0,125.0],[38.7,130.0]],seoul:[[37.43,126.79],[37.70,127.18
 $('#zoombar').addEventListener('click',e=>{const v=e.target.dataset.v;if(v)map.fitBounds(VIEWS[v])});
 
 /* ---------- list ---------- */
+function evCard(d){
+  const s=evSt(d);
+  const meta=[[T.evWhere,d.where],[T.evReg,d.rg_t],[T.evHost,d.host],['',d.note]].filter(r=>r[1]);
+  return `<article class="card" data-id="${esc(d.id)}" data-kind="event" tabindex="0">
+  <div class="ctop"><span class="kb event">${esc(d.et)}</span><span class="r">${st.me?`<span class="dist">${kmText(dist(d))}</span>`:''}<span class="evst ${s[0]}">${esc(s[1])}</span></span></div>
+  <h3>${esc(d.name)}</h3>
+  <p class="when">${esc(d.dt)}</p>
+  ${d.ap?`<div class="tags"><span class="tag warn">${esc(T.tagApprox)}</span></div>`:''}
+  <dl class="price">${d.pr.map(([k,v])=>`<dt>${esc(k)}</dt><dd${unk(v)?' class="unk"':''}>${esc(v)}</dd>`).join('')}</dl>
+  <dl class="meta">${meta.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+  <div class="acts">${links(d,false)}</div>
+  <p class="src">${esc(T.checked)} ${esc(d.chk)} | ${esc(T.src||'Source')}: ${esc(d.src)}</p>
+</article>`;
+}
 function card(d){
+  if(d.k==='event')return evCard(d);
   const tags=[`<span class="tag">${esc(d.iot)}</span>`];
   if(d.cts)tags.push(`<span class="tag">${esc(d.cts)}</span>`);
   if(d.pad==='무료대여')tags.push(`<span class="tag yes">${esc(T.tagFree)}</span>`);
@@ -354,12 +386,14 @@ function card(d){
   ${d.pr.length?`<dl class="price">${d.pr.map(([k,v])=>`<dt>${esc(k)}</dt>${dd(v)}`).join('')}</dl>`:''}
   <dl class="meta">${meta.map(([k,v,c])=>`<dt class="${c}">${esc(k)}</dt><dd class="${c}${unk(v)?' unk':''}">${esc(v)}</dd>`).join('')}</dl>
   <div class="acts">${links(d,false)}</div>
-  <p class="src">${esc(T.checked)} ${esc(d.chk)}${d.src?` | ${esc(T.src)}: ${esc(d.src)}`:''} | <a href="${esc(d.rp)}">${esc(T.report)}</a></p>
+  <p class="src">${esc(T.checked)} ${esc(d.chk)}${d.src?` | ${esc(T.src)}: ${esc(d.src)}`:''} | <a href="${esc(d.rp)}" target="_blank" rel="noopener">${esc(T.report)}</a></p>
 </article>`;
 }
 function render(){
   let vis=DATA.filter(match);
+  const evOnly=st.kinds.size===1&&st.kinds.has('event');
   if(st.me)vis=vis.slice().sort((a,b)=>dist(a)-dist(b));
+  else if(evOnly)vis=vis.slice().sort((a,b)=>a.st.localeCompare(b.st));
   $('#chips').querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',st.kinds.has(b.dataset.k)));
   $('#chips').querySelectorAll('[data-io]').forEach(b=>b.setAttribute('aria-pressed',st.inout===b.dataset.io));
   $('#chips').querySelectorAll('[data-o]').forEach(b=>b.setAttribute('aria-pressed',st[b.dataset.o]));
@@ -369,7 +403,7 @@ function render(){
   $('#neart').textContent=st.me?T.nearOff:T.near;
   const ids=new Set(vis.map(d=>d.id));
   DATA.forEach(d=>{ids.has(d.id)?markers[d.id].addTo(map):markers[d.id].remove()});
-  $('#cnt').textContent=fmt(st.me?T.countNear:T.count,{n:vis.length,t:DATA.length});
+  $('#cnt').textContent=fmt(st.me?T.countNear:evOnly?T.countEv:T.count,{n:vis.length,t:DATA.length});
   $('#favn').textContent=FAV.size;
   $('#list').innerHTML=vis.length?vis.map(card).join(''):`<div class="empty">${esc(st.fav&&!FAV.size?T.favEmpty:T.empty)}<br><button type="button" data-reset>${esc(T.reset)}</button></div>`;
 }
@@ -459,6 +493,7 @@ const restyle=()=>{prov.setStyle(landStyle);gu.setStyle(guStyle);han.setStyle(ha
 new MutationObserver(restyle).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',restyle);
 
+if(location.hash==='#events'&&DATA.some(d=>d.k==='event'))st.kinds.add('event');
 render();
 map.fitBounds(VIEWS[T.start]);
 railZoom();
