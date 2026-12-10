@@ -91,7 +91,7 @@ def wfile(rel, text):
 PAGES = []  # (rel path, alt rel path) for sitemap
 LASTMOD = {}  # rel path -> date for sitemap (court pages use their checked date)
 
-KO_NAV = [('', '지도'), ('courts/', '코트 목록'), ('guide/solo.html', '혼자 치는 법'), ('guide/paddle.html', '패들 대여'), ('updates.html', '새 소식'), ('contact.html', '제보/제휴')]
+KO_NAV = [('', '지도'), ('courts/', '코트 목록'), ('guide/solo.html', '오픈플레이'), ('guide/paddle.html', '패들 대여'), ('updates.html', '새 소식'), ('contact.html', '제보/제휴')]
 EN_NAV = [('en/', 'Map'), ('en/courts/', 'Courts'), ('en/guide/visitors.html', 'Visitor guide'), ('en/updates.html', "What's new"), ('en/contact.html', 'Contact')]
 if SCHED:
     KO_NAV.insert(2, ('schedule.html', '대회 일정')); EN_NAV.insert(2, ('en/schedule.html', 'Tournaments'))
@@ -343,8 +343,8 @@ def paddle_items(lang, code):
 
 clubs_free = [d for d in L if d['kind'] == 'club' and d['paddle'] == '무료대여']
 
-body = f'''<p class="crumb"><a href="../">지도</a> / 혼자 치는 법</p>
-<h1>혼자서 피클볼 치는 법: 오픈플레이 되는 코트</h1>
+body = f'''<p class="crumb"><a href="../">지도</a> / 오픈플레이</p>
+<h1>피클볼 오픈플레이: 혼자 가도 게임 되는 코트</h1>
 <p class="lede">같이 칠 사람이 없어도 괜찮아요. 오픈플레이는 1인 요금만 내고 신청하면 코트에서 레벨 맞춰 게임을 붙여 주는 방식이에요.</p>
 <h2>오픈플레이 되는 코트</h2>
 {solo_items('ko')}
@@ -356,7 +356,7 @@ body = f'''<p class="crumb"><a href="../">지도</a> / 혼자 치는 법</p>
 <li>당일 취소는 환불이 안 되는 곳이 많아요. 예약 페이지의 취소 규정을 확인하세요.</li>
 <li>4명이 모이면 코트를 통째로 빌리는 게 더 쌀 때도 있어요. <a href="../courts/">코트 목록</a>에서 대관료를 비교해 보세요.</li>
 </ul>'''
-wfile('guide/solo.html', shell('ko', 1, 'guide/solo.html', 'en/guide/visitors.html', '혼자 피클볼 치는 법: 오픈플레이 되는 코트와 요금 | 피클볼 지도',
+wfile('guide/solo.html', shell('ko', 1, 'guide/solo.html', 'en/guide/visitors.html', '피클볼 오픈플레이 되는 코트와 요금 | 피클볼 지도',
       '같이 칠 사람이 없을 때 1인 요금만 내고 게임에 들어가는 오픈플레이. 서울, 경기, 인천에서 오픈플레이 되는 코트와 요금, 예약 방법을 정리했어요.', body))
 
 body = f'''<p class="crumb"><a href="../">지도</a> / 패들 대여</p>
@@ -960,7 +960,7 @@ NOTES = {
 <div><h2>꼭 확인하세요</h2><p>{UPDATED_KO} 기준으로 모은 정보예요. 핀은 주소 기준 대략 위치이고, '대략 위치' 표시는 동네 단위로만 찍었어요. 요금과 시간은 자주 바뀌니 네이버 지도나 예약 페이지에서 최신 정보를 확인한 뒤 방문하세요.</p>
 <p>'가까운 순'은 내 위치를 이 브라우저 안에서만 써요. 이 사이트는 위치를 서버로 보내거나 저장하지 않아요.</p></div>
 <div><h2>더 찾아보기</h2><p>동호회 목록은 토픽(totalpickleball.kr), 코트 목록은 피클볼피플(pickleballpeople.co.kr)과 Pickleheads에 더 있어요. 카카오톡 오픈채팅에서 '지역명 피클볼'로 검색하면 번개 모임도 많이 나와요.</p>
-<p><a href="courts/">코트 목록</a>, 지역별 정리(<a href="region/seoul.html">서울</a>, <a href="region/gyeonggi.html">경기</a>, <a href="region/incheon.html">인천</a>), <a href="guide/solo.html">혼자 치는 법</a>, <a href="guide/paddle.html">패들 대여 되는 곳</a>도 정리해 뒀어요.</p>
+<p><a href="courts/">코트 목록</a>, 지역별 정리(<a href="region/seoul.html">서울</a>, <a href="region/gyeonggi.html">경기</a>, <a href="region/incheon.html">인천</a>), <a href="guide/solo.html">오픈플레이 되는 코트</a>, <a href="guide/paddle.html">패들 대여 되는 곳</a>도 정리해 뒀어요.</p>
 <p>카드의 별(☆)을 누르면 자주 가는 곳으로 저장돼요. 저장은 이 브라우저 안에만 남고 서버로 보내지 않아요.</p></div>''',
  'en': f'''<div><h2>How to read this map</h2><ul>
 <li>Blue pins with a yellow ring are private courts (rental, open play, lessons).</li>
