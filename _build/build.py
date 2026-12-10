@@ -336,7 +336,7 @@ wfile('en/courts/index.html', shell('en', 2, 'en/courts/', 'courts/', 'Picklebal
 
 # ---------- guides ----------
 def solo_items(lang):
-    ids = ['plab_morerally', 'picklezone', 'spomotive', 'happickle', 'picklehere', 'picklist']
+    ids = ['plab_morerally', 'picklezone', 'spomotive', 'happickle', 'picklehere', 'picklist', 'p316']
     out = []
     for i in ids:
         d = next(x for x in PLACES if x['id'] == i)
@@ -372,7 +372,7 @@ body = f'''<p class="crumb"><a href="../">지도</a> / 오픈플레이</p>
 <li>실내 코트는 실내화를 따로 챙겨 오라는 곳이 많아요.</li>
 <li>패들이 없으면 <a href="paddle.html">패들 대여 되는 곳</a>을 먼저 보세요.</li>
 <li>당일 취소는 환불이 안 되는 곳이 많아요. 예약 페이지의 취소 규정을 확인하세요.</li>
-<li>4명이 모이면 코트를 통째로 빌리는 게 더 쌀 때도 있어요. <a href="../courts/">코트 목록</a>에서 대관료를 비교해 보세요.</li>
+<li>6명 이상 모이면 코트를 통째로 빌리는 게 더 쌀 때도 있어요. <a href="../courts/">코트 목록</a>에서 대관료를 비교해 보세요.</li>
 </ul>'''
 wfile('guide/solo.html', shell('ko', 1, 'guide/solo.html', 'en/guide/visitors.html', '피클볼 오픈플레이 되는 코트와 요금 | 피클볼 지도',
       '같이 칠 사람이 없을 때 1인 요금만 내고 게임에 들어가는 오픈플레이. 서울, 경기, 인천에서 오픈플레이 되는 코트와 요금, 예약 방법을 정리했어요.', body))
