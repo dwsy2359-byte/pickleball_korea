@@ -31,6 +31,8 @@ table.facts{width:100%;border-collapse:collapse;background:var(--card);border:1p
 .facts td.unk{background:var(--unk)}
 .btns{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
 .btn{display:inline-flex;align-items:center;min-height:46px;padding:0 18px;border-radius:999px;background:var(--court);color:#fff!important;text-decoration:none;font-weight:700}
+.list .btns{margin:8px 0 2px}
+.btn.sm{min-height:38px;padding:0 14px;font-size:.92em}
 .btn.ghost{background:transparent;color:var(--court)!important;border:2px solid var(--court)}
 .review{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--ball);border-radius:12px;padding:4px 18px 10px;margin-top:26px}
 .review h2{margin-top:14px}
@@ -64,6 +66,7 @@ button.btn.ghost{border:2px solid var(--court)}
 @media(max-width:800px){.bar{padding:10px 14px;gap:8px 14px}.bar nav{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;scrollbar-width:none;font-size:14px;max-width:100%;padding:2px 0;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}.bar nav::-webkit-scrollbar{display:none}.bar nav a{flex:none;padding:5px 12px}.bar nav a:last-child{margin-right:24px}.bar{column-gap:10px}.brand{order:0}.bar .lang{order:1;margin-right:auto;padding:3px 11px;font-size:13px;min-height:30px;display:inline-flex;align-items:center}.bar nav{order:2;flex-basis:100%;margin-left:0}}
 @media (prefers-color-scheme:dark){.btn.ghost,button.btn.ghost{color:#9cc3e6!important;border-color:#9cc3e6}.list.plain li a{color:#9cc3e6}}
 .list.plain li a{text-decoration:underline;text-underline-offset:2px}
+.list.plain li a.btn{display:inline-flex;flex-direction:row;border-radius:999px;align-items:center;line-height:1.2;padding:0 14px;background:var(--court);color:#fff!important;text-decoration:none;align-self:flex-start}
 
 /* schedule month calendar */
 .cal{border:1px solid var(--line);border-radius:12px;background:var(--card);margin:20px 0 28px;overflow:hidden}

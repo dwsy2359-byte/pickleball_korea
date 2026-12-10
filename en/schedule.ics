@@ -18,7 +18,7 @@ END:STANDARD
 END:VTIMEZONE
 BEGIN:VEVENT
 UID:hangang-2026-12-12-xd@playpickleballkorea.com
-DTSTAMP:20261210T151600Z
+DTSTAMP:20261210T151851Z
 DTSTART;TZID=Asia/Seoul:20261212T120000
 DTEND;TZID=Asia/Seoul:20261212T150000
 SUMMARY:Weekend Han River League amateur tournament: mixed doubles 2.5 (32
@@ -33,7 +33,7 @@ URL:https://studio.camerafi.com/ko/event/6166
 END:VEVENT
 BEGIN:VEVENT
 UID:hangang-2026-12-13-md@playpickleballkorea.com
-DTSTAMP:20261210T151600Z
+DTSTAMP:20261210T151851Z
 DTSTART;TZID=Asia/Seoul:20261213T120000
 DTEND;TZID=Asia/Seoul:20261213T150000
 SUMMARY:Weekend Han River League amateur tournament: men's doubles 2.5 (32
@@ -48,7 +48,7 @@ URL:https://studio.camerafi.com/ko/event/6167
 END:VEVENT
 BEGIN:VEVENT
 UID:hangang-2026-12-19-ms@playpickleballkorea.com
-DTSTAMP:20261210T151600Z
+DTSTAMP:20261210T151851Z
 DTSTART;TZID=Asia/Seoul:20261219T120000
 DTEND;TZID=Asia/Seoul:20261219T150000
 SUMMARY:Weekend Han River League amateur tournament: men's singles 2.5 (24
@@ -64,7 +64,7 @@ URL:https://studio.camerafi.com/ko/event/6168
 END:VEVENT
 BEGIN:VEVENT
 UID:hangang-2026-12-20-xd@playpickleballkorea.com
-DTSTAMP:20261210T151600Z
+DTSTAMP:20261210T151851Z
 DTSTART;TZID=Asia/Seoul:20261220T120000
 DTEND;TZID=Asia/Seoul:20261220T150000
 SUMMARY:Weekend Han River League amateur tournament: mixed doubles 2.5 (32
@@ -79,7 +79,7 @@ URL:https://studio.camerafi.com/ko/event/6169
 END:VEVENT
 BEGIN:VEVENT
 UID:winter-2026-12-26@playpickleballkorea.com
-DTSTAMP:20261210T151600Z
+DTSTAMP:20261210T151851Z
 DTSTART;TZID=Asia/Seoul:20261226T080000
 DTEND;TZID=Asia/Seoul:20261226T200000
 SUMMARY:2nd WIN.TER Pickleball Road to Danang
@@ -94,7 +94,7 @@ URL:https://studio.camerafi.com/ko/event/6143
 END:VEVENT
 BEGIN:VEVENT
 UID:pnr-cup-2027-01-02@playpickleballkorea.com
-DTSTAMP:20261210T151600Z
+DTSTAMP:20261210T151851Z
 DTSTART;TZID=Asia/Seoul:20270102T090000
 DTEND;TZID=Asia/Seoul:20270102T150000
 SUMMARY:PnR CUP Hwaseong (men's doubles C7.5 and C8)
@@ -110,7 +110,7 @@ URL:https://picknrun.co.kr/ko/events/4lc6NnN8MrZW
 END:VEVENT
 BEGIN:VEVENT
 UID:busan-2027-01-09@playpickleballkorea.com
-DTSTAMP:20261210T151600Z
+DTSTAMP:20261210T151851Z
 DTSTART;TZID=Asia/Seoul:20270109T083000
 DTEND;TZID=Asia/Seoul:20270109T180000
 SUMMARY:2027 Busan Pickleball Association President's Cup (national)
@@ -127,7 +127,7 @@ URL:https://busan-pickleball.netlify.app/
 END:VEVENT
 BEGIN:VEVENT
 UID:pnr-classic-2027-01-16@playpickleballkorea.com
-DTSTAMP:20261210T151600Z
+DTSTAMP:20261210T151851Z
 DTSTART;TZID=Asia/Seoul:20270116T090000
 DTEND;TZID=Asia/Seoul:20270116T160000
 SUMMARY:PnR CUP CLASSIC Songdo (men's and mixed doubles C6)
@@ -142,7 +142,7 @@ URL:https://picknrun.co.kr/ko/events/rBkB8AQ7LxG2
 END:VEVENT
 BEGIN:VEVENT
 UID:yeongdeok-2027-01-16@playpickleballkorea.com
-DTSTAMP:20261210T151600Z
+DTSTAMP:20261210T151851Z
 DTSTART;TZID=Asia/Seoul:20270116T090000
 DTEND;TZID=Asia/Seoul:20270116T170000
 SUMMARY:Yeongdeok Pickleball Association President's Cup festival
@@ -156,7 +156,7 @@ URL:https://studio.camerafi.com/ko/event/6187
 END:VEVENT
 BEGIN:VEVENT
 UID:pnr-winter-open-2027@playpickleballkorea.com
-DTSTAMP:20261210T151600Z
+DTSTAMP:20261210T151851Z
 DTSTART;VALUE=DATE:20270122
 DTEND;VALUE=DATE:20270125
 SUMMARY:PnR TOUR 2027 Winter Open
