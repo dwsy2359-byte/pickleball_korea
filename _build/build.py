@@ -1100,7 +1100,7 @@ def privacy(lang):
 <ul>
 <li>카카오톡 오픈채팅, 인스타그램 DM, 이메일({MAIL})로 제보나 문의를 보내시면, 보내신 내용과 그 서비스의 계정 이름 또는 이메일 주소를 받게 돼요.</li>
 <li>이 정보는 제보 내용을 확인하고 답하는 데만 써요.</li>
-<li>제보 반영이나 답변이 끝나면 바로 지워요.</li>
+<li>제보 반영이나 답변이 끝난 뒤 최대 1년까지 보관할 수 있고, 그 뒤에는 지워요.</li>
 <li>다른 곳에 넘기거나 팔지 않아요.</li>
 <li>메시지는 카카오, 메타(인스타그램), 네이버(이메일) 같은 각 서비스를 거쳐 오고, 그 서비스의 개인정보처리방침이 함께 적용돼요.</li>
 </ul>
@@ -1156,7 +1156,7 @@ def privacy(lang):
 <ul>
 <li>When you contact us by KakaoTalk open chat, Instagram DM or email ({MAIL}), we receive your message and your account name or email address on that service.</li>
 <li>We use it only to check your report and reply.</li>
-<li>We delete it as soon as the report is handled or the question is answered.</li>
+<li>We may keep it for up to one year after the report is handled or the question is answered, and delete it after that.</li>
 <li>We do not share or sell it.</li>
 <li>Messages reach us through Kakao, Meta (Instagram) or Naver (email), and their privacy policies also apply.</li>
 </ul>
