@@ -522,18 +522,17 @@ wfile('en/courts/index.html', shell('en', 2, 'en/courts/', 'courts/', 'Picklebal
 
 # ---------- guides ----------
 # 오픈플레이 신청 화면 바로가기. 주소는 data.json의 join/naver에 적힌 것만 쓴다. None이면 data.json의 naver(없으면 네이버 지도 검색).
-# 주소를 모르는 곳(p316: 오픈채팅 이름만 앎)은 빼 둔다.
 SOLO_LINK = {
     'plab_morerally': ('https://pickleball.plabfootball.com/', '플랩에서 신청하기', 'Sign up on PLAB'),
     'picklezone': (None, '네이버 지도에서 예약 보기', 'Book via Naver Map'),
     'spomotive': ('https://reserve.spomotive.com/', '예약 사이트에서 신청하기', 'Book on the SPOMOTIVE site'),
-    'happickle': (None, '네이버 지도에서 예약 보기', 'Book via Naver Map'),
-    'picklehere': ('https://racketime.com/picklehere', '라켓타임에서 신청하기', 'Book on Racketime'),
+    'picklehere': ('https://picklenow.club', '피클나우에서 신청하기', 'Book on PickleNow'),
     'picklist': ('https://open.kakao.com/o/p8Oi7Lqi', '오픈채팅에서 신청하기', 'Join via KakaoTalk open chat'),
+    'p316': ('https://open.kakao.com/o/gjo9nTNi', '오픈채팅에서 신청하기', 'Join via KakaoTalk open chat'),
 }
 
 def solo_items(lang):
-    ids = ['plab_morerally', 'picklezone', 'spomotive', 'happickle', 'picklehere', 'picklist', 'p316']
+    ids = ['plab_morerally', 'picklezone', 'spomotive', 'picklehere', 'picklist', 'p316']
     out = []
     for i in ids:
         d = next(x for x in PLACES if x['id'] == i)
