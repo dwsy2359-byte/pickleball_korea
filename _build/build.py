@@ -271,7 +271,7 @@ def venue_clubs(d, lang):  # clubs that list this place as their venue, or sit w
     if not cs: return ''
     if lang == 'ko':
         li = ''.join(f'<li><b>{e(c["name"])}</b>{(" | " + e(c["program"])) if c.get("program") else ""}<br>참여: {e(c["join"])}</li>' for c in cs)
-        return f'<section><h2>이 구장을 쓰는 동호회</h2><ul>{li}</ul></section>'
+        return f'<section><h2>이 구장을 쓰는 클럽</h2><ul>{li}</ul></section>'
     li = ''.join(f'<li><b>{e(CLUB_EN[c["id"]][0])}</b> | {e(CLUB_PROG_EN[c["id"]])}<br>How to join: {e(CLUB_EN[c["id"]][5])}</li>' for c in cs)
     return f'<section><h2>Clubs that play here</h2><ul>{li}</ul></section>'
 
@@ -416,7 +416,7 @@ def court_list(lang):
 
 wfile('courts/index.html', shell('ko', 1, 'courts/', 'en/courts/', '전국 피클볼 코트 목록: 요금, 패들 대여, 예약 방법 | 피클볼 지도',
       f'서울, 경기, 인천, 전주의 피클볼 코트 {len(PLACES)}곳. 1인 오픈플레이 요금, 코트 대관료, 패들 대여 여부를 코트별로 정리했어요.',
-      f'<p class="crumb"><a href="../">지도</a> / 코트 목록</p><h1>전국 피클볼 코트 목록</h1><p class="lede">피클볼장과 공공 코트 {len(PLACES)}곳이에요. 이름을 누르면 요금, 패들, 예약 방법이 나와요. 동호회까지 지역별로 보려면 ' + ', '.join(f'<a href="../region/{v}.html">{k}</a>' for k, v in REGION_PAGES.items()) + '.</p>' + court_list('ko')))
+      f'<p class="crumb"><a href="../">지도</a> / 코트 목록</p><h1>전국 피클볼 코트 목록</h1><p class="lede">피클볼장과 공공 코트 {len(PLACES)}곳이에요. 이름을 누르면 요금, 패들, 예약 방법이 나와요. 클럽까지 지역별로 보려면 ' + ', '.join(f'<a href="../region/{v}.html">{k}</a>' for k, v in REGION_PAGES.items()) + '.</p>' + court_list('ko')))
 wfile('en/courts/index.html', shell('en', 2, 'en/courts/', 'courts/', 'Pickleball courts in Seoul and Korea: prices, paddle rental, booking',
       f'{len(PLACES)} pickleball courts in Seoul, Gyeonggi, Incheon and Jeonju with drop-in open play prices, court rental fees and paddle rental, in English.',
       f'<p class="crumb"><a href="../">Map</a> / Courts</p><h1>Pickleball courts in Korea</h1><p class="lede">{len(PLACES)} private and public courts. Tap a name for prices, paddle rental and how to book. Also see <a href="../guide/seoul.html">Seoul by neighborhood</a> and <a href="../guide/outside-seoul.html">courts and clubs outside Seoul</a>.</p>' + court_list('en')))
@@ -485,7 +485,7 @@ body = f'''<p class="crumb"><a href="../">지도</a> / 패들 대여</p>
 <p class="lede">패들부터 사기엔 부담스럽죠. 몇 번 빌려서 쳐 보고 사도 늦지 않아요. 시설 안내나 예약 화면에 대여가 적혀 있는 곳만 모았어요.</p>
 <h2>패들 무료 대여 코트</h2>
 {paddle_items('ko', '무료대여')}
-<h2>패들 빌려주는 동호회</h2>
+<h2>패들 빌려주는 클럽</h2>
 <ul class="list plain">{''.join(f'<li><b>{e(c["name"])}</b><span>{e(c["region"] + " " + c["gu"])} | {e(c.get("paddle_note") or "")}</span></li>' for c in clubs_free)}</ul>
 <h2>돈 내고 빌리는 곳</h2>
 {paddle_items('ko', '유료대여')}{paddle_items('ko', '대여가능')}
@@ -500,7 +500,7 @@ body = f'''<p class="crumb"><a href="../">지도</a> / 패들 대여</p>
 <!-- 쿠팡 파트너스 상품 링크를 여기에 넣고, 위 section의 hidden을 지우세요 -->
 </section>'''
 wfile('guide/paddle.html', shell('ko', 1, 'guide/paddle.html', 'en/guide/visitors.html', '패들 없이 피클볼 치기: 패들 무료 대여 코트 | 피클볼 지도',
-      '피클볼 패들을 무료나 유료로 빌려주는 코트와 동호회를 모았어요. 서울, 경기, 인천, 전주. 처음 패들 살 때 팁까지.', body))
+      '피클볼 패들을 무료나 유료로 빌려주는 코트와 클럽을 모았어요. 서울, 경기, 인천, 전주. 처음 패들 살 때 팁까지.', body))
 
 body = f'''<p class="crumb"><a href="../">Map</a> / Visitor guide</p>
 <h1>Playing pickleball in Korea as a visitor</h1>
@@ -626,7 +626,7 @@ wfile('en/guide/outside-seoul.html', shell('en', 2, 'en/guide/outside-seoul.html
       'Where to play pickleball outside Seoul: clubs in Busan, Jeju, Daegu, Daejeon and Gwangju, courts near Incheon Airport and day trips in Gyeonggi.', body, pair=False))
 
 # ---------- region pages (Korean): courts and clubs by district ----------
-KIND_KO = {'court': '피클볼장', 'public': '공공 코트', 'club': '동호회/모임'}
+KIND_KO = {'court': '피클볼장', 'public': '공공 코트', 'club': '클럽'}
 for rg, slug in REGION_PAGES.items():
     items = [d for d in L if d['region'] == rg]
     gus = sorted({d['gu'] for d in items}, key=lambda g: (-sum(1 for d in items if d['gu'] == g), g))
@@ -643,12 +643,12 @@ for rg, slug in REGION_PAGES.items():
         secs.append(f'<h2>{e(g)} ({len(lis)})</h2><ul class="list plain">' + ''.join(lis) + '</ul>')
     others = ', '.join(f'<a href="{v}.html">{k}</a>' for k, v in REGION_PAGES.items() if v != slug)
     nc = sum(1 for d in items if d['kind'] != 'club'); nb = len(items) - nc
-    body = (f'<p class="crumb"><a href="../">지도</a> / <a href="../courts/">코트 목록</a> / {rg}</p><h1>{rg} 피클볼 코트와 동호회</h1>'
-            f'<p class="lede">{rg}의 피클볼장, 공공 코트 {nc}곳과 동호회, 모임 {nb}곳을 {"구" if rg == "서울" else "시, 구"}별로 모았어요. 코트 이름을 누르면 요금과 예약 방법이 나와요.</p>'
+    body = (f'<p class="crumb"><a href="../">지도</a> / <a href="../courts/">코트 목록</a> / {rg}</p><h1>{rg} 피클볼 코트와 클럽</h1>'
+            f'<p class="lede">{rg}의 피클볼장, 공공 코트 {nc}곳과 클럽 {nb}곳을 {"구" if rg == "서울" else "시, 구"}별로 모았어요. 코트 이름을 누르면 요금과 예약 방법이 나와요.</p>'
             + ''.join(secs) + f'<p>다른 지역: {others}. 전체 위치는 <a href="../">지도</a>에서 보세요.</p>')
     alt = 'en/guide/seoul.html' if rg == '서울' else 'en/guide/outside-seoul.html'
-    wfile(f'region/{slug}.html', shell('ko', 1, f'region/{slug}.html', alt, f'{rg} 피클볼 코트와 동호회 {len(items)}곳: {"구" if rg == "서울" else "지역"}별 정리 | 피클볼 지도',
-          f'{rg} 피클볼장, 공공 코트, 동호회 {len(items)}곳을 ' + ', '.join(gus[:5]) + ' 등 지역별로 정리했어요. 요금, 패들 대여, 참여 방법까지.', body, pair=False))
+    wfile(f'region/{slug}.html', shell('ko', 1, f'region/{slug}.html', alt, f'{rg} 피클볼 코트와 클럽 {len(items)}곳: {"구" if rg == "서울" else "지역"}별 정리 | 피클볼 지도',
+          f'{rg} 피클볼장, 공공 코트, 클럽 {len(items)}곳을 ' + ', '.join(gus[:5]) + ' 등 지역별로 정리했어요. 요금, 패들 대여, 참여 방법까지.', body, pair=False))
 
 # ---------- what's new and contact pages ----------
 def pname(lang, i):
@@ -681,7 +681,7 @@ def updates(lang):
                 f'<h2>확인한 지 오래된 곳</h2><p>출처를 확인한 날이 오래된 코트예요. 최근에 다녀오셨다면 바뀐 점을 알려 주세요.</p><ul class="list plain">{li_old}</ul>'
                 f'<h2>제보하기</h2><p>{KAKAO["ko"]}이나 인스타그램 {IG} DM으로 보내 주세요. <a href="contact.html">제보하는 법</a>에 보내면 좋은 내용을 정리해 뒀어요.</p>')
         return shell('ko', 0, 'updates.html', 'en/updates.html', '새 소식: 새로 추가된 피클볼 코트와 바뀐 정보 | 피클볼 지도',
-                     '피클볼 지도에 새로 추가된 코트와 동호회, 요금이나 운영 시간이 바뀐 곳을 날짜순으로 정리했어요.', body, lastmod=SITE_DATE)
+                     '피클볼 지도에 새로 추가된 코트와 클럽, 요금이나 운영 시간이 바뀐 곳을 날짜순으로 정리했어요.', body, lastmod=SITE_DATE)
     body = (f'<p class="crumb"><a href="./">Map</a> / What\'s new</p><h1>What\'s new: added places and updates</h1>'
             f'<p class="lede">Places we added to the map, and details we corrected after a report or a recheck, newest first.</p>'
             f'<h2>Recently added</h2><ul class="list plain">{li_add}</ul>'
@@ -982,7 +982,7 @@ def map_rows(lang):
                      padt=d['paddle'] + (' - ' + d['paddle_note'] if d.get('paddle_note') else ''),
                      prog=d.get('program') or '', join=d['join'], park=d.get('parking') or '', src='',
                      ch=bool(re.search(r'오픈채팅|open\.kakao|당근 모임', d['join'])))
-            r['s'] = ' '.join([d['name'], d['addr'], d['gu'], d['region'], r['prog'], d['join']]).lower()
+            r['s'] = ' '.join([d['name'], d['addr'], d['gu'], d['region'], r['prog'], d['join']] + (['클럽 동호회'] if d['kind'] == 'club' else [])).lower()  # '동호회' still finds clubs
         elif d['kind'] == 'club':
             n, area, io, fee, pad, join = CLUB_EN[d['id']]
             r.update(name=n, ko=d['name'], rg=EN_REGION[d['region']], pr=[['Fee', fee]], where=area, ar=area,
@@ -1032,7 +1032,7 @@ def map_rows(lang):
     return rows
 
 TX = {
- 'ko': dict(kinds={'court': '피클볼장', 'public': '공공 코트', 'club': '동호회/모임', 'event': '대회'}, kind1={'court': '피클볼장', 'public': '공공 코트', 'club': '동호회/모임', 'event': '대회', 'cls': '레슨, 원데이 클래스'}, regions=KO_ORDER,
+ 'ko': dict(kinds={'court': '피클볼장', 'public': '공공 코트', 'club': '클럽', 'event': '대회'}, kind1={'court': '피클볼장', 'public': '공공 코트', 'club': '클럽', 'event': '대회', 'cls': '레슨, 원데이 클래스'}, regions=KO_ORDER,
             region='지역', allRegions='전체 지역', adSlot='미래의 광고주님을 기다려요', adSub='코트, 용품, 레슨, 대회 홍보 자리예요', adCta='광고 문의 →', adHref='contact.html#partner', sudo='수도권', sudoRegions=['서울', '경기', '인천'], rClear='선택 해제', rDone='닫기', indoor='실내', outdoor='실외', free='무료 패들', open='오픈플레이', chat='오픈채팅',
             tagFree='패들 무료대여', tagPaid='패들 유료대여', tagRent='패들 대여', tagOpen='오픈플레이', tagChat='오픈채팅/모임',
             tagApprox='대략 위치', tagStale='정보 오래됨', paddle='패들', program='운영', join='참여', parking='주차', src='출처',
@@ -1046,7 +1046,7 @@ TX = {
             tagLesson='레슨', tagGuest='게스트 참여', tagBeg='초보 환영', tagKphone='한국 번호 필요', tagUnmanned='무인 운영',
             fav='자주 가는 곳', favAdd='자주 가는 곳에 저장', favDel='자주 가는 곳에서 빼기', favEmpty='아직 저장한 곳이 없어요. 카드의 별(☆)을 누르면 이 브라우저에 저장돼요.',
             evReg='접수', evBefore='접수 전', evOpen='접수 중', evClosed='접수 마감', evHost='주최', evWhere='장소', evSignup='신청, 안내 페이지', evCourt='코트 정보', evAll='대회 일정 전체',
-            tagNew='새로 추가', more='{n}곳 더 보기 (남은 {r}곳)', newWeek='이번 주 새로 추가된 곳', newRecent='최근 추가된 곳', newMore='새 소식 전체 보기', updates='updates.html', memCourt='이 구장을 쓰는 동호회', memClub='같은 곳의 다른 모임',
+            tagNew='새로 추가', more='{n}곳 더 보기 (남은 {r}곳)', newWeek='이번 주 새로 추가된 곳', newRecent='최근 추가된 곳', newMore='새 소식 전체 보기', updates='updates.html', memCourt='이 구장을 쓰는 클럽', memClub='같은 곳의 다른 모임',
             guest='게스트 가능', anyDate='전체', anyDateL='날짜 전체', unit='곳', dateL='날짜', evUp='다가오는 대회', evOn='{d} 대회', evMore='대회 {n}개 모두 보기', evMoreS='{n}개 ›',
             noDays='운영 요일을 확인하지 못한 곳 {n}곳', noDaysP='출처에 운영 요일이나 모임 요일이 없어서 위 목록과 지도에서 뺐어요. 가기 전에 운영 여부를 확인해 주세요.', countDay='{d}에 칠 수 있는 곳 {n}개', fKind='종류', fHow='참여 방법', fIO='실내/실외', fArea='지역', fSort='정렬', sortRec='추천 순', unkPrice='요금 확인 필요', filters='필터', fShow='{n}개 보기', onMap='지도에서 보기', daysL='운영 요일', daysC='모임 요일', daysUnk='요일 확인 필요', close='닫기'),
  'en': dict(kinds={'court': 'Private courts', 'public': 'Public courts', 'club': 'Clubs', 'event': 'Tournaments'}, kind1={'court': 'Private court', 'public': 'Public court', 'club': 'Club', 'event': 'Tournament', 'cls': 'One-day class'}, regions=[EN_REGION[r] for r in KO_ORDER if r in EN_REGION],
@@ -1083,9 +1083,9 @@ def map_page(lang):
     if lang == 'ko':
         path, alt, depth = '', 'en/', 0
         f = dict(title='전국 피클볼 코트 지도: 오픈플레이, 패들 대여, 요금 | pickle_lab',
-                 desc='서울, 경기, 인천, 지방 피클볼장, 공공 코트, 동호회 %d곳과 다가오는 대회를 한 지도에. 실내/실외, 패들 대여, 1인 요금까지 필터로 찾아보세요.' % sum(1 for r in rows if r['k'] != 'event'),
+                 desc='서울, 경기, 인천, 지방 피클볼장, 공공 코트, 클럽 %d곳과 다가오는 대회를 한 지도에. 실내/실외, 패들 대여, 1인 요금까지 필터로 찾아보세요.' % sum(1 for r in rows if r['k'] != 'event'),
                  h1='어디서 피클볼 치지? 전국 코트와 모임 지도',
-                 lede='피클볼장, 공공 코트, 동호회와 오픈채팅을 한 지도에 모았어요. 요일, 실내/실외, 패들 대여, 오픈플레이, 레슨으로 거르고, 내 위치에서 가까운 순으로도 볼 수 있어요.',
+                 lede='피클볼장, 공공 코트, 클럽과 오픈채팅을 한 지도에 모았어요. 요일, 실내/실외, 패들 대여, 오픈플레이, 레슨으로 거르고, 내 위치에서 가까운 순으로도 볼 수 있어요.',
                  search_ph='이름, 동네 검색', search_label='검색', view_label='보기 전환', list='목록', map='지도',
                  filter_label='필터', panel_label='장소 목록', map_label='피클볼 장소 지도', about='이 지도 안내와 제보 방법', tabs_label='화면 이동', saved='저장', sched='대회 일정', menu='메뉴')
     else:
