@@ -202,7 +202,7 @@ def shell(lang, depth, path, alt, title, desc, body, jsonld=None, pair=True, las
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{rel(depth, 'assets/site.css')}">
 <script data-goatcounter="https://picklelab.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-<!-- AdSense: 승인 받은 뒤 애드센스 head 코드를 여기에 넣으세요 -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2866912670360412" crossorigin="anonymous"></script>
 </head>
 <body>
 {topbar(lang, depth, path, alt)}
@@ -1721,6 +1721,7 @@ self.addEventListener('fetch',e=>{{
 
 # search engines and AI search tools may crawl; crawlers that collect pages to train AI models may not (robots.txt is voluntary)
 AI_TRAIN = ['GPTBot', 'ClaudeBot', 'anthropic-ai', 'CCBot', 'Google-Extended', 'Applebot-Extended', 'Bytespider', 'meta-externalagent', 'cohere-training-data-crawler', 'Diffbot', 'omgili', 'img2dataset']
+open(os.path.join(OUT, 'ads.txt'), 'w').write('google.com, pub-2866912670360412, DIRECT, f08c47fec0942fa0\n')  # AdSense authorized seller line
 open(os.path.join(OUT, 'robots.txt'), 'w').write(''.join(f'User-agent: {b}\n' for b in AI_TRAIN) + 'Disallow: /\n\nUser-agent: *\nAllow: /\n' + (f'\nSitemap: {SITE_URL}/sitemap.xml\n' if SITE_URL else ''))
 if SITE_URL:
     urls = sorted(set(p for p, _ in PAGES) - NOINDEX)
