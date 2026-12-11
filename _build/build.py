@@ -969,7 +969,7 @@ def map_rows(lang):
         nv = naver(d) if d['kind'] != 'club' else (d.get('naver') or 'https://map.naver.com/p/search/' + quote(d['name']))
         r = dict(id=d['id'], k=d['kind'], lat=d['lat'], lng=d['lng'], io=d['inout'], pad=d['paddle'], op=open_play(d),
                  ap=bool(d.get('approx')), stale=bool(d.get('stale')), nv=nv, gm=gmap(d),
-                 days=d.get('days', ''), ls=bool(d.get('lesson')), gs=bool(d.get('guest')), kp=bool(d.get('kphone')), um=bool(d.get('unmanned')),
+                 days=d.get('days', ''), ls=bool(d.get('lesson')), gs=bool(d.get('guest')), bg=bool(d.get('beginner')), kp=bool(d.get('kphone')), um=bool(d.get('unmanned')),
                  ad=d.get('added', ''))
         if lang == 'ko':
             solo, court = split_price(d['price'])
@@ -1043,7 +1043,7 @@ TX = {
             locErr='위치를 가져오지 못했어요. 브라우저의 위치 권한을 확인해 주세요.',
             start='all', mstart='sudo', attrib='경계: southkorea-maps (통계청 2013) | 지하철, 한강: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> 기여자',
             day='요일', anyDay='모든 요일', today='오늘', dayNames=list('월화수목금토일'), lesson='레슨/원데이 클래스',
-            tagLesson='레슨', tagGuest='게스트 참여', tagKphone='한국 번호 필요', tagUnmanned='무인 운영',
+            tagLesson='레슨', tagGuest='게스트 참여', tagBeg='초보 환영', tagKphone='한국 번호 필요', tagUnmanned='무인 운영',
             fav='자주 가는 곳', favAdd='자주 가는 곳에 저장', favDel='자주 가는 곳에서 빼기', favEmpty='아직 저장한 곳이 없어요. 카드의 별(☆)을 누르면 이 브라우저에 저장돼요.',
             evReg='접수', evBefore='접수 전', evOpen='접수 중', evClosed='접수 마감', evHost='주최', evWhere='장소', evSignup='신청, 안내 페이지', evCourt='코트 정보', evAll='대회 일정 전체',
             tagNew='새로 추가', more='{n}곳 더 보기 (남은 {r}곳)', newWeek='이번 주 새로 추가된 곳', newRecent='최근 추가된 곳', newMore='새 소식 전체 보기', updates='updates.html', memCourt='이 구장을 쓰는 동호회', memClub='같은 곳의 다른 모임',
@@ -1060,7 +1060,7 @@ TX = {
             locErr='Could not get your location. Check the location permission in your browser.',
             start='sudo', mstart='sudo', attrib='Boundaries: southkorea-maps (Statistics Korea 2013) | Subway, Han River: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> contributors',
             day='Day', anyDay='Any day', today='Today', dayNames=['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], lesson='Lessons/one-day classes',
-            tagLesson='Lessons', tagGuest='Guests OK', tagKphone='Korean phone needed', tagUnmanned='Self-service (no staff)',
+            tagLesson='Lessons', tagGuest='Guests OK', tagBeg='Beginners welcome', tagKphone='Korean phone needed', tagUnmanned='Self-service (no staff)',
             fav='My courts', favAdd='Save to my courts', favDel='Remove from my courts', favEmpty='Nothing saved yet. Tap the star (☆) on a card to save it in this browser.',
             evReg='Registration', evBefore='Not open yet', evOpen='Open', evClosed='Closed', evHost='Organizer', evWhere='Venue', evSignup='Sign-up page', evCourt='Court info', evAll='All tournaments',
             tagNew='New', more='Show {n} more ({r} left)', newWeek='Added this week', newRecent='Recently added', newMore="See what's new", updates='updates.html', memCourt='Clubs that play here', memClub='Other groups here',
