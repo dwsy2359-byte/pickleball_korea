@@ -155,6 +155,11 @@ dl{margin:0}dd{margin:0}
 .zoombar{position:absolute;z-index:500;top:10px;left:56px;display:flex;gap:6px;flex-wrap:wrap}
 .zoombar button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:0 11px;min-height:36px;cursor:pointer;font-size:13.5px;box-shadow:0 1px 4px rgba(0,0,0,.2)}
 
+.dir{border-top:1px solid var(--line);padding:22px max(4vw,16px) 8px;max-width:1200px;margin:0 auto}
+.dir h2{font-size:18px;margin:0 0 6px}.dir>p{margin:0 0 12px;color:var(--muted);font-size:14px}
+.dir>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:4px 24px}
+.dir h3{font-size:15px;margin:10px 0 4px}.dir ul{margin:0;padding:0 0 0 18px;font-size:14px;line-height:1.7}
+.dir a{color:inherit}
 .foot{border-top:1px solid var(--line);padding:20px max(4vw,16px) 40px;color:var(--muted);font-size:14px;text-align:center}
 .foot p{margin:0 0 6px}
 .foot .rights{font-size:12.5px;max-width:760px;margin:10px auto 0}
@@ -369,7 +374,7 @@ html.lock{overflow:hidden}
  .card[data-kind=court] .meta .prog,.card[data-kind=public] .meta .prog{display:none}
  .acts a{min-height:40px}
  body[data-view=list] .mapbox{display:none}
- body[data-view=map] :is(.intro,.lhead,.list,.foot){display:none}
+ body[data-view=map] :is(.intro,.lhead,.list,.foot,.dir){display:none}
  .mapbox{height:calc(100dvh - var(--toolsh,110px) - var(--barh,94px));min-height:340px}
  .zoombar{left:52px;top:8px}
  .legend{font-size:11.5px}
@@ -494,6 +499,7 @@ html.lock{overflow:hidden}
   </div>
 </main>
 
+{{dirs}}
 <!-- AD SLOT: 광고 단위 코드를 여기에 -->
 <footer class="foot">{{foot}}<p class="vis" id="vis" hidden>{{vis}}</p></footer>
 {{tabbar}}
