@@ -144,6 +144,7 @@ def head_common(lang, depth):
     m = rel(depth, 'manifest.webmanifest' if lang == 'ko' else 'en/manifest.webmanifest')
     return ga_tag() + (f'<link rel="manifest" href="{m}"><meta name="theme-color" content="#17457a">'
             f'<link rel="icon" type="image/png" sizes="48x48" href="{rel(depth, "assets/icons/favicon-48.png")}">'
+            f'<link rel="icon" type="image/png" sizes="192x192" href="{rel(depth, "assets/icons/icon-192.png")}">'
             f'<link rel="apple-touch-icon" href="{rel(depth, "assets/icons/apple-touch-icon.png")}">'
             f'<meta name="apple-mobile-web-app-title" content="pickle_lab">'
             f'<script src="{rel(depth, "assets/site.js")}" defer></script>')
@@ -1085,6 +1086,12 @@ NOTE = {
 def js(o):
     return json.dumps(o, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
 
+def website_ld():
+    # site name shown in Google results (one per domain, read from the home page)
+    d = {'@context': 'https://schema.org', '@type': 'WebSite', 'name': 'pickle_lab',
+         'alternateName': ['Play Pickleball Korea', 'playpickleballkorea.com'], 'url': SITE_URL + '/'}
+    return '<script type="application/ld+json">' + json.dumps(d, ensure_ascii=False) + '</script>'
+
 def map_page(lang):
     rows = map_rows(lang)
     tx = TX[lang]
@@ -1099,7 +1106,7 @@ def map_page(lang):
                  filter_label='필터', panel_label='장소 목록', map_label='피클볼 장소 지도', about='이 지도 안내와 제보 방법', tabs_label='화면 이동', saved='저장', sched='대회 일정', menu='메뉴')
     else:
         path, alt, depth = 'en/', '', 1
-        f = dict(title='Pickleball courts in Seoul and Korea: map, open play, paddle rental',
+        f = dict(title='Where to play pickleball in Korea: Seoul courts, open play and paddle rental map',
                  desc='Map of %d pickleball courts and guest-friendly clubs in Seoul and Korea, plus upcoming tournaments, with drop-in prices, paddle rental and booking info in English.' % sum(1 for r in rows if r['k'] != 'event'),
                  h1='Where to play pickleball in Korea',
                  lede='Private and public pickleball courts, plus local clubs that take guests, on one map with drop-in prices and paddle rental. Filter by area, day, indoor or outdoor, open play, lessons and free paddles, or sort by distance from you.',
@@ -1118,7 +1125,7 @@ def map_page(lang):
     for k in ('tabs_label', 'saved', 'sched', 'menu'): del f[k]
     ask = (f'빠진 곳, 바뀐 요금, 틀린 정보는 {KAKAO["ko"]}이나 인스타그램 {IG} DM으로 알려 주세요. 반영 내역은 <a href="updates.html">새 소식</a>에 올려요.') if lang == 'ko' else (f'Spotted a missing court or a price change? Send a DM on Instagram {IG}. Fixes are listed on <a href="updates.html">What\'s new</a>.')
     f.update(lang=lang, ask=ask, foot=foot(lang, depth), vis=VIS[lang], note=NOTE[lang],
-             bar=topbar(lang, depth, path, alt).replace('<nav>', mbtn + '<nav id="mnav">', 1), head_extra=head_links(lang, path, alt) + head_common(lang, depth),
+             bar=topbar(lang, depth, path, alt).replace('<nav>', mbtn + '<nav id="mnav">', 1), head_extra=head_links(lang, path, alt) + head_common(lang, depth) + (website_ld() if lang == 'ko' else ''),
              zoom=''.join(f'<button type="button" data-v="{v}">{e(t)}</button>' for v, t in zoom), tabbar=tabbar)
     t = TPL
     for k, v in f.items():
@@ -1136,6 +1143,7 @@ os.makedirs(os.path.join(OUT, 'assets'), exist_ok=True)
 shutil.copy(os.path.join(ROOT, 'site.css'), os.path.join(OUT, 'assets/site.css'))
 wfile('assets/site.js', open(os.path.join(ROOT, 'site.js')).read())
 shutil.copytree(os.path.join(ROOT, 'icons'), os.path.join(OUT, 'assets/icons'), dirs_exist_ok=True)  # made by tools/make_icons.py
+shutil.copy(os.path.join(ROOT, 'icons', 'favicon.ico'), os.path.join(OUT, 'favicon.ico'))
 # .nojekyll은 만들지 않는다: Jekyll이 _build, _drafts와 _config.yml의 exclude를 사이트에서 뺀다
 
 # home screen app: one manifest per language, and a service worker at the root (scope: whole site)

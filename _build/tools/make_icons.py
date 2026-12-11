@@ -26,4 +26,5 @@ icon(512).save(os.path.join(OUT, 'icon-512.png'))
 icon(512, ball=0.44, rounded=False).save(os.path.join(OUT, 'icon-maskable-512.png'))
 icon(180, rounded=False).convert('RGB').save(os.path.join(OUT, 'apple-touch-icon.png'))
 icon(48).save(os.path.join(OUT, 'favicon-48.png'))
+icon(48).save(os.path.join(OUT, 'favicon.ico'), sizes=[(16, 16), (32, 32), (48, 48)])  # /favicon.ico for browsers and search
 print('ok')

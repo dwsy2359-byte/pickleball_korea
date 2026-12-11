@@ -467,11 +467,11 @@ html.lock{overflow:hidden}
       <p>{{note}}</p>
       <p class="ask">{{ask}}</p>
       </details>
-      <div class="newbox" id="newbox" hidden></div>
+      <div data-nosnippet class="newbox" id="newbox" hidden></div>
     </div>
-    <div class="dwrap"><button class="dnav prev" id="dprev" type="button" hidden>&lsaquo;</button><div class="dates" id="dates" role="group"></div><button class="dnav next" id="dnext" type="button" hidden>&rsaquo;</button></div>
-    <div class="evbox" id="evbox" hidden></div>
-    <div class="tools">
+    <div data-nosnippet class="dwrap"><button class="dnav prev" id="dprev" type="button" hidden>&lsaquo;</button><div class="dates" id="dates" role="group"></div><button class="dnav next" id="dnext" type="button" hidden>&rsaquo;</button></div>
+    <div data-nosnippet class="evbox" id="evbox" hidden></div>
+    <div data-nosnippet class="tools">
       <div class="srow">
         <input id="q" type="search" placeholder="{{search_ph}}" aria-label="{{search_label}}" autocomplete="off">
         <button class="fbtn" id="fbtn" type="button" aria-haspopup="dialog" aria-controls="fsheet" aria-expanded="false">{{filter_label}}<em id="fcnt" hidden></em></button>
@@ -479,14 +479,14 @@ html.lock{overflow:hidden}
       </div>
       <div class="chips" id="chips" role="group" aria-label="{{filter_label}}"></div>
     </div>
-    <div class="lhead">
+    <div data-nosnippet class="lhead">
       <span id="cnt"></span>
       <span class="msg" id="msg" role="status"></span>
     </div>
-    <div class="list" id="list" aria-live="polite"></div>
+    <div data-nosnippet class="list" id="list" aria-live="polite"></div>
     <details class="nodays" id="nodays" hidden></details>
   </aside>
-  <div class="mapbox">
+  <div data-nosnippet class="mapbox">
     <div class="split" id="split" role="separator" aria-orientation="vertical" tabindex="0"></div>
     <div id="map" role="region" aria-label="{{map_label}}"></div>
     <div class="zoombar" id="zoombar">{{zoom}}</div>
