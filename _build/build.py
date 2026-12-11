@@ -119,10 +119,12 @@ def foot(lang, depth):
     if lang == 'ko':
         return (f'<p>정보 기준일 {UPDATED_KO}. 요금과 운영 시간은 바뀔 수 있어요. 방문 전에 예약 페이지를 꼭 확인하세요.</p>'
                 f'<p class="contact">제보와 문의: {KAKAO["ko"]} | 인스타그램 {IG} | <a href="{c}#partner">제휴 문의</a></p>'
+                f'<p class="links">지역별: <a href="{rel(depth, "region/seoul.html")}">서울</a> | <a href="{rel(depth, "region/gyeonggi.html")}">경기</a> | <a href="{rel(depth, "region/incheon.html")}">인천</a></p>'
                 f'<p class="install" id="install" hidden><button type="button" hidden>홈 화면에 추가</button><span class="ios" hidden>아이폰: 사파리 아래 공유 버튼을 누르고 \'홈 화면에 추가\'를 고르세요.</span></p>'
                 f'<p class="rights">© {YEAR} pickle_lab. 직접 조사하고 정리한 정보예요. 출처를 밝힌 짧은 인용은 괜찮지만, 목록과 지도 정보를 통째로 옮기거나 자동으로 수집하는 것은 허락 없이 할 수 없어요. <a href="{c}#rights">이용 안내</a></p>')
     return (f'<p>Information as of {UPDATED_EN}. Prices and hours change often, so check the booking page before you go.</p>'
             f'<p class="contact">Reports and questions: Instagram {IG} | {KAKAO["en"]} | <a href="{c}#partner">Partnerships</a></p>'
+            f'<p class="links">New to playing in Korea? <a href="{rel(depth, "en/guide/visitors.html")}">Visitor guide</a> | <a href="{rel(depth, "en/guide/seoul.html")}">Seoul by neighborhood</a> | <a href="{rel(depth, "en/guide/outside-seoul.html")}">Busan, Jeju and other cities</a></p>'
             f'<p class="install" id="install" hidden><button type="button" hidden>Add to home screen</button><span class="ios" hidden>iPhone: tap the Share button in Safari, then "Add to Home Screen".</span></p>'
             f'<p class="rights">© {YEAR} pickle_lab. We research and compile this information ourselves. Short quotes with a link back are welcome. Copying the lists or map data in bulk, or collecting them automatically, is not allowed without permission. <a href="{c}#rights">Terms of use</a></p>')
 
@@ -1061,29 +1063,9 @@ TX = {
             noDays='{n} places with unknown days', noDaysP='Our sources do not list their opening days or club days, so they are left out of the list and map above. Check before you go.', countDay='{n} places to play on {d}', fKind='Type', fHow='How to play', fIO='Indoor/outdoor', fArea='Area', fSort='Sort', sortRec='Recommended', unkPrice='Price not confirmed'),
 }
 
-NOTES = {
- 'ko': f'''<div><h2>이 지도 읽는 법</h2><ul>
-<li>핀 색깔은 지도 왼쪽 아래 범례를 보세요.</li>
-<li>오픈플레이, 패들 무료대여, 게스트 참여, 레슨 태그는 출처에 적힌 곳에만 붙였어요. 태그가 없다고 안 되는 곳은 아니에요.</li>
-<li>날짜를 고르면 그 요일에 여는 곳과 그날 대회만 나와요. 운영 요일을 모르는 곳은 목록 맨 아래에 따로 모았어요.</li>
-<li>대회는 1년 안에 열리는 것만 보여요. 전체는 <a href="schedule.html">대회 일정</a>에서 보세요.</li>
-</ul></div>
-<div><h2>꼭 확인하세요</h2><p>{UPDATED_KO} 기준으로 모은 정보예요. 핀은 주소 기준 대략 위치이고, '대략 위치' 표시는 동네 단위로만 찍었어요. 요금과 시간은 자주 바뀌니 네이버 지도나 예약 페이지에서 최신 정보를 확인한 뒤 방문하세요.</p>
-<p>'가까운 순'은 내 위치를 이 브라우저 안에서만 써요. 이 사이트는 위치를 서버로 보내거나 저장하지 않아요.</p></div>
-<div><h2>더 찾아보기</h2><p>동호회 목록은 토픽(totalpickleball.kr), 코트 목록은 피클볼피플(pickleballpeople.co.kr)과 Pickleheads에 더 있어요. 카카오톡 오픈채팅에서 '지역명 피클볼'로 검색하면 번개 모임도 많이 나와요.</p>
-<p><a href="courts/">코트 목록</a>, 지역별 정리(<a href="region/seoul.html">서울</a>, <a href="region/gyeonggi.html">경기</a>, <a href="region/incheon.html">인천</a>), <a href="guide/solo.html">오픈플레이 되는 코트</a>, <a href="guide/paddle.html">패들 대여 되는 곳</a>도 정리해 뒀어요.</p>
-<p>카드의 별(☆)을 누르면 자주 가는 곳으로 저장돼요. 저장은 이 브라우저 안에만 남고 서버로 보내지 않아요.</p></div>''',
- 'en': f'''<div><h2>How to read this map</h2><ul>
-<li>Pin colors are explained in the legend at the bottom left of the map.</li>
-<li>Tags such as Open play, Free paddles, Guests OK, Lessons, "Korean phone needed" and "Self-service (no staff)" are shown only where a source says so. A place without a tag may still offer it.</li>
-<li>Clubs organize in Korean, so message them before you go.</li>
-<li>Pick a date to see places that open or meet on that weekday, plus tournaments on that date. Places whose sources do not list their days are grouped at the bottom of the list.</li>
-<li>Only tournaments within one year are shown. See all on the <a href="schedule.html">tournament page</a>.</li>
-</ul></div>
-<div><h2>Please check before you go</h2><p>Information as of {UPDATED_EN}. Pins are approximate. Prices and hours change often, so open the court page or the booking page before visiting.</p>
-<p>The Google Maps button searches the street address. The Naver Map button opens the venue on Naver Map. "Copy" puts the Korean name on your clipboard so you can paste it into a map app or show it to a taxi driver.</p>
-<p>"Nearest first" uses your location only in this browser. This site does not send or store it. Starred places ("My courts") are also saved only in this browser.</p></div>
-<div><h2>New to playing in Korea?</h2><p>Read the <a href="guide/visitors.html">visitor guide</a> for open play, paddle rental, booking tips and useful Korean phrases. Staying in Seoul? See <a href="guide/seoul.html">Seoul by neighborhood</a>. Traveling further? See <a href="guide/outside-seoul.html">Busan, Jeju, Incheon and other cities</a>.</p></div>''',
+NOTE = {
+ 'ko': '태그는 출처에 적힌 곳에만 붙였고, 핀은 대략 위치예요. 내 위치와 저장(☆)은 이 브라우저 안에만 남아요.',
+ 'en': 'Tags appear only where a source says so, and pins are approximate. Clubs organize in Korean, so message them before you go. Your location and starred places stay in this browser.',
 }
 
 def js(o):
@@ -1119,7 +1101,7 @@ def map_page(lang):
               f'<button class="tab" type="button" data-saved aria-pressed="false">' + ic('<path d="m12 3 2.7 5.6 6.1.8-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1-4.4-4.3 6.1-.8Z"/>') + f'{f["saved"]}</button></nav>')
     for k in ('tabs_label', 'saved', 'sched'): del f[k]
     ask = (f'빠진 곳, 바뀐 요금, 틀린 정보는 {KAKAO["ko"]}이나 인스타그램 {IG} DM으로 알려 주세요. 반영 내역은 <a href="updates.html">새 소식</a>에 올려요.') if lang == 'ko' else (f'Spotted a missing court or a price change? Send a DM on Instagram {IG}. Fixes are listed on <a href="updates.html">What\'s new</a>.')
-    f.update(lang=lang, ask=ask, foot=foot(lang, depth), vis=VIS[lang], notes=NOTES[lang],
+    f.update(lang=lang, ask=ask, foot=foot(lang, depth), vis=VIS[lang], note=NOTE[lang],
              bar=topbar(lang, depth, path, alt), head_extra=head_links(lang, path, alt) + head_common(lang, depth),
              zoom=''.join(f'<button type="button" data-v="{v}">{e(t)}</button>' for v, t in zoom), tabbar=tabbar)
     t = TPL

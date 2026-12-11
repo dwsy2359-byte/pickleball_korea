@@ -155,11 +155,6 @@ dl{margin:0}dd{margin:0}
 .zoombar{position:absolute;z-index:500;top:10px;left:56px;display:flex;gap:6px;flex-wrap:wrap}
 .zoombar button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:0 11px;min-height:36px;cursor:pointer;font-size:13.5px;box-shadow:0 1px 4px rgba(0,0,0,.2)}
 
-.notes{padding:32px max(4vw,16px) 36px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:20px 40px;border-top:1px solid var(--line)}
-.notes h2{font-size:18px;margin-bottom:6px}
-.notes p,.notes li{font-size:14.5px;color:var(--muted)}
-.notes p{margin:0 0 8px}
-.notes ul{margin:0;padding-left:1.1em}
 .foot{border-top:1px solid var(--line);padding:20px max(4vw,16px) 40px;color:var(--muted);font-size:14px;text-align:center}
 .foot p{margin:0 0 6px}
 .foot .rights{font-size:12.5px;max-width:760px;margin:10px auto 0}
@@ -309,7 +304,7 @@ dl{margin:0}dd{margin:0}
  .card[data-kind=court] .meta .prog,.card[data-kind=public] .meta .prog{display:none}
  .acts a{min-height:40px}
  body[data-view=list] .mapbox{display:none}
- body[data-view=map] :is(.intro,.lhead,.list,.notes,.foot){display:none}
+ body[data-view=map] :is(.intro,.lhead,.list,.foot){display:none}
  .mapbox{height:calc(100dvh - var(--toolsh,110px) - var(--barh,94px));min-height:340px}
  .zoombar{left:52px;top:8px}
  .legend{font-size:11.5px}
@@ -345,6 +340,7 @@ dl{margin:0}dd{margin:0}
       <h1>Where to play pickleball in Korea</h1>
       <details class="about" id="about"><summary>About this map and how to report changes</summary>
       <p>Private and public pickleball courts, plus local clubs that take guests, on one map with drop-in prices and paddle rental. Filter by area, day, indoor or outdoor, open play, lessons and free paddles, or sort by distance from you.</p>
+      <p>Tags appear only where a source says so, and pins are approximate. Clubs organize in Korean, so message them before you go. Your location and starred places stay in this browser.</p>
       <p class="ask">Spotted a missing court or a price change? Send a DM on Instagram <a href="https://www.instagram.com/pickle.lab.korea/" rel="noopener">@pickle.lab.korea</a>. Fixes are listed on <a href="updates.html">What's new</a>.</p>
       </details>
       <div class="newbox" id="newbox" hidden></div>
@@ -371,21 +367,8 @@ dl{margin:0}dd{margin:0}
   </div>
 </main>
 
-<section class="notes">
-<div><h2>How to read this map</h2><ul>
-<li>Pin colors are explained in the legend at the bottom left of the map.</li>
-<li>Tags such as Open play, Free paddles, Guests OK, Lessons, "Korean phone needed" and "Self-service (no staff)" are shown only where a source says so. A place without a tag may still offer it.</li>
-<li>Clubs organize in Korean, so message them before you go.</li>
-<li>Pick a date to see places that open or meet on that weekday, plus tournaments on that date. Places whose sources do not list their days are grouped at the bottom of the list.</li>
-<li>Only tournaments within one year are shown. See all on the <a href="schedule.html">tournament page</a>.</li>
-</ul></div>
-<div><h2>Please check before you go</h2><p>Information as of December 9, 2026. Pins are approximate. Prices and hours change often, so open the court page or the booking page before visiting.</p>
-<p>The Google Maps button searches the street address. The Naver Map button opens the venue on Naver Map. "Copy" puts the Korean name on your clipboard so you can paste it into a map app or show it to a taxi driver.</p>
-<p>"Nearest first" uses your location only in this browser. This site does not send or store it. Starred places ("My courts") are also saved only in this browser.</p></div>
-<div><h2>New to playing in Korea?</h2><p>Read the <a href="guide/visitors.html">visitor guide</a> for open play, paddle rental, booking tips and useful Korean phrases. Staying in Seoul? See <a href="guide/seoul.html">Seoul by neighborhood</a>. Traveling further? See <a href="guide/outside-seoul.html">Busan, Jeju, Incheon and other cities</a>.</p></div>
-</section>
 <!-- AD SLOT: 광고 단위 코드를 여기에 -->
-<footer class="foot"><p>Information as of December 9, 2026. Prices and hours change often, so check the booking page before you go.</p><p class="contact">Reports and questions: Instagram <a href="https://www.instagram.com/pickle.lab.korea/" rel="noopener">@pickle.lab.korea</a> | <a href="https://open.kakao.com/o/sFnSYM0i" target="_blank" rel="noopener">KakaoTalk open chat</a> | <a href="../en/contact.html#partner">Partnerships</a></p><p class="install" id="install" hidden><button type="button" hidden>Add to home screen</button><span class="ios" hidden>iPhone: tap the Share button in Safari, then "Add to Home Screen".</span></p><p class="rights">© 2026 pickle_lab. We research and compile this information ourselves. Short quotes with a link back are welcome. Copying the lists or map data in bulk, or collecting them automatically, is not allowed without permission. <a href="../en/contact.html#rights">Terms of use</a></p><p class="vis" id="vis" hidden><b></b> visitors so far</p></footer>
+<footer class="foot"><p>Information as of December 9, 2026. Prices and hours change often, so check the booking page before you go.</p><p class="contact">Reports and questions: Instagram <a href="https://www.instagram.com/pickle.lab.korea/" rel="noopener">@pickle.lab.korea</a> | <a href="https://open.kakao.com/o/sFnSYM0i" target="_blank" rel="noopener">KakaoTalk open chat</a> | <a href="../en/contact.html#partner">Partnerships</a></p><p class="links">New to playing in Korea? <a href="../en/guide/visitors.html">Visitor guide</a> | <a href="../en/guide/seoul.html">Seoul by neighborhood</a> | <a href="../en/guide/outside-seoul.html">Busan, Jeju and other cities</a></p><p class="install" id="install" hidden><button type="button" hidden>Add to home screen</button><span class="ios" hidden>iPhone: tap the Share button in Safari, then "Add to Home Screen".</span></p><p class="rights">© 2026 pickle_lab. We research and compile this information ourselves. Short quotes with a link back are welcome. Copying the lists or map data in bulk, or collecting them automatically, is not allowed without permission. <a href="../en/contact.html#rights">Terms of use</a></p><p class="vis" id="vis" hidden><b></b> visitors so far</p></footer>
 <nav class="tabbar" aria-label="Go to"><button class="tab" type="button" data-view="list" aria-current="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="7" height="7" rx="2"/><rect x="14" y="4" width="7" height="7" rx="2"/><rect x="3" y="13" width="7" height="7" rx="2"/><rect x="14" y="13" width="7" height="7" rx="2"/></svg>List</button><button class="tab" type="button" data-view="map"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2ZM9 4v14M15 6v14"/></svg>Map</button><a class="tab" href="schedule.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Tournaments</a><button class="tab" type="button" data-saved aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.8-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1-4.4-4.3 6.1-.8Z"/></svg>Saved</button></nav>
 
 <script>
