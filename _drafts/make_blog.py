@@ -43,7 +43,11 @@ def SMALL(tx):
     return P(tx, 'font-size:14px;color:#777;')
 def TAG(tx, bg, fg):
     return '<span style="background-color:%s;color:%s;font-size:13px;font-weight:bold;"> %s </span>' % (bg, fg, tx)
-def LINK():
+def LINK(big=False):
+    if big:
+        return P('🗺 %s<br><a href="%s" style="color:%s;font-size:26px;font-weight:bold;text-decoration:underline;">👉 %s</a>' % (
+            B('전국 피클볼 코트 지도 (실내, 패들 무료, 오늘 여는 곳 필터)'), SITE, BLUE, SITE.replace('https://', '').rstrip('/')),
+            'font-size:17px;margin:14px 0 18px;')
     return P('🗺 %s<br><a href="%s" style="color:%s;">%s</a>' % (B('전국 피클볼 코트 지도 (실내, 패들 무료, 오늘 여는 곳 필터)'), SITE, BLUE, SITE))
 def TABLE(rows, head):
     td = 'border:1px solid #d9d9d9;padding:7px 8px;font-size:14px;line-height:1.55;vertical-align:top;'
@@ -256,7 +260,7 @@ h = []
 A = h.append
 A(P(B('%s 업데이트 | 유료 코트 %d, 무료/공공 코트 %d, 동호회 %d' % (DATE, NC, NP, NCL)), 'color:%s;font-size:15px;' % GREEN))
 A(P('피클볼 칠 곳을 찾다 보면 네이버 예약, 인스타, 당근, 오픈채팅을 다 뒤져야 하더라고요. 그래서 전국 %d곳을 한 번에 모았어요.' % TOTAL + ' 글보다 지도가 편하신 분은 아래 링크부터 눌러 보세요.'))
-A(LINK())
+A(LINK(True))
 A(SMALL('표는 비교하기 쉽게 줄여 썼고, 실외라고 안 적힌 곳은 실내예요. 주소, 예약 방법, 운영 시간은 지도에서 이름을 누르면 나와요. 요금과 운영 시간은 자주 바뀌어요. 가기 전에 예약 페이지를 한 번 더 확인해 주세요. 직접 가 본 곳의 별점 후기는 블로그의 \'피클볼장 방문 후기\' 카테고리에 따로 모았어요.'))
 
 A(H('📌 이번 업데이트 (%s)' % UPD))
@@ -381,7 +385,7 @@ def post_section(n, title, cover, body, tagstr, how):
 
 HOW1 = '''<ol class="how"><li>블로그에서 기존 글 '피클볼 어디서 치지?'를 열고 <b>수정</b></li>
 <li>본문을 한 번 클릭하고 <b>Ctrl+A</b>, <b>Delete</b>로 본문 지우기</li>
-<li>본문 첫 줄에 <b>사진</b> 버튼으로 hub_cover.png 올리기 (첫 사진이 대표 이미지가 돼요)</li>
+<li>본문 첫 줄에 <b>사진</b> 버튼으로 site_pc.png 올리기 (첫 사진이 대표 이미지가 돼요). hub_cover.png는 원하면 그 아래에</li>
 <li>사진 아래 줄을 클릭하고 <b>본문 복사</b> 한 것을 <b>Ctrl+V</b></li>
 <li>제목 칸을 지우고 <b>제목 복사</b> 한 것을 붙여넣기</li>
 <li><b>발행</b> 설정에서 카테고리 '피클볼장 총정리', 태그 넣기, <b>공지사항으로 등록</b> 체크 후 발행</li></ol>'''
@@ -408,7 +412,7 @@ button{background:#03c75a;color:#fff;border:0;border-radius:6px;padding:6px 10px
 <section><h2>블로그 전체 구성</h2>''' + STEPS + '''
 <table class="c"><tr><th>카테고리</th><th>종류</th><th>넣을 글</th></tr>''' + cat_rows + '''</table>
 <div class="row" style="margin-top:12px"><b>소개</b> <span id="pf">''' + E(PROFILE) + '''</span> <button onclick="cpt('pf')">소개글 복사</button></div>
-</section>''' + post_section(1, TITLE_HUB, 'hub_cover.png', HUB, TAGS_HUB, HOW1) + post_section(2, TITLE_RV, 'review_cover.png', RV, TAGS_RV, HOW2) + '''
+</section>''' + post_section(1, TITLE_HUB, 'site_pc.png', HUB, TAGS_HUB, HOW1) + post_section(2, TITLE_RV, 'review_cover.png', RV, TAGS_RV, HOW2) + '''
 </main><div id="msg">복사됨</div><script>
 function ok(){const m=document.getElementById('msg');m.style.display='block';setTimeout(()=>m.style.display='none',1500)}
 function sel(el){const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);return s}
