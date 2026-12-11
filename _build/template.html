@@ -396,7 +396,8 @@ html.lock{overflow:hidden}
  .fbtn{display:inline-flex;flex:none;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:0;border-radius:12px;background:var(--court);color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
  .fbtn em{font-style:normal;min-width:20px;padding:1px 6px;border-radius:999px;background:var(--ball);color:#10223a;font-size:12px;text-align:center}
  .fbtn em[hidden]{display:none}
- .tools .chips .sep,.tools .chips :is([data-k],[data-io])[aria-pressed=false]{display:none}
+ /* phone chip row: area, open play, guests, free paddles, tournaments; the rest live in the filter sheet */
+ .tools .chips .sep,.tools .chips :is([data-k]:not([data-k=event]),[data-io],[data-o=lesson])[aria-pressed=false]{display:none}
  .card.cc{position:relative;padding:11px 46px 12px 13px}
  .cc .band{position:absolute;top:4px;right:2px;height:auto;padding:0;background:none}
  .cc .band :is(svg,.kb){display:none}
@@ -513,7 +514,7 @@ const mq=matchMedia('(max-width:800px)');
 
 /* ---------- filters ---------- */
 /* open play first: the filters people use to find a game today */
-const OPTS=[['open',d=>d.op,T.open],['lesson',d=>d.ls,T.lesson],['paddle',d=>d.pad==='무료대여',T.free],['guest',d=>d.gs&&d.k!=='event',T.guest]].filter(o=>DATA.some(o[1]));
+const OPTS=[['open',d=>d.op,T.open],['guest',d=>d.gs&&d.k!=='event',T.guest],['paddle',d=>d.pad==='무료대여',T.free],['lesson',d=>d.ls,T.lesson]].filter(o=>DATA.some(o[1]));
 const WD='월화수목금토일';
 /* dates are Korea dates (YYYY-MM-DD); a place matches a date by its weekday, an event by its start and end */
 const kToday=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul'}).format(new Date());
@@ -647,7 +648,7 @@ const wideQ=matchMedia('(min-width:1001px)');
 const COURT='<svg viewBox="0 0 100 56" fill="none" stroke="#fff" stroke-width="2.4" aria-hidden="true"><rect x="2" y="2" width="96" height="52"/><path d="M50 2v52M35 2v52M65 2v52M2 28h33M65 28h33"/></svg>';
 function ccard(d){
   const t=[];if(ageDays(d)<14)t.push(`<span class="tag new">${esc(T.tagNew)}</span>`);
-  if(d.op)t.push(`<span class="tag yes">${esc(T.tagOpen)}</span>`);if(d.gs)t.push(`<span class="tag">${esc(T.tagGuest)}</span>`);
+  if(d.op)t.push(`<span class="tag yes">${esc(T.tagOpen)}</span>`);if(d.gs)t.push(`<span class="tag">${esc(T.tagGuest)}</span>`);if(d.bg)t.push(`<span class="tag yes">${esc(T.tagBeg)}</span>`);
   if(d.pad==='무료대여')t.push(`<span class="tag">${esc(T.tagFree)}</span>`);if(d.ls)t.push(`<span class="tag">${esc(T.tagLesson)}</span>`);if(d.um)t.push(`<span class="tag warn">${esc(T.tagUnmanned)}</span>`);
   const p=d.pr[0],u=!p||unk(p[1]),on=FAV.has(d.id);
   return `<article class="card cc${st.sel===d.id?' on':''}" data-id="${esc(d.id)}" data-kind="${d.k}" tabindex="0">
@@ -667,6 +668,7 @@ function card(d){
   if(d.op)tags.push(`<span class="tag">${esc(T.tagOpen)}</span>`);
   if(d.ls)tags.push(`<span class="tag">${esc(T.tagLesson)}</span>`);
   if(d.gs)tags.push(`<span class="tag yes">${esc(T.tagGuest)}</span>`);
+  if(d.bg)tags.push(`<span class="tag yes">${esc(T.tagBeg)}</span>`);
   if(d.um)tags.push(`<span class="tag warn">${esc(T.tagUnmanned)}</span>`);
   if(d.kp)tags.push(`<span class="tag warn">${esc(T.tagKphone)}</span>`);
   if(d.ch)tags.push(`<span class="tag">${esc(T.tagChat)}</span>`);
@@ -830,7 +832,7 @@ function detailHtml(d){
     <div class="dbtns">${onmap}</div><div class="acts">${links(d,false)}</div>`}
   const t=[];if(ageDays(d)<14)t.push(`<span class="tag yes">${esc(T.tagNew)}</span>`);
   if(d.op)t.push(`<span class="tag yes">${esc(T.tagOpen)}</span>`);if(d.ls)t.push(`<span class="tag">${esc(T.tagLesson)}</span>`);
-  if(d.pad==='무료대여')t.push(`<span class="tag">${esc(T.tagFree)}</span>`);if(d.gs)t.push(`<span class="tag">${esc(T.tagGuest)}</span>`);
+  if(d.pad==='무료대여')t.push(`<span class="tag">${esc(T.tagFree)}</span>`);if(d.gs)t.push(`<span class="tag">${esc(T.tagGuest)}</span>`);if(d.bg)t.push(`<span class="tag yes">${esc(T.tagBeg)}</span>`);
   if(d.um)t.push(`<span class="tag warn">${esc(T.tagUnmanned)}</span>`);if(d.kp)t.push(`<span class="tag warn">${esc(T.tagKphone)}</span>`);
   if(d.ap)t.push(`<span class="tag warn">${esc(T.tagApprox)}</span>`);if(d.stale)t.push(`<span class="tag warn">${esc(T.tagStale)}</span>`);
   const meta=[[T.paddle,d.padt],[T.program,d.prog],[T.join,d.join],[T.parking,d.park]].filter(r=>r[1]);

@@ -1538,6 +1538,7 @@
  },
  {
   "id": "c_yecheon",
+  "beginner": true,
   "kind": "club",
   "name": "예천피클볼클럽",
   "region": "경북",
@@ -1563,6 +1564,7 @@
  },
  {
   "id": "c_gangpaddle",
+  "beginner": true,
   "kind": "club",
   "name": "깡패들 클럽 (Gang Paddle, 강동)",
   "region": "서울",
@@ -1757,6 +1759,7 @@
  },
  {
   "id": "c_gg_pickle",
+  "beginner": true,
   "kind": "club",
   "name": "GG PICKLE (서울, 경기 피클볼 GG Pickle)",
   "region": "서울",
@@ -1782,6 +1785,7 @@
  },
  {
   "id": "c_picklers",
+  "beginner": true,
   "kind": "club",
   "name": "피클러즈 (노원)",
   "region": "서울",
@@ -1988,6 +1992,7 @@
  },
  {
   "id": "c_goyang_almi",
+  "beginner": true,
   "kind": "club",
   "name": "알미피클볼클럽",
   "region": "경기",
@@ -2491,6 +2496,7 @@
  },
  {
   "id": "c_hwacheon",
+  "beginner": true,
   "kind": "club",
   "name": "화천피클볼클럽",
   "region": "강원",
@@ -2643,6 +2649,7 @@
  },
  {
   "id": "c_musimcheon",
+  "beginner": true,
   "kind": "club",
   "name": "무심천피클볼",
   "region": "충북",
@@ -2694,6 +2701,7 @@
  },
  {
   "id": "c_k_sejong",
+  "beginner": true,
   "kind": "club",
   "name": "K세종피클볼클럽",
   "region": "세종",
@@ -2745,6 +2753,7 @@
  },
  {
   "id": "c_junggu_daeseong",
+  "beginner": true,
   "kind": "club",
   "name": "대전중구피클볼협회 (대성피클볼클럽, 개방운영)",
   "region": "대전",
@@ -3140,6 +3149,7 @@
  },
  {
   "id": "c_mungyeong",
+  "beginner": true,
   "kind": "club",
   "name": "문경피클볼클럽 (문경시피클볼협회)",
   "region": "경북",
@@ -3217,6 +3227,7 @@
  },
  {
   "id": "c_yeongju",
+  "beginner": true,
   "kind": "club",
   "name": "영주피클볼클럽 (영주 피클러즈)",
   "region": "경북",
@@ -3360,6 +3371,7 @@
  },
  {
   "id": "c_busan_pickleduck",
+  "beginner": true,
   "kind": "club",
   "name": "피클덕클럽 (PICKLEDUCK)",
   "region": "부산",
@@ -3410,6 +3422,7 @@
  },
  {
   "id": "c_gj_hipickle",
+  "beginner": true,
   "kind": "club",
   "name": "광주하이피클클럽",
   "region": "광주",
@@ -3543,6 +3556,7 @@
  },
  {
   "id": "c_namwon_pickle",
+  "beginner": true,
   "kind": "club",
   "name": "남원피클볼클럽",
   "region": "전북",
@@ -3597,6 +3611,7 @@
  },
  {
   "id": "c_iksan_paddlecrew",
+  "beginner": true,
   "kind": "club",
   "name": "익산피클볼클럽 패들크루 (Paddle Crew)",
   "region": "전북",
@@ -3749,6 +3764,7 @@
  },
  {
   "id": "c_jeju_namwon_picklic",
+  "beginner": true,
   "kind": "club",
   "name": "제주남원피클릭클럽",
   "region": "제주",
