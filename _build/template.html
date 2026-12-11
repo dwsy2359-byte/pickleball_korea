@@ -110,7 +110,7 @@ button,select,input{font:inherit}
 .copy{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;font-size:12.5px;padding:0 8px;min-height:28px;cursor:pointer}
 .addr{font-size:13.5px;color:var(--muted);margin:4px 0 8px}
 .tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:9px}
-.tag{font-size:12.5px;padding:2px 8px;border-radius:6px;background:var(--court2);white-space:nowrap}
+.tag{font-size:12.5px;padding:2px 8px;border-radius:6px;background:var(--court2);max-width:100%}
 .tag.yes{background:var(--ball);color:#1d2a00;font-weight:700}
 .tag.warn{background:light-dark(#fde7d7,#4a2a17)}
 dl{margin:0}dd{margin:0}
@@ -172,6 +172,7 @@ dl{margin:0}dd{margin:0}
 .newbox li{flex:none}
 .newbox button{white-space:nowrap;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;font-size:13px;padding:2px 10px;min-height:32px;cursor:pointer}
 .newbox button:hover{border-color:var(--court)}
+.newbox .nshort{display:none}
 .newbox .nd{margin-left:6px;color:var(--muted);font-size:12px;font-weight:600}
 .star{border:0;background:none;color:var(--muted);font-size:20px;line-height:1;cursor:pointer;min-width:36px;min-height:32px;padding:0}
 .star[aria-pressed=true]{color:#d9a400}
@@ -206,7 +207,9 @@ dl{margin:0}dd{margin:0}
 .adcard{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:100px;padding:12px;text-align:center;text-decoration:none;border:1.5px dashed var(--line);border-radius:14px;background:var(--card);color:var(--muted);font-size:12.5px}
 .adcard b{color:var(--ink);font-size:15px}
 .adcard em{font-style:normal;color:var(--link);font-weight:700;font-size:13px;margin-top:2px}
-.list .adcard{grid-column:1/-1}
+.list .adcard,.list .more{grid-column:1/-1}
+.more{min-height:46px;border:1px solid var(--line);background:var(--card);color:var(--link);font-weight:700;font-size:15px;border-radius:12px;cursor:pointer}
+.more:hover{border-color:var(--court)}
 .card[data-kind=court]{--kc:var(--court)}.card[data-kind=public]{--kc:var(--pub)}.card[data-kind=club]{--kc:var(--club)}.card[data-kind=event]{--kc:var(--ev)}
 .chip.op{border-color:light-dark(#a9b400,#8a9400)}
 .chip.op[aria-pressed=true]{background:var(--ball);border-color:var(--ball);color:#1d2a00}
@@ -295,6 +298,10 @@ dl{margin:0}dd{margin:0}
  .newbox ul{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -12px;padding:0 12px 2px}
  .newbox ul::-webkit-scrollbar{display:none}
  .newbox li{flex:none}
+ .newbox{display:flex;align-items:center;gap:8px;padding:6px 0 6px 10px;margin-top:8px}
+ .newbox h2{margin:0;flex:none}.newbox h2>span,.newbox h2>a:not(.nshort){display:none}
+ .newbox .nshort{display:inline-flex;align-items:center;min-height:32px;font-size:13px;font-weight:700;color:var(--link);text-decoration:none}
+ .newbox ul{flex:1;min-width:0;margin:0;padding:0 10px 0 0}
  .lhead{padding:10px 14px 0}
  .list{padding:10px 14px 24px}
  .card{padding:13px}
@@ -302,7 +309,7 @@ dl{margin:0}dd{margin:0}
  .acts a{min-height:40px}
  body[data-view=list] .mapbox{display:none}
  body[data-view=map] :is(.intro,.lhead,.list,.notes,.foot){display:none}
- .mapbox{height:calc(100dvh - var(--toolsh,110px));min-height:340px}
+ .mapbox{height:calc(100dvh - var(--toolsh,110px) - var(--barh,94px));min-height:340px}
  .zoombar{left:52px;top:8px}
  .legend{font-size:11.5px}
  .intro h1{font-size:19px}
@@ -598,7 +605,12 @@ function renderEv(){
   box.hidden=false;
 }
 const rank=d=>d.k==='court'?(d.op?0:1):d.k==='public'?2:d.k==='club'?3:4;
+/* list paging: PAGE cards at a time, reset whenever the filters change */
+const PAGE=24;let lim=PAGE,lastSig='',lastShown=[];
+function ensureCard(id){const i=lastShown.indexOf(id);if(i>=lim){lim=Math.ceil((i+1)/PAGE)*PAGE;render()}}
 function render(){
+  const sig=JSON.stringify([[...st.kinds],st.inout,st.paddle,st.open,st.lesson,st.guest,st.chat,st.fav,[...st.rg],st.date,st.q,!!st.me]);
+  if(sig!==lastSig){lim=PAGE;lastSig=sig}
   let vis=DATA.filter(d=>match(d));
   const evOnly=st.kinds.size===1&&st.kinds.has('event');
   if(st.me)vis=vis.slice().sort((a,b)=>dist(a)-dist(b));
@@ -617,7 +629,9 @@ function render(){
   $('#favn').textContent=FAV.size;
   document.querySelectorAll('[data-saved]').forEach(b=>b.setAttribute('aria-pressed',st.fav));
   const adCard=`<a class="adcard" href="${esc(T.adHref)}"><b>${esc(T.adSlot)}</b><small>${esc(T.adSub)}</small><em>${esc(T.adCta)}</em></a>`;
-  const cards=shown.map(card);if(!wideQ.matches&&cards.length>5)cards.splice(5,0,adCard);
+  lastShown=shown.map(d=>d.id);
+  const cards=shown.slice(0,lim).map(card);if(!wideQ.matches&&cards.length>5)cards.splice(5,0,adCard);
+  if(shown.length>lim)cards.push(`<button class="more" type="button" data-more>${esc(fmt(T.more,{n:Math.min(PAGE,shown.length-lim),r:shown.length-lim}))}</button>`);
   $('#list').innerHTML=shown.length?cards.join(''):`<div class="empty">${esc(st.fav&&!FAV.size?T.favEmpty:T.empty)}<br><button type="button" data-reset>${esc(T.reset)}</button></div>`;
   const nd=$('#nodays'),nl=st.date&&!evOnly?DATA.filter(d=>d.k!=='event'&&!d.days&&match(d,true)):[];
   if(nl.length){nd.innerHTML=`<summary>${esc(fmt(T.noDays,{n:nl.length}))}</summary><p>${esc(T.noDaysP)}</p><div class="list">${nl.map(card).join('')}</div>`;nd.hidden=false}
@@ -625,7 +639,7 @@ function render(){
   renderDates();renderEv();
 }
 function select(id,fly){
-  st.sel=id;const d=DATA.find(x=>x.id===id);
+  ensureCard(id);st.sel=id;const d=DATA.find(x=>x.id===id);
   document.querySelectorAll('.card').forEach(c=>c.classList.toggle('on',c.dataset.id===id));
   if(fly){const mk=pinOf(id);map.setView(mk.getLatLng(),Math.max(map.getZoom(),d.rg===T.regions[0]?13:11));mk.openPopup()}
   else if(!mq.matches){const el=document.querySelector(`.card[data-id="${CSS.escape(id)}"]`);if(el)el.scrollIntoView({block:'nearest',behavior:'smooth'})}
@@ -676,6 +690,7 @@ function doReset(){st.kinds.clear();st.inout=st.date=st.q='';st.rg.clear();st.pa
 const msg=t=>{$('#msg').textContent=t||''};
 const list=$('#list');
 function onListClick(e){
+  if(e.target.closest('[data-more]')){lim+=PAGE;render();return}
   if(e.target.closest('[data-reset]'))return doReset();
   const sb=e.target.closest('[data-star]');
   if(sb){const id=sb.dataset.star;FAV.has(id)?FAV.delete(id):FAV.add(id);saveFav();
@@ -694,7 +709,7 @@ list.addEventListener('click',onListClick);$('#nodays').addEventListener('click'
 (()=>{const add=DATA.filter(d=>d.ad).sort((a,b)=>b.ad.localeCompare(a.ad)||a.name.localeCompare(b.name));if(!add.length)return;
   const adShort=a=>{const[,m,dd]=a.split('-').map(Number);return document.documentElement.lang==='ko'?`${m}월 ${dd}일`:new Date(Date.UTC(2000,m-1,dd)).toLocaleString('en',{month:'short',day:'numeric',timeZone:'UTC'})};
   const wk=add.filter(d=>ageDays(d)<7),show=(wk.length?wk:add).slice(0,8),box=$('#newbox');
-  box.innerHTML=`<h2><span>${esc(wk.length?T.newWeek:T.newRecent)}</span><a href="${esc(T.updates)}">${esc(T.newMore)}</a></h2><ul>${show.map(d=>`<li><button type="button" data-go="${esc(d.id)}">${esc(d.name.replace(/\s*\(.*?\)/g,''))}<small class="nd">${esc(adShort(d.ad))}</small></button></li>`).join('')}</ul>`;
+  box.innerHTML=`<h2><span>${esc(wk.length?T.newWeek:T.newRecent)}</span><a class="nshort" href="${esc(T.updates)}">${esc(T.tagNew)} ›</a><a href="${esc(T.updates)}">${esc(T.newMore)}</a></h2><ul>${show.map(d=>`<li><button type="button" data-go="${esc(d.id)}">${esc(d.name.replace(/\s*\(.*?\)/g,''))}<small class="nd">${esc(adShort(d.ad))}</small></button></li>`).join('')}</ul>`;
   box.hidden=false;
   box.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const d=DATA.find(x=>x.id===b.dataset.go);
     if(!match(d)){doReset()}if(mq.matches)setView('map');select(d.id,true)});
@@ -714,7 +729,7 @@ function setView(v){
   document.querySelectorAll('.vtabs [data-view]').forEach(b=>b.setAttribute('aria-selected',b.dataset.view===v));
   document.querySelectorAll('.tabbar [data-view]').forEach(b=>b.setAttribute('aria-current',b.dataset.view===v));
   if(v==='map'){
-    const t=$('.tools');scrollTo({top:t.offsetTop});
+    scrollTo({top:0});
     map.invalidateSize();
     if(firstMap&&!st.sel&&!st.me)map.fitBounds(VIEWS[T.mstart]);
     firstMap=false;
