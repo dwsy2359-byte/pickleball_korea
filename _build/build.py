@@ -171,9 +171,11 @@ def meta_check(path, title, desc):
     if len(desc) > 155: WARN.append(f'description {len(desc)}자 > 155: /{path}')
     if '확인 필요' in desc or 'not confirmed' in desc.lower(): WARN.append(f'description에 확인 필요: /{path}')
 
-def shell(lang, depth, path, alt, title, desc, body, jsonld=None, pair=True, lastmod=None):
+NOINDEX = set()  # pages with robots noindex: left out of the sitemap
+def shell(lang, depth, path, alt, title, desc, body, jsonld=None, pair=True, lastmod=None, noindex=False):
     meta_check(path, title, desc)
-    head_extra = head_links(lang, path, alt, pair) + head_common(lang, depth)
+    head_extra = ('<meta name="robots" content="noindex">' if noindex else '') + head_links(lang, path, alt, pair) + head_common(lang, depth)
+    if noindex: NOINDEX.add(path)
     LASTMOD[path] = lastmod or SITE_DATE
     if jsonld:
         head_extra += '<script type="application/ld+json">' + json.dumps(jsonld, ensure_ascii=False) + '</script>'
@@ -299,9 +301,9 @@ def venue_clubs(d, lang):  # clubs that list this place as their venue, or sit w
     cs = [c for c in L if c['kind'] == 'club' and at(c) and (lang == 'ko' or c.get('guest'))]
     if not cs: return ''
     if lang == 'ko':
-        li = ''.join(f'<li><b>{e(c["name"])}</b>{(" | " + e(c["program"])) if c.get("program") else ""}<br>참여: {e(c["join"])}</li>' for c in cs)
+        li = ''.join(f'<li><a href="../clubs/{c["id"]}.html"><b>{e(c["name"])}</b></a>{(" | " + e(c["program"])) if c.get("program") else ""}<br>참여: {e(c["join"])}</li>' for c in cs)
         return f'<section><h2>이 구장을 쓰는 클럽</h2><ul>{li}</ul></section>'
-    li = ''.join(f'<li><b>{e(CLUB_EN[c["id"]][0])}</b> | {e(CLUB_PROG_EN[c["id"]])}<br>How to join: {e(CLUB_EN[c["id"]][5])}</li>' for c in cs)
+    li = ''.join(f'<li><a href="../clubs/{c["id"]}.html"><b>{e(CLUB_EN[c["id"]][0])}</b></a> | {e(CLUB_PROG_EN[c["id"]])}<br>How to join: {e(CLUB_EN[c["id"]][5])}</li>' for c in cs)
     return f'<section><h2>Clubs that play here</h2><ul>{li}</ul></section>'
 
 # court page layout (2026-12-11): colour header, tags, price box, opening days, facility grid, how to book,
@@ -684,7 +686,8 @@ wfile('en/guide/seoul.html', shell('en', 2, 'en/guide/seoul.html', 'courts/', 'P
 
 def club_item(cid):
     n, area, io, fee, pad, join = CLUB_EN[cid]
-    return f'<li><b>{e(n)}</b><span>{e(area)} | {e(io)}</span><span>Fee: {e(fee)}</span><span>Paddles: {e(pad)}</span><span>How to join: {e(join)}</span></li>'
+    nm = f'<a href="../clubs/{cid}.html"><b>{e(n)}</b></a>' if BYID[cid].get('guest') else f'<b>{e(n)}</b>'
+    return f'<li>{nm}<span>{e(area)} | {e(io)}</span><span>Fee: {e(fee)}</span><span>Paddles: {e(pad)}</span><span>How to join: {e(join)}</span></li>'
 
 _clubs = {d['id'] for d in L if d['kind'] == 'club' and d['region'] not in ('서울',) and d['id'] not in ('c_gwangmyeong_nova', 'c_gspc', 'c_paju', 'c_goyang', 'c_yongin')}
 assert _clubs <= set(CLUB_EN), _clubs - set(CLUB_EN)
@@ -726,7 +729,7 @@ for rg, slug in REGION_PAGES.items():
         lis = []
         for d in sorted((x for x in items if x['gu'] == g), key=lambda x: ('court', 'public', 'club').index(x['kind'])):
             if d['kind'] == 'club':
-                lis.append(f'<li><b>{e(d["name"])}</b> <span>{KIND_KO["club"]} | {e(d["inout"])}</span><span>{e(d["program"])}</span><span>요금: {e(d["price"])}</span><span>참여: {e(d["join"])}</span></li>')
+                lis.append(f'<li><a href="../clubs/{d["id"]}.html"><b>{e(d["name"])}</b></a> <span>{KIND_KO["club"]} | {e(d["inout"])}</span><span>{e(d["program"])}</span><span>요금: {e(d["price"])}</span><span>참여: {e(d["join"])}</span></li>')
             else:
                 solo, court = split_price(d['price'])
                 sub = ('1인 ' + solo) if solo and '확인 필요' not in solo and '없음' not in solo else court
@@ -740,6 +743,170 @@ for rg, slug in REGION_PAGES.items():
     alt = 'en/guide/seoul.html' if rg == '서울' else 'en/guide/outside-seoul.html'
     wfile(f'region/{slug}.html', shell('ko', 1, f'region/{slug}.html', alt, f'{rg} 피클볼 코트와 클럽 {len(items)}곳: {"구" if rg == "서울" else "지역"}별 정리 | 피클볼 지도',
           f'{rg} 피클볼장, 공공 코트, 클럽 {len(items)}곳을 ' + ', '.join(gus[:5]) + ' 등 지역별로 정리했어요. 요금, 패들 대여, 참여 방법까지.', body, pair=False))
+
+from urllib.parse import quote
+# ---------- club pages (2026-12-11): clubs/<id>.html for every club, en/clubs/<id>.html for clubs that take guests ----------
+# no phone numbers on club pages (owner 2026-12-11: public channels only); clubs missing two of venue, meeting times and
+# guest method are noindex and stay out of the sitemap
+PHONE_RE = re.compile(r'\s*\([^()]*?(?:0\d{1,2}[-.\s]?\d{3,4}[-.\s]?\d{4})[^()]*\)|\s*0\d{1,2}[-.\s]?\d{3,4}[-.\s]?\d{4}')
+def no_phone(s):
+    s = PHONE_RE.sub('', s or '')
+    return re.sub(r'\s{2,}', ' ', re.sub(r'\s+([,)])', r'\1', s)).strip(' ,/')
+# same rules as audit/clubs_audit.csv (2026-12-11): meeting days or a time in the sessions text (dates removed), a join text with a part
+# that is not "확인 필요"
+CLUB_TIME = re.compile(r'\d{1,2}:\d\d|\d{1,2}\s*[~\-]\s*\d{1,2}\s*시|\d{1,2}\s*시|(?<![\d-])\d{1,2}\s*~\s*\d{1,2}(?![\d-])')
+def known_part(t): return any(p.strip() and '확인 필요' not in p for p in re.split(r'\s*/\s*', t or ''))
+def club_gaps(d):  # which of venue, meeting days and times, guest method are missing
+    venue = (d['addr'] or '').strip() not in ('', '확인 필요', '-')
+    when = bool(d.get('days')) or bool(CLUB_TIME.search(re.sub(r'\d{4}-\d\d(-\d\d)?(\s*~\s*\d\d)?', '', d.get('program') or '')))
+    guest = bool(d.get('guest')) and known_part(d['join'])
+    return [k for k, ok in (('venue', venue), ('when', when), ('guest', guest)) if not ok]
+CLUBS = [d for d in L if d['kind'] == 'club']
+assert all(re.fullmatch(r'[a-z0-9_]+', d['id']) for d in CLUBS)
+CLUB_NOINDEX = {d['id'] for d in CLUBS if len(club_gaps(d)) >= 2}
+DAY_EN = dict(zip('월화수목금토일', ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']))
+def club_title_ko(d): return re.sub(r'\s*\(.*?\)', '', d['name']).strip()
+
+def club_channels(text):  # public links written in the join text: web addresses and Instagram handles
+    out = []
+    for m in _DOMAIN.finditer(text):
+        u = m.group(0).rstrip('.')
+        if not any(u == x[1][8:] for x in out): out.append((u.split('/')[0], 'https://' + u))
+    for h in re.findall(r'(?:인스타(?:그램)?|instagram)\s*@([A-Za-z0-9_.]+)', text, re.I):
+        h = h.rstrip('.'); out.append(('Instagram @' + h, f'https://www.instagram.com/{h}/'))
+    return out
+
+def club_venues(d):
+    v = d.get('venue') or []
+    return [BYID[x] for x in ([v] if isinstance(v, str) else v)]
+
+def club_body(lang, d):
+    ko = lang == 'ko'; i = d['id']
+    T = (lambda a, b: a) if ko else (lambda a, b: b)
+    if ko:
+        name, area, io, fee, pad, join, prog = d['name'], d['region'] + ' ' + d['gu'], d['inout'], d['price'], d['paddle'] + (' (' + d['paddle_note'] + ')' if d.get('paddle_note') else ''), d['join'], d.get('program') or ''
+    else:
+        name, area, io, fee, pad, join = CLUB_EN[i]; prog = CLUB_PROG_EN[i]
+    fee, join, prog, addr = no_phone(fee), no_phone(join), no_phone(prog), no_phone(d['addr'])
+    unk = T('확인 필요', 'Not confirmed')
+    show = lambda v: unk if (v or '').strip() in ('', '확인 필요', 'Not confirmed', '-') else v  # partly confirmed text stays as written
+    tags = [('yes', T('게스트 가능', 'Guests OK'))] if d.get('guest') else []
+    if d.get('beginner'): tags.append(('yes', T('초보 환영', 'Beginners welcome')))
+    if d.get('lesson'): tags.append(('', T('레슨', 'Lessons')))
+    if d.get('approx'): tags.append(('warn', T('대략 위치', 'Approx. location')))
+    if d.get('added'): tags.append(('new', T(kdate(d['added']) + ' 추가', 'Added ' + edate(d['added']))))
+    tag_html = ''.join(f'<span class="tag {c}">{e(t)}</span>' for c, t in tags)
+    # where they play
+    vs = club_venues(d)
+    vlinks = ''.join(f'<li><a href="../courts/{v["id"]}.html">{e(v["name"] if ko else EN[v["id"]][0])}</a> {T("코트 정보", "court page")}</li>' for v in vs)
+    nv = f'<a class="btn ghost" href="{e(d.get("naver") or "https://map.naver.com/p/search/" + quote(club_title_ko(d)))}" target="_blank" rel="noopener">{T("네이버 지도", "Naver Map")}</a>'
+    gm = f'<a class="btn ghost" href="{gmap(d)}" target="_blank" rel="noopener">{T("구글 지도", "Google Maps")}</a>'
+    where = (f'<p class="addr"><span>{e(show(addr))}</span></p>' if ko else
+             f'<p>{e(area)}</p><p class="small">In Korean: <span lang="ko">{e(addr)}</span></p>')
+    if d.get('approx'): where += '<p class="warn">' + T('지도 핀은 동네 기준 대략 위치예요.', 'The map pin shows the neighborhood only.') + '</p>'
+    where += (f'<ul>{vlinks}</ul>' if vlinks else '') + f'<p class="two">{nv + gm if ko else gm + nv}</p>'
+    # when
+    days = d.get('days') or ''
+    names = list('월화수목금토일') if ko else list(DAY_EN.values())
+    week = '<div class="week">' + ''.join(f'<span class="{"y" if c in days else ""}">{t}</span>' for c, t in zip('월화수목금토일', names)) + '</div>'
+    week += f'<p class="small">{T("모이는 요일이에요. 장소와 시간은 아래 안내와 공개 채널에서 확인하세요.", "Days the club meets. Check places and times below and on its public channel.") if days else T("모임 요일은 확인 필요예요.", "Meeting days are not confirmed.")}</p>'
+    when = week + f'<dl class="join"><dt>{T("모임 안내", "Sessions")}</dt><dd>{e(show(prog))}</dd></dl>'
+    # guests
+    guest = (T('게스트 참가 가능 (출처 기준, 가기 전에 꼭 문의하세요)', 'Guests welcome (per our sources; message the club before you go)') if d.get('guest')
+             else T('확인 필요 (가기 전에 클럽에 문의하세요)', 'Not confirmed (ask the club before you go)'))
+    level = T('초보 환영', 'Beginners welcome') if d.get('beginner') else T('확인 필요 (모임 안내 참고)', 'Not confirmed (see sessions)')
+    rows = [(T('게스트', 'Guests'), guest), (T('참여 방법', 'How to join'), show(join)), (T('비용', 'Fees'), show(fee)), (T('레벨', 'Level'), level),
+            (T('실내/실외', 'Indoor / outdoor'), show(io)), (T('패들', 'Paddles'), show(pad))]
+    gbox = '<dl class="join">' + ''.join(f'<dt>{e(k)}</dt><dd>{e(v)}</dd>' for k, v in rows) + '</dl>'
+    chans = club_channels(join)
+    chan = ('<p class="two">' + ''.join(f'<a class="btn ghost" href="{e(u)}" target="_blank" rel="noopener">{e(t)}</a>' for t, u in chans) + '</p>' if chans
+            else f'<p class="small">{T("공개 링크가 확인되지 않았어요. 위 참여 방법을 참고하세요.", "No public link confirmed. See how to join above.")}</p>')
+    crumb = (f'<p class="crumb"><a href="../">지도</a> / <a href="./">클럽 목록</a> / {e(d["region"])}</p>' if ko else
+             f'<p class="crumb"><a href="../">Map</a> / <a href="./">Clubs</a> / {e(EN_REGION[d["region"]])}</p>')
+    koname = '' if ko else f'<p class="ko-name">Korean name: <span lang="ko">{e(d["name"])}</span></p>'
+    checked = T(f'마지막 확인 {kdate(d["checked"])} (출처를 마지막으로 확인한 날)', f'Last checked {edate(d["checked"])} (when we last checked the sources)')
+    favl = T('자주 가는 곳에 저장', 'Save to my courts')
+    cta = (f'<div class="cta"><button class="sq" type="button" data-fav="{i}" data-on="★" data-off="☆" aria-pressed="false" aria-label="{favl}" title="{favl}" hidden>☆</button>'
+           f'<a class="sec" href="#where">{T("활동 구장", "Where")}</a>'
+           + (f'<a class="pri" href="{e(chans[0][1])}" target="_blank" rel="noopener">{T("공개 채널 열기", "Open club channel")}</a>' if chans else f'<a class="pri" href="#guest">{T("참여 방법 보기", "How to join")}</a>') + '</div>')
+    parts = [f'<article class="cp" data-kind="club">', crumb, f'<div class="hero">{COURT_SVG}<span class="kb">{T("클럽", "Club")}</span></div>',
+             f'<h1>{e(name)}</h1>', f'<p class="meta">{e(area)} | {T("클럽", "Club")} | {e(show(io))}</p>', koname, f'<div class="tags">{tag_html}</div>', cta,
+             f'<section id="where"><h2>{T("활동 구장", "Where they play")}</h2>{where}</section>',
+             f'<section><h2>{T("모임 요일과 시간", "Meeting days and times")}</h2>{when}</section>',
+             f'<section id="guest"><h2>{T("게스트 참가", "Joining as a guest")}</h2>{gbox}</section>',
+             f'<section><h2>{T("공개 연락 채널", "Public channels")}</h2>{chan}</section>',
+             report(lang, d), f'<p class="small chk">{checked}</p>', '</article>']
+    return '\n'.join(p for p in parts if p)
+
+def club_ld(d, lang):
+    ko = lang == 'ko'; pre = '' if ko else 'en/'
+    url = f"{SITE_URL}/{pre}clubs/{d['id']}.html"
+    name = d['name'] if ko else CLUB_EN[d['id']][0]
+    j = {"@context": "https://schema.org", "@type": "SportsOrganization", "name": name, "sport": "Pickleball", "url": url,
+         "location": {"@type": "Place", "name": no_phone(d['addr']) if ko else CLUB_EN[d['id']][1],
+                      "address": {"@type": "PostalAddress", "addressRegion": d['region'] if ko else EN_REGION[d['region']], "addressCountry": "KR", **({"addressLocality": d['gu']} if ko else {})},
+                      "geo": {"@type": "GeoCoordinates", "latitude": d['lat'], "longitude": d['lng']}}}
+    if not ko: j['alternateName'] = d['name']
+    same = [u for _, u in club_channels(no_phone(d['join'] if ko else CLUB_EN[d['id']][5]))]
+    if same: j['sameAs'] = same
+    crumbs = [('지도' if ko else 'Map', f"{SITE_URL}/{pre}"), ('클럽 목록' if ko else 'Clubs', f"{SITE_URL}/{pre}clubs/"), (name, url)]
+    return [j, {"@context": "https://schema.org", "@type": "BreadcrumbList",
+                "itemListElement": [{"@type": "ListItem", "position": k + 1, "name": n, "item": u} for k, (n, u) in enumerate(crumbs)]}]
+
+def club_desc(d, lang):
+    ok = lambda v: v and not unk_v(v)
+    if lang == 'ko':
+        dd = '' if not d.get('days') else ', '.join(d['days'])
+        s = [f"{d['name']}: {d['region']} {d['gu']} 피클볼 클럽", f'{dd} 모임' if dd else '', '게스트 참가 가능' if d.get('guest') else '', '초보 환영' if d.get('beginner') else '',
+             '모임 시간, 참여 방법, 공개 채널을 정리했어요']
+    else:
+        n = CLUB_EN[d['id']]
+        dd = ', '.join(DAY_EN[c] for c in d.get('days') or '')
+        s = [f"{n[0]}: pickleball club in {n[1]}", f'Meets {dd}' if dd else '', 'Guests welcome' if d.get('guest') else '', 'Beginners welcome' if d.get('beginner') else '',
+             'Session times, how to join and public channels, in English']
+    return fit(s)
+
+def club_title_en(d):
+    nm = CLUB_EN[d['id']][0]; short = re.sub(r'\s*\(.*?\)', '', nm).split(' / ')[0].strip()
+    for base in (nm, short):
+        for x in ((': guest play, times',) if 'pickleball' in base.lower() else (': pickleball club, guest play', ': pickleball club')):
+            if len(base + x) <= 60: return base + x
+    return short
+
+for d in CLUBS:
+    i = d['id']; en = bool(d.get('guest')); ni = i in CLUB_NOINDEX
+    wfile(f'clubs/{i}.html', shell('ko', 1, f'clubs/{i}.html', f'en/clubs/{i}.html' if en else 'en/clubs/', (f'{club_title_ko(d)}: 모임 시간, 게스트 참가 | 피클볼 지도' if '피클볼' in club_title_ko(d) else f'{club_title_ko(d)} 피클볼 클럽: 모임 시간, 게스트 참가 | 피클볼 지도'),
+          club_desc(d, 'ko'), club_body('ko', d), club_ld(d, 'ko'), pair=en, lastmod=d['checked'], noindex=ni))
+    if en:
+        wfile(f'en/clubs/{i}.html', shell('en', 2, f'en/clubs/{i}.html', f'clubs/{i}.html', club_title_en(d), club_desc(d, 'en'), club_body('en', d), club_ld(d, 'en'), lastmod=d['checked'], noindex=ni))
+
+# club lists: every club in Korean, guest clubs in English, by region
+CLUB_ORDER = [r for r in KO_REGIONS if any(c['region'] == r for c in CLUBS)]
+assert {c['region'] for c in CLUBS} <= set(CLUB_ORDER)
+def club_list(lang):
+    ko = lang == 'ko'; out = []
+    for r in CLUB_ORDER:
+        cs = [c for c in CLUBS if c['region'] == r and (ko or c.get('guest'))]
+        if not cs: continue
+        lis = []
+        for c in cs:
+            dd = ', '.join(c.get('days') or '') if ko else ', '.join(DAY_EN[x] for x in c.get('days') or '')
+            nm = c['name'] if ko else CLUB_EN[c['id']][0]
+            sub = (c['gu'] if ko else CLUB_EN[c['id']][1]) + ((' | ' + dd) if dd else '')
+            pill = (' <span class=pill>게스트 가능</span>' if c.get('guest') else '') if ko else ''
+            lis.append(f'<li><a href="{c["id"]}.html"><b>{e(nm)}{pill}</b><span>{e(sub)}</span></a></li>')
+        out.append(f'<section><h2>{e(r if ko else EN_REGION[r])} ({len(cs)})</h2><ul class="list">' + ''.join(lis) + '</ul></section>')
+    return ''.join(out)
+NG = len(GUEST_CLUBS)
+wfile('clubs/index.html', shell('ko', 1, 'clubs/', 'en/clubs/', f'전국 피클볼 클럽 {len(CLUBS)}곳: 모임 시간, 게스트 참가 | 피클볼 지도',
+      f'전국 피클볼 클럽과 동호회 {len(CLUBS)}곳의 모임 요일, 활동 구장, 게스트 참가 방법을 지역별로 정리했어요. 게스트를 받는 곳은 {NG}곳이에요.',
+      f'<p class="crumb"><a href="../">지도</a> / 클럽 목록</p><h1>전국 피클볼 클럽 목록</h1><p class="lede">클럽과 동호회 {len(CLUBS)}곳이에요. 이름을 누르면 모임 시간, 활동 구장, 게스트 참가 방법이 나와요. 코트는 <a href="../courts/">코트 목록</a>에 있어요.</p>' + club_list('ko')))
+wfile('en/clubs/index.html', shell('en', 2, 'en/clubs/', 'clubs/', 'Pickleball clubs in Korea that take guests',
+      f'{NG} pickleball clubs across Korea that welcome guests, with meeting days, venues and how to join, in English.',
+      f'<p class="crumb"><a href="../">Map</a> / Clubs</p><h1>Pickleball clubs that take guests</h1><p class="lede">{NG} local clubs that our sources say welcome guests. Tap a name for session times, venues and how to join. Always message the club before you go. Courts are on the <a href="../courts/">court list</a>.</p>' + club_list('en')))
+for dd, keep in (('clubs', {c['id'] for c in CLUBS}), ('en/clubs', {c['id'] for c in GUEST_CLUBS})):  # drop pages of removed clubs
+    for fn in os.listdir(os.path.join(OUT, dd)):
+        if fn.endswith('.html') and fn != 'index.html' and fn[:-5] not in keep: os.remove(os.path.join(OUT, dd, fn))
 
 # ---------- what's new and contact pages ----------
 def pname(lang, i):
@@ -1258,8 +1425,8 @@ def map_page(lang):
     dirs = ''.join(f'<section><h3>{e(r if ko else EN_REGION[r])} ({sum(1 for x in PLACES if x["region"] == r)})</h3><ul>'
                    + ''.join(f'<li><a href="courts/{x["id"]}.html">{e(x["name"] if ko else EN[x["id"]][0])}</a></li>' for x in PLACES if x['region'] == r) + '</ul></section>'
                    for r in order)
-    more = (' <a href="courts/">코트 목록 전체 보기</a>' + ''.join(f', <a href="region/{v}.html">{k} 코트와 클럽</a>' for k, v in REGION_PAGES.items())) if ko else (
-            ' <a href="courts/">All courts with prices</a>, <a href="guide/seoul.html">Seoul by neighborhood</a>, <a href="guide/outside-seoul.html">outside Seoul</a>')
+    more = (' <a href="courts/">코트 목록 전체 보기</a>, <a href="clubs/">클럽 목록</a>' + ''.join(f', <a href="region/{v}.html">{k} 코트와 클럽</a>' for k, v in REGION_PAGES.items())) if ko else (
+            ' <a href="courts/">All courts with prices</a>, <a href="clubs/">clubs that take guests</a>, <a href="guide/seoul.html">Seoul by neighborhood</a>, <a href="guide/outside-seoul.html">outside Seoul</a>')
     dirs = (f'<nav class="dir" aria-label="{"지역별 피클볼 코트" if ko else "Pickleball courts by region"}"><h2>{"지역별 피클볼 코트" if ko else "Pickleball courts by region"}</h2>'
             f'<p>{"코트 이름을 누르면 요금, 패들 대여, 예약 방법이 나와요." if ko else "Tap a court for prices, paddle rental and how to book."}{more}</p><div>{dirs}</div></nav>')
     ask = (f'빠진 곳, 바뀐 요금, 틀린 정보는 {KAKAO["ko"]}이나 인스타그램 {IG} DM으로 알려 주세요. 반영 내역은 <a href="updates.html">새 소식</a>에 올려요.') if lang == 'ko' else (f'Spotted a missing court or a price change? Send a DM on Instagram {IG}. Fixes are listed on <a href="updates.html">What\'s new</a>.')
@@ -1319,12 +1486,15 @@ self.addEventListener('fetch',e=>{{
 AI_TRAIN = ['GPTBot', 'ClaudeBot', 'anthropic-ai', 'CCBot', 'Google-Extended', 'Applebot-Extended', 'Bytespider', 'meta-externalagent', 'cohere-training-data-crawler', 'Diffbot', 'omgili', 'img2dataset']
 open(os.path.join(OUT, 'robots.txt'), 'w').write(''.join(f'User-agent: {b}\n' for b in AI_TRAIN) + 'Disallow: /\n\nUser-agent: *\nAllow: /\n' + (f'\nSitemap: {SITE_URL}/sitemap.xml\n' if SITE_URL else ''))
 if SITE_URL:
-    urls = sorted(set(p for p, _ in PAGES))
+    urls = sorted(set(p for p, _ in PAGES) - NOINDEX)
     open(os.path.join(OUT, 'sitemap.xml'), 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'<url><loc>{SITE_URL}/{u}</loc><lastmod>{LASTMOD.get(u, SITE_DATE)}</lastmod></url>\n' for u in urls) + '</urlset>\n')
 for lang, pre in (('ko', ''), ('en', 'en/')):  # every court page must be linked from its court list and home page
     for f in ('courts/index.html', 'index.html'):
         t = open(os.path.join(OUT, pre + f)).read()
         for d in PLACES:
             if f'href="{"" if f.startswith("courts") else "courts/"}{d["id"]}.html"' not in t: WARN.append(f'목록에 링크 없음: /{pre}courts/{d["id"]}.html ({pre}{f})')
+for pre, cs in (('', CLUBS), ('en/', GUEST_CLUBS)):  # every club page must be linked from its club list
+    t = open(os.path.join(OUT, pre + 'clubs/index.html')).read()
+    WARN.extend(f'목록에 링크 없음: /{pre}clubs/{c["id"]}.html' for c in cs if f'href="{c["id"]}.html"' not in t)
 print('pages', len(set(p for p, _ in PAGES)))
 print(f'warnings {len(WARN)}' + ''.join('\n  ' + w for w in WARN))
