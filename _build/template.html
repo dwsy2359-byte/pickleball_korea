@@ -30,7 +30,7 @@ button,select,input{font:inherit}
 /* top bar: same look as the other pages */
 .bar{background:var(--court);color:#fff;border-bottom:4px solid var(--ball);padding:12px max(2vw,16px);display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;justify-content:space-between}
 .bar a{color:#fff;text-decoration:none}
-.brand{font:700 20px/1 "IBM Plex Sans KR",sans-serif;display:inline-flex;align-items:center;gap:8px}
+.brand{font:700 20px/1 "IBM Plex Sans KR",sans-serif;display:inline-flex;align-items:center;gap:8px;padding:12px 0;margin:-12px 0}
 .brand::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--ball);box-shadow:inset -3px -3px 0 rgba(0,0,0,.12)}
 .bar nav{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:15px;font-weight:700}
 .bar nav a{padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.13);line-height:1.4;transition:background .15s}
@@ -188,7 +188,7 @@ dl{margin:0}dd{margin:0}
 .dt:hover{border-color:var(--court)}
 .dt .w{display:block;font-size:12px;color:var(--muted)}
 .dt .n{display:block;font:700 18px/1.25 "IBM Plex Sans KR",sans-serif}
-.dt .c{display:block;font-size:10.5px;color:var(--muted)}
+.dt .c{display:block;font-size:11.5px;color:var(--muted)}
 .dt.sat .w{color:light-dark(#2563c9,#8ab6ff)}.dt.sun .w{color:light-dark(#d33a2c,#ff8f84)}
 .dt[aria-pressed=true]{background:var(--court);border-color:var(--court);color:#fff}
 .dt[aria-pressed=true] :is(.w,.c){color:#cfe0f3}
@@ -206,6 +206,7 @@ dl{margin:0}dd{margin:0}
 .card{border-left:5px solid var(--kc,var(--line))}
 .adcard{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:100px;padding:12px;text-align:center;text-decoration:none;border:1.5px dashed var(--line);border-radius:14px;background:var(--card);color:var(--muted);font-size:12.5px}
 .adcard b{color:var(--ink);font-size:15px}
+.adcard small{font-size:13px}
 .adcard em{font-style:normal;color:var(--link);font-weight:700;font-size:13px;margin-top:2px}
 .list .adcard,.list .more{grid-column:1/-1}
 .more{min-height:46px;border:1px solid var(--line);background:var(--card);color:var(--link);font-weight:700;font-size:15px;border-radius:12px;cursor:pointer}
