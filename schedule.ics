@@ -18,7 +18,7 @@ END:STANDARD
 END:VTIMEZONE
 BEGIN:VEVENT
 UID:hangang-2026-12-12-xd@playpickleballkorea.com
-DTSTAMP:20261211T131441Z
+DTSTAMP:20261211T150839Z
 DTSTART;TZID=Asia/Seoul:20261212T120000
 DTEND;TZID=Asia/Seoul:20261212T150000
 SUMMARY:2026 주말 한강리그 동호인 피클볼대회: 혼합복식 2
@@ -34,7 +34,7 @@ URL:https://studio.camerafi.com/ko/event/6166
 END:VEVENT
 BEGIN:VEVENT
 UID:hangang-2026-12-13-md@playpickleballkorea.com
-DTSTAMP:20261211T131441Z
+DTSTAMP:20261211T150839Z
 DTSTART;TZID=Asia/Seoul:20261213T120000
 DTEND;TZID=Asia/Seoul:20261213T150000
 SUMMARY:2026 주말 한강리그 동호인 피클볼대회: 남자복식 2
@@ -49,8 +49,26 @@ LOCATION:서울 강동구 선사로 83-106 (광나루한강공원)
 URL:https://studio.camerafi.com/ko/event/6167
 END:VEVENT
 BEGIN:VEVENT
+UID:gapyeong-2026-12-19@playpickleballkorea.com
+DTSTAMP:20261211T150839Z
+DTSTART;TZID=Asia/Seoul:20261219T090000
+DTEND;TZID=Asia/Seoul:20261219T160000
+SUMMARY:2026 가평군피클볼협회 클럽교류전 (시니어부)
+DESCRIPTION:주최: 가평군피클볼협회\n참가비: 팀당 30\,000원
+  (1인 15\,000원)\n접수: 12월 1일 09:00 ~ 12월 11일 23:59 (카메
+ 라파이 스튜디오)\n가평군피클볼협회 소속 회원만 참가
+ . 시니어부만 신청을 받음: 남자복식 개인별 65세 이상\,
+  여자복식 두 사람 나이 합 125세 이상. 신청 화면의 마
+ 감은 12월 13일 23:59로 표시됨. 종료 시간과 지도 위치(가
+ 평읍 단위)는 주최 측 페이지 값\n출처: 카메라파이 스
+ 튜디오 대회 페이지 https://studio.camerafi.com/ko/event/6216\n최
+ 신 정보는 주최 측 안내를 확인하세요.
+LOCATION:한석봉체육관 (경기 가평군 가평읍)
+URL:https://studio.camerafi.com/ko/event/6216
+END:VEVENT
+BEGIN:VEVENT
 UID:hangang-2026-12-19-ms@playpickleballkorea.com
-DTSTAMP:20261211T131441Z
+DTSTAMP:20261211T150839Z
 DTSTART;TZID=Asia/Seoul:20261219T120000
 DTEND;TZID=Asia/Seoul:20261219T150000
 SUMMARY:2026 주말 한강리그 동호인 피클볼대회: 남자단식 2
@@ -66,7 +84,7 @@ URL:https://studio.camerafi.com/ko/event/6168
 END:VEVENT
 BEGIN:VEVENT
 UID:hangang-2026-12-20-xd@playpickleballkorea.com
-DTSTAMP:20261211T131441Z
+DTSTAMP:20261211T150839Z
 DTSTART;TZID=Asia/Seoul:20261220T120000
 DTEND;TZID=Asia/Seoul:20261220T150000
 SUMMARY:2026 주말 한강리그 동호인 피클볼대회: 혼합복식 2
@@ -82,7 +100,7 @@ URL:https://studio.camerafi.com/ko/event/6169
 END:VEVENT
 BEGIN:VEVENT
 UID:winter-2026-12-26@playpickleballkorea.com
-DTSTAMP:20261211T131441Z
+DTSTAMP:20261211T150839Z
 DTSTART;TZID=Asia/Seoul:20261226T080000
 DTEND;TZID=Asia/Seoul:20261226T200000
 SUMMARY:제2회 WIN.TER PICKLEBALL ROAD TO DANANG
@@ -97,7 +115,7 @@ URL:https://studio.camerafi.com/ko/event/6143
 END:VEVENT
 BEGIN:VEVENT
 UID:pnr-cup-2027-01-02@playpickleballkorea.com
-DTSTAMP:20261211T131441Z
+DTSTAMP:20261211T150839Z
 DTSTART;TZID=Asia/Seoul:20270102T090000
 DTEND;TZID=Asia/Seoul:20270102T150000
 SUMMARY:PnR CUP 화성 (남자복식 C7.5\, C8)
@@ -113,7 +131,7 @@ URL:https://picknrun.co.kr/ko/events/4lc6NnN8MrZW
 END:VEVENT
 BEGIN:VEVENT
 UID:busan-2027-01-09@playpickleballkorea.com
-DTSTAMP:20261211T131441Z
+DTSTAMP:20261211T150839Z
 DTSTART;TZID=Asia/Seoul:20270109T083000
 DTEND;TZID=Asia/Seoul:20270109T180000
 SUMMARY:2027년 부산광역시피클볼협회장기 전국 피클볼대
@@ -131,7 +149,7 @@ URL:https://busan-pickleball.netlify.app/
 END:VEVENT
 BEGIN:VEVENT
 UID:pnr-classic-2027-01-16@playpickleballkorea.com
-DTSTAMP:20261211T131441Z
+DTSTAMP:20261211T150839Z
 DTSTART;TZID=Asia/Seoul:20270116T090000
 DTEND;TZID=Asia/Seoul:20270116T160000
 SUMMARY:PnR CUP CLASSIC 송도 (남자복식 C6\, 혼합복식 C6)
@@ -146,7 +164,7 @@ URL:https://picknrun.co.kr/ko/events/rBkB8AQ7LxG2
 END:VEVENT
 BEGIN:VEVENT
 UID:yeongdeok-2027-01-16@playpickleballkorea.com
-DTSTAMP:20261211T131441Z
+DTSTAMP:20261211T150839Z
 DTSTART;TZID=Asia/Seoul:20270116T090000
 DTEND;TZID=Asia/Seoul:20270116T170000
 SUMMARY:영덕군 피클볼협회장배 피클볼대회 한마음축제
@@ -161,7 +179,7 @@ URL:https://studio.camerafi.com/ko/event/6187
 END:VEVENT
 BEGIN:VEVENT
 UID:pnr-winter-open-2027@playpickleballkorea.com
-DTSTAMP:20261211T131441Z
+DTSTAMP:20261211T150839Z
 DTSTART;VALUE=DATE:20270122
 DTEND;VALUE=DATE:20270125
 SUMMARY:PnR TOUR 2027 Winter Open
