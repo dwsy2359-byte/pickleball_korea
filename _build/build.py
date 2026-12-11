@@ -77,6 +77,12 @@ def split_price(p):
         return a.replace('1인:', '').strip(), b.strip()
     return '', p.strip()
 
+# phone numbers are never shown in club text (owner 2026-12-11: public channels only)
+PHONE_RE = re.compile(r'\s*\([^()]*?(?:0\d{1,2}[-.\s]?\d{3,4}[-.\s]?\d{4})[^()]*\)|\s*0\d{1,2}[-.\s]?\d{3,4}[-.\s]?\d{4}')
+def no_phone(s):
+    s = PHONE_RE.sub('', s or '')
+    return re.sub(r'\s{2,}', ' ', re.sub(r'\s+([,)])', r'\1', s)).strip(' ,/')
+
 def naver(d):
     return d.get('naver') or 'https://map.naver.com/p/search/' + __import__('urllib.parse').parse.quote(re.sub(r'\(.*?\)', '', d['name']).strip())
 
@@ -301,9 +307,9 @@ def venue_clubs(d, lang):  # clubs that list this place as their venue, or sit w
     cs = [c for c in L if c['kind'] == 'club' and at(c) and (lang == 'ko' or c.get('guest'))]
     if not cs: return ''
     if lang == 'ko':
-        li = ''.join(f'<li><a href="../clubs/{c["id"]}.html"><b>{e(c["name"])}</b></a>{(" | " + e(c["program"])) if c.get("program") else ""}<br>참여: {e(c["join"])}</li>' for c in cs)
+        li = ''.join(f'<li><a href="../clubs/{c["id"]}.html"><b>{e(c["name"])}</b></a>{(" | " + e(no_phone(c["program"]))) if c.get("program") else ""}<br>참여: {e(no_phone(c["join"]))}</li>' for c in cs)
         return f'<section><h2>이 구장을 쓰는 클럽</h2><ul>{li}</ul></section>'
-    li = ''.join(f'<li><a href="../clubs/{c["id"]}.html"><b>{e(CLUB_EN[c["id"]][0])}</b></a> | {e(CLUB_PROG_EN[c["id"]])}<br>How to join: {e(CLUB_EN[c["id"]][5])}</li>' for c in cs)
+    li = ''.join(f'<li><a href="../clubs/{c["id"]}.html"><b>{e(CLUB_EN[c["id"]][0])}</b></a> | {e(no_phone(CLUB_PROG_EN[c["id"]]))}<br>How to join: {e(no_phone(CLUB_EN[c["id"]][5]))}</li>' for c in cs)
     return f'<section><h2>Clubs that play here</h2><ul>{li}</ul></section>'
 
 # court page layout (2026-12-11): colour header, tags, price box, opening days, facility grid, how to book,
@@ -729,7 +735,7 @@ for rg, slug in REGION_PAGES.items():
         lis = []
         for d in sorted((x for x in items if x['gu'] == g), key=lambda x: ('court', 'public', 'club').index(x['kind'])):
             if d['kind'] == 'club':
-                lis.append(f'<li><a href="../clubs/{d["id"]}.html"><b>{e(d["name"])}</b></a> <span>{KIND_KO["club"]} | {e(d["inout"])}</span><span>{e(d["program"])}</span><span>요금: {e(d["price"])}</span><span>참여: {e(d["join"])}</span></li>')
+                lis.append(f'<li><a href="../clubs/{d["id"]}.html"><b>{e(d["name"])}</b></a> <span>{KIND_KO["club"]} | {e(d["inout"])}</span><span>{e(no_phone(d["program"]))}</span><span>요금: {e(no_phone(d["price"]))}</span><span>참여: {e(no_phone(d["join"]))}</span></li>')
             else:
                 solo, court = split_price(d['price'])
                 sub = ('1인 ' + solo) if solo and '확인 필요' not in solo and '없음' not in solo else court
@@ -748,10 +754,6 @@ from urllib.parse import quote
 # ---------- club pages (2026-12-11): clubs/<id>.html for every club, en/clubs/<id>.html for clubs that take guests ----------
 # no phone numbers on club pages (owner 2026-12-11: public channels only); clubs missing two of venue, meeting times and
 # guest method are noindex and stay out of the sitemap
-PHONE_RE = re.compile(r'\s*\([^()]*?(?:0\d{1,2}[-.\s]?\d{3,4}[-.\s]?\d{4})[^()]*\)|\s*0\d{1,2}[-.\s]?\d{3,4}[-.\s]?\d{4}')
-def no_phone(s):
-    s = PHONE_RE.sub('', s or '')
-    return re.sub(r'\s{2,}', ' ', re.sub(r'\s+([,)])', r'\1', s)).strip(' ,/')
 # same rules as audit/clubs_audit.csv (2026-12-11): meeting days or a time in the sessions text (dates removed), a join text with a part
 # that is not "확인 필요"
 CLUB_TIME = re.compile(r'\d{1,2}:\d\d|\d{1,2}\s*[~\-]\s*\d{1,2}\s*시|\d{1,2}\s*시|(?<![\d-])\d{1,2}\s*~\s*\d{1,2}(?![\d-])')
