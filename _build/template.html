@@ -201,6 +201,7 @@ dl{margin:0}dd{margin:0}
 .evbox h2{font-size:13.5px;display:flex;justify-content:space-between;gap:8px;align-items:baseline;color:light-dark(#5f2c99,#cfb0f5)}
 .evbox h2 button{border:0;background:none;padding:0;min-height:30px;cursor:pointer;font-size:13px;font-weight:700;color:var(--link)}
 .evbox ul{list-style:none;margin:0;padding:0}
+.evwrap{position:relative}
 .evbox li button{border:0;background:none;color:var(--ink);padding:0;cursor:pointer;width:100%;display:flex;align-items:center;gap:8px;min-height:36px;font-size:14px;text-align:left}
 .evbox li+li button{border-top:1px solid light-dark(#ece6f8,#2f2647)}
 .evbox .dd{flex:none;font-size:12.5px;font-weight:700;color:light-dark(#5f2c99,#cfb0f5);min-width:44px}
@@ -270,7 +271,7 @@ html.lock{overflow:hidden}
 .fside{display:none}
 .evbox .dt2,.evbox .wh{display:none}
 .tag.new{background:light-dark(#ffe9d6,#4a2a17);color:light-dark(#a8470a,#ffb27a);font-weight:700}
-/* mouse screens: arrows and drag on the date strip */
+/* mouse screens: arrows and drag on the date strip (and the tournament cards on PC) */
 @media(min-width:801px) and (hover:hover){
  .dates{cursor:grab;user-select:none;-webkit-user-select:none}
  .dates.drag{cursor:grabbing;scroll-behavior:auto}
@@ -279,6 +280,12 @@ html.lock{overflow:hidden}
  .dnav:hover{border-color:var(--court);color:var(--court)}
  .dnav:focus-visible{outline:2px solid var(--court);outline-offset:2px}
  .dnav.prev{left:6px}.dnav.next{right:6px}
+}
+@media(min-width:1001px) and (hover:hover){
+ .evbox ul{cursor:grab;user-select:none;-webkit-user-select:none}
+ .evbox ul.drag{cursor:grabbing}
+ .evbox ul.drag li{pointer-events:none}
+ .evwrap .dnav.prev{left:-12px}.evwrap .dnav.next{right:-12px}
 }
 /* PC (1001px and up): filters on the left, cards in the middle, map on the right */
 @media(min-width:1001px){
@@ -383,7 +390,7 @@ html.lock{overflow:hidden}
  .favchip{display:none}
  .dates{padding:4px 14px 10px}
  .evbox{margin:0 14px 10px;display:flex;align-items:center;gap:8px;padding:2px 10px}
- .evbox ul{flex:1;min-width:0}
+ .evwrap{flex:1;min-width:0}
  .evbox li:nth-child(n+2){display:none}
  .evbox h2{order:2;flex:none}
  .evbox h2 :is(.t,.lg){display:none}
@@ -475,7 +482,7 @@ html.lock{overflow:hidden}
       <div data-nosnippet class="newbox" id="newbox" hidden></div>
     </div>
     <div data-nosnippet class="dwrap"><button class="dnav prev" id="dprev" type="button" hidden>&lsaquo;</button><div class="dates" id="dates" role="group"></div><button class="dnav next" id="dnext" type="button" hidden>&rsaquo;</button></div>
-    <div data-nosnippet class="evbox" id="evbox" hidden></div>
+    <div data-nosnippet class="evbox" id="evbox" hidden><h2 id="evh"></h2><div class="evwrap"><button class="dnav prev" id="evprev" type="button" hidden>&lsaquo;</button><ul id="evl"></ul><button class="dnav next" id="evnext" type="button" hidden>&rsaquo;</button></div></div>
     <div data-nosnippet class="tools">
       <div class="srow">
         <input id="q" type="search" placeholder="{{search_ph}}" aria-label="{{search_label}}" autocomplete="off">
@@ -732,8 +739,9 @@ function renderEv(){
   const show=[...pick.filter(d=>!cl(d)),...pick.filter(cl)].slice(0,wideQ.matches?8:3); /* still taking entries first */
   if(!show.length){box.hidden=true;return}
   const dd=d=>{const n=Math.round((Date.parse(d.st)-Date.parse(t0))/DAY);return n<=0?T.today:'D-'+n};
-  box.innerHTML=`<h2><span class="t">${esc(st.date?fmt(T.evOn,{d:dLabel(st.date)}):T.evUp)}</span><button type="button" data-evall><span class="lg">${esc(fmt(T.evMore,{n:all.length}))}</span><span class="sh">${esc(fmt(T.evMoreS,{n:all.length}))}</span></button></h2><ul>${show.map(d=>{const s=evSt(d);return `<li><button type="button" data-go="${esc(d.id)}"><span class="evk">${esc(T.kind1.event)}</span><span class="dd">${esc(dd(d))}</span><span class="dt2">${esc(dLabel(d.st))}</span><span class="nm">${esc(d.sn||d.name)}</span><span class="wh">${esc(d.where.split(' | ')[0])}</span><span class="evst ${s[0]}">${esc(s[1])}</span></button></li>`}).join('')}</ul>`;
-  box.hidden=false;
+  $('#evh').innerHTML=`<span class="t">${esc(st.date?fmt(T.evOn,{d:dLabel(st.date)}):T.evUp)}</span><button type="button" data-evall><span class="lg">${esc(fmt(T.evMore,{n:all.length}))}</span><span class="sh">${esc(fmt(T.evMoreS,{n:all.length}))}</span></button>`;
+  const ul=$('#evl'),x=ul.scrollLeft;ul.innerHTML=`${show.map(d=>{const s=evSt(d);return `<li><button type="button" data-go="${esc(d.id)}"><span class="evk">${esc(T.kind1.event)}</span><span class="dd">${esc(dd(d))}</span><span class="dt2">${esc(dLabel(d.st))}</span><span class="nm">${esc(d.sn||d.name)}</span><span class="wh">${esc(d.where.split(' | ')[0])}</span><span class="evst ${s[0]}">${esc(s[1])}</span></button></li>`}).join('')}`;
+  box.hidden=false;ul.scrollLeft=x;evNav();
 }
 const rank=d=>d.k==='court'?(d.op?0:1):d.k==='public'?2:d.k==='club'?3:4;
 /* list paging: PAGE cards at a time, reset whenever the filters change */
@@ -923,22 +931,26 @@ car.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contai
 const bar=$('.bar'),mbtn=$('.mnav');
 if(mbtn)mbtn.addEventListener('click',()=>{const on=!bar.classList.contains('open');bar.classList.toggle('open',on);mbtn.setAttribute('aria-expanded',on);sizes()});
 /* date strip on mouse screens: arrows, wheel and drag (phones keep touch swipe) */
-const dEl=$('#dates'),dPrev=$('#dprev'),dNext=$('#dnext');
-function dNav(){const d=$('#dates'),m=d.scrollWidth-d.clientWidth;$('#dprev').hidden=d.scrollLeft<=2;$('#dnext').hidden=d.scrollLeft>=m-2}
-dPrev.setAttribute('aria-label',T.dPrev);dNext.setAttribute('aria-label',T.dNext);
-const dStep=()=>Math.max(120,Math.min(dEl.clientWidth-80,7*56));
-dPrev.addEventListener('click',()=>dEl.scrollBy({left:-dStep(),behavior:'smooth'}));
-dNext.addEventListener('click',()=>dEl.scrollBy({left:dStep(),behavior:'smooth'}));
-dEl.addEventListener('scroll',dNav,{passive:true});addEventListener('resize',dNav);
-dEl.addEventListener('wheel',e=>{if(e.ctrlKey||Math.abs(e.deltaX)>=Math.abs(e.deltaY))return;const m=dEl.scrollWidth-dEl.clientWidth;
-  if((e.deltaY<0&&dEl.scrollLeft>0)||(e.deltaY>0&&dEl.scrollLeft<m)){e.preventDefault();dEl.scrollLeft+=e.deltaY*(e.deltaMode===1?20:1)}},{passive:false});
-let dDrag=null;
-dEl.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;dDrag={x:e.clientX,s:dEl.scrollLeft,id:e.pointerId,on:false}});
-dEl.addEventListener('pointermove',e=>{if(!dDrag||e.pointerId!==dDrag.id)return;const dx=e.clientX-dDrag.x;
-  if(!dDrag.on&&Math.abs(dx)>5){dDrag.on=true;dEl.classList.add('drag');dEl.setPointerCapture(e.pointerId)}
-  if(dDrag.on)dEl.scrollLeft=dDrag.s-dx});
-const dEnd=()=>{if(dDrag&&dDrag.on){dEl.classList.remove('drag');const b=e=>{e.stopPropagation();e.preventDefault()};dEl.addEventListener('click',b,{capture:true,once:true});setTimeout(()=>dEl.removeEventListener('click',b,{capture:true}),0)}dDrag=null};
-dEl.addEventListener('pointerup',dEnd);dEl.addEventListener('pointercancel',dEnd);
+/* sideways strips on mouse screens: arrows, wheel and drag (phones keep touch swipe) */
+function hScroll(el,prev,next,label,step){
+  const nav=()=>{const m=el.scrollWidth-el.clientWidth;prev.hidden=el.scrollLeft<=2;next.hidden=el.scrollLeft>=m-2};
+  prev.setAttribute('aria-label',label[0]);next.setAttribute('aria-label',label[1]);
+  prev.addEventListener('click',()=>el.scrollBy({left:-step(),behavior:'smooth'}));
+  next.addEventListener('click',()=>el.scrollBy({left:step(),behavior:'smooth'}));
+  el.addEventListener('scroll',nav,{passive:true});addEventListener('resize',nav);
+  el.addEventListener('wheel',e=>{if(e.ctrlKey||Math.abs(e.deltaX)>=Math.abs(e.deltaY))return;const m=el.scrollWidth-el.clientWidth;
+    if((e.deltaY<0&&el.scrollLeft>0)||(e.deltaY>0&&el.scrollLeft<m)){e.preventDefault();el.scrollLeft+=e.deltaY*(e.deltaMode===1?20:1)}},{passive:false});
+  let g=null;
+  el.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;g={x:e.clientX,s:el.scrollLeft,id:e.pointerId,on:false}});
+  el.addEventListener('pointermove',e=>{if(!g||e.pointerId!==g.id)return;const dx=e.clientX-g.x;
+    if(!g.on&&Math.abs(dx)>5){g.on=true;el.classList.add('drag');el.setPointerCapture(e.pointerId)}
+    if(g.on)el.scrollLeft=g.s-dx});
+  const end=()=>{if(g&&g.on){el.classList.remove('drag');const b=e=>{e.stopPropagation();e.preventDefault()};el.addEventListener('click',b,{capture:true,once:true});setTimeout(()=>el.removeEventListener('click',b,{capture:true}),0)}g=null};
+  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
+  return nav;
+}
+const dEl=$('#dates'),dNav=hScroll(dEl,$('#dprev'),$('#dnext'),[T.dPrev,T.dNext],()=>Math.max(120,Math.min(dEl.clientWidth-80,7*56)));
+const evL=$('#evl'),evNav=hScroll(evL,$('#evprev'),$('#evnext'),[T.evPrev,T.evNext],()=>Math.max(1,Math.floor((evL.clientWidth-20)/246))*246); /* whole cards: 236px + 10px gap */
 $('#dates').addEventListener('click',e=>{const b=e.target.closest('[data-date]');if(!b)return;const v=b.dataset.date;st.date=st.date===v?'':v;render()});
 $('#evbox').addEventListener('click',e=>{
   if(e.target.closest('[data-evall]')){doReset();st.kinds.add('event');render();if(mq.matches)setView('list');scrollTo({top:$('.tools').offsetTop});return}
