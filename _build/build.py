@@ -1175,14 +1175,14 @@ def schedule(lang):
         body = (f'<p class="crumb"><a href="./">지도</a> / 일정</p><h1>피클볼 대회 일정</h1>'
                 f'<p class="lede">{kdate(TODAY_KST)} 기준으로 1년 안에 열리는 피클볼 대회를 주최 측 공식 페이지에서 확인해 모았어요. <a href="./#events">지도에서 대회만 보기</a>. 접수 마감과 참가 자격은 바뀔 수 있으니 신청 전에 주최 측 안내를 꼭 확인하세요. 끝난 일정은 자동으로 빠져요.</p>'
                 f'<p class="btns"><a class="btn" href="{web}">캘린더에 구독하기</a><a class="btn ghost" href="schedule.ics">일정 파일 받기 (.ics)</a></p>'
-                f'<p class="small">구독하면 아이폰 캘린더, 구글 캘린더에 일정이 들어가고 바뀐 일정도 따라 바뀌어요. 구글 캘린더는 다른 캘린더 추가 > URL로 추가에 {e(SITE_URL + "/" + ics)} 를 넣으세요.</p>'
+                f'<p class="small">구독하면 바뀐 일정도 따라 바뀌어요(구글 캘린더는 반영까지 시간이 걸릴 수 있어요). 아이폰은 위 버튼을 누르면 돼요. 갤럭시와 안드로이드는 컴퓨터에서 구글 캘린더(calendar.google.com)를 열고 다른 캘린더 추가 > URL로 추가에 {e(SITE_URL + "/" + ics)} 를 넣으세요. 그러면 휴대폰의 구글 캘린더와, 구글 계정이 연결된 삼성 캘린더에도 보여요.</p>'
                 + cal + secs + f'<p>빠진 대회나 바뀐 일정은 <a href="contact.html">제보</a>해 주세요.</p>')
         return shell('ko', 0, 'schedule.html', 'en/schedule.html', '피클볼 대회 일정: 전국 대회 (캘린더 구독) | 피클볼 지도',
                      '다가오는 피클볼 대회 일정을 날짜, 장소, 참가비, 접수 방법까지 모았어요. 캘린더로 구독하면 새 일정도 자동으로 들어와요.', body, lastmod=SITE_DATE)
     body = (f'<p class="crumb"><a href="./">Map</a> / Schedule</p><h1>Pickleball tournaments in Korea</h1>'
             f'<p class="lede">Tournaments in the year from {edate(TODAY_KST)}, checked on the organizers\' own pages. <a href="./#events">See them on the map</a>. Deadlines and eligibility can change, so confirm with the organizer before you sign up. Finished events drop off automatically. Sign-up pages are in Korean.</p>'
             f'<p class="btns"><a class="btn" href="{web}">Subscribe in your calendar</a><a class="btn ghost" href="schedule.ics">Download (.ics)</a></p>'
-            f'<p class="small">Subscribing adds these tournaments to Apple Calendar or Google Calendar and keeps them updated. In Google Calendar use Other calendars > From URL with {e(SITE_URL + "/" + ics)}.</p>'
+            f'<p class="small">Subscribing keeps these tournaments updated in your calendar (Google Calendar can take a while to refresh). On iPhone, tap the button above. On Galaxy and other Android phones, open Google Calendar (calendar.google.com) on a computer and use Other calendars > From URL with {e(SITE_URL + "/" + ics)}. It then shows in Google Calendar on your phone and in Samsung Calendar if your Google account is linked there.</p>'
             + cal + secs + f'<p>Know an upcoming event? <a href="contact.html">Tell us</a>.</p>')
     return shell('en', 1, 'en/schedule.html', 'schedule.html', 'Pickleball tournaments in Korea: dates, venues, entry fees (calendar feed)',
                  'Upcoming pickleball tournaments in Korea with dates, venues, entry fees and sign-up links, plus a calendar feed you can subscribe to.', body, lastmod=SITE_DATE)
