@@ -400,7 +400,7 @@ for d in PLACES:
     n = EN[i]
     body = court_body('en', d)
     desc = f"{n[0]}: {n[5] + '. ' if d['kind'] == 'court' and n[5] else ''}Court {n[6]}. Paddles: {n[7]}. How to book, in English."[:155]
-    wfile(f'en/courts/{i}.html', shell('en', 2, f'en/courts/{i}.html', f'courts/{i}.html', f"{n[0]}: pickleball prices, paddle rental, booking | Pickleball in Korea", desc, body, jsonld(d, 'en'), lastmod=page_date(d)))
+    wfile(f'en/courts/{i}.html', shell('en', 2, f'en/courts/{i}.html', f'courts/{i}.html', f"{n[0]}: pickleball prices, paddle rental, booking | pickle_lab", desc, body, jsonld(d, 'en'), lastmod=page_date(d)))
 
 # ---------- court list pages ----------
 order = ['서울', '경기', '인천', '전북']
@@ -785,7 +785,7 @@ def contact(lang):
 <li>Collecting this content to train AI models is not allowed.</li>
 <li>To work with the data, email us first at {MAIL}.</li>
 </ul>'''
-    return shell('en', 1, 'en/contact.html', 'contact.html', 'Contact, reports and terms of use | Pickleball in Korea',
+    return shell('en', 1, 'en/contact.html', 'contact.html', 'Contact, reports and terms of use | pickle_lab',
                  'Report a missing pickleball court or a price change on Instagram or KakaoTalk, and read the terms of use for this site.', body, lastmod=SITE_DATE)
 wfile('contact.html', contact('ko'))
 wfile('en/contact.html', contact('en'))
