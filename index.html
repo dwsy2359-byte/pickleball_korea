@@ -203,6 +203,10 @@ dl{margin:0}dd{margin:0}
 .evbox .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .evbox .sh,.evbox .evk{display:none}
 .card{border-left:5px solid var(--kc,var(--line))}
+.adcard{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:100px;padding:12px;text-align:center;text-decoration:none;border:1.5px dashed var(--line);border-radius:14px;background:var(--card);color:var(--muted);font-size:12.5px}
+.adcard b{color:var(--ink);font-size:15px}
+.adcard em{font-style:normal;color:var(--link);font-weight:700;font-size:13px;margin-top:2px}
+.list .adcard{grid-column:1/-1}
 .card[data-kind=court]{--kc:var(--court)}.card[data-kind=public]{--kc:var(--pub)}.card[data-kind=club]{--kc:var(--club)}.card[data-kind=event]{--kc:var(--ev)}
 .chip.op{border-color:light-dark(#a9b400,#8a9400)}
 .chip.op[aria-pressed=true]{background:var(--ball);border-color:var(--ball);color:#1d2a00}
@@ -628,7 +632,9 @@ function render(){
   $('#cnt').textContent=fmt(st.me?T.countNear:evOnly?T.countEv:st.date?T.countDay:T.count,{n:shown.length,t:shown===vis?DATA.length:DATA.filter(d=>d.k!=='event').length,d:st.date?dLabel(st.date):''});
   $('#favn').textContent=FAV.size;
   document.querySelectorAll('[data-saved]').forEach(b=>b.setAttribute('aria-pressed',st.fav));
-  $('#list').innerHTML=shown.length?shown.map(card).join(''):`<div class="empty">${esc(st.fav&&!FAV.size?T.favEmpty:T.empty)}<br><button type="button" data-reset>${esc(T.reset)}</button></div>`;
+  const adCard=`<a class="adcard" href="${esc(T.adHref)}"><b>${esc(T.adSlot)}</b><small>${esc(T.adSub)}</small><em>${esc(T.adCta)}</em></a>`;
+  const cards=shown.map(card);if(!wideQ.matches&&cards.length>5)cards.splice(5,0,adCard);
+  $('#list').innerHTML=shown.length?cards.join(''):`<div class="empty">${esc(st.fav&&!FAV.size?T.favEmpty:T.empty)}<br><button type="button" data-reset>${esc(T.reset)}</button></div>`;
   const nd=$('#nodays'),nl=st.date&&!evOnly?DATA.filter(d=>d.k!=='event'&&!d.days&&match(d,true)):[];
   if(nl.length){nd.innerHTML=`<summary>${esc(fmt(T.noDays,{n:nl.length}))}</summary><p>${esc(T.noDaysP)}</p><div class="list">${nl.map(card).join('')}</div>`;nd.hidden=false}
   else{nd.hidden=true;nd.innerHTML=''}
