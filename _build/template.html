@@ -215,7 +215,35 @@ dl{margin:0}dd{margin:0}
 .nodays p{margin:6px 0 0}
 .nodays .list{padding:10px 0 4px}
 .tabbar{display:none}
-.mnav,.fbtn,.mk{display:none}
+.mnav,.fbtn,.mk,.mcar{display:none}
+/* phone detail sheet (same frame as the filter sheet) */
+.dsheet .fpanel{max-height:90dvh}
+.dsheet .dx{position:absolute;top:8px;right:10px;width:44px;height:44px;border:0;background:none;color:var(--muted);font-size:28px;line-height:1;cursor:pointer}
+.dbody{overflow-y:auto;overscroll-behavior:contain;padding:6px 0 4px}
+.dbody .tags{margin:0 40px 8px 0}
+.dbody h2{font-size:20px;line-height:1.3;margin-right:36px}
+.dbody .addr{margin:4px 0 10px}
+.dbody .price{margin:10px 0}
+.dwk{display:flex;gap:5px;margin:10px 0}
+.dwk span{flex:1;text-align:center;border-radius:8px;padding:5px 0;font-size:13px;font-weight:700;background:var(--court);color:#fff}
+.dwk span.off{background:var(--court2);color:var(--muted);font-weight:500}
+.dwk span.td{box-shadow:0 0 0 2px var(--ball)}
+p.dwk{display:block;font-size:13.5px;color:var(--muted)}
+.dbody .mem{margin-top:12px;border-top:1px solid var(--line);padding-top:8px;font-size:14px}
+.dbody .mem .sub{font-weight:700;color:var(--muted);font-size:13px}
+.dbody .mem ul{list-style:none;margin:4px 0 0;padding:0}
+.dbody .mem li{padding:6px 0;border-bottom:1px solid var(--line)}
+.dbody .mem li:last-child{border-bottom:0}
+.dbody .mem button{all:unset;cursor:pointer;font-weight:700;color:var(--club);display:block;min-height:24px}
+.dbody .mem button:focus-visible{text-decoration:underline}
+.dbody .mem small{display:block;color:var(--muted);font-size:12.5px;line-height:1.45}
+.dbtns{display:flex;gap:8px;margin-top:14px}
+.dbtns:empty{display:none}
+.dstar{min-width:48px;min-height:44px;border:1px solid var(--line);border-radius:12px;font-size:22px}
+.donmap{flex:1;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.dbody .acts{margin-top:8px}
+.dbody .acts a{min-height:44px;flex:1;justify-content:center}
+.dbody .acts a.pri{flex-basis:100%;background:var(--ball);border-color:var(--ball);color:#10223a;font-weight:700;font-size:15px}
 /* phone filter sheet (opened by the filter button next to search) */
 .fsheet{position:fixed;inset:0;z-index:1300}
 .fsheet[hidden]{display:none}
@@ -382,6 +410,24 @@ html.lock{overflow:hidden}
  .cc .tags{margin:6px 0 0}
  .cc .tags:empty{display:none}
  .cc .tag{font-size:12px}
+ /* map tab: full-screen map, search and chips float on top, places in view as a card row */
+ body[data-view=map] .bar{display:none}
+ body[data-view=map] .tools{position:fixed;top:0;left:0;right:0;z-index:1000;background:none;border:0;box-shadow:none;padding:max(10px,env(safe-area-inset-top)) 12px 6px;pointer-events:none}
+ body[data-view=map] .tools>*{pointer-events:auto}
+ body[data-view=map] .tools .chips{margin:0 -12px;padding:2px 12px 6px}
+ body[data-view=map] #q,body[data-view=map] .fbtn{box-shadow:0 2px 10px rgba(16,34,58,.18)}
+ body[data-view=map] .tools :is(.chip,.rsel){box-shadow:0 1px 6px rgba(16,34,58,.16)}
+ body[data-view=map] .mapbox{height:100dvh}
+ body[data-view=map] .leaflet-top{top:calc(var(--toolsh,110px) + 14px)}
+ body[data-view=map] .zoombar{top:calc(var(--toolsh,110px) + 24px)}
+ body[data-view=map] .leaflet-bottom.leaflet-right{top:var(--toolsh,110px);bottom:auto}
+ .legend{display:none}
+ body[data-view=map] .mcar{display:flex;position:absolute;left:0;right:0;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 68px);z-index:1000;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 16px;padding:4px 16px 8px;scrollbar-width:none}
+ .mcar::-webkit-scrollbar{display:none}
+ body[data-view=map] .mcar:empty{display:none}
+ .mcar .card{flex:0 0 min(300px,calc(100% - 64px));scroll-snap-align:start;box-shadow:0 4px 16px rgba(16,34,58,.2);margin:0}
+ .mcar .card.on{box-shadow:inset 0 0 0 1px var(--court),0 4px 16px rgba(16,34,58,.2)}
+ .mcar .card .pl{-webkit-line-clamp:1}
 }
 </style>
 <script data-goatcounter="https://picklelab.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
@@ -420,6 +466,7 @@ html.lock{overflow:hidden}
   <div class="mapbox">
     <div id="map" role="region" aria-label="{{map_label}}"></div>
     <div class="zoombar" id="zoombar">{{zoom}}</div>
+    <div class="mcar" id="mcar" role="list" aria-label="{{panel_label}}"></div>
   </div>
 </main>
 
@@ -564,6 +611,7 @@ function links(d,short){
   return det+(T.googleFirst?gm+nv:nv+gm);
 }
 const markers={};
+const isM=()=>mq.matches&&document.body.dataset.view==='map';
 const MEM={};DATA.forEach(d=>(d.g||[]).forEach(h=>(MEM[h]=MEM[h]||[]).push(d)));
 const pinOf=id=>{const d=DATA.find(x=>x.id===id);return markers[id]||(d&&d.g?markers[d.g[0]]:null)};
 const memHtml=d=>{const m=MEM[d.id];if(!m)return'';return `<div class="mem"><div class="sub">${esc(d.k==='club'?T.memClub:T.memCourt)} ${m.length}</div><ul>${m.map(c=>`<li><button type="button" data-pick="${esc(c.id)}">${esc(c.name)}</button>${c.prog?`<small>${esc(c.prog.length>70?c.prog.slice(0,70)+'...':c.prog)}</small>`:''}</li>`).join('')}</ul></div>`};
@@ -573,7 +621,8 @@ DATA.forEach(d=>{
   const o=OFF[d.off%OFF.length];
   const m=L.marker([d.lat,d.lng],{icon:L.divIcon({className:'',html:`<div class="pin ${d.k}${d.cl?' cls':''}"></div>${MEM[d.id]?`<b class="pc">${MEM[d.id].length}</b>`:''}`,iconSize:[16,16],iconAnchor:[8-o[0],8-o[1]],popupAnchor:[o[0],o[1]]}),title:d.name,keyboard:true});
   m.bindPopup(()=>d.k==='event'?`<div class="pop"><span class="kb event${d.cl?' cls':''}">${esc(d.et||T.kind1.event)}</span><b>${esc(d.name)}</b><div class="when">${esc(d.dt)}</div><div class="sub">${esc(d.where)}</div><div>${esc(T.evReg)}: <span class="evst ${evSt(d)[0]}">${esc(evSt(d)[1])}</span></div><div class="plinks">${links(d,true)}</div></div>`:`<div class="pop"><span class="kb ${d.k}">${esc(T.kind1[d.k])}</span><b>${esc(d.name)}</b>${d.ko?`<div lang="ko">${esc(d.ko)}</div>`:''}<div class="sub">${esc(d.iot)}${d.cts?' | '+esc(d.cts):''}</div>${d.pr.length?`<div>${esc(d.pr[0][0])}: ${esc(d.pr[0][1])}</div>`:''}${d.k==='club'&&d.join?`<div class="sub">${esc(T.join)}: ${esc(d.join)}</div>`:''}<div class="plinks">${links(d,true)}</div>${memHtml(d)}</div>`);
-  m.on('click',()=>select(d.id,false));
+  m.off('click',m._openPopup,m); /* Leaflet 1.9: the click that opens a bound popup */
+  m.on('click',()=>{select(d.id,false);if(isM())focusCar(d.id);else m.isPopupOpen()?m.closePopup():m.openPopup()});
   markers[d.id]=m;
 });
 const VIEWS={all:[[33.0,125.0],[38.7,130.0]],seoul:[[37.43,126.79],[37.70,127.18]],sudo:[[37.15,126.45],[37.85,127.35]]};
@@ -690,11 +739,12 @@ function render(){
   if(nl.length){nd.innerHTML=`<summary>${esc(fmt(T.noDays,{n:nl.length}))}</summary><p>${esc(T.noDaysP)}</p><div class="list">${nl.map(card).join('')}</div>`;nd.hidden=false}
   else{nd.hidden=true;nd.innerHTML=''}
   renderDates();renderEv();
+  if(isM())rebuildCar();
 }
 function select(id,fly){
   ensureCard(id);st.sel=id;const d=DATA.find(x=>x.id===id);
   document.querySelectorAll('.card').forEach(c=>c.classList.toggle('on',c.dataset.id===id));
-  if(fly){const mk=pinOf(id);map.setView(mk.getLatLng(),Math.max(map.getZoom(),d.rg===T.regions[0]?13:11));mk.openPopup()}
+  if(fly){const mk=pinOf(id);map.setView(mk.getLatLng(),Math.max(map.getZoom(),d.rg===T.regions[0]?13:11),{animate:!mq.matches});if(mq.matches){rebuildCar(id)}else mk.openPopup()}
   else if(!mq.matches){const el=document.querySelector(`.card[data-id="${CSS.escape(id)}"]`);if(el)el.scrollIntoView({block:'nearest',behavior:'smooth'})}
 }
 function hl(id,on){const mk=pinOf(id),el=mk&&mk.getElement();if(!el)return;el.firstChild.classList.toggle('hl',on);mk.setZIndexOffset(on?1000:0)}
@@ -743,18 +793,102 @@ document.body.insertAdjacentHTML('beforeend',`<div class="fsheet" id="fsheet" ro
   grp(T.fIO,IO.map(([v,t])=>`<button class="chip" type="button" data-io="${v}" aria-pressed="false">${esc(t)}</button>`).join(''))+
   `</div><button class="fapply" id="fapply" type="button" data-fclose></button></div></div>`);
 const fsheet=$('#fsheet'),fbtn=$('#fbtn');
-function sheet(on){fsheet.hidden=!on;fbtn.setAttribute('aria-expanded',on);document.documentElement.classList.toggle('lock',on);
-  if(on)fsheet.querySelector('.fhead button').focus();else fbtn.focus()}
+/* sheets: one history entry each, so the phone's back button closes them */
+const MOD={};
+function mOpen(k){const m=MOD[k];if(!m.el.hidden)return;m.el.hidden=false;m.on(true);document.documentElement.classList.add('lock');history.pushState({pl:k},'')}
+function mHide(k){const m=MOD[k];if(m.el.hidden)return;m.el.hidden=true;m.on(false);if(Object.values(MOD).every(x=>x.el.hidden))document.documentElement.classList.remove('lock')}
+function mClose(k){if(history.state&&history.state.pl===k)history.back();else mHide(k)}
+addEventListener('popstate',()=>{for(const k in MOD)if(!(history.state&&history.state.pl===k))mHide(k)});
+const trap=(el,e)=>{if(e.key!=='Tab')return;const f=[...el.querySelectorAll('button,a[href]')].filter(x=>x.offsetParent),a=f[0],z=f[f.length-1];
+  if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}};
+MOD.f={el:fsheet,on:v=>{fbtn.setAttribute('aria-expanded',v);(v?fsheet.querySelector('.fhead button'):fbtn).focus()}};
+function sheet(on){on?mOpen('f'):mClose('f')}
 fbtn.addEventListener('click',()=>{openPanel(false);sheet(true)});
 fsheet.addEventListener('click',e=>{
   if(e.target.closest('[data-fclose]'))return sheet(false);
   if(e.target.closest('[data-freset]')){const y=scrollY;doReset();scrollTo({top:y});return}
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.rgc!==undefined)toggleRegion(b.dataset.rgc);else chipAct(b)});
-fsheet.addEventListener('keydown',e=>{
-  if(e.key==='Escape')return sheet(false);
-  if(e.key!=='Tab')return;const f=[...fsheet.querySelectorAll('button')],a=f[0],z=f[f.length-1];
-  if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}});
+fsheet.addEventListener('keydown',e=>{if(e.key==='Escape')return sheet(false);trap(fsheet,e)});
+/* phones: tapping a card opens its details in a sheet, the list stays where it was */
+document.body.insertAdjacentHTML('beforeend',`<div class="fsheet dsheet" id="dsheet" role="dialog" aria-modal="true" aria-labelledby="dsh" hidden><div class="fdim" data-dclose></div><div class="fpanel"><button class="dx" type="button" data-dclose aria-label="${esc(T.close)}">&times;</button><div class="dbody" id="dbody"></div></div></div>`);
+const dsheet=$('#dsheet'),dbody=$('#dbody');let dOpener=null;
+MOD.d={el:dsheet,on:v=>{if(v)dsheet.querySelector('.dx').focus();else if(dOpener&&document.contains(dOpener))dOpener.focus({preventScroll:true})}};
+function weekHtml(d){
+  if(d.k==='event')return'';const lab=d.k==='club'?T.daysC:T.daysL;
+  if(!d.days)return `<p class="dwk unk">${esc(lab)}: ${esc(T.daysUnk)}</p>`;
+  const t=wdIdx(kToday());
+  return `<div class="dwk" role="list" aria-label="${esc(lab)}">${[...WD].map((w,i)=>`<span role="listitem" class="${d.days.includes(w)?'on':'off'}${i===t?' td':''}" title="${esc(T.dayNames[i])}">${esc(T.dayNames[i])}</span>`).join('')}</div>`}
+function detailHtml(d){
+  const on=FAV.has(d.id),dd=v=>`<dd${unk(v)?' class="unk"':''}>${esc(v)}</dd>`;
+  const star=d.k==='event'?'':`<button class="dstar star" type="button" data-star="${esc(d.id)}" aria-pressed="${on}" aria-label="${esc(on?T.favDel:T.favAdd)}" title="${esc(on?T.favDel:T.favAdd)}">${on?'★':'☆'}</button>`;
+  const onmap=isM()?'':`<button class="donmap" type="button" data-onmap="${esc(d.id)}">${esc(T.onMap)}</button>`;
+  if(d.k==='event'){const s=evSt(d);
+    const meta=[[T.evWhere,d.where],[T.evReg,d.rg_t],[T.evHost,d.host],['',d.note]].filter(r=>r[1]);
+    return `<div class="tags"><span class="kb event${d.cl?' cls':''}">${esc(d.et)}</span><span class="evst ${s[0]}">${esc(s[1])}</span></div><h2 id="dsh">${esc(d.name)}</h2><p class="when">${esc(d.dt)}</p>
+    <dl class="price">${d.pr.map(([k,v])=>`<dt>${esc(k)}</dt>${dd(v)}`).join('')}</dl><dl class="meta">${meta.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+    <div class="dbtns">${onmap}</div><div class="acts">${links(d,false)}</div>`}
+  const t=[];if(ageDays(d)<14)t.push(`<span class="tag yes">${esc(T.tagNew)}</span>`);
+  if(d.op)t.push(`<span class="tag yes">${esc(T.tagOpen)}</span>`);if(d.ls)t.push(`<span class="tag">${esc(T.tagLesson)}</span>`);
+  if(d.pad==='무료대여')t.push(`<span class="tag">${esc(T.tagFree)}</span>`);if(d.gs)t.push(`<span class="tag">${esc(T.tagGuest)}</span>`);
+  if(d.um)t.push(`<span class="tag warn">${esc(T.tagUnmanned)}</span>`);if(d.kp)t.push(`<span class="tag warn">${esc(T.tagKphone)}</span>`);
+  if(d.ap)t.push(`<span class="tag warn">${esc(T.tagApprox)}</span>`);if(d.stale)t.push(`<span class="tag warn">${esc(T.tagStale)}</span>`);
+  const meta=[[T.paddle,d.padt],[T.program,d.prog],[T.join,d.join],[T.parking,d.park]].filter(r=>r[1]);
+  return `<div class="tags"><span class="kb ${d.k}">${esc(T.kind1[d.k])}</span>${t.join('')}</div><h2 id="dsh">${esc(d.name)}</h2>
+  <p class="addr">${esc(d.where)}${d.iot?' | '+esc(d.iot):''}${d.cts?' | '+esc(d.cts):''}</p>
+  ${d.ko?`<p class="ko"><span lang="ko">${esc(d.ko)}</span><button class="copy" type="button" data-copy="${esc(d.ko)}">${esc(T.copy)}</button></p>`:''}
+  ${d.pr.length?`<dl class="price">${d.pr.map(([k,v])=>`<dt>${esc(k)}</dt>${dd(v)}`).join('')}</dl>`:''}${weekHtml(d)}
+  <dl class="meta">${meta.map(([k,v])=>`<dt>${esc(k)}</dt>${dd(v)}`).join('')}</dl>${memHtml(d)}
+  <div class="dbtns">${star}${onmap}</div><div class="acts">${links(d,false)}</div>`}
+function openDetail(id){const d=DATA.find(x=>x.id===id);if(!d)return;
+  if(dsheet.hidden)dOpener=document.activeElement;
+  dbody.innerHTML=detailHtml(d);dbody.scrollTop=0;st.sel=id;
+  document.querySelectorAll('.card').forEach(c=>c.classList.toggle('on',c.dataset.id===id));
+  if(dsheet.hidden)mOpen('d');else dsheet.querySelector('.dx').focus()}
+dsheet.addEventListener('keydown',e=>{if(e.key==='Escape')return mClose('d');trap(dsheet,e)});
+dsheet.addEventListener('click',e=>{
+  if(e.target.closest('[data-dclose]'))return mClose('d');
+  const pk=e.target.closest('[data-pick]');if(pk)return openDetail(pk.dataset.pick);
+  const om=e.target.closest('[data-onmap]');
+  if(om){const id=om.dataset.onmap,d=DATA.find(x=>x.id===id);mClose('d');if(!match(d))doReset();setView('map');select(id,true);return}
+  const sb=e.target.closest('[data-star]');
+  if(sb){const id=sb.dataset.star;FAV.has(id)?FAV.delete(id):FAV.add(id);saveFav();const on=FAV.has(id);
+    document.querySelectorAll(`[data-star="${CSS.escape(id)}"]`).forEach(b=>{b.setAttribute('aria-pressed',on);b.textContent=on?'★':'☆';b.title=on?T.favDel:T.favAdd;b.setAttribute('aria-label',b.title)});
+    $('#favn').textContent=FAV.size;if(st.fav)render();return}
+  const cp=e.target.closest('.copy');
+  if(cp&&navigator.clipboard)navigator.clipboard.writeText(cp.dataset.copy).then(()=>{cp.textContent=T.copied;setTimeout(()=>cp.textContent=T.copy,1600)},()=>{})});
+/* phones, map tab: the places in view as a row of short cards; swiping lights up the pin */
+const car=$('#mcar');let carSel=null,carT=0;
+function mcard(d){
+  if(d.k!=='event')return ccard(d).replace('<article class="card cc','<article role="listitem" class="card cc mc');
+  const s=evSt(d);
+  return `<article role="listitem" class="card cc mc${st.sel===d.id?' on':''}" data-id="${esc(d.id)}" data-kind="event" tabindex="0"><div class="b"><h3>${esc(d.sn||d.name)}</h3><p class="mt"><span class="mk">${esc(d.et)} | </span>${esc(d.dt)}</p><p class="pl">${esc(d.where.split(' | ')[0])}</p><div class="tags"><span class="evst ${s[0]}">${esc(s[1])}</span></div></div></article>`}
+function carHl(id){if(carSel&&carSel!==id)hl(carSel,false);carSel=id;if(id)hl(id,true);car.querySelectorAll('.card').forEach(c=>c.classList.toggle('on',c.dataset.id===id))}
+/* only pins between the floating search bar and the card row count as in view */
+function rebuildCar(focus){
+  if(!isM())return;
+  const sz=map.getSize(),mr=map.getContainer().getBoundingClientRect();
+  const top=Math.min(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--toolsh'))||110,sz.y/2);
+  const bot=Math.max((car.offsetHeight?car.getBoundingClientRect().top:mr.bottom-190)-mr.top,sz.y/2);
+  const b=L.latLngBounds(map.containerPointToLatLng([0,top]),map.containerPointToLatLng([sz.x,bot]));
+  const c=map.getCenter(),near=d=>(d.lat-c.lat)**2+(d.lng-c.lng)**2;
+  const items=DATA.filter(d=>!d.g&&markers[d.id]&&match(d)&&b.contains([d.lat,d.lng])).sort((x,y)=>near(x)-near(y)).slice(0,40);
+  if(focus&&!items.some(d=>d.id===focus)){const f=DATA.find(d=>d.id===focus);if(f&&!f.g)items.unshift(f)}
+  const sig=items.map(d=>d.id).join(),changed=sig!==car.dataset.sig;
+  if(changed){car.dataset.sig=sig;car.innerHTML=items.map(mcard).join('')}
+  const want=focus||carSel,el=want&&car.querySelector(`.card[data-id="${CSS.escape(want)}"]`);
+  if(el){if(focus||changed)car.scrollTo({left:el.offsetLeft-16,behavior:focus?'smooth':'auto'});carHl(want)}
+  else{if(changed)car.scrollLeft=0;carHl(items[0]?items[0].id:null)}}
+function focusCar(id){rebuildCar(id)}
+map.on('moveend',()=>{if(isM())rebuildCar()});
+car.addEventListener('scroll',()=>{clearTimeout(carT);carT=setTimeout(()=>{
+  const x=car.scrollLeft+16;let best=null,bd=1e9;car.querySelectorAll('.card').forEach(c=>{const dd=Math.abs(c.offsetLeft-x);if(dd<bd){bd=dd;best=c}});
+  if(best&&best.dataset.id!==carSel){st.sel=best.dataset.id;carHl(best.dataset.id)}},120)},{passive:true});
+car.addEventListener('click',e=>{
+  const sb=e.target.closest('[data-star]');
+  if(sb){const id=sb.dataset.star;FAV.has(id)?FAV.delete(id):FAV.add(id);saveFav();const on=FAV.has(id);sb.setAttribute('aria-pressed',on);sb.textContent=on?'★':'☆';sb.title=on?T.favDel:T.favAdd;sb.setAttribute('aria-label',sb.title);$('#favn').textContent=FAV.size;return}
+  const c=e.target.closest('.card');if(c){carHl(c.dataset.id);openDetail(c.dataset.id)}});
+car.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('card'))openDetail(e.target.dataset.id)});
 const bar=$('.bar'),mbtn=$('.mnav');
 if(mbtn)mbtn.addEventListener('click',()=>{const on=!bar.classList.contains('open');bar.classList.toggle('open',on);mbtn.setAttribute('aria-expanded',on);sizes()});
 $('#dates').addEventListener('click',e=>{const b=e.target.closest('[data-date]');if(!b)return;const v=b.dataset.date;st.date=st.date===v?'':v;render()});
@@ -777,7 +911,7 @@ function onListClick(e){
     if(navigator.clipboard)navigator.clipboard.writeText(t).then(done,()=>{});return}
   if(e.target.closest('a'))return;
   const c=e.target.closest('.card');if(!c)return;
-  if(mq.matches)setView('map');
+  if(mq.matches)return openDetail(c.dataset.id);
   select(c.dataset.id,true);
 }
 list.addEventListener('click',onListClick);$('#nodays').addEventListener('click',onListClick);
@@ -790,7 +924,7 @@ list.addEventListener('click',onListClick);$('#nodays').addEventListener('click'
   box.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const d=DATA.find(x=>x.id===b.dataset.go);
     if(!match(d)){doReset()}if(mq.matches)setView('map');select(d.id,true)});
 })();
-const onListKey=e=>{if(e.key==='Enter'&&e.target.classList.contains('card')){if(mq.matches)setView('map');select(e.target.dataset.id,true)}};
+const onListKey=e=>{if(e.key==='Enter'&&e.target.classList.contains('card')){if(mq.matches)return openDetail(e.target.dataset.id);select(e.target.dataset.id,true)}};
 list.addEventListener('keydown',onListKey);$('#nodays').addEventListener('keydown',onListKey);
 let hov=null;
 list.addEventListener('pointerover',e=>{const c=e.target.closest('.card');const id=c&&c.dataset.id;if(id===hov)return;if(hov)hl(hov,false);hov=id;if(id)hl(id,true)});
@@ -806,10 +940,10 @@ function setView(v){
   document.querySelectorAll('.tabbar [data-view]').forEach(b=>b.setAttribute('aria-current',b.dataset.view===v));
   if(v==='map'){
     scrollTo({top:0});
-    map.invalidateSize();
-    if(firstMap&&!st.sel&&!st.me)map.fitBounds(VIEWS[T.mstart]);
-    firstMap=false;
-  }else scrollTo({top:listY});
+    sizes();
+    if(firstMap&&!st.me)map.fitBounds(VIEWS[T.mstart]);
+    firstMap=false;rebuildCar();
+  }else{if(carSel)hl(carSel,false);carSel=null;sizes();scrollTo({top:listY})}
 }
 const VK='pl_view';
 const onTab=e=>{
@@ -825,7 +959,7 @@ wideQ.addEventListener('change',()=>{sizes();render()});
 addEventListener('hashchange',()=>{if(location.hash==='#map'&&mq.matches)setView('map')});
 const sizes=()=>{const r=document.documentElement.style;r.setProperty('--barh',$('.bar').offsetHeight+'px');r.setProperty('--toolsh',$('.tools').offsetHeight+'px');map.invalidateSize()};
 sizes();addEventListener('resize',sizes);if(document.fonts)document.fonts.ready.then(sizes);
-mq.addEventListener('change',()=>{if(!mq.matches){document.body.dataset.view='list';firstMap=true;if(!fsheet.hidden)sheet(false)}sizes();render()});
+mq.addEventListener('change',()=>{if(!mq.matches){document.body.dataset.view='list';firstMap=true;mHide('f');mHide('d')}sizes();render()});
 
 const restyle=()=>{prov.setStyle(landStyle);gu.setStyle(guStyle);han.setStyle(hanStyle);stDots.eachLayer(l=>l.setStyle(stDot()))};
 new MutationObserver(restyle).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
