@@ -709,6 +709,15 @@ def contact(lang):
 </ul>
 <h2 id="partner">제휴 문의</h2>
 <p>대회, 코트, 레슨, 용품 관련 제휴 문의는 이메일 {MAIL}, {KAKAO["ko"]}, 인스타그램 DM {IG}로 받아요.</p>
+<h3 id="ads">광고 안내</h3>
+<ul>
+<li><b>광고 자리</b>: PC 지도 페이지 왼쪽 아래 (180x150), 한 곳이에요.</li>
+<li><b>이런 홍보에 맞아요</b>: 피클볼 코트, 용품, 레슨, 대회</li>
+<li><b>누가 보나요</b>: 전국 피클볼 코트와 모임을 찾는 분들이 보는 페이지예요. 영어 지도도 있어서 한국에 사는 외국인도 봐요.</li>
+<li><b>문의할 때 알려 주세요</b>: 업체(또는 대회) 이름, 홍보하고 싶은 내용, 원하는 기간</li>
+<li><b>기간과 비용</b>: 문의 주시면 안내해 드려요.</li>
+<li><b>약속</b>: 광고는 "광고"라고 표시해요. 지도와 목록의 정보와 순서는 광고 여부와 관계없이 똑같이 정리해요.</li>
+</ul>
 <h2 id="rights">정보 이용 안내</h2>
 <ul>
 <li>이 사이트의 코트 목록, 요금 정리, 지도 데이터, 후기는 pickle_lab이 직접 조사하고 정리한 것이에요.</li>
@@ -741,6 +750,15 @@ def contact(lang):
 </ul>
 <h2 id="partner">Partnerships</h2>
 <p>For partnership inquiries about tournaments, courts, coaching or equipment, contact us by email at {MAIL}, {KAKAO["en"]} (in Korean) or Instagram DM {IG}.</p>
+<h3 id="ads">Advertising</h3>
+<ul>
+<li><b>Spot</b>: bottom left of the map page on desktop (180x150), one spot only.</li>
+<li><b>Good for</b>: pickleball courts, gear, coaching and tournaments</li>
+<li><b>Who sees it</b>: people looking for pickleball courts and clubs across Korea, in Korean and English.</li>
+<li><b>When you contact us, tell us</b>: your business or event name, what you want to promote, and for how long</li>
+<li><b>Dates and price</b>: ask us and we will let you know.</li>
+<li><b>Our promise</b>: ads are labeled as ads. Listings and their order on the map stay the same whether or not a place advertises.</li>
+</ul>
 <h2 id="rights">Terms of use</h2>
 <ul>
 <li>The court lists, price summaries, map data and reviews on this site are researched and compiled by pickle_lab.</li>
