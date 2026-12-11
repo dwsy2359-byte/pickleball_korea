@@ -43,6 +43,7 @@ ul.list,ul.cards{list-style:none;padding:0;display:grid;gap:10px}
 .list li a,.list.plain li{display:flex;flex-direction:column;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-decoration:none;color:var(--ink)}
 .list li a:hover{border-color:var(--court)}
 .list li span{font-size:14.5px;color:var(--muted)}
+.list li .pill{color:#fff;font-size:12px;align-self:flex-start;margin-left:0}.list li b .pill{margin-left:6px}
 .list.plain li a{display:inline;border:0;padding:0;background:none;color:var(--court)}
 .cards{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
 .cards a{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;text-decoration:none}

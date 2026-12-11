@@ -637,7 +637,7 @@ function links(d,short){
     return su+ct+(T.googleFirst?gm+nv:nv+gm)}
   const nv=`<a href="${esc(d.nv)}" target="_blank" rel="noopener">${esc(short?T.naverS:T.naver)}</a>`;
   const gm=`<a href="${esc(d.gm)}" target="_blank" rel="noopener">${esc(short?T.googleS:T.google)}</a>`;
-  const det=d.k!=='club'?`<a class="pri" href="courts/${esc(d.id)}.html">${esc(T.details)}</a>`:'';
+  const det=`<a class="pri" href="${d.k==='club'?'clubs':'courts'}/${esc(d.id)}.html">${esc(T.details)}</a>`;
   return det+(T.googleFirst?gm+nv:nv+gm);
 }
 const markers={};

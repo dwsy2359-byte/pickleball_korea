@@ -116,6 +116,16 @@ claude.ai 채팅에서 하던 사이트 작업을 Claude Code로 넘기면서 �
 - data.json의 선택 필드 nearest_station: {name_ko, name_en, line, line_en, exit, walk_min, verified}. verified가 true일 때만 찾아오는 길에 "가까운 역" 줄이 보이고, 없는 값은 그 부분만 빠진다. line이 숫자면 "2호선"/"Line 2"로 보인다. 사장님이 확인한 값만 넣을 것(지금은 넣은 곳 없음).
 - 빌드 끝에 경고를 출력한다(빌드는 계속됨): title 60자 초과, description 155자 초과, description에 확인 필요, 코트 목록이나 홈에 링크 없는 코트 페이지. 2026-12-11 기준 32개, 모두 코트 페이지가 아닌 곳(대회 페이지, 영어 홈, 영어 가이드/목록/일정 title).
 
+## 클럽 페이지 (2026-12-11 추가)
+- clubs/<id>.html: 클럽 110곳 전부(한국어). en/clubs/<id>.html: guest true인 63곳. 목록 clubs/, en/clubs/(새 URL). build.py의 "club pages" 블록(club_body, club_ld, club_desc, club_title_en, club_list).
+- 항목: 이름, 지역, 활동 구장(venue가 있으면 코트 페이지 링크), 모임 요일(.week)과 안내(program), 게스트 여부, 참여 방법, 비용, 레벨(beginner 플래그만, 없으면 확인 필요), 실내/실외, 패들, 공개 채널 버튼(join 글의 웹 주소와 인스타 @아이디에서 뽑음), 제보, 마지막 확인일.
+- 전화번호는 클럽 페이지, 코트 페이지 "이 구장을 쓰는 클럽", region 페이지의 클럽 글, 영어 outside-seoul 가이드의 클럽 목록(club_item), 지도 데이터의 클럽 행(map_rows)에 넣지 않는다(no_phone이 지움, 사장님 결정 2026-12-11). 코트 자체의 참여 방법에 있는 시설 문의 번호는 예약 정보라 그대로 둔다(사장님 결정).
+- 검색 제외: 활동 구장, 요일/시간, 게스트 방법 중 2개 이상이 비면 noindex이고 사이트맵에서 뺀다(club_gaps, audit/clubs_audit.csv와 같은 기준). 2026-12-11 기준 4곳: c_cheongju, c_seongnam_piknous, c_yangsan_assoc, c_yeongju. 게스트 여부를 모르는 클럽은 게스트 방법이 빈 것으로 센다.
+- JSON-LD: SportsOrganization(location Place, 좌표, 공개 채널은 sameAs) + BreadcrumbList(지도 > 클럽 목록 > 클럽). 사이트맵 lastmod는 checked.
+- 링크: 코트 페이지 "이 구장을 쓰는 클럽", region 페이지 클럽 이름, 영어 outside-seoul 가이드(영어 페이지가 있는 클럽만), 지도 카드의 '자세히 보기', 홈 지역별 목록의 '클럽 목록'.
+- 한국어 title: 이름에 '피클볼'이 있으면 "{이름}: 모임 시간, 게스트 참가 | 피클볼 지도", 없으면 "{이름} 피클볼 클럽: …". 영어는 브랜드 없이 60자 안.
+- audit/clubs_audit.csv: 클럽 필드 채움 점검표(2026-12-11). _config.yml exclude로 사이트에는 안 올라간다.
+
 ## 아직 확인 안 된 것 (가정)
 - 팀찰스 테니스 선릉점: 요금(시간당 2만 5천원)은 노션 사이트에만 있고, 일요일 대관 시간(18~22시)이 시설 운영시간(토, 일 07~16시)과 맞지 않는다. 화면에도 확인 필요로 적어 둠.
 - 랜드마크 피클볼: 24시간 운영과 A/B/C 요금은 2025년 3월 방문기 기준이라 오래됐을 수 있음.
