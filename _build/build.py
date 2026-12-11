@@ -918,7 +918,7 @@ def schedule(lang):
                      e(ev_line(lang, v, 'host')), e(ev_line(lang, v, 'fee')),
                      e(EV_LABEL['reg'][0 if lang == 'ko' else 1] + ': ' + ev_reg(lang, v)) + f' <i class="evst" data-rs="{v["reg_start"]}" data-re="{v["reg_end"]}"></i>', e(note)]
             src = f'<a href="{e(v["url"])}" target="_blank" rel="noopener">{"주최 측 안내와 신청" if lang == "ko" else "Organizer page and sign-up"}</a> ({e(v["src"])})'
-            lis += f'<li data-end="{v["end"][:10]}" id="{v["id"]}"><b>{e(v[lang])}</b>' + ''.join(f'<span>{x}</span>' for x in lines if x) + f'<span class="small">{src}</span></li>'
+            lis += f'<li data-end="{v["end"][:10]}" id="{v["id"]}"><b><a href="events/{v["id"]}.html">{e(v[lang])}</a></b>' + ''.join(f'<span>{x}</span>' for x in lines if x) + f'<span class="small">{src}</span></li>'
         secs += f'<h2>{tk if lang == "ko" else te}</h2><ul class="list plain">{lis}</ul>'
     cal = ev_calendar(lang)
     if lang == 'ko':
@@ -937,6 +937,47 @@ def schedule(lang):
     return shell('en', 1, 'en/schedule.html', 'schedule.html', 'Pickleball tournaments in Korea: dates, venues, entry fees (calendar feed)',
                  'Upcoming pickleball tournaments in Korea with dates, venues, entry fees and sign-up links, plus a calendar feed you can subscribe to.', body, lastmod=SITE_DATE)
 
+def ev_venue(lang, v):  # (venue name, address) for Event markup; where_* is "venue (address)"
+    d = BYID.get(v.get('place') or '')
+    if d: return pname(lang, d['id']), d['addr']
+    m = re.fullmatch(r'(.+?) \((.+)\)', v.get('where_ko') or '')
+    name = m.group(1) if m else v.get('where_ko')
+    if lang != 'ko' and v.get('where_' + lang): name = v['where_' + lang].split(', ', 1)[0]  # where_en is "venue, address"
+    return name, (m.group(2) if m else v.get('where_ko'))
+
+def ev_iso(x):  # events.json times are Korean time
+    return x if 'T' not in x else x + ':00+09:00'
+
+def event_page(lang, v):
+    ko = lang == 'ko'
+    depth = 1 if ko else 2
+    path = f'events/{v["id"]}.html' if ko else f'en/events/{v["id"]}.html'
+    alt = f'en/events/{v["id"]}.html' if ko else f'events/{v["id"]}.html'
+    vn, addr = ev_venue(lang, v)
+    pl = plink(lang, v['place'], depth) if v.get('place') else ''
+    note = v.get('note_' + lang) or ''
+    lines = [ev_when(lang, v), f'{"장소" if ko else "Venue"}: ' + (pl if pl else e(v.get('where_' + lang) or '')),
+             e(ev_line(lang, v, 'host')), e(ev_line(lang, v, 'fee')),
+             e(EV_LABEL['reg'][0 if ko else 1] + ': ' + ev_reg(lang, v)) + f' <i class="evst" data-rs="{v["reg_start"]}" data-re="{v["reg_end"]}"></i>', e(note)]
+    sched = rel(depth, 'schedule.html' if ko else 'en/schedule.html')
+    body = (f'<p class="crumb"><a href="{rel(depth, "" if ko else "en/")}">{"지도" if ko else "Map"}</a> / <a href="{sched}">{"대회 일정" if ko else "Tournaments"}</a></p>'
+            f'<h1>{e(v[lang])}</h1><ul class="list plain"><li>' + ''.join(f'<span>{x}</span>' for x in lines if x) + '</li></ul>'
+            f'<p class="btns"><a class="btn" href="{e(v["url"])}" target="_blank" rel="noopener">{"주최 측 안내와 신청" if ko else "Organizer page and sign-up"}</a>'
+            f'<a class="btn ghost" href="{sched}">{"다른 대회 보기" if ko else "More tournaments"}</a></p>'
+            f'<p class="small">{"출처" if ko else "Source"}: {e(v["src"])}. ' + ('접수 마감, 참가 자격, 일정은 바뀔 수 있으니 신청 전에 주최 측 안내를 꼭 확인하세요.' if ko else 'Deadlines, eligibility and times can change, so check the organizer page before you sign up.') + '</p>')
+    ld = {'@context': 'https://schema.org', '@type': 'Event', 'name': v[lang], 'url': SITE_URL + '/' + path,
+          'startDate': ev_iso(v['start']), 'endDate': ev_iso(v['end']),
+          'eventStatus': 'https://schema.org/EventScheduled', 'eventAttendanceMode': 'https://schema.org/OfflineEventAttendanceMode',
+          'location': {'@type': 'Place', 'name': vn, 'address': {'@type': 'PostalAddress', 'streetAddress': addr, 'addressCountry': 'KR'}},
+          'description': ' '.join(x for x in [ev_line(lang, v, 'fee'), note] if x) or v[lang],
+          'offers': {'@type': 'Offer', 'url': v['url'], 'validFrom': ev_iso(v['reg_start'])}}
+    if v.get('host'): ld['organizer'] = {'@type': 'Organization', 'name': v['host']}
+    day = ldate(lang, v['start'][:10])
+    title = f'{v[lang]} ({day}) | pickle_lab'
+    desc = (f'{day} {vn}에서 열리는 피클볼 대회. ' + '. '.join(x for x in [ev_line(lang, v, 'fee'), '접수: ' + ev_reg(lang, v)] if x)) if ko else \
+           (f'Pickleball tournament on {day} at {vn}, Korea. ' + '. '.join(x for x in [ev_line(lang, v, 'fee'), 'Registration: ' + ev_reg(lang, v)] if x))
+    return path, shell(lang, depth, path, alt, title, desc, body, ld, lastmod=v['checked'])
+
 SCHED_FILES = ['schedule.html', 'en/schedule.html', 'schedule.ics', 'en/schedule.ics']
 if SCHED:
     wfile('schedule.html', schedule('ko')); wfile('en/schedule.html', schedule('en'))
@@ -944,6 +985,14 @@ if SCHED:
 else:
     for f in SCHED_FILES:
         if os.path.exists(os.path.join(OUT, f)): os.remove(os.path.join(OUT, f))
+keep = set()
+for v in (x for x in SCHED if x['type'] == 'tournament'):
+    for lang in ('ko', 'en'):
+        p, t = event_page(lang, v); wfile(p, t); keep.add(p)
+for dd in ('events', 'en/events'):  # finished tournaments drop out of SCHED, so their pages go too
+    full = os.path.join(OUT, dd)
+    for fn in (os.listdir(full) if os.path.isdir(full) else []):
+        if f'{dd}/{fn}' not in keep: os.remove(os.path.join(full, fn))
 
 # ---------- map pages ----------
 from urllib.parse import quote
@@ -1098,16 +1147,16 @@ def map_page(lang):
     zoom = [('all', '전국'), ('seoul', '서울'), ('sudo', '수도권')] if lang == 'ko' else [('all', 'All Korea'), ('seoul', 'Seoul'), ('sudo', 'Seoul area')]
     if lang == 'ko':
         path, alt, depth = '', 'en/', 0
-        f = dict(title='전국 피클볼 코트 지도: 오픈플레이, 패들 대여, 요금 | pickle_lab',
-                 desc='서울, 경기, 인천, 지방 피클볼장, 공공 코트, 클럽 %d곳과 다가오는 대회를 한 지도에. 실내/실외, 패들 대여, 1인 요금까지 필터로 찾아보세요.' % sum(1 for r in rows if r['k'] != 'event'),
+        f = dict(title='전국 피클볼 코트 지도와 대회 일정: 오픈플레이, 패들 대여, 요금 | pickle_lab',
+                 desc='다가오는 피클볼 대회 일정과 서울, 경기, 인천, 지방 피클볼장, 공공 코트, 클럽 %d곳을 한 지도에. 실내/실외, 패들 대여, 1인 요금까지 필터로 찾아보세요.' % sum(1 for r in rows if r['k'] != 'event'),
                  h1='어디서 피클볼 치지? 전국 코트와 모임 지도',
                  lede='피클볼장, 공공 코트, 클럽과 오픈채팅을 한 지도에 모았어요. 요일, 실내/실외, 패들 대여, 오픈플레이, 레슨으로 거르고, 내 위치에서 가까운 순으로도 볼 수 있어요.',
                  search_ph='이름, 동네 검색', search_label='검색', view_label='보기 전환', list='목록', map='지도',
                  filter_label='필터', panel_label='장소 목록', map_label='피클볼 장소 지도', about='이 지도 안내와 제보 방법', tabs_label='화면 이동', saved='저장', sched='대회 일정', menu='메뉴')
     else:
         path, alt, depth = 'en/', '', 1
-        f = dict(title='Where to play pickleball in Korea: Seoul courts, open play and paddle rental map',
-                 desc='Map of %d pickleball courts and guest-friendly clubs in Seoul and Korea, plus upcoming tournaments, with drop-in prices, paddle rental and booking info in English.' % sum(1 for r in rows if r['k'] != 'event'),
+        f = dict(title='Where to play pickleball in Korea: courts, open play, tournaments and paddle rental',
+                 desc='Upcoming pickleball tournaments in Korea plus a map of %d courts and guest-friendly clubs in Seoul and beyond, with drop-in prices, paddle rental and booking info in English.' % sum(1 for r in rows if r['k'] != 'event'),
                  h1='Where to play pickleball in Korea',
                  lede='Private and public pickleball courts, plus local clubs that take guests, on one map with drop-in prices and paddle rental. Filter by area, day, indoor or outdoor, open play, lessons and free paddles, or sort by distance from you.',
                  search_ph='Search name or area', search_label='Search', view_label='Switch view', list='List', map='Map',
