@@ -8,6 +8,18 @@ TMP = tempfile.gettempdir()
 D = json.load(open(os.path.join(HERE, '..', '_build', 'data.json'), encoding='utf-8'))
 by = {p['id']: p for p in D}
 E = html.escape
+import sys
+sys.path.insert(0, os.path.join(HERE, '..', '_build'))
+from en_data import EN
+
+
+def is_op(p):  # 지도의 오픈플레이 표시와 같은 규칙 (build.py _op)
+    s = EN[p['id']][5].lower() if p['kind'] == 'court' else ''
+    return 'open play' in s and not s.startswith('no ') and 'open play not confirmed' not in s
+
+
+def full(p):  # 지도 이름에서 영문 괄호만 뺀 이름
+    return re.sub(r' \([^)]*\)', '', p['name'])
 DATE = '2026년 12월 11일'
 UPD = '12월 11일'
 SITE = 'https://playpickleballkorea.com/'
@@ -104,32 +116,32 @@ def name_line(p):
 
 
 # ---------- 총정리 글의 표 (data.json을 줄인 표기, 자세한 값은 지도 카드) ----------
-# 코트: (혼자 칠 때, 대관 1시간, 패들)
+# 코트: (대관 1시간, 패들). 혼자 칠 때는 data.json의 1인 요금을 그대로 쓴다 (지도 카드와 같은 값)
 COURT_SHORT = {
-    'spomotive': ('오픈플레이 2시간 2만원', '5만~12만원', '유료'),
-    'fila': ('오픈플레이 화, 토 (요금 확인 필요)', '평일 낮 4만원, 저녁/주말 5만원', '무료'),
-    'happickle': ('오픈플레이 2시간 2만 5천원', '평일 4만원, 주말 5만원', '확인 필요'),
-    'picklebox': ('없음 (프라이빗 대관)', '5만 5천원 (최대 4명)', '무료'),
-    'gongteo': ('없음 (원데이 클래스 4만원)', '3만 5천~4만 5천원', '무료'),
-    'mmove_ys': ('오픈플레이 (요금 확인 필요)', '4만~6만원', '무료 (오픈플레이)'),
-    'secondrally': ('없음 (개인 대관만)', '심야 1만, 아침 2만, 주간 3만원', '무료'),
-    'hill': ('평일 오토매칭 (요금 확인 필요)', '평일 2만~3만원, 주말 3만~4만원', '유료 2천원'),
-    'picklezone': ('오픈플레이 2시간 2만원', '3만 5천~4만원', '유료 3천원'),
-    'plab_morerally': ('오픈플레이 2시간 2만원', '확인 필요', '무료 (12월까지)'),
-    'pickles_seoul': ('오픈플레이 (요금 확인 필요)', '확인 필요', '대여 가능'),
-    'landmark': ('없음 (클럽 모임은 1/N)', '4만~8만원', '무료 (2025년 기준)'),
-    'team_charles': ('확인 필요', '2만 5천원 (확인 필요)', '확인 필요'),
-    'tennisbox': ('없음 (머신, 레슨 중심)', '4만 4천원 (4인 기준)', '확인 필요'),
-    'picklehere': ('오픈플레이 3시간 1만 2천~1만 5천원', '평일 3만원, 주말 4만원', '유료'),
-    'root': ('없음 (모임은 1/N)', '평일 3만원, 주말 4만원', '무료'),
-    'picklist': ('오픈플레이 3시간 1만 5천원 (5월 기준)', '평일 3만원, 주말 4만원', '확인 필요'),
-    'mmove_gh': ('원데이 클래스 1만원', '평일 2만 5천원, 주말 3만 5천원', '유료 3천원'),
-    'sportsbox': ('없음', '2만 5천원', '무료'),
-    'p316': ('오픈플레이 (요금 확인 필요)', '3만 2천~4만원 (시간대별)', '확인 필요'),
-    'p410': ('확인 필요', '평일 2만 5천원, 주말 3만 5천원', '확인 필요'),
-    'jfield1977': ('확인 필요', '평일 2만 4천원, 주말 3만 2천원', '지참'),
-    'pickleball_haus': ('확인 필요', '평일 3만 3천원, 주말 4만 4천원', '확인 필요'),
-    'peakrally': ('확인 필요 (볼머신 1시간 1만원)', '평일 2만 5천원, 공휴일 3만 5천원', '확인 필요'),
+    'spomotive': ('5만~12만원', '유료'),
+    'fila': ('평일 낮 4만원, 저녁/주말 5만원', '무료'),
+    'happickle': ('평일 4만원 (18시 전 3만 2천원), 주말 5만원', '확인 필요'),
+    'picklebox': ('5만 5천원 (최대 4명)', '무료'),
+    'gongteo': ('3만 5천~4만 5천원', '무료'),
+    'mmove_ys': ('4만~6만원', '무료 (오픈플레이)'),
+    'secondrally': ('심야 1만, 아침 2만, 주간 3만원', '무료'),
+    'hill': ('평일 2만~3만원, 주말 3만~4만원', '유료 2천원'),
+    'picklezone': ('3만 5천~4만원', '유료 3천원'),
+    'plab_morerally': ('확인 필요', '무료 (12월까지)'),
+    'pickles_seoul': ('확인 필요', '대여 가능'),
+    'landmark': ('4만~8만원', '무료 (2025년 기준)'),
+    'team_charles': ('2만 5천원 (확인 필요)', '확인 필요'),
+    'tennisbox': ('4만 4천원 (4인 기준)', '확인 필요'),
+    'picklehere': ('평일 3만원, 주말 4만원', '유료'),
+    'root': ('평일 3만원, 주말 4만원', '무료'),
+    'picklist': ('평일 3만원, 주말 4만원', '확인 필요'),
+    'mmove_gh': ('평일 2만 5천원, 주말 3만 5천원', '유료 3천원'),
+    'sportsbox': ('2만 5천원', '무료'),
+    'p316': ('3만 2천~4만원 (시간대별)', '확인 필요'),
+    'p410': ('평일 2만 5천원, 주말 3만 5천원', '확인 필요'),
+    'jfield1977': ('평일 2만 4천원, 주말 3만 2천원', '지참'),
+    'pickleball_haus': ('평일 3만 3천원, 주말 4만 4천원', '확인 필요'),
+    'peakrally': ('평일 2만 5천원, 공휴일 3만 5천원', '확인 필요'),
 }
 # 공공 코트: (요금, 알아둘 점)
 PUB_SHORT = {
@@ -137,7 +149,7 @@ PUB_SHORT = {
     'gangdong_pickleball': ('무료', '평일은 현장 오픈플레이, 주말은 클럽 초대 필요. 야간 조명'),
     'seongnam_cityhall': ('무료', '예약 없이 이용. 겨울엔 스케이트장으로 바뀜'),
     'gwacheon': ('무료 (2027년 6월까지)', '11월 30일 개장. 예약 절차 확인 필요'),
-    'paju_sannae': ('무료 (2시간 타임)', '월, 목, 토. 파주시청 예약, 패들과 실내화 지참'),
+    'paju_sannae': ('무료 (2시간 타임)', '월, 목, 토. 파주시청 홈페이지 선착순 예약, 패들 지참'),
     'suwon_seryu': ('확인 필요', '11월 25일 개관. 예약 방법 미공개'),
     'yonsei': ('외부인 이용 불가', '연세대 구성원 초청으로만'),
     'paju_geumi': ('무료', '매일 07~22시 예약 없이 자유 이용. 우천, 폭염 시 제한'),
@@ -168,7 +180,10 @@ def name_cell(p, extra):
 def court_table(lst):
     rows = []
     for p in lst:
-        solo, rent, pad = COURT_SHORT[p['id']]
+        rent, pad = COURT_SHORT[p['id']]
+        solo = split_price(p)[0]
+        if is_op(p) and '오픈플레이' not in solo:
+            solo = '오픈플레이 운영, 요금 ' + solo
         rows.append([name_cell(p, ['패들 ' + pad]), E(solo), E(rent)])
     return TABLE(rows, ['코트', '혼자 칠 때', '대관 (1시간)'])
 
@@ -179,7 +194,7 @@ def public_table(lst):
         fee, note = PUB_SHORT[p['id']]
         n = p['courts'].split(' (')[0]
         rows.append([name_cell(p, [n if '확인' not in n else '']), E(fee), E(note)])
-    rows.insert(2, [B('고양 행주 피클볼장') + SUB('경기 고양시 | 실외 | 9면'), '무료',
+    rows.insert(2, [B('고양 행주 피클볼장') + SUB('경기 고양시 | 실외 | 9면'), '무료 (유료화 유예 중, 바뀔 수 있음)',
                     E('매일 07~22시 자유 이용, 조명. 고양시피클볼협회가 씀')])
     return TABLE(rows, ['코트', '요금', '알아둘 점'])
 
@@ -227,7 +242,7 @@ def club_join(p):
 def club_table(lst):
     rows = []
     for p in lst:
-        extra = ['패들 무료'] if p['paddle'] == '무료대여' else []
+        extra = (['패들 무료'] if p['paddle'] == '무료대여' else []) + (['게스트 가능'] if p.get('guest') else []) + (['초보 환영'] if p.get('beginner') else [])
         rows.append([name_cell(p, extra), E(fmt_days(p.get('days', ''))), E(club_fee(p)) + SUB(E(club_join(p)))])
     return TABLE(rows, ['모임', '요일', '회비, 참여'])
 
@@ -247,6 +262,11 @@ CAP = {'서울', '경기', '인천'}
 club_groups = [('서울', [p for p in clubs if p['region'] == '서울']),
                ('경기, 인천', [p for p in clubs if p['region'] in ('경기', '인천')]),
                ('지방', [p for p in clubs if p['region'] not in CAP])]
+op_courts = [p for p in courts if is_op(p)]
+op_cap = [full(p) for p in op_courts if p['region'] == '서울']
+op_etc = [full(p) for p in op_courts if p['region'] != '서울']
+PAD_MEMO = {'plab_morerally': ' (12월까지)', 'landmark': ' (2025년 기준)'}
+free_court = [full(p) + PAD_MEMO.get(p['id'], '') for p in courts if p['paddle'] == '무료대여']
 free_pad = [short(p['name']) for p in D if p['paddle'] == '무료대여']
 paid_pad = [short(p['name']) for p in D if p['paddle'] == '유료대여']
 bring_pad = [short(p['name']) for p in D if p['paddle'] == '개인 지참']
@@ -284,10 +304,10 @@ A(P(B('바뀐 내용') + '<br>'
 
 A(H('⚡ 30초 요약: 상황별로 고르기'))
 A(TABLE([
-    ['혼자 가요', '오픈플레이 하는 곳: 스포모티브, 피클존, 해피클, 플랩 모어랠리 홍대, 피클히어 영종, 피클리스트'],
+    ['혼자 가요', '오픈플레이 되는 코트 %d곳<br>서울: %s<br>경기, 인천: %s' % (len(op_courts), E(', '.join(op_cap)), E(', '.join(op_etc)))],
     ['6명 이상 모였어요', '코트 대관: 세컨드랠리 (심야 시간당 1만원), 해피클, 휠라, 루트 피클볼 하남<br>인원 제한은 예약 때 확인 (피클박스는 최대 4명)'],
     ['돈 안 쓰고 싶어요', '실외: 강동구 전용구장 (평일 오픈플레이), 고양 행주, 과천, 파주 금이동네공원<br>실내: 파주 산내 체육관 (예약)<br>성남시청공원은 겨울엔 스케이트장'],
-    ['패들이 없어요', '무료 대여: 휠라, 피클박스, 세컨드랠리, 공터, 모어랠리 (12월까지)'],
+    ['패들이 없어요', '무료 대여 코트 %d곳: %s<br>동호회까지 전체 목록은 아래 5번' % (len(free_court), E(', '.join(free_court)))],
     ['겨울이에요', '실내 코트로. 광나루는 11월부터 07~18시, 조명 없음'],
     ['외국인 친구와', '영어 지도: playpickleballkorea.com/en/'],
 ], ['이럴 때', '여기로']))
