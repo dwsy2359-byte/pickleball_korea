@@ -221,9 +221,11 @@ dl{margin:0}dd{margin:0}
  .fside{display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;border-right:1px solid var(--line);padding:14px 16px 0 22px}
  .fside .fsel{width:100%;justify-content:space-between;min-height:38px;border-radius:10px}
  .fside .adwrap{margin-top:auto;position:sticky;bottom:0;padding:12px 0 14px;background:var(--bg)}
- .fside .adslot{position:relative;width:180px;max-width:100%;height:150px;margin:0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:1.5px dashed var(--line);border-radius:12px;background:var(--card);color:var(--muted);font-size:14px;font-weight:700}
- .fside .adslot span{position:absolute;top:7px;left:9px;font-size:11px;font-weight:700;border:1px solid var(--line);border-radius:4px;padding:0 5px}
- .fside .adslot small{font-size:12px;font-weight:400}
+ .fside .adslot{position:relative;width:180px;max-width:100%;height:150px;margin:0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 10px;text-align:center;text-decoration:none;border:1.5px dashed var(--line);border-radius:12px;background:var(--card);color:var(--muted);font-size:14px;font-weight:700}
+ .fside .adslot small{font-size:12px;font-weight:400;line-height:1.4}
+ .fside .adslot b{color:var(--ink);font-size:14px;line-height:1.35}
+ .fside .adslot em{font-style:normal;font-size:12.5px;color:var(--link);margin-top:2px}
+ .fside .adslot:hover{border-color:var(--court);background:var(--court2)}
  .fside h2{font-size:13.5px;margin:18px 0 8px}.fside h2:first-child{margin-top:4px}
  .fside .chips{flex-wrap:wrap}
  .fside .chip{min-height:34px;font-size:13.5px;padding:3px 11px}
@@ -655,7 +657,7 @@ $('#fside').innerHTML=
   grp(T.fKind,KINDS.map(k=>`<button class="chip" type="button" data-k="${k}" aria-pressed="false"><span class="dot ${k}" style="background:${COL[k]}"></span>${esc(T.kinds[k])}<small>${n(d=>kof(d)===k)}</small></button>`).join(''))+
   grp(T.fHow,OPTS.map(([k,f,t])=>`<button class="chip${k==='open'?' op':''}" type="button" data-o="${k}" aria-pressed="false">${esc(t)}<small>${n(f)}</small></button>`).join('')+`<button class="chip" type="button" data-o="fav" aria-pressed="false">★ ${esc(T.fav)}</button>`)+
   grp(T.fIO,IO.map(([v,t])=>`<button class="chip" type="button" data-io="${v}" aria-pressed="false">${esc(t)}</button>`).join(''))+
-  `<div class="adwrap"><div class="adslot" aria-hidden="true"><span>${esc(T.ad)}</span>${esc(T.adSlot)}<small>180 x 150</small></div></div>`;
+  `<div class="adwrap"><a class="adslot" href="${esc(T.adHref)}"><b>${esc(T.adSlot)}</b><small>${esc(T.adSub)}</small><em>${esc(T.adCta)}</em></a></div>`;
 $('#fside').addEventListener('scroll',()=>{if(!rpanel.hidden)placePanel()},{passive:true});
 $('#fside').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   chipAct(b)});
