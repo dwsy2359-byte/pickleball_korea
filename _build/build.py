@@ -4,6 +4,7 @@ import json, os, re, shutil, html
 from en_data import EN, EN_REGION, REVIEW_KO, REVIEW_EN, CLUB_EN, CLUB_PROG_EN, EXTRA_EN
 
 SITE_URL = 'https://playpickleballkorea.com'   # <- 도메인을 사면 여기를 바꾸세요 (끝에 / 없이)
+NAVER_VERIFY = '4c1608b15309fc3f954081522a1dd95c2237c14c'   # 네이버 서치어드바이저 소유확인 (모든 페이지 head)
 GA_ID = 'G-FFDBVMX7G6'   # Google 애널리틱스 4 측정 ID (G-로 시작). 비우면 GA 태그를 넣지 않는다
 ROOT = os.path.dirname(os.path.abspath(__file__))
 BASE = ROOT
@@ -142,7 +143,7 @@ def ga_tag():
 def head_common(lang, depth):
     # app manifest, icons and the shared script (favorites, install, offline cache)
     m = rel(depth, 'manifest.webmanifest' if lang == 'ko' else 'en/manifest.webmanifest')
-    return ga_tag() + (f'<link rel="manifest" href="{m}"><meta name="theme-color" content="#17457a">'
+    return ga_tag() + f'<meta name="naver-site-verification" content="{NAVER_VERIFY}">' + (f'<link rel="manifest" href="{m}"><meta name="theme-color" content="#17457a">'
             f'<link rel="icon" type="image/png" sizes="48x48" href="{rel(depth, "assets/icons/favicon-48.png")}">'
             f'<link rel="icon" type="image/png" sizes="192x192" href="{rel(depth, "assets/icons/icon-192.png")}">'
             f'<link rel="apple-touch-icon" href="{rel(depth, "assets/icons/apple-touch-icon.png")}">'
