@@ -155,9 +155,9 @@ button.btn.ghost{border:2px solid var(--court)}
 .cp .cta .sec{flex:1;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 .cp .cta .pri{flex:1.7;background:var(--ball);color:#1d2a00}
 .cp section{scroll-margin-top:14px}
-.cp .adbox{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:100px;margin:30px 0 4px;padding:14px 12px;text-align:center;text-decoration:none;border:1.5px dashed var(--line);border-radius:14px;color:var(--muted);font-size:13px}
-.cp .adbox b{color:var(--ink);font-size:15px}
-.cp .adbox em{font-style:normal;color:light-dark(var(--court),#9cc3e6);font-weight:700;margin-top:2px}
+.cp .pbox{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:100px;margin:30px 0 4px;padding:14px 12px;text-align:center;text-decoration:none;border:1.5px dashed var(--line);border-radius:14px;color:var(--muted);font-size:13px}
+.cp .pbox b{color:var(--ink);font-size:15px}
+.cp .pbox em{font-style:normal;color:light-dark(var(--court),#9cc3e6);font-weight:700;margin-top:2px}
 @media(max-width:800px){
  .cp .cta{position:fixed;left:0;right:0;bottom:0;z-index:50;margin:0;background:var(--card);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
  body:has(.cp) .foot{padding-bottom:110px}

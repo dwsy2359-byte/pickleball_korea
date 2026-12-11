@@ -49,7 +49,7 @@ claude.ai 채팅에서 하던 사이트 작업을 Claude Code로 넘기면서 �
 2. 영어 가이드 추가 후보: 외국인 검색어 기준 (예: Gangnam, Jamsil 단독 페이지). 데이터에 있는 사실만 쓸 것.
 3. 도메인 연결 마무리: SITE_URL은 새 도메인으로 바꿈. 남은 것: 저장소 Settings > Pages의 Enforce HTTPS 체크(인증서 발급 뒤), 옛 github.io 주소가 새 도메인으로 넘어가는지 확인, 서치콘솔에 새 도메인 등록과 사이트맵 제출, GoatCounter 사이트 설정의 도메인 확인 (모두 확인 필요).
 4. 애드센스 신청 전: 개인정보처리방침, 소개 페이지(KO/EN)와 모든 페이지 하단 링크 (연락처 페이지는 contact.html로 2026-12-10에 만듦). 영어 지역 가이드 추가 (2번).
-5. 애드센스 승인 뒤: shell 함수의 AdSense 주석 자리에 코드. 광고 자리 (2026-12-11 소유자 결정, 지금은 '미래의 광고주님을 기다려요' 자체 안내 칸): 지도 목록 5번째 카드 다음(800px 이하와 801~1000px), 모바일은 15번째 다음에도 하나 더(장소가 16곳 넘을 때만, template.html render의 adCard), PC는 왼쪽 필터 칸 아래(.adslot), 코트 페이지는 '참여 방법'과 '찾아오는 길' 사이(build.py court_body의 a.adbox, 'AD SLOT (코트 페이지)' 주석, 모든 폭). 하단 탭, 필터 버튼과 시트, 코트 페이지 아래 고정 버튼 줄 근처에는 광고를 두지 않는다 (잘못 누르기 쉬움). 지도 페이지(index.html, en/index.html)는 _build/template.html의 head 주석과 AD SLOT 주석 자리에 따로 넣는다. 쿠팡 파트너스: guide/paddle.html의 숨긴 section(aff)에 링크 넣고 hidden 제거. 대가성 문구는 이미 있음.
+5. 애드센스 승인 뒤: shell 함수의 AdSense 주석 자리에 코드. 광고 자리 (2026-12-11 소유자 결정, 지금은 '미래의 광고주님을 기다려요' 자체 안내 칸): 지도 목록 5번째 카드 다음(800px 이하와 801~1000px), 모바일은 15번째 다음에도 하나 더(장소가 16곳 넘을 때만, template.html render의 adCard), PC는 왼쪽 필터 칸 아래(.pslot), 코트 페이지는 '참여 방법'과 '찾아오는 길' 사이(build.py court_body의 a.pbox, 'AD SLOT (코트 페이지)' 주석, 모든 폭). 하단 탭, 필터 버튼과 시트, 코트 페이지 아래 고정 버튼 줄 근처에는 광고를 두지 않는다 (잘못 누르기 쉬움). 지도 페이지(index.html, en/index.html)는 _build/template.html의 head 주석과 AD SLOT 주석 자리에 따로 넣는다. 쿠팡 파트너스: guide/paddle.html의 숨긴 section(aff)에 링크 넣고 hidden 제거. 대가성 문구는 이미 있음. 광고 칸 클래스 이름(pslot, pwrap, pcard, pbox)에 ad로 시작하는 이름을 쓰지 않는다: 2026-12-11 광고 차단기(EasyList)가 .adslot, .adwrap, .adcard를 숨겨 PC 왼쪽 칸과 목록 안 안내 칸이 사라졌었다.
 
 ## 지도 페이지 구조 (2026-12-09 새 디자인)
 - 2026-12-11 화면 개편 (소유자 요청: 플랩 피클볼 앱처럼, 모바일은 대회를 줄이고 오픈플레이 중심으로):
