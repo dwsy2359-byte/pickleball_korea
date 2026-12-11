@@ -119,7 +119,7 @@ claude.ai 채팅에서 하던 사이트 작업을 Claude Code로 넘기면서 �
 ## 클럽 페이지 (2026-12-11 추가)
 - clubs/<id>.html: 클럽 110곳 전부(한국어). en/clubs/<id>.html: guest true인 63곳. 목록 clubs/, en/clubs/(새 URL). build.py의 "club pages" 블록(club_body, club_ld, club_desc, club_title_en, club_list).
 - 항목: 이름, 지역, 활동 구장(venue가 있으면 코트 페이지 링크), 모임 요일(.week)과 안내(program), 게스트 여부, 참여 방법, 비용, 레벨(beginner 플래그만, 없으면 확인 필요), 실내/실외, 패들, 공개 채널 버튼(join 글의 웹 주소와 인스타 @아이디에서 뽑음), 제보, 마지막 확인일.
-- 전화번호는 클럽 페이지, 코트 페이지 "이 구장을 쓰는 클럽", region 페이지의 클럽 글에 넣지 않는다(no_phone이 지움, 사장님 결정 2026-12-11). 아직 남은 곳: 영어 outside-seoul 가이드의 클럽 목록(club_item), 지도 카드의 클럽 참여 방법(map_rows join), 코트 자체의 참여 방법(시설 문의 번호, 클럽 글이 아님).
+- 전화번호는 클럽 페이지, 코트 페이지 "이 구장을 쓰는 클럽", region 페이지의 클럽 글, 영어 outside-seoul 가이드의 클럽 목록(club_item), 지도 데이터의 클럽 행(map_rows)에 넣지 않는다(no_phone이 지움, 사장님 결정 2026-12-11). 코트 자체의 참여 방법에 있는 시설 문의 번호는 예약 정보라 그대로 둔다(사장님 결정).
 - 검색 제외: 활동 구장, 요일/시간, 게스트 방법 중 2개 이상이 비면 noindex이고 사이트맵에서 뺀다(club_gaps, audit/clubs_audit.csv와 같은 기준). 2026-12-11 기준 4곳: c_cheongju, c_seongnam_piknous, c_yangsan_assoc, c_yeongju. 게스트 여부를 모르는 클럽은 게스트 방법이 빈 것으로 센다.
 - JSON-LD: SportsOrganization(location Place, 좌표, 공개 채널은 sameAs) + BreadcrumbList(지도 > 클럽 목록 > 클럽). 사이트맵 lastmod는 checked.
 - 링크: 코트 페이지 "이 구장을 쓰는 클럽", region 페이지 클럽 이름, 영어 outside-seoul 가이드(영어 페이지가 있는 클럽만), 지도 카드의 '자세히 보기', 홈 지역별 목록의 '클럽 목록'.

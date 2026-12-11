@@ -691,7 +691,7 @@ wfile('en/guide/seoul.html', shell('en', 2, 'en/guide/seoul.html', 'courts/', 'P
       f'Find a pickleball court near you in Seoul: {len(_seoul)} courts in Gangnam, Hongdae, Jamsil, Yongsan and more, with drop-in prices and paddle rental.', body, pair=False))
 
 def club_item(cid):
-    n, area, io, fee, pad, join = CLUB_EN[cid]
+    n, area, io, fee, pad, join = CLUB_EN[cid]; fee, pad, join = no_phone(fee), no_phone(pad), no_phone(join)
     nm = f'<a href="../clubs/{cid}.html"><b>{e(n)}</b></a>' if BYID[cid].get('guest') else f'<b>{e(n)}</b>'
     return f'<li>{nm}<span>{e(area)} | {e(io)}</span><span>Fee: {e(fee)}</span><span>Paddles: {e(pad)}</span><span>How to join: {e(join)}</span></li>'
 
@@ -1308,6 +1308,9 @@ def map_rows(lang):
                      cts='' if n[4] == 'Not confirmed' else n[4], padt=n[7], prog=n[8], join=n[9], park='', src='',
                      ch=bool(re.search(r'open chat|open\.kakao', n[9], re.I)))
             r['s'] = ' '.join([n[0], d['name'], n[2], n[1], r['rg'], n[8], n[9]]).lower()
+        if d['kind'] == 'club':  # no phone numbers in club text (owner 2026-12-11)
+            r.update(prog=no_phone(r['prog']), join=no_phone(r['join']), where=no_phone(r['where']), s=PHONE_RE.sub('', r['s']),
+                     pr=[[k, no_phone(v)] for k, v in r['pr']])
         rows.append(r)
     for v in EVENTS:  # tournaments and classes in the update window
         la, ln, rg, ap = ev_geo(v); d = BYID.get(v.get('place') or '')
