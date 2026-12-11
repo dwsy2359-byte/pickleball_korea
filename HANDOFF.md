@@ -109,7 +109,7 @@ claude.ai 채팅에서 하던 사이트 작업을 Claude Code로 넘기면서 �
 ## 검색 노출 (2026-12-11 빠른 수정)
 - 코트 목록(courts/, en/courts/)의 지역 제목과 개수는 data.json에서 KO_REGIONS 순서로 만든다. 새 지역 코트가 생겨도 목록에서 빠지지 않는다(이전에는 광주 2곳이 빠져 있었음).
 - 홈(한/영) 지도 아래 nav.dir에 지역별 코트 상세 페이지 링크를 정적 HTML로 넣었다(지도 위 목록은 스크립트로 그려져서 검색엔진이 링크를 못 따라감). 모바일 지도 화면에서는 숨긴다.
-- 영어 코트 페이지 title: 60자 안에서 "{이름}: pickleball prices, booking"(이름에 Pickleball이 있으면 "{이름}: prices, booking"), 길면 괄호를 빼고 줄인다(court_title_en). 현재 영어 코트 title에는 pickle_lab을 넣지 않았다. 한국어는 "{이름} 요금, 패들 대여, 예약 방법 | 피클볼 지도" 그대로. 브랜드 통일은 사장님 결정 대기.
+- 영어 코트 페이지 title: 60자 안에서 "{이름}: pickleball prices, booking"(이름에 Pickleball이 있으면 "{이름}: prices, booking"), 길면 괄호를 빼고 줄인다(court_title_en). 영어 코트 title에는 pickle_lab을 넣지 않는다. 한국어는 "{이름} 요금, 패들 대여, 예약 방법 | 피클볼 지도" 그대로. (사장님 결정 2026-12-11: 이 방식 유지. 영어는 브랜드를 붙이면 36곳 중 31곳이 60자를 넘음)
 - description(court_desc): 확인 필요 / Not confirmed 값은 빼고 문장 단위로 155자 안에서 끝낸다.
 - 짝이 있는 모든 페이지에 hreflang x-default(한국어 페이지)를 넣는다(head_links).
 - 코트 페이지 JSON-LD: SportsActivityLocation(PostalAddress, 좌표, priceRange는 확인된 요금 100자 이하일 때만, ReserveAction은 주 버튼이 예약 페이지나 네이버 예약일 때만) + BreadcrumbList(지도 > 코트 목록 > 코트).
