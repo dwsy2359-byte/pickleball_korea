@@ -131,12 +131,14 @@ def foot(lang, depth):
                 f'<p class="contact">제보와 문의: {KAKAO["ko"]} | 인스타그램 {IG} | <a href="{c}#partner">제휴 문의</a></p>'
                 f'<p class="links">지역별: <a href="{rel(depth, "region/seoul.html")}">서울</a> | <a href="{rel(depth, "region/gyeonggi.html")}">경기</a> | <a href="{rel(depth, "region/incheon.html")}">인천</a></p>'
                 f'<p class="install" id="install" hidden><button type="button" hidden>홈 화면에 추가</button><span class="ios" hidden>아이폰: 사파리 아래 공유 버튼을 누르고 \'홈 화면에 추가\'를 고르세요.</span></p>'
-                f'<p class="rights">© {YEAR} pickle_lab. 직접 조사하고 정리한 정보예요. 출처를 밝힌 짧은 인용은 괜찮지만, 목록과 지도 정보를 통째로 옮기거나 자동으로 수집하는 것은 허락 없이 할 수 없어요. <a href="{c}#rights">이용 안내</a></p>')
+                f'<p class="rights">© {YEAR} pickle_lab. 직접 조사하고 정리한 정보예요. 출처를 밝힌 짧은 인용은 괜찮지만, 목록과 지도 정보를 통째로 옮기거나 자동으로 수집하는 것은 허락 없이 할 수 없어요.</p>'
+                f'<p class="legal"><a href="{c}#rights">이용 안내</a> <a href="{rel(depth, "privacy.html")}">개인정보처리방침</a> <a href="{rel(depth, "about.html")}">소개</a></p>')
     return (f'<p>Information as of {UPDATED_EN}. Prices and hours change often, so check the booking page before you go.</p>'
             f'<p class="contact">Reports and questions: Instagram {IG} | {KAKAO["en"]} | <a href="{c}#partner">Partnerships</a></p>'
             f'<p class="links">New to playing in Korea? <a href="{rel(depth, "en/guide/visitors.html")}">Visitor guide</a> | <a href="{rel(depth, "en/guide/seoul.html")}">Seoul by neighborhood</a> | <a href="{rel(depth, "en/guide/outside-seoul.html")}">Busan, Jeju and other cities</a></p>'
             f'<p class="install" id="install" hidden><button type="button" hidden>Add to home screen</button><span class="ios" hidden>iPhone: tap the Share button in Safari, then "Add to Home Screen".</span></p>'
-            f'<p class="rights">© {YEAR} pickle_lab. We research and compile this information ourselves. Short quotes with a link back are welcome. Copying the lists or map data in bulk, or collecting them automatically, is not allowed without permission. <a href="{c}#rights">Terms of use</a></p>')
+            f'<p class="rights">© {YEAR} pickle_lab. We research and compile this information ourselves. Short quotes with a link back are welcome. Copying the lists or map data in bulk, or collecting them automatically, is not allowed without permission.</p>'
+            f'<p class="legal"><a href="{c}#rights">Terms</a> <a href="{rel(depth, "en/privacy.html")}">Privacy</a> <a href="{rel(depth, "en/about.html")}">About</a></p>')
 
 def ga_tag():
     # Google Analytics 4 (gtag.js). 지도 페이지와 일반 페이지 head에 head_common으로 들어간다
@@ -678,7 +680,7 @@ body = f'''<p class="crumb"><a href="../">Map</a> / <a href="visitors.html">Visi
 <li><b>On a budget:</b> <a href="../courts/gwangnaru.html">Gwangnaru Hangang Park</a> has public outdoor courts from ₩4,000 per hour, booked through the Seoul public reservation site. Bring your own gear.</li>
 <li><b>Winter or rain:</b> pick an indoor court. Almost every private court in Seoul is indoors.</li>
 </ul>
-''' + ''.join(f'<h2>{e(h)}</h2><ul class="list plain">' + ''.join(en_item(i) for i in ids) + '</ul>' for h, ids in SEOUL_AREAS) + f'''
+''' + ''.join(f'<h2>{e(h)}</h2>' + ('<p>More detail: <a href="gangnam.html">Gangnam and Seocho court guide</a></p>' if h == SEOUL_AREAS[0][0] else '') + '<ul class="list plain">' + ''.join(en_item(i) for i in ids) + '</ul>' for h, ids in SEOUL_AREAS) + f'''
 <h2>Before you book</h2>
 <ul>
 <li>Most booking pages are in Korean. The <a href="visitors.html">visitor guide</a> explains how booking works and has a few Korean phrases.</li>
@@ -723,6 +725,48 @@ body = f'''<p class="crumb"><a href="../">Map</a> / <a href="visitors.html">Visi
 <p class="small">Club information as of {UPDATED_EN}. Know a club that welcomes visitors? Tell us on Instagram {IG}.</p>'''
 wfile('en/guide/outside-seoul.html', shell('en', 2, 'en/guide/outside-seoul.html', '', 'Pickleball in Busan, Jeju, Incheon and other Korean cities',
       'Where to play pickleball outside Seoul: clubs in Busan, Jeju, Daegu, Daejeon and Gwangju, courts near Incheon Airport and day trips in Gyeonggi.', body, pair=False))
+
+# Gangnam and Seocho landing page (English search: "pickleball Gangnam"). Courts come from SEOUL_AREAS[0]
+GN_IDS = SEOUL_AREAS[0][1]
+assert {'spomotive', 'pickles_seoul', 'landmark', 'dufox'} <= set(GN_IDS), GN_IDS  # named in "Which one to pick"
+def gn_court(i):
+    n = EN[i]; d = BYID[i]; x = EXTRA_EN.get(i, {})
+    rows = [('Area', n[1]), ('Address', n[2]), ('Courts', f'{n[3]}, {n[4]}'), ('Drop-in', n[5]), ('Court rental', n[6]),
+            ('Paddles', n[7]), ('Programs and hours', n[8]), ('How to book', n[9])]
+    if x.get('foreign'): rows.append(('For visitors', x['foreign']))
+    if x.get('space'): rows.append(('Space', x['space']))
+    ko_name = re.sub(r'\s*\(.*?\)', '', d['name']).strip()
+    return (f'<h3 id="{i}"><a href="../courts/{i}.html">{e(n[0])}</a></h3>' + station_line(d, 'en') + table(rows) +
+            f'<p class="small">Korean name for Naver Map: {e(ko_name)}. Last checked {edate(d["checked"])}. <a href="../courts/{i}.html">Full details</a></p>')
+_gn_rows = ''.join(f'<tr><th><a href="#{i}">{e(EN[i][0])}</a></th><td>{e(EN[i][5])}</td><td>{e(EN[i][7])}</td></tr>' for i in GN_IDS)
+_gn_clubs = [c for c in ('c_seocho_pbclub',) if c in CLUB_EN and BYID[c].get('guest')]
+body = f'''<p class="crumb"><a href="../">Map</a> / <a href="visitors.html">Visitor guide</a> / <a href="seoul.html">Seoul</a> / Gangnam and Seocho</p>
+<h1>Pickleball in Gangnam and Seocho, Seoul</h1>
+<p class="lede">{len(GN_IDS)} indoor pickleball courts in Gangnam-gu and Seocho-gu (Banpo, Bangbae, Yeoksam, Seolleung, Nonhyeon), with drop-in prices, court rental fees, paddle rental and how to book. Prices are in Korean won as of {UPDATED_EN}.</p>
+<h2>At a glance</h2>
+<table class="facts"><tr><th>Court</th><th>Drop-in</th><th>Paddles</th></tr>{_gn_rows}</table>
+<h2>Which one to pick</h2>
+<ul>
+<li><b>On your own:</b> <a href="#spomotive">SPOMOTIVE Banpo</a> lists open play at {e(EN["spomotive"][5].replace("Open play ", ""))}, so you can join without a group. <a href="#pickles_seoul">PICKLES SEOUL</a> also runs open play, but the fee is not confirmed.</li>
+<li><b>No paddle:</b> <a href="#landmark">Landmark Pickleball Yeoksam</a> keeps free paddles and balls on site. SPOMOTIVE (paid, price not listed) and PICKLES SEOUL (price not public) rent paddles.</li>
+<li><b>Late at night:</b> PICKLES SEOUL says it is open 24/7, and Landmark was open 24 hours as of March 2025.</li>
+<li><b>Lessons:</b> <a href="#dufox">Dufox Pickleball Academy</a> focuses on lessons. Contact them before you visit.</li>
+<li><b>Booking without a Korean app:</b> Landmark answers Instagram DMs. For Naver Booking, see the notes below.</li>
+</ul>
+<h2>Courts</h2>
+''' + ''.join(gn_court(i) for i in GN_IDS) + (f'''
+<h2>A club that takes guests</h2>
+<ul class="list plain">{"".join(club_item(c) for c in _gn_clubs)}</ul>''' if _gn_clubs else '') + f'''
+<h2>Before you go</h2>
+<ul>
+<li>Every court here is indoors, so rain and winter are not a problem.</li>
+<li>Most booking pages are in Korean. SPOMOTIVE also takes Naver Booking, which has accepted passport verification for foreign visitors since June 2026 (Naver announcement, not tested at this venue). The <a href="visitors.html">visitor guide</a> explains how booking works and has a few Korean phrases.</li>
+<li>Paste the Korean name into Naver Map for directions. It usually works better in Korea than Google Maps.</li>
+<li>Hours and prices change often. Check the booking page or ask the venue before you go.</li>
+</ul>
+<p>Other areas: <a href="seoul.html">all of Seoul by neighborhood</a> (Hongdae, Jamsil, Yongsan and more) or <a href="outside-seoul.html">outside Seoul</a>.</p>'''
+wfile('en/guide/gangnam.html', shell('en', 2, 'en/guide/gangnam.html', 'courts/', 'Pickleball in Gangnam and Seocho, Seoul: courts and prices',
+      f'{len(GN_IDS)} indoor pickleball courts in Gangnam and Seocho, Seoul: drop-in prices, court rental, free or paid paddles and how to book as a visitor.', body, pair=False))
 
 # ---------- region pages (Korean): courts and clubs by district ----------
 KIND_KO = {'court': '피클볼장', 'public': '공공 코트', 'club': '클럽'}
@@ -1038,6 +1082,195 @@ def contact(lang):
                  'Report a missing pickleball court or a price change on Instagram or KakaoTalk, and read the terms of use for this site.', body, lastmod=SITE_DATE)
 wfile('contact.html', contact('ko'))
 wfile('en/contact.html', contact('en'))
+
+# ---------- privacy policy and about pages (before applying for AdSense, 2026-12-12) ----------
+PRIVACY_DATE = '2026-12-12'  # 개인정보처리방침 시행일: 내용을 바꾸면 이 날짜도 바꾼다
+GA_OPT = '<a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener">'
+def privacy(lang):
+    if lang == 'ko':
+        body = f'''<p class="crumb"><a href="./">지도</a> / 개인정보처리방침</p>
+<h1>개인정보처리방침</h1>
+<p class="lede">pickle_lab(이하 '이 사이트')은 방문자의 개인정보를 소중히 다뤄요. 이 사이트에는 회원가입이나 입력 양식이 없어서 이름, 전화번호 같은 정보를 직접 받지 않아요. 아래는 이 사이트가 쓰는 방문 통계, 브라우저 저장 기능, 광고, 문의 처리에 관한 안내예요.</p>
+<h2>1. 직접 받는 정보</h2>
+<ul>
+<li>회원가입, 로그인, 댓글, 입력 양식이 없어요.</li>
+<li>방문자의 위치 정보를 요청하거나 수집하지 않아요.</li>
+</ul>
+<h2>2. 제보와 문의로 받는 정보</h2>
+<ul>
+<li>카카오톡 오픈채팅, 인스타그램 DM, 이메일({MAIL})로 제보나 문의를 보내시면, 보내신 내용과 그 서비스의 계정 이름 또는 이메일 주소를 받게 돼요.</li>
+<li>이 정보는 제보 내용을 확인하고 답하는 데만 써요.</li>
+<li>제보 반영이나 답변이 끝나면 바로 지워요.</li>
+<li>다른 곳에 넘기거나 팔지 않아요.</li>
+<li>메시지는 카카오, 메타(인스타그램), 네이버(이메일) 같은 각 서비스를 거쳐 오고, 그 서비스의 개인정보처리방침이 함께 적용돼요.</li>
+</ul>
+<h2>3. 방문 통계</h2>
+<ul>
+<li><b>구글 애널리틱스 4 (Google Analytics)</b>: 어떤 페이지를 많이 보는지, 어떤 경로로 들어오는지 알기 위해 써요. 구글이 쿠키로 방문한 페이지, 기기와 브라우저 종류, 대략적인 지역, 유입 경로 같은 정보를 모아요. 이름이나 연락처는 모으지 않아요. 구글이 정보를 쓰는 방법은 <a href="https://policies.google.com/technologies/partner-sites?hl=ko" target="_blank" rel="noopener">구글 안내</a>에 있어요. {GA_OPT}구글 애널리틱스 차단 브라우저 부가기능</a>으로 수집을 막을 수 있어요.</li>
+<li><b>GoatCounter</b>: 페이지 조회수와 바닥글의 누적 방문자 수를 세는 데 써요. 쿠키를 쓰지 않는 통계 도구예요.</li>
+</ul>
+<h2>4. 광고 (구글 애드센스)</h2>
+<p>이 사이트는 운영비를 위해 구글 애드센스 광고를 넣을 예정이에요. 광고가 표시되면 아래 내용이 적용돼요.</p>
+<ul>
+<li>구글을 포함한 제3자 광고 업체는 쿠키를 써서 방문자가 이 사이트나 다른 사이트를 방문한 기록을 바탕으로 광고를 보여 줘요.</li>
+<li>구글은 광고 쿠키로 이 사이트와 다른 사이트 방문 기록에 맞는 광고를 방문자에게 보여 줄 수 있어요. 자세한 내용은 <a href="https://policies.google.com/technologies/ads?hl=ko" target="_blank" rel="noopener">구글의 광고 쿠키 안내</a>에 있어요.</li>
+<li><a href="https://adssettings.google.com" target="_blank" rel="noopener">구글 광고 설정</a>에서 맞춤 광고를 끌 수 있어요. 다른 광고 업체의 맞춤 광고 쿠키는 <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener">www.aboutads.info</a>에서 끌 수 있어요.</li>
+<li>광고는 "광고"로 표시하고, 지도와 목록의 정보와 순서는 광고와 관계없이 똑같이 정리해요.</li>
+</ul>
+<h2>5. 브라우저에만 저장하는 정보</h2>
+<ul>
+<li>'자주 가는 곳'으로 저장한 장소, 지도와 목록 중 마지막으로 고른 화면, PC 목록 칸 너비를 방문자 브라우저의 로컬 저장소(localStorage)에 저장해요.</li>
+<li>인터넷이 끊겨도 페이지를 볼 수 있도록 방문한 페이지를 브라우저 캐시에 저장해요 (서비스 워커).</li>
+<li>이 정보는 이 사이트 서버로 보내지 않아요. 브라우저의 사이트 데이터 삭제로 언제든 지울 수 있어요.</li>
+</ul>
+<h2>6. 외부 서비스</h2>
+<ul>
+<li>글꼴은 구글 폰트(fonts.googleapis.com)에서, 지도 프로그램(Leaflet)은 cdnjs(Cloudflare)에서 불러와요. 이때 방문자의 IP 주소 같은 접속 정보가 그 서비스에 전달돼요.</li>
+<li>사이트는 GitHub Pages로 운영해요. GitHub는 보안과 운영을 위해 접속 기록을 남길 수 있어요.</li>
+<li>코트 페이지의 네이버 지도, 구글 지도, 예약 페이지 같은 바깥 링크로 이동하면 그 사이트의 개인정보처리방침이 적용돼요.</li>
+</ul>
+<h2>7. 쿠키를 거부하는 방법</h2>
+<p>브라우저 설정에서 쿠키를 막거나 지울 수 있어요. 쿠키를 막아도 지도와 코트 정보는 그대로 볼 수 있어요.</p>
+<h2>8. 아동의 개인정보</h2>
+<p>14세 미만 아동의 개인정보를 일부러 받지 않아요.</p>
+<h2>9. 방문자의 권리와 문의</h2>
+<ul>
+<li>보내신 제보나 문의 내용을 확인하거나 지워 달라고 요청할 수 있어요.</li>
+<li>개인정보 보호 담당: pickle_lab, 이메일 {MAIL}</li>
+<li>개인정보 침해 신고와 상담은 <a href="https://privacy.kisa.or.kr" target="_blank" rel="noopener">개인정보침해신고센터</a>(국번 없이 118)에서도 받아요.</li>
+</ul>
+<h2>10. 바뀌는 경우</h2>
+<p>이 방침을 바꾸면 이 페이지에 바뀐 날짜와 함께 올려요.</p>
+<p>시행일: {kdate(PRIVACY_DATE)}</p>'''
+        return shell('ko', 0, 'privacy.html', 'en/privacy.html', '개인정보처리방침 | 피클볼 지도 pickle_lab',
+                     'pickle_lab 피클볼 지도의 개인정보처리방침이에요. 방문 통계, 쿠키, 광고, 제보와 문의로 받은 정보를 어떻게 다루는지 안내해요.', body, lastmod=PRIVACY_DATE)
+    body = f'''<p class="crumb"><a href="./">Map</a> / Privacy policy</p>
+<h1>Privacy policy</h1>
+<p class="lede">pickle_lab ("this site") does not have sign-ups or forms, so we do not ask for your name or phone number. This page explains the visitor statistics, browser storage, advertising and message handling this site uses.</p>
+<h2>1. Information we collect directly</h2>
+<ul>
+<li>There are no accounts, logins, comments or forms.</li>
+<li>We do not ask for or collect your location.</li>
+</ul>
+<h2>2. Reports and messages</h2>
+<ul>
+<li>When you contact us by KakaoTalk open chat, Instagram DM or email ({MAIL}), we receive your message and your account name or email address on that service.</li>
+<li>We use it only to check your report and reply.</li>
+<li>We delete it as soon as the report is handled or the question is answered.</li>
+<li>We do not share or sell it.</li>
+<li>Messages reach us through Kakao, Meta (Instagram) or Naver (email), and their privacy policies also apply.</li>
+</ul>
+<h2>3. Visitor statistics</h2>
+<ul>
+<li><b>Google Analytics 4</b>: we use it to see which pages are read and how visitors find the site. Google uses cookies to collect the pages you visit, your device and browser type, approximate region and referral source. It does not collect your name or contact details. See <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">how Google uses this information</a>. You can block it with the {GA_OPT}Google Analytics opt-out browser add-on</a>.</li>
+<li><b>GoatCounter</b>: counts page views and the visitor total in the footer. It does not use cookies.</li>
+</ul>
+<h2>4. Advertising (Google AdSense)</h2>
+<p>We plan to show Google AdSense ads to cover running costs. When ads are shown, the following applies.</p>
+<ul>
+<li>Third party vendors, including Google, use cookies to serve ads based on your prior visits to this site or other websites.</li>
+<li>Google's use of advertising cookies enables it and its partners to serve ads to you based on your visits to this site and other sites on the internet. See <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener">how Google uses cookies in advertising</a>.</li>
+<li>You can opt out of personalized advertising in <a href="https://adssettings.google.com" target="_blank" rel="noopener">Google Ads Settings</a>. You can opt out of other vendors' cookies for personalized advertising at <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener">www.aboutads.info</a>.</li>
+<li>Ads are labeled as ads. Listings and their order stay the same whether or not a place advertises.</li>
+</ul>
+<h2>5. Stored only in your browser</h2>
+<ul>
+<li>Places you save as favorites, whether you last chose the map or the list, and the list width on desktop are kept in your browser's local storage (localStorage).</li>
+<li>Pages you visit are cached in your browser so they open without a connection (service worker).</li>
+<li>None of this is sent to our server. Clear the site data in your browser to remove it at any time.</li>
+</ul>
+<h2>6. Outside services</h2>
+<ul>
+<li>Fonts load from Google Fonts (fonts.googleapis.com) and the map library (Leaflet) loads from cdnjs (Cloudflare). These services receive connection details such as your IP address.</li>
+<li>The site is hosted on GitHub Pages. GitHub may log access for security and operation.</li>
+<li>Links to Naver Map, Google Maps, booking pages and other sites take you to services with their own privacy policies.</li>
+</ul>
+<h2>7. Refusing cookies</h2>
+<p>You can block or delete cookies in your browser settings. The map and court information still work without cookies.</p>
+<h2>8. Children</h2>
+<p>We do not knowingly collect information from children under 14.</p>
+<h2>9. Your rights and contact</h2>
+<ul>
+<li>You can ask us to show or delete a message you sent.</li>
+<li>Privacy contact: pickle_lab, {MAIL}</li>
+</ul>
+<h2>10. Changes</h2>
+<p>If we change this policy, we post the new version on this page with the date.</p>
+<p>Effective {edate(PRIVACY_DATE)}</p>'''
+    return shell('en', 1, 'en/privacy.html', 'privacy.html', 'Privacy policy | pickle_lab Korea pickleball map',
+                 'Privacy policy for the pickle_lab pickleball map: visitor statistics, cookies, advertising and how we handle reports and messages.', body, lastmod=PRIVACY_DATE)
+wfile('privacy.html', privacy('ko'))
+wfile('en/privacy.html', privacy('en'))
+
+N_COURT = sum(d['kind'] == 'court' for d in L); N_PUBLIC = sum(d['kind'] == 'public' for d in L); N_CLUB = sum(d['kind'] == 'club' for d in L)
+N_REGION = len({d['region'] for d in L})
+def about(lang):
+    if lang == 'ko':
+        body = f'''<p class="crumb"><a href="./">지도</a> / 사이트 소개</p>
+<h1>pickle_lab 피클볼 지도 소개</h1>
+<p class="lede">pickle_lab은 전국 피클볼 코트와 클럽, 대회 일정을 한곳에 모은 지도예요. 어디서 칠 수 있는지, 얼마인지, 혼자 가도 되는지, 패들이 없어도 되는지를 한눈에 볼 수 있게 정리하고 있어요.</p>
+<h2>무엇이 있나요</h2>
+<ul>
+<li>피클볼장 {N_COURT}곳과 공공 코트 {N_PUBLIC}곳: 요금, 오픈플레이, 패들 대여, 예약 방법 (<a href="courts/">코트 목록</a>)</li>
+<li>클럽 {N_CLUB}곳: 모이는 곳, 요일과 시간, 게스트 참여 방법</li>
+{f'<li>다가오는 대회 {len(SCHED)}건 (<a href="schedule.html">대회 일정</a>)</li>' if SCHED else ''}
+<li>오픈플레이 되는 곳 (<a href="guide/solo.html">오픈플레이</a>), 패들 없이 칠 수 있는 곳 (<a href="guide/paddle.html">패들 대여</a>)</li>
+<li>한국에 사는 외국인과 여행자를 위한 <a href="en/">영어 지도</a></li>
+</ul>
+<h2>정보를 모으는 방법</h2>
+<ul>
+<li>예약 페이지, 공식 안내, 공개 채널을 직접 보고 정리해요.</li>
+<li>코트와 클럽 페이지마다 마지막으로 확인한 날짜를 적어요.</li>
+<li>확인하지 못한 내용은 지어내지 않고 '확인 필요'로 남겨요.</li>
+<li>방문자 제보는 예약 페이지나 공식 안내로 다시 확인한 뒤 고치고, 고친 내용은 <a href="updates.html">새 소식</a>에 날짜와 함께 올려요.</li>
+</ul>
+<h2>지키는 원칙</h2>
+<ul>
+<li>광고나 제휴 여부는 지도와 목록의 정보와 순서에 영향을 주지 않아요.</li>
+<li>클럽 페이지에는 개인 전화번호를 싣지 않고, 클럽이 공개한 채널만 안내해요.</li>
+<li>방문자 개인정보는 최소한으로 다뤄요. 자세한 내용은 <a href="privacy.html">개인정보처리방침</a>에 있어요.</li>
+</ul>
+<h2>운영과 연락처</h2>
+<ul>
+<li>운영: pickle_lab (인스타그램 {IG})</li>
+<li>제보와 문의: {KAKAO["ko"]}, 인스타그램 DM, 이메일 {MAIL}</li>
+<li>제보하는 법과 제휴 문의는 <a href="contact.html">제보/제휴</a> 페이지에 있어요.</li>
+</ul>'''
+        return shell('ko', 0, 'about.html', 'en/about.html', '사이트 소개 | 피클볼 지도 pickle_lab',
+                     f'pickle_lab은 전국 피클볼장 {N_COURT}곳, 공공 코트 {N_PUBLIC}곳, 클럽 {N_CLUB}곳과 대회 일정을 모은 지도예요. 정보를 모으고 확인하는 방법을 소개해요.', body)
+    body = f'''<p class="crumb"><a href="./">Map</a> / About</p>
+<h1>About pickle_lab</h1>
+<p class="lede">pickle_lab is a map of pickleball courts, clubs and tournaments across Korea. It shows where you can play, what it costs, whether you can join on your own and whether you need your own paddle.</p>
+<h2>What is on the site</h2>
+<ul>
+<li>{N_COURT} pickleball venues and {N_PUBLIC} public courts with prices, open play, paddle rental and booking (<a href="courts/">all courts</a>)</li>
+<li>Clubs that take guests (<a href="clubs/">clubs</a>)</li>
+<li>A <a href="guide/visitors.html">visitor guide</a> for people new to playing in Korea, and guides to <a href="guide/seoul.html">Seoul by neighborhood</a> and <a href="guide/outside-seoul.html">other cities</a></li>
+{f'<li>Upcoming tournaments (<a href="schedule.html">tournament schedule</a>)</li>' if SCHED else ''}
+</ul>
+<h2>How we collect information</h2>
+<ul>
+<li>We read booking pages, official notices and public channels ourselves.</li>
+<li>Every court page shows the date we last checked it.</li>
+<li>We do not guess. Anything we could not confirm is marked "Not confirmed".</li>
+<li>We check reports against the booking page or an official notice before changing anything, and list changes on <a href="updates.html">What's new</a>.</li>
+</ul>
+<h2>Our principles</h2>
+<ul>
+<li>Ads and partnerships never change the information or order of listings.</li>
+<li>Club pages never show personal phone numbers, only the public channels a club shares.</li>
+<li>We keep visitor data to a minimum. See the <a href="privacy.html">privacy policy</a>.</li>
+</ul>
+<h2>Who runs it and how to reach us</h2>
+<ul>
+<li>Run by pickle_lab (Instagram {IG})</li>
+<li>Reports and questions: Instagram DM, {KAKAO["en"]} (in Korean) or email {MAIL}</li>
+<li>See <a href="contact.html">Contact</a> for how to report a change.</li>
+</ul>'''
+    return shell('en', 1, 'en/about.html', 'about.html', 'About | pickle_lab Korea pickleball map',
+                 f'pickle_lab maps {N_COURT} pickleball venues and {N_PUBLIC} public courts in Korea. How we collect and check prices, open play and paddle rental.', body)
+wfile('about.html', about('ko'))
+wfile('en/about.html', about('en'))
 
 # ---------- schedule pages and calendar feeds (only when events.json has entries) ----------
 def ics_text(lang):
