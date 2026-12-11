@@ -4,13 +4,15 @@ import json, os, re, shutil, html
 from en_data import EN, EN_REGION, REVIEW_KO, REVIEW_EN, CLUB_EN, CLUB_PROG_EN, EXTRA_EN
 
 SITE_URL = 'https://playpickleballkorea.com'   # <- 도메인을 사면 여기를 바꾸세요 (끝에 / 없이)
-UPDATED_KO = '2026년 12월 9일'
-UPDATED_EN = 'December 9, 2026'
 ROOT = os.path.dirname(os.path.abspath(__file__))
 BASE = ROOT
 OUT = os.path.dirname(ROOT)
 
 L = json.load(open(os.path.join(BASE, 'data.json')))
+# 정보 기준일 = data.json에서 가장 최근 "checked" 날짜 (손으로 바꾸지 않아도 됨)
+_y, _m, _dd = map(int, max(d['checked'] for d in L).split('-'))
+UPDATED_KO = f'{_y}년 {_m}월 {_dd}일'
+UPDATED_EN = f"{['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][_m - 1]} {_dd}, {_y}"
 PLACES = [d for d in L if d['kind'] != 'club']
 for _d in L:  # a club's venue must be a court or public place
     for _v in ([_d['venue']] if isinstance(_d.get('venue'), str) else _d.get('venue') or []):
