@@ -10,6 +10,7 @@ claude.ai 채팅에서 하던 사이트 작업을 Claude Code로 넘기면서 �
 - SEO: canonical, hreflang, sitemap.xml, robots.txt, JSON-LD (SportsActivityLocation) 들어가 있음
 - 구글 서치콘솔: 소유권 확인 메타 태그가 모든 페이지 head에 들어가 있음 (build.py의 shell 함수와 template.html). 서치콘솔 화면에서 소유권 확인을 마쳤는지는 확인 필요
 - 방문자 집계: GoatCounter (사이트 코드 picklelab, 대시보드 picklelab.goatcounter.com). 스크립트는 build.py의 shell 함수와 template.html 두 곳에 있다. 새 페이지를 다른 방식으로 만들면 이 스크립트도 넣을 것. 집계가 실제로 되는지는 주인이 대시보드에서 확인 필요
+- 방문 분석: Google 애널리틱스 4 (측정 ID G-FFDBVMX7G6, 속성/스트림 이름 pickle_lab). 태그는 build.py의 GA_ID와 ga_tag()가 head_common으로 모든 페이지 head에 넣는다 (지도 페이지 포함). GA_ID를 비우고 빌드하면 태그가 빠진다. 재방문은 GA 보고서 > 유지, 탐색 > 동질 집단 탐색 분석(포함 조건 최초 터치, 재방문 조건 모든 이벤트)에서 본다. 태그는 2026-12-11 설치. 실시간 보고서에 방문이 잡히는지는 주인이 확인 필요. 개인정보처리방침 페이지는 아직 없다.
 
 ## 이 저장소 밖에 있는 것 (Claude Code에서 못 고침)
 - 네이버 블로그 글, 인스타 카드뉴스, claude.ai 지도 아티팩트. 이것들은 claude.ai 채팅에서 관리한다.
