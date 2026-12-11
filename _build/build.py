@@ -373,6 +373,9 @@ def court_body(lang, d):
              f'<section><h2>{T("운영 요일", "Opening days")}</h2>{week}</section>',
              f'<section><h2>{T("시설 정보", "Facilities")}</h2>{amen}</section>',
              f'<section id="join"><h2>{T("참여 방법", "How to book")}</h2>{joinbox}</section>',
+             # ad space between booking and directions (house ad until AdSense is approved)
+             '<!-- AD SLOT (코트 페이지): 애드센스 승인 뒤 아래 a.adbox 대신 광고 단위 코드를 넣으세요 -->'
+             f'<a class="adbox" href="../contact.html#partner"><b>{T("미래의 광고주님을 기다려요", "Your ad here")}</b><small>{T("코트, 용품, 레슨, 대회 홍보 자리예요", "For courts, gear, coaching and tournaments")}</small><em>{T("광고 문의 →", "Contact us →")}</em></a>',
              f'<section id="way"><h2>{T("찾아오는 길", "Getting there")}</h2>{way}</section>',
              venue_clubs(d, lang), review(lang, i), nearby(lang, d, ''), report(lang, d), f'<p class="small chk">{checked}</p>', '</article>']
     return '\n'.join(p for p in parts if p)
@@ -1045,7 +1048,7 @@ TX = {
             evReg='접수', evBefore='접수 전', evOpen='접수 중', evClosed='접수 마감', evHost='주최', evWhere='장소', evSignup='신청, 안내 페이지', evCourt='코트 정보', evAll='대회 일정 전체',
             tagNew='새로 추가', more='{n}곳 더 보기 (남은 {r}곳)', newWeek='이번 주 새로 추가된 곳', newRecent='최근 추가된 곳', newMore='새 소식 전체 보기', updates='updates.html', memCourt='이 구장을 쓰는 동호회', memClub='같은 곳의 다른 모임',
             guest='게스트 가능', anyDate='전체', anyDateL='날짜 전체', unit='곳', dateL='날짜', evUp='다가오는 대회', evOn='{d} 대회', evMore='대회 {n}개 모두 보기', evMoreS='{n}개 ›',
-            noDays='운영 요일을 확인하지 못한 곳 {n}곳', noDaysP='출처에 운영 요일이나 모임 요일이 없어서 위 목록과 지도에서 뺐어요. 가기 전에 운영 여부를 확인해 주세요.', countDay='{d}에 칠 수 있는 곳 {n}개', fKind='종류', fHow='참여 방법', fIO='실내/실외', fArea='지역', fSort='정렬', sortRec='추천 순', unkPrice='요금 확인 필요'),
+            noDays='운영 요일을 확인하지 못한 곳 {n}곳', noDaysP='출처에 운영 요일이나 모임 요일이 없어서 위 목록과 지도에서 뺐어요. 가기 전에 운영 여부를 확인해 주세요.', countDay='{d}에 칠 수 있는 곳 {n}개', fKind='종류', fHow='참여 방법', fIO='실내/실외', fArea='지역', fSort='정렬', sortRec='추천 순', unkPrice='요금 확인 필요', filters='필터', fShow='{n}개 보기'),
  'en': dict(kinds={'court': 'Private courts', 'public': 'Public courts', 'club': 'Clubs', 'event': 'Tournaments'}, kind1={'court': 'Private court', 'public': 'Public court', 'club': 'Club', 'event': 'Tournament', 'cls': 'One-day class'}, regions=[EN_REGION[r] for r in KO_ORDER if r in EN_REGION],
             region='Area', allRegions='All areas', adSlot='Your ad here', adSub='For courts, gear, coaching and tournaments', adCta='Contact us →', adHref='contact.html#partner', sudo='Seoul area', sudoRegions=['Seoul', 'Gyeonggi', 'Incheon'], rClear='Clear', rDone='Done', indoor='Indoor', outdoor='Outdoor', free='Free paddles', open='Open play', chat='Open chat',
             tagFree='Free paddles', tagPaid='Paid paddle rental', tagRent='Paddle rental', tagOpen='Open play', tagChat='Open chat',
@@ -1062,7 +1065,7 @@ TX = {
             evReg='Registration', evBefore='Not open yet', evOpen='Open', evClosed='Closed', evHost='Organizer', evWhere='Venue', evSignup='Sign-up page', evCourt='Court info', evAll='All tournaments',
             tagNew='New', more='Show {n} more ({r} left)', newWeek='Added this week', newRecent='Recently added', newMore="See what's new", updates='updates.html', memCourt='Clubs that play here', memClub='Other groups here',
             guest='Guests OK', anyDate='All', anyDateL='Any date', unit='', dateL='Date', evUp='Upcoming tournaments', evOn='Tournaments on {d}', evMore='See all {n} tournaments', evMoreS='All {n} ›',
-            noDays='{n} places with unknown days', noDaysP='Our sources do not list their opening days or club days, so they are left out of the list and map above. Check before you go.', countDay='{n} places to play on {d}', fKind='Type', fHow='How to play', fIO='Indoor/outdoor', fArea='Area', fSort='Sort', sortRec='Recommended', unkPrice='Price not confirmed'),
+            noDays='{n} places with unknown days', noDaysP='Our sources do not list their opening days or club days, so they are left out of the list and map above. Check before you go.', countDay='{n} places to play on {d}', fKind='Type', fHow='How to play', fIO='Indoor/outdoor', fArea='Area', fSort='Sort', sortRec='Recommended', unkPrice='Price not confirmed', filters='Filters', fShow='Show {n}'),
 }
 
 NOTE = {
@@ -1084,7 +1087,7 @@ def map_page(lang):
                  h1='어디서 피클볼 치지? 전국 코트와 모임 지도',
                  lede='피클볼장, 공공 코트, 동호회와 오픈채팅을 한 지도에 모았어요. 요일, 실내/실외, 패들 대여, 오픈플레이, 레슨으로 거르고, 내 위치에서 가까운 순으로도 볼 수 있어요.',
                  search_ph='이름, 동네 검색', search_label='검색', view_label='보기 전환', list='목록', map='지도',
-                 filter_label='필터', panel_label='장소 목록', map_label='피클볼 장소 지도', about='이 지도 안내와 제보 방법', tabs_label='화면 이동', saved='저장', sched='대회 일정')
+                 filter_label='필터', panel_label='장소 목록', map_label='피클볼 장소 지도', about='이 지도 안내와 제보 방법', tabs_label='화면 이동', saved='저장', sched='대회 일정', menu='메뉴')
     else:
         path, alt, depth = 'en/', '', 1
         f = dict(title='Pickleball courts in Seoul and Korea: map, open play, paddle rental',
@@ -1092,7 +1095,7 @@ def map_page(lang):
                  h1='Where to play pickleball in Korea',
                  lede='Private and public pickleball courts, plus local clubs that take guests, on one map with drop-in prices and paddle rental. Filter by area, day, indoor or outdoor, open play, lessons and free paddles, or sort by distance from you.',
                  search_ph='Search name or area', search_label='Search', view_label='Switch view', list='List', map='Map',
-                 filter_label='Filters', panel_label='Places', map_label='Pickleball map', about='About this map and how to report changes', tabs_label='Go to', saved='Saved', sched='Tournaments')
+                 filter_label='Filters', panel_label='Places', map_label='Pickleball map', about='About this map and how to report changes', tabs_label='Go to', saved='Saved', sched='Tournaments', menu='Menu')
     f = {k: e(v) for k, v in f.items()}
     ic = lambda p: f'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{p}</svg>'
     tab_sched = (f'<a class="tab" href="schedule.html">' + ic('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>') + f'{f["sched"]}</a>') if SCHED else ''
@@ -1101,10 +1104,12 @@ def map_page(lang):
               f'<button class="tab" type="button" data-view="map">' + ic('<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2ZM9 4v14M15 6v14"/>') + f'{f["map"]}</button>'
               + tab_sched +
               f'<button class="tab" type="button" data-saved aria-pressed="false">' + ic('<path d="m12 3 2.7 5.6 6.1.8-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1-4.4-4.3 6.1-.8Z"/>') + f'{f["saved"]}</button></nav>')
-    for k in ('tabs_label', 'saved', 'sched'): del f[k]
+    # phones: the page menu folds behind one button (the tab bar does the map's own moves)
+    mbtn = f'<button class="mnav" type="button" aria-expanded="false" aria-controls="mnav">' + ic('<path d="M4 7h16M4 12h16M4 17h16"/>') + f'{f["menu"]}</button>'
+    for k in ('tabs_label', 'saved', 'sched', 'menu'): del f[k]
     ask = (f'빠진 곳, 바뀐 요금, 틀린 정보는 {KAKAO["ko"]}이나 인스타그램 {IG} DM으로 알려 주세요. 반영 내역은 <a href="updates.html">새 소식</a>에 올려요.') if lang == 'ko' else (f'Spotted a missing court or a price change? Send a DM on Instagram {IG}. Fixes are listed on <a href="updates.html">What\'s new</a>.')
     f.update(lang=lang, ask=ask, foot=foot(lang, depth), vis=VIS[lang], note=NOTE[lang],
-             bar=topbar(lang, depth, path, alt), head_extra=head_links(lang, path, alt) + head_common(lang, depth),
+             bar=topbar(lang, depth, path, alt).replace('<nav>', mbtn + '<nav id="mnav">', 1), head_extra=head_links(lang, path, alt) + head_common(lang, depth),
              zoom=''.join(f'<button type="button" data-v="{v}">{e(t)}</button>' for v, t in zoom), tabbar=tabbar)
     t = TPL
     for k, v in f.items():
