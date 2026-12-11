@@ -4,6 +4,7 @@ import json, os, re, shutil, html
 from en_data import EN, EN_REGION, REVIEW_KO, REVIEW_EN, CLUB_EN, CLUB_PROG_EN, EXTRA_EN
 
 SITE_URL = 'https://playpickleballkorea.com'   # <- 도메인을 사면 여기를 바꾸세요 (끝에 / 없이)
+GA_ID = 'G-FFDBVMX7G6'   # Google 애널리틱스 4 측정 ID (G-로 시작). 비우면 GA 태그를 넣지 않는다
 ROOT = os.path.dirname(os.path.abspath(__file__))
 BASE = ROOT
 OUT = os.path.dirname(ROOT)
@@ -130,10 +131,18 @@ def foot(lang, depth):
             f'<p class="install" id="install" hidden><button type="button" hidden>Add to home screen</button><span class="ios" hidden>iPhone: tap the Share button in Safari, then "Add to Home Screen".</span></p>'
             f'<p class="rights">© {YEAR} pickle_lab. We research and compile this information ourselves. Short quotes with a link back are welcome. Copying the lists or map data in bulk, or collecting them automatically, is not allowed without permission. <a href="{c}#rights">Terms of use</a></p>')
 
+def ga_tag():
+    # Google Analytics 4 (gtag.js). 지도 페이지와 일반 페이지 head에 head_common으로 들어간다
+    if not GA_ID:
+        return ''
+    assert re.fullmatch(r'G-[A-Z0-9]+', GA_ID), GA_ID
+    return (f'<script async src="https://www.googletagmanager.com/gtag/js?id={GA_ID}"></script>'
+            f"<script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','{GA_ID}');</script>")
+
 def head_common(lang, depth):
     # app manifest, icons and the shared script (favorites, install, offline cache)
     m = rel(depth, 'manifest.webmanifest' if lang == 'ko' else 'en/manifest.webmanifest')
-    return (f'<link rel="manifest" href="{m}"><meta name="theme-color" content="#17457a">'
+    return ga_tag() + (f'<link rel="manifest" href="{m}"><meta name="theme-color" content="#17457a">'
             f'<link rel="icon" type="image/png" sizes="48x48" href="{rel(depth, "assets/icons/favicon-48.png")}">'
             f'<link rel="apple-touch-icon" href="{rel(depth, "assets/icons/apple-touch-icon.png")}">'
             f'<meta name="apple-mobile-web-app-title" content="pickle_lab">'
