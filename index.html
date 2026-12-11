@@ -683,7 +683,7 @@ function render(){
   document.querySelectorAll('[data-saved]').forEach(b=>b.setAttribute('aria-pressed',st.fav));
   const adCard=`<a class="adcard" href="${esc(T.adHref)}"><b>${esc(T.adSlot)}</b><small>${esc(T.adSub)}</small><em>${esc(T.adCta)}</em></a>`;
   lastShown=shown.map(d=>d.id);
-  const cards=shown.slice(0,lim).map(card);if(!wideQ.matches&&cards.length>5)cards.splice(5,0,adCard);
+  const cards=shown.slice(0,lim).map(card);if(!wideQ.matches&&cards.length>5)cards.splice(5,0,adCard);if(mq.matches&&cards.length>16)cards.splice(16,0,adCard); /* phones: a second ad space after the 15th place */
   if(shown.length>lim)cards.push(`<button class="more" type="button" data-more>${esc(fmt(T.more,{n:Math.min(PAGE,shown.length-lim),r:shown.length-lim}))}</button>`);
   $('#list').innerHTML=shown.length?cards.join(''):`<div class="empty">${esc(st.fav&&!FAV.size?T.favEmpty:T.empty)}<br><button type="button" data-reset>${esc(T.reset)}</button></div>`;
   const nd=$('#nodays'),nl=st.date&&!evOnly?DATA.filter(d=>d.k!=='event'&&!d.days&&match(d,true)):[];

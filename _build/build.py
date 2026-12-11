@@ -373,6 +373,9 @@ def court_body(lang, d):
              f'<section><h2>{T("운영 요일", "Opening days")}</h2>{week}</section>',
              f'<section><h2>{T("시설 정보", "Facilities")}</h2>{amen}</section>',
              f'<section id="join"><h2>{T("참여 방법", "How to book")}</h2>{joinbox}</section>',
+             # ad space between booking and directions (house ad until AdSense is approved)
+             '<!-- AD SLOT (코트 페이지): 애드센스 승인 뒤 아래 a.adbox 대신 광고 단위 코드를 넣으세요 -->'
+             f'<a class="adbox" href="../contact.html#partner"><b>{T("미래의 광고주님을 기다려요", "Your ad here")}</b><small>{T("코트, 용품, 레슨, 대회 홍보 자리예요", "For courts, gear, coaching and tournaments")}</small><em>{T("광고 문의 →", "Contact us →")}</em></a>',
              f'<section id="way"><h2>{T("찾아오는 길", "Getting there")}</h2>{way}</section>',
              venue_clubs(d, lang), review(lang, i), nearby(lang, d, ''), report(lang, d), f'<p class="small chk">{checked}</p>', '</article>']
     return '\n'.join(p for p in parts if p)
