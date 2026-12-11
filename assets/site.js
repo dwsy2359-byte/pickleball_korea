@@ -53,6 +53,12 @@ if(cal){
   cal.querySelectorAll('.cal-d').forEach(function(d){if(d.dataset.d===today)d.classList.add('today');else if(d.dataset.d<today)d.classList.add('past')});
   var show=function(n){mi=Math.max(0,Math.min(ms.length-1,n));ms.forEach(function(m,k){m.hidden=k!==mi});cur.textContent=ms[mi].querySelector('.cal-t').textContent;pv.disabled=mi===0;nx.disabled=mi===ms.length-1};
   show(m0);
+  /* phones: swipe sideways to change month (the page still scrolls up and down) */
+  var sx=null;
+  cal.addEventListener('touchstart',function(e){var t=e.touches[0];sx=e.touches.length===1&&!e.target.closest('.cal-bar')?[t.clientX,t.clientY]:null},{passive:true});
+  cal.addEventListener('touchend',function(e){if(!sx)return;var t=e.changedTouches[0],dx=t.clientX-sx[0],dy=t.clientY-sx[1];sx=null;
+    if(Math.abs(dx)<50||Math.abs(dx)<Math.abs(dy)*1.5)return;var o=mi;show(mi+(dx<0?1:-1));
+    if(mi!==o){var m=ms[mi];m.classList.remove('sl','sr');void m.offsetWidth;m.classList.add(dx<0?'sl':'sr')}},{passive:true});
   pv.onclick=function(){show(mi-1)};nx.onclick=function(){show(mi+1)};cal.querySelector('.cal-today').onclick=function(){show(m0)};
   var dlg=document.querySelector('.cal-dlg');
   if(dlg&&dlg.showModal){

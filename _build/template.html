@@ -271,7 +271,7 @@ html.lock{overflow:hidden}
 .fside{display:none}
 .evbox .dt2,.evbox .wh{display:none}
 .tag.new{background:light-dark(#ffe9d6,#4a2a17);color:light-dark(#a8470a,#ffb27a);font-weight:700}
-/* mouse screens: arrows and drag on the date strip (and the tournament cards on PC) */
+/* mouse screens: arrows and drag on the date strip and new places (tournament cards on PC below) */
 @media(min-width:801px) and (hover:hover){
  .dates{cursor:grab;user-select:none;-webkit-user-select:none}
  .dates.drag{cursor:grabbing;scroll-behavior:auto}
@@ -282,9 +282,11 @@ html.lock{overflow:hidden}
  .dnav.prev{left:6px}.dnav.next{right:6px}
 }
 @media(min-width:1001px) and (hover:hover){
- .evbox ul{cursor:grab;user-select:none;-webkit-user-select:none}
- .evbox ul.drag{cursor:grabbing}
- .evbox ul.drag li{pointer-events:none}
+ :is(.evbox,.newbox) ul{cursor:grab;user-select:none;-webkit-user-select:none}
+ :is(.evbox,.newbox) ul.drag{cursor:grabbing}
+ :is(.evbox,.newbox) ul.drag li{pointer-events:none}
+ .newbox .evwrap .dnav{width:28px;height:28px;font-size:20px}
+ .newbox .evwrap .dnav.prev{left:-16px}.newbox .evwrap .dnav.next{right:-16px}
  .evwrap .dnav.prev{left:-12px}.evwrap .dnav.next{right:-12px}
 }
 /* PC (1001px and up): filters on the left, cards in the middle, map on the right */
@@ -391,7 +393,10 @@ html.lock{overflow:hidden}
  .dates{padding:4px 14px 10px}
  .evbox{margin:0 14px 10px;display:flex;align-items:center;gap:8px;padding:2px 10px}
  .evwrap{flex:1;min-width:0}
- .evbox li:nth-child(n+2){display:none}
+ .evbox ul{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+ .evbox ul::-webkit-scrollbar{display:none}
+ .evbox li{flex:0 0 calc(100% - 26px);min-width:0;scroll-snap-align:start}
+ .evbox li+li button{border-top:0}
  .evbox h2{order:2;flex:none}
  .evbox h2 :is(.t,.lg){display:none}
  .evbox h2 .sh{display:inline}
@@ -736,7 +741,7 @@ function renderDates(){
 function renderEv(){
   const box=$('#evbox'),t0=kToday(),all=DATA.filter(d=>d.k==='event'&&!d.cl&&(!st.rg.size||st.rg.has(d.rg))).sort((a,b)=>a.st.localeCompare(b.st));
   const pick=st.date?all.filter(d=>onDate(d,st.date)):all,cl=d=>evSt(d)[0]==='closed';
-  const show=[...pick.filter(d=>!cl(d)),...pick.filter(cl)].slice(0,wideQ.matches?8:3); /* still taking entries first */
+  const show=[...pick.filter(d=>!cl(d)),...pick.filter(cl)].slice(0,wideQ.matches||mq.matches?8:3); /* still taking entries first */
   if(!show.length){box.hidden=true;return}
   const dd=d=>{const n=Math.round((Date.parse(d.st)-Date.parse(t0))/DAY);return n<=0?T.today:'D-'+n};
   $('#evh').innerHTML=`<span class="t">${esc(st.date?fmt(T.evOn,{d:dLabel(st.date)}):T.evUp)}</span><button type="button" data-evall><span class="lg">${esc(fmt(T.evMore,{n:all.length}))}</span><span class="sh">${esc(fmt(T.evMoreS,{n:all.length}))}</span></button>`;
@@ -979,8 +984,9 @@ list.addEventListener('click',onListClick);$('#nodays').addEventListener('click'
 (()=>{const add=DATA.filter(d=>d.ad).sort((a,b)=>b.ad.localeCompare(a.ad)||a.name.localeCompare(b.name));if(!add.length)return;
   const adShort=a=>{const[,m,dd]=a.split('-').map(Number);return document.documentElement.lang==='ko'?`${m}월 ${dd}일`:new Date(Date.UTC(2000,m-1,dd)).toLocaleString('en',{month:'short',day:'numeric',timeZone:'UTC'})};
   const wk=add.filter(d=>ageDays(d)<7),show=(wk.length?wk:add).slice(0,8),box=$('#newbox');
-  box.innerHTML=`<h2><span>${esc(wk.length?T.newWeek:T.newRecent)}</span><a class="nshort" href="${esc(T.updates)}">${esc(T.tagNew)} ›</a><a href="${esc(T.updates)}">${esc(T.newMore)}</a></h2><ul>${show.map(d=>`<li><button type="button" data-go="${esc(d.id)}">${esc(d.name.replace(/\s*\(.*?\)/g,''))}<small class="nd">${esc(adShort(d.ad))}</small></button></li>`).join('')}</ul>`;
+  box.innerHTML=`<h2><span>${esc(wk.length?T.newWeek:T.newRecent)}</span><a class="nshort" href="${esc(T.updates)}">${esc(T.tagNew)} ›</a><a href="${esc(T.updates)}">${esc(T.newMore)}</a></h2><div class="evwrap"><button class="dnav prev" type="button" hidden>&lsaquo;</button><ul>${show.map(d=>`<li><button type="button" data-go="${esc(d.id)}">${esc(d.name.replace(/\s*\(.*?\)/g,''))}<small class="nd">${esc(adShort(d.ad))}</small></button></li>`).join('')}</ul><button class="dnav next" type="button" hidden>&rsaquo;</button></div>`;
   box.hidden=false;
+  {const u=box.querySelector('ul');requestAnimationFrame(hScroll(u,box.querySelector('.dnav.prev'),box.querySelector('.dnav.next'),[T.newPrev,T.newNext],()=>Math.max(120,u.clientWidth-80)))}
   box.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const d=DATA.find(x=>x.id===b.dataset.go);
     if(!match(d)){doReset()}if(mq.matches)setView('map');select(d.id,true)});
 })();

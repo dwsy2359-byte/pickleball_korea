@@ -81,6 +81,9 @@ button.btn.ghost{border:2px solid var(--court)}
 .cal-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#7b3fb5;margin-left:8px}
 .cal-dot.cls{background:#0b7676}
 .cal:not(.js) .cal-bar{display:none}
+.cal-m.sl{animation:calsl .22s ease-out}.cal-m.sr{animation:calsr .22s ease-out}
+@keyframes calsl{from{opacity:.3;transform:translateX(40px)}}@keyframes calsr{from{opacity:.3;transform:translateX(-40px)}}
+@media(prefers-reduced-motion:reduce){.cal-m.sl,.cal-m.sr{animation:none}}
 .cal-t{margin:0;padding:12px;font-size:18px}
 .cal.js .cal-t{display:none}
 .cal-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
