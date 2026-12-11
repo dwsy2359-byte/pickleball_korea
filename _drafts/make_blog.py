@@ -1,5 +1,5 @@
 # 네이버 블로그 원고 생성기 (사이트 빌드와 무관)
-# 사용: python3 _drafts/make_blog.py  ->  _drafts/blog_2026-12-09.html, _drafts/img/*.png
+# 사용: python3 _drafts/make_blog.py  ->  _drafts/blog_2026-12-11.html, _drafts/img/*.png
 # 스마트에디터는 붙여넣을 때 HTML 태그와 style 속성을 변환해 주므로, 모든 서식을 style로 직접 넣는다.
 import json, html, os, re, subprocess, tempfile
 
@@ -8,17 +8,18 @@ TMP = tempfile.gettempdir()
 D = json.load(open(os.path.join(HERE, '..', '_build', 'data.json'), encoding='utf-8'))
 by = {p['id']: p for p in D}
 E = html.escape
-DATE = '2026년 12월 9일'
+DATE = '2026년 12월 11일'
+UPD = '12월 11일'
 SITE = 'https://playpickleballkorea.com/'
 GREEN, BLUE, GOLD = '#03a14a', '#0a5fa8', '#b37a00'
 
-NEW = {'jfield1977', 'landmark', 'pickleball_haus', 'team_charles', 'seongnam_cityhall',
-       'gangdong_pickleball', 'c_gangpaddle', 'c_psick'}
+# 이번 업데이트(12월 10~11일)에 새로 넣은 코트. 동호회 82곳은 업데이트 상자에만 적는다.
+NEW = {'peakrally', 'paju_geumi', 'gwangju_namgu_gym', 'gwangju_donggu_center'}
 PADDLE = {'무료대여': '무료 대여', '유료대여': '유료 대여', '대여가능': '대여 가능 (무료/유료 확인 필요)',
           '개인 지참': '개인 지참', '확인 필요': '확인 필요'}
 EXTRA = {
     'hill': '같은 건물 \'클럽 롤러 힐\'이 12월 말 문 닫는다는 공지가 있어요. 피클볼 코트도 닫는지는 몰라서 예약 전에 꼭 물어보세요.',
-    'picklist': '코트 4면에 샤워실까지 있는 전용 구장이라 대회도 자주 열려요. 12월 12일 피클볼 히어로즈 토너먼트.',
+    'picklist': '코트 4면에 샤워실까지 있는 전용 구장이라 대회도 자주 열려요.',
 }
 # 주인 후기 (기존 블로그 글의 문장을 좋았던 점/아쉬운 점으로만 나눔)
 REVIEWS = [
@@ -124,6 +125,7 @@ COURT_SHORT = {
     'p410': ('확인 필요', '평일 2만 5천원, 주말 3만 5천원', '확인 필요'),
     'jfield1977': ('확인 필요', '평일 2만 4천원, 주말 3만 2천원', '지참'),
     'pickleball_haus': ('확인 필요', '평일 3만 3천원, 주말 4만 4천원', '확인 필요'),
+    'peakrally': ('확인 필요 (볼머신 1시간 1만원)', '평일 2만 5천원, 공휴일 3만 5천원', '확인 필요'),
 }
 # 공공 코트: (요금, 알아둘 점)
 PUB_SHORT = {
@@ -134,6 +136,9 @@ PUB_SHORT = {
     'paju_sannae': ('무료 (2시간 타임)', '월, 목, 토. 파주시청 예약, 패들과 실내화 지참'),
     'suwon_seryu': ('확인 필요', '11월 25일 개관. 예약 방법 미공개'),
     'yonsei': ('외부인 이용 불가', '연세대 구성원 초청으로만'),
+    'paju_geumi': ('무료', '매일 07~22시 예약 없이 자유 이용. 우천, 폭염 시 제한'),
+    'gwangju_namgu_gym': ('확인 필요', '화 19:30~21:30 피클볼 모임. 일일입장은 남구시설공단 문의'),
+    'gwangju_donggu_center': ('확인 필요', '화, 목 19:00~21:30 피클볼 모임. 일일입장은 센터 문의'),
 }
 assert set(COURT_SHORT) == {p['id'] for p in D if p['kind'] == 'court'} - {'dufox', 'ytennis'}
 assert set(PUB_SHORT) == {p['id'] for p in D if p['kind'] == 'public'}
@@ -226,10 +231,13 @@ def club_table(lst):
 courts = [p for p in D if p['kind'] == 'court']
 pubs = [p for p in D if p['kind'] == 'public']
 clubs = [p for p in D if p['kind'] == 'club']
-assert (len(courts), len(pubs), len(clubs)) == (25, 7, 28)
+NC, NP, NCL = len(courts), len(pubs), len(clubs)
+TOTAL = len(D)
+assert (NC, NP, NCL) == (26, 10, 110)
 seoul_c = [p for p in courts if p['region'] == '서울' and p['id'] not in ('dufox', 'ytennis')]
 other_c = [p for p in courts if p['region'] != '서울']
-ORDER = ['gwangnaru', 'gangdong_pickleball', 'seongnam_cityhall', 'gwacheon', 'paju_sannae', 'suwon_seryu', 'yonsei']
+ORDER = ['gwangnaru', 'gangdong_pickleball', 'seongnam_cityhall', 'gwacheon', 'paju_geumi', 'paju_sannae', 'suwon_seryu',
+         'gwangju_namgu_gym', 'gwangju_donggu_center', 'yonsei']
 pubs.sort(key=lambda p: ORDER.index(p['id']))
 CAP = {'서울', '경기', '인천'}
 club_groups = [('서울', [p for p in clubs if p['region'] == '서울']),
@@ -243,31 +251,36 @@ TAGS_HUB = '피클볼, 피클볼장, 피클볼코트, 서울피클볼, 실내피
 TAGS_RV = '피클볼, 피클볼장후기, 피클볼코트, 스포모티브, 피클리스트, 피클존, 316피클볼, 플랩모어랠리, 서울피클볼, 파주피클볼'
 
 # ================= 글 1: 전국 총정리 (기존 글 수정) =================
-TITLE_HUB = '피클볼 어디서 치지? 전국 피클볼장, 동호회 60곳 총정리와 지도 (12월 업데이트)'
+TITLE_HUB = '피클볼 어디서 치지? 전국 피클볼장, 동호회 %d곳 총정리와 지도 (12월 업데이트)' % TOTAL
 h = []
 A = h.append
-A(P(B('%s 업데이트 | 유료 코트 25, 공공 코트 7, 동호회 28' % DATE), 'color:%s;font-size:15px;' % GREEN))
-A(P('피클볼 칠 곳을 찾다 보면 네이버 예약, 인스타, 당근, 오픈채팅을 다 뒤져야 하더라고요. 그래서 전국 60곳을 한 번에 모았어요. 글보다 지도가 편하신 분은 아래 링크부터 눌러 보세요.'))
+A(P(B('%s 업데이트 | 유료 코트 %d, 무료/공공 코트 %d, 동호회 %d' % (DATE, NC, NP, NCL)), 'color:%s;font-size:15px;' % GREEN))
+A(P('피클볼 칠 곳을 찾다 보면 네이버 예약, 인스타, 당근, 오픈채팅을 다 뒤져야 하더라고요. 그래서 전국 %d곳을 한 번에 모았어요.' % TOTAL + ' 글보다 지도가 편하신 분은 아래 링크부터 눌러 보세요.'))
 A(LINK())
 A(SMALL('표는 비교하기 쉽게 줄여 썼고, 실외라고 안 적힌 곳은 실내예요. 주소, 예약 방법, 운영 시간은 지도에서 이름을 누르면 나와요. 요금과 운영 시간은 자주 바뀌어요. 가기 전에 예약 페이지를 한 번 더 확인해 주세요. 직접 가 본 곳의 별점 후기는 블로그의 \'피클볼장 방문 후기\' 카테고리에 따로 모았어요.'))
 
-A(H('📌 이번 업데이트 (12월 9일)'))
-A(P(B('새로 넣은 곳 8곳') + '<br>'
-    '유료 코트: 랜드마크 피클볼 역삼, 팀찰스 테니스 선릉점, 제이필드1977 송도, 피클볼 하우스 하남 감일<br>'
-    '무료 코트: 강동구 피클볼 전용구장 (7면), 성남시청공원 피클볼장<br>'
-    '동호회: 깡패들 클럽, 피식클럽 (둘 다 강동 전용구장, 일요일)', 'font-size:15px;'))
+A(H('📌 이번 업데이트 (%s)' % UPD))
+A(P(B('동호회 82곳 추가 (지금 모두 %d곳)' % NCL) + '<br>'
+    '전국 동호회 목록을 다시 확인해서 크게 늘렸어요. 경기 17, 경남 13, 서울 11, 강원 6, 전북 6, 경북 5, 부산 4, 대전, 대구, 광주, 제주, 충남 각 3, 충북, 세종 각 2, 전남 1곳이에요. 아래 4번 표에 지역별로 있어요.', 'font-size:15px;'))
+A(P(B('새로 넣은 코트 4곳') + '<br>'
+    '유료 코트: 피크랠리 피클볼 라운지 오산 (실내 1면)<br>'
+    '무료 코트: 파주 금이동네공원 피클볼 전용구장 (실외 4면, 예약 없이 자유 이용)<br>'
+    '공공 체육관 모임: 광주 남구다목적체육관 (화), 광주 동구국민체육센터 (화, 목)', 'font-size:15px;'))
 A(P(B('바뀐 내용') + '<br>'
-    '플랩 모어랠리 홍대: 패들 무료 대여 (12월까지)<br>'
-    '고양 행주 피클볼장: 9면, 매일 07~22시 무료 자유 이용, 조명 있음<br>'
-    '오늘부터 피클볼: 장소를 성진학교로 바로잡고 수요일 저녁 추가<br>'
-    'piki pickleball club: 게스트 1만원 / 피클존 영등포: 코트 1면<br>'
-    '연세대: 학생 동아리 연클 정보 추가', 'font-size:15px;'))
+    '강남구 피클볼 클럽 GPS: 요일별 장소 정리 (화, 수, 목 스포모티브 / 토 수도공고 / 일 랜드마크 피클볼)<br>'
+    '양천구 피클볼연합: 오솔길공원, 연의체육공원 야외 정모 추가<br>'
+    '노원구피클볼협회: 용원초 일정 추가, 오픈채팅은 더원 클럽 방으로 바로잡음<br>'
+    '금촌피클볼클럽: 게스트 참여 신청 오픈채팅 추가<br>'
+    '광주 피클코어: 화, 목 18:00~20:20<br>'
+    '대전: 대덕구 장소 추가 / 성남 단대초: 토요일 모임 추가<br>'
+    '제주 시그마클럽: 학교 체육관 사용 기간이 끝나 장소 확인 필요<br>'
+    '지도: 같은 구장을 쓰는 동호회는 구장 핀 하나로 묶었어요. 핀을 누르면 그 구장 동호회가 다 보여요', 'font-size:15px;'))
 
 A(H('⚡ 30초 요약: 상황별로 고르기'))
 A(TABLE([
     ['혼자 가요', '오픈플레이 하는 곳: 스포모티브, 피클존, 해피클, 플랩 모어랠리 홍대, 피클히어 영종'],
     ['6명 이상 모였어요', '코트 대관: 세컨드랠리 (심야 시간당 1만원), 해피클, 휠라, 루트 피클볼 하남<br>인원 제한은 예약 때 확인 (피클박스는 최대 4명)'],
-    ['돈 안 쓰고 싶어요', '실외: 강동구 전용구장 (평일 오픈플레이), 고양 행주, 과천<br>실내: 파주 산내 체육관 (예약)<br>성남시청공원은 겨울엔 스케이트장'],
+    ['돈 안 쓰고 싶어요', '실외: 강동구 전용구장 (평일 오픈플레이), 고양 행주, 과천, 파주 금이동네공원<br>실내: 파주 산내 체육관 (예약)<br>성남시청공원은 겨울엔 스케이트장'],
     ['패들이 없어요', '무료 대여: 휠라, 피클박스, 세컨드랠리, 공터, 모어랠리 (12월까지)'],
     ['겨울이에요', '실내 코트로. 광나루는 11월부터 07~18시, 조명 없음'],
     ['외국인 친구와', '영어 지도: playpickleballkorea.com/en/'],
@@ -280,7 +293,7 @@ A(SMALL('💡 힐피클볼: ' + EXTRA['hill']))
 A(H('2. 경기, 인천, 지방 유료 코트 (%d곳)' % len(other_c)))
 A(court_table(other_c))
 A(SMALL('💡 피클리스트: ' + EXTRA['picklist']))
-A(H('3. 무료, 공공 코트 (%d곳 + 고양 행주)' % len(pubs)))
+A(H('3. 무료, 공공 코트 (%d곳 + 고양 행주)' % NP))
 A(public_table(pubs))
 A(P('광진구민체육센터처럼 구 시설관리공단에서 피클볼 강좌를 여는 곳도 늘고 있어요. 동네 시설관리공단 예약 사이트에서 \'피클볼\'로 검색해 보세요. 이런 강좌는 패들 지참인 곳이 많아요.', 'margin-top:20px;'))
 A(H('4. 동호회와 오픈채팅 (%d곳)' % len(clubs)))
@@ -334,12 +347,12 @@ A(LINK())
 RV = '\n'.join(r)
 
 # ================= 블로그 전체 구성 안내 =================
-PROFILE = ('퇴근하면 피클볼 치는 직장인. 전국 피클볼장 60곳 지도를 직접 만들어 운영해요. '
+PROFILE = ('퇴근하면 피클볼 치는 직장인. 전국 피클볼장, 동호회 %d곳 지도를 직접 만들어 운영해요. ' % TOTAL +
            '직접 가 본 코트 후기, 입문 팁, AI 비서 피클로 일 줄이는 이야기를 씁니다. '
            '지도 playpickleballkorea.com / 인스타 @pickle.lab.korea')
 CATS = [
     ('피클볼', '상위 (묶음용)', ''),
-    ('ㄴ 피클볼장 총정리', '하위', '글 1 (전국 60곳), 공지로 고정'),
+    ('ㄴ 피클볼장 총정리', '하위', '글 1 (전국 %d곳), 공지로 고정' % TOTAL),
     ('ㄴ 피클볼장 방문 후기', '하위', '글 2 (내돈내산 5곳). 앞으로 한 곳 한 글'),
     ('ㄴ 피클볼 입문', '하위', '장비, 규칙, 패들 고르기 (다음 글 후보)'),
     ('ㄴ 동호회 탐방', '하위', '가 본 동호회 후기 (다음 글 후보)'),
@@ -405,7 +418,7 @@ try{await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([el
 catch(e){const s=sel(el);document.execCommand('copy');s.removeAllRanges();ok()}}
 </script></body></html>'''
 assert '·' not in PAGE
-open(os.path.join(HERE, 'blog_2026-12-09.html'), 'w', encoding='utf-8').write(PAGE)
+open(os.path.join(HERE, 'blog_2026-12-11.html'), 'w', encoding='utf-8').write(PAGE)
 
 # ================= 사진 (1080x1080) =================
 IMG = os.path.join(HERE, 'img')
@@ -421,11 +434,11 @@ body{width:1080px;height:1080px;font-family:"Noto Sans CJK KR","Apple SD Gothic 
 %s</style></head><body><div class="w"><div class="ball"><i style="left:120px;top:240px"></i><i style="left:210px;top:300px"></i><i style="left:60px;top:170px"></i><i style="left:170px;top:170px"></i></div>%s</div></body></html>'''
 hub_css = '''.n{display:flex;gap:22px;margin-top:64px}.n div{flex:1;background:rgba(255,255,255,.12);border-radius:22px;padding:26px 0;text-align:center}
 .n b{display:block;font-size:84px;font-weight:900;color:#d7f23a;line-height:1.1}.n span{font-size:32px;font-weight:700}'''
-hub_html = '''<span class="k">12월 9일 업데이트</span><div class="t">피클볼<br>어디서 치지?</div>
-<div style="font-size:46px;font-weight:800;margin-top:22px">전국 피클볼장, 동호회 60곳 총정리</div>
-<div class="n"><div><b>25</b><span>유료 코트</span></div><div><b>7</b><span>공공 코트</span></div><div><b>28</b><span>동호회</span></div></div>
+hub_html = '''<span class="k">%s 업데이트</span><div class="t">피클볼<br>어디서 치지?</div>
+<div style="font-size:46px;font-weight:800;margin-top:22px">전국 피클볼장, 동호회 %d곳 총정리</div>
+<div class="n"><div><b>%d</b><span>유료 코트</span></div><div><b>%d</b><span>무료/공공</span></div><div><b>%d</b><span>동호회</span></div></div>
 <div style="margin-top:52px;font-size:38px;font-weight:700">실내, 패들 무료, 오늘 여는 곳까지<br>지도에서 바로 골라 보세요</div>
-<div class="f"><span>playpickleballkorea.com</span><span>@pickle.lab.korea</span></div>'''
+<div class="f"><span>playpickleballkorea.com</span><span>@pickle.lab.korea</span></div>''' % (UPD, TOTAL, NC, NP, NCL)
 rv_css = '''.l{margin-top:36px}.l div{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.12);border-radius:18px;padding:16px 28px;margin-bottom:14px;font-size:40px;font-weight:800}
 .l em{font-style:normal;font-size:36px;letter-spacing:3px;color:#ffd84d}.l em u{text-decoration:none;opacity:.25}'''
 rv_rows = ''.join('<div><span>%s</span><em>%s<u>%s</u></em></div>' % (E(short(by[i]['name'])), '★' * n, '★' * (5 - n)) for i, n, *_ in REVIEWS)
