@@ -215,6 +215,22 @@ dl{margin:0}dd{margin:0}
 .nodays p{margin:6px 0 0}
 .nodays .list{padding:10px 0 4px}
 .tabbar{display:none}
+.mnav,.fbtn,.mk{display:none}
+/* phone filter sheet (opened by the filter button next to search) */
+.fsheet{position:fixed;inset:0;z-index:1300}
+.fsheet[hidden]{display:none}
+.fdim{position:absolute;inset:0;background:rgba(8,18,34,.45)}
+.fpanel{position:absolute;left:0;right:0;bottom:0;max-height:88dvh;display:flex;flex-direction:column;background:var(--card);color:var(--ink);border-radius:20px 20px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.22);padding:8px 18px max(14px,env(safe-area-inset-bottom))}
+.fpanel::before{content:"";flex:none;width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 6px}
+.fhead{display:flex;justify-content:space-between;align-items:center;flex:none}
+.fhead h2{font-size:19px}
+.fhead button{border:0;background:none;color:var(--link);font-weight:700;font-size:14px;min-height:40px;padding:0 2px;cursor:pointer;text-decoration:underline}
+.fbody{overflow-y:auto;overscroll-behavior:contain;padding-bottom:4px}
+.fbody h2{font-size:14px;margin:14px 0 8px}
+.fbody .chips{flex-wrap:wrap;overflow:visible;margin:0;padding:0}
+.fbody .chip{min-height:42px;border-radius:10px;font-size:14.5px;padding:4px 13px}
+.fapply{flex:none;margin-top:12px;min-height:52px;border:0;border-radius:14px;background:var(--court);color:#fff;font-weight:700;font-size:16px;cursor:pointer}
+html.lock{overflow:hidden}
 .fside{display:none}
 .evbox .dt2,.evbox .wh{display:none}
 .tag.new{background:light-dark(#ffe9d6,#4a2a17);color:light-dark(#a8470a,#ffb27a);font-weight:700}
@@ -327,6 +343,45 @@ dl{margin:0}dd{margin:0}
  .tabbar{display:flex;position:fixed;z-index:1100;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));width:min(380px,calc(100% - 24px));justify-content:space-around;background:color-mix(in srgb,var(--card) 94%,transparent);border:1px solid var(--line);border-radius:22px;box-shadow:0 8px 28px rgba(16,34,58,.18);padding:5px 4px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
  .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:0;background:none;color:var(--muted);font-size:11.5px;font-weight:500;line-height:1.2;text-decoration:none;min-height:46px;cursor:pointer}
  .tab[aria-current=true],.tab[aria-pressed=true]{color:var(--link);font-weight:700}
+ /* 2026-12-11 phone layout: menu behind one button, search + filter button, short cards */
+ .mnav{order:2;display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:0 12px;border:1.5px solid rgba(255,255,255,.7);border-radius:999px;background:none;color:#fff;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+ .mnav svg{width:17px;height:17px}
+ .bar nav{order:3;display:none}
+ .bar.open nav{display:flex;flex-wrap:wrap;overflow:visible;-webkit-mask-image:none;mask-image:none}
+ .bar.open nav a:last-child{margin-right:0}
+ .side{display:flex;flex-direction:column}
+ .side>*{flex-shrink:0}
+ .intro{order:0;padding:10px 14px 4px}
+ .intro h1{font-size:15px}
+ .about summary{font-size:12.5px;min-height:28px;margin-top:0}
+ .newbox,.newbox:not([hidden]){display:none}
+ .tools{order:1}
+ .dates{order:2;padding:8px 14px 6px}
+ .dt{width:46px;padding:3px 0 2px;border-radius:12px}
+ .dt .n{font-size:16px}
+ .dt .c{font-size:10.5px}
+ .dt .w{font-size:11px}
+ .evbox{order:3}
+ .lhead{order:4;padding:4px 14px 0}
+ .list{order:5;gap:8px}
+ .nodays{order:6}
+ .fbtn{display:inline-flex;flex:none;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:0;border-radius:12px;background:var(--court);color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+ .fbtn em{font-style:normal;min-width:20px;padding:1px 6px;border-radius:999px;background:var(--ball);color:#10223a;font-size:12px;text-align:center}
+ .fbtn em[hidden]{display:none}
+ .tools .chips .sep,.tools .chips :is([data-k],[data-io])[aria-pressed=false]{display:none}
+ .card.cc{position:relative;padding:11px 46px 12px 13px}
+ .cc .band{position:absolute;top:4px;right:2px;height:auto;padding:0;background:none}
+ .cc .band :is(svg,.kb){display:none}
+ .cc .band .star{min-width:44px;min-height:44px}
+ .cc .b{display:flex;flex-direction:column;gap:2px}
+ .cc h3{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .cc .mt{margin:0;font-size:12.5px;color:var(--muted)}
+ .cc .mk{display:inline}
+ .cc .pl{margin:3px 0 0;font-size:14px;font-weight:700;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ .cc .pl.unk{font-weight:400}
+ .cc .tags{margin:6px 0 0}
+ .cc .tags:empty{display:none}
+ .cc .tag{font-size:12px}
 }
 </style>
 <script data-goatcounter="https://picklelab.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
@@ -350,6 +405,7 @@ dl{margin:0}dd{margin:0}
     <div class="tools">
       <div class="srow">
         <input id="q" type="search" placeholder="{{search_ph}}" aria-label="{{search_label}}" autocomplete="off">
+        <button class="fbtn" id="fbtn" type="button" aria-haspopup="dialog" aria-controls="fsheet" aria-expanded="false">{{filter_label}}<em id="fcnt" hidden></em></button>
         <div class="vtabs" role="tablist" aria-label="{{view_label}}"><button type="button" role="tab" data-view="list" aria-selected="true">{{list}}</button><button type="button" role="tab" data-view="map" aria-selected="false">{{map}}</button></div>
       </div>
       <div class="chips" id="chips" role="group" aria-label="{{filter_label}}"></div>
@@ -446,6 +502,7 @@ function rLabel(){
 function syncRegion(){
   document.querySelectorAll('[data-rtrig]').forEach(b=>{b.textContent=rLabel();b.classList.toggle('on',st.rg.size>0)});
   rpanel.querySelectorAll('input[value]').forEach(i=>i.checked=st.rg.has(i.value));
+  document.querySelectorAll('[data-rgc]').forEach(b=>{const v=b.dataset.rgc;b.setAttribute('aria-pressed',v===''?!st.rg.size:v==='sudo'?SUDO.every(r=>st.rg.has(r)):st.rg.has(v))});
   const g=rpanel.querySelector('[data-grp]');if(g){const k=SUDO.filter(r=>st.rg.has(r)).length;g.checked=k===SUDO.length;g.indeterminate=k>0&&k<SUDO.length}}
 function placePanel(){const r=ranc.getBoundingClientRect(),w=rpanel.offsetWidth,tb=$('.tabbar');
   const lim=(tb&&getComputedStyle(tb).display!=='none'?tb.getBoundingClientRect().top:innerHeight)-8;
@@ -546,13 +603,13 @@ function ccard(d){
   const p=d.pr[0],u=!p||unk(p[1]),on=FAV.has(d.id);
   return `<article class="card cc${st.sel===d.id?' on':''}" data-id="${esc(d.id)}" data-kind="${d.k}" tabindex="0">
   <div class="band">${COURT}<span class="kb ${d.k}">${esc(T.kind1[d.k])}</span><button class="star" type="button" data-star="${esc(d.id)}" aria-pressed="${on}" aria-label="${esc(on?T.favDel:T.favAdd)}" title="${esc(on?T.favDel:T.favAdd)}">${on?'★':'☆'}</button></div>
-  <div class="b"><h3>${esc(d.name.split(' (')[0])}</h3><p class="mt">${st.me?`<b class="dist">${kmText(dist(d))}</b> | `:''}${esc(d.ar)}${d.iot?' | '+esc(d.iot):''}</p>
+  <div class="b"><h3>${esc(d.name.split(' (')[0])}</h3><p class="mt">${st.me?`<b class="dist">${kmText(dist(d))}</b> | `:''}<span class="mk">${esc(T.kind1[d.k])} | </span>${esc(d.ar)}${d.iot?' | '+esc(d.iot):''}</p>
   <p class="pl${u?' unk':''}">${esc(u?T.unkPrice:p[0]+': '+p[1])}</p><div class="tags">${t.slice(0,3).join('')}</div></div>
 </article>`;
 }
 function card(d){
   if(d.k==='event')return evCard(d);
-  if(wideQ.matches)return ccard(d);
+  if(wideQ.matches||mq.matches)return ccard(d); /* PC and phones: short cards; 801-1000px keeps the full card */
   const tags=[`<span class="tag">${esc(d.iot)}</span>`];
   if(d.cts)tags.push(`<span class="tag">${esc(d.cts)}</span>`);
   if(d.pad==='무료대여')tags.push(`<span class="tag yes">${esc(T.tagFree)}</span>`);
@@ -621,6 +678,8 @@ function render(){
   DATA.forEach(d=>{if(markers[d.id])ids.has(d.id)?markers[d.id].addTo(map):markers[d.id].remove()});
   $('#cnt').textContent=fmt(st.me?T.countNear:evOnly?T.countEv:st.date?T.countDay:T.count,{n:shown.length,t:shown===vis?DATA.length:DATA.filter(d=>d.k!=='event').length,d:st.date?dLabel(st.date):''});
   $('#favn').textContent=FAV.size;
+  const nf=st.kinds.size+(st.inout?1:0)+(st.rg.size?1:0)+OPTS.filter(o=>st[o[0]]).length,fc=$('#fcnt');
+  fc.textContent=nf;fc.hidden=!nf;$('#fapply').textContent=fmt(T.fShow,{n:shown.length});
   document.querySelectorAll('[data-saved]').forEach(b=>b.setAttribute('aria-pressed',st.fav));
   const adCard=`<a class="adcard" href="${esc(T.adHref)}"><b>${esc(T.adSlot)}</b><small>${esc(T.adSub)}</small><em>${esc(T.adCta)}</em></a>`;
   lastShown=shown.map(d=>d.id);
@@ -675,6 +734,29 @@ $('#fside').innerHTML=
 $('#fside').addEventListener('scroll',()=>{if(!rpanel.hidden)placePanel()},{passive:true});
 $('#fside').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   chipAct(b)});
+/* phones: every filter in one bottom sheet, results update as you tap */
+document.body.insertAdjacentHTML('beforeend',`<div class="fsheet" id="fsheet" role="dialog" aria-modal="true" aria-labelledby="fsh" hidden><div class="fdim" data-fclose></div><div class="fpanel">`+
+  `<div class="fhead"><h2 id="fsh">${esc(T.filters)}</h2><button type="button" data-freset>${esc(T.reset)}</button></div><div class="fbody">`+
+  grp(T.fArea,`<button class="chip" type="button" data-rgc="" aria-pressed="true">${esc(T.allRegions)}</button>`+(SUDO.length>1?`<button class="chip" type="button" data-rgc="sudo" aria-pressed="false">${esc(T.sudo)}</button>`:'')+regions.map(r=>`<button class="chip" type="button" data-rgc="${esc(r)}" aria-pressed="false">${esc(r)}<small>${n(d=>d.rg===r)}</small></button>`).join(''))+
+  grp(T.fHow,OPTS.map(([k,f,t])=>`<button class="chip${k==='open'?' op':''}" type="button" data-o="${k}" aria-pressed="false">${esc(t)}<small>${n(f)}</small></button>`).join(''))+
+  grp(T.fKind,KINDS.map(k=>`<button class="chip" type="button" data-k="${k}" aria-pressed="false"><span class="dot ${k}" style="background:${COL[k]}"></span>${esc(T.kinds[k])}<small>${n(d=>kof(d)===k)}</small></button>`).join(''))+
+  grp(T.fIO,IO.map(([v,t])=>`<button class="chip" type="button" data-io="${v}" aria-pressed="false">${esc(t)}</button>`).join(''))+
+  `</div><button class="fapply" id="fapply" type="button" data-fclose></button></div></div>`);
+const fsheet=$('#fsheet'),fbtn=$('#fbtn');
+function sheet(on){fsheet.hidden=!on;fbtn.setAttribute('aria-expanded',on);document.documentElement.classList.toggle('lock',on);
+  if(on)fsheet.querySelector('.fhead button').focus();else fbtn.focus()}
+fbtn.addEventListener('click',()=>{openPanel(false);sheet(true)});
+fsheet.addEventListener('click',e=>{
+  if(e.target.closest('[data-fclose]'))return sheet(false);
+  if(e.target.closest('[data-freset]')){const y=scrollY;doReset();scrollTo({top:y});return}
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.rgc!==undefined)toggleRegion(b.dataset.rgc);else chipAct(b)});
+fsheet.addEventListener('keydown',e=>{
+  if(e.key==='Escape')return sheet(false);
+  if(e.key!=='Tab')return;const f=[...fsheet.querySelectorAll('button')],a=f[0],z=f[f.length-1];
+  if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}});
+const bar=$('.bar'),mbtn=$('.mnav');
+if(mbtn)mbtn.addEventListener('click',()=>{const on=!bar.classList.contains('open');bar.classList.toggle('open',on);mbtn.setAttribute('aria-expanded',on);sizes()});
 $('#dates').addEventListener('click',e=>{const b=e.target.closest('[data-date]');if(!b)return;const v=b.dataset.date;st.date=st.date===v?'':v;render()});
 $('#evbox').addEventListener('click',e=>{
   if(e.target.closest('[data-evall]')){doReset();st.kinds.add('event');render();if(mq.matches)setView('list');scrollTo({top:$('.tools').offsetTop});return}
@@ -743,7 +825,7 @@ wideQ.addEventListener('change',()=>{sizes();render()});
 addEventListener('hashchange',()=>{if(location.hash==='#map'&&mq.matches)setView('map')});
 const sizes=()=>{const r=document.documentElement.style;r.setProperty('--barh',$('.bar').offsetHeight+'px');r.setProperty('--toolsh',$('.tools').offsetHeight+'px');map.invalidateSize()};
 sizes();addEventListener('resize',sizes);if(document.fonts)document.fonts.ready.then(sizes);
-mq.addEventListener('change',()=>{if(!mq.matches){document.body.dataset.view='list';firstMap=true}sizes();render()});
+mq.addEventListener('change',()=>{if(!mq.matches){document.body.dataset.view='list';firstMap=true;if(!fsheet.hidden)sheet(false)}sizes();render()});
 
 const restyle=()=>{prov.setStyle(landStyle);gu.setStyle(guStyle);han.setStyle(hanStyle);stDots.eachLayer(l=>l.setStyle(stDot()))};
 new MutationObserver(restyle).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
