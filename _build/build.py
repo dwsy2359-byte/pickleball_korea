@@ -1111,7 +1111,7 @@ def map_page(lang):
               f'<button class="tab" type="button" data-saved aria-pressed="false">' + ic('<path d="m12 3 2.7 5.6 6.1.8-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1-4.4-4.3 6.1-.8Z"/>') + f'{f["saved"]}</button></nav>')
     for k in ('tabs_label', 'saved', 'sched'): del f[k]
     ask = (f'빠진 곳, 바뀐 요금, 틀린 정보는 {KAKAO["ko"]}이나 인스타그램 {IG} DM으로 알려 주세요. 반영 내역은 <a href="updates.html">새 소식</a>에 올려요.') if lang == 'ko' else (f'Spotted a missing court or a price change? Send a DM on Instagram {IG}. Fixes are listed on <a href="updates.html">What\'s new</a>.')
-    f.update(lang=lang, ask=ask, near=e(tx['near']), reset=e(tx['reset']), foot=foot(lang, depth), vis=VIS[lang], notes=NOTES[lang],
+    f.update(lang=lang, ask=ask, foot=foot(lang, depth), vis=VIS[lang], notes=NOTES[lang],
              bar=topbar(lang, depth, path, alt), head_extra=head_links(lang, path, alt) + head_common(lang, depth),
              zoom=''.join(f'<button type="button" data-v="{v}">{e(t)}</button>' for v, t in zoom), tabbar=tabbar)
     t = TPL

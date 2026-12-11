@@ -87,9 +87,6 @@ button,select,input{font:inherit}
 .sep{width:1px;height:22px;background:var(--line);flex:none}
 
 .lhead{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:2px 10px;padding:10px 18px 0;font-size:14px;color:var(--muted)}
-.lhead .acts2{display:flex;gap:4px}
-.lhead button{background:none;border:0;color:var(--link);font-weight:700;cursor:pointer;min-height:36px;padding:0 6px;font-size:14px;display:inline-flex;align-items:center;gap:5px}
-.lhead button[aria-pressed=true]{color:var(--ink);text-decoration:underline;text-decoration-color:var(--ball);text-decoration-thickness:3px}
 .msg{flex-basis:100%;color:var(--club);font-size:13.5px}
 .msg:empty{display:none}
 
@@ -233,7 +230,7 @@ dl{margin:0}dd{margin:0}
  .tools .chips{display:none}
  .evbox{order:2;margin:6px 0 4px;border:0;background:none;padding:0 22px}
  .dates{order:3;padding:8px 22px 8px}
- .lhead{order:4;padding:6px 22px 0}.lhead .acts2{display:none}
+ .lhead{order:4;padding:6px 22px 0}
  .list{order:5;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));padding:10px 22px 28px}
  .list .card[data-kind=event]{grid-column:1/-1}
  .nodays{order:6;margin:0 22px 28px}
@@ -344,7 +341,6 @@ dl{margin:0}dd{margin:0}
     </div>
     <div class="lhead">
       <span id="cnt"></span>
-      <span class="acts2"><button id="near" type="button" aria-pressed="false"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg><span id="neart">{{near}}</span></button><button id="reset" type="button">{{reset}}</button></span>
       <span class="msg" id="msg" role="status"></span>
     </div>
     <div class="list" id="list" aria-live="polite"></div>
@@ -511,7 +507,6 @@ DATA.forEach(d=>{
   m.on('click',()=>select(d.id,false));
   markers[d.id]=m;
 });
-let meMarker=null;
 const VIEWS={all:[[33.0,125.0],[38.7,130.0]],seoul:[[37.43,126.79],[37.70,127.18]],sudo:[[37.15,126.45],[37.85,127.35]]};
 $('#zoombar').addEventListener('click',e=>{const v=e.target.dataset.v;if(v)map.fitBounds(VIEWS[v])});
 
@@ -605,8 +600,6 @@ function render(){
   document.querySelectorAll('button[data-o]').forEach(b=>b.setAttribute('aria-pressed',st[b.dataset.o]));
   document.querySelectorAll('button[data-r]').forEach(b=>{const r=b.dataset.r;b.setAttribute('aria-pressed',r===''?!st.rg.size:r==='sudo'?SUDO.every(x=>st.rg.has(x)):st.rg.has(r))});
   syncRegion();
-  $('#near').setAttribute('aria-pressed',!!st.me);
-  $('#neart').textContent=st.me?T.nearOff:T.near;
   const ids=new Set(vis.map(d=>d.id));
   vis.forEach(d=>(d.g||[]).forEach(h=>ids.add(h)));
   DATA.forEach(d=>{if(markers[d.id])ids.has(d.id)?markers[d.id].addTo(map):markers[d.id].remove()});
@@ -667,22 +660,7 @@ $('#evbox').addEventListener('click',e=>{
   const b=e.target.closest('[data-go]');if(!b)return;const d=DATA.find(x=>x.id===b.dataset.go);if(!match(d))doReset();if(mq.matches)setView('map');select(d.id,true)});
 $('#q').addEventListener('input',e=>{st.q=e.target.value.trim();render()});
 function doReset(){st.kinds.clear();st.inout=st.date=st.q='';st.rg.clear();st.paddle=st.open=st.lesson=st.guest=st.chat=st.fav=false;$('#q').value='';render();map.fitBounds(VIEWS[mq.matches?T.mstart:T.start])}
-$('#reset').addEventListener('click',doReset);
 const msg=t=>{$('#msg').textContent=t||''};
-$('#near').addEventListener('click',()=>{
-  msg('');
-  if(st.me){st.me=null;if(meMarker)meMarker.remove();render();return}
-  if(!navigator.geolocation){msg(T.locErr);return}
-  $('#neart').textContent=T.locating;
-  navigator.geolocation.getCurrentPosition(p=>{
-    st.me=[p.coords.latitude,p.coords.longitude];
-    if(meMarker)meMarker.remove();
-    meMarker=L.marker(st.me,{interactive:false,keyboard:false,zIndexOffset:2000,icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[16,16],iconAnchor:[8,8]})}).addTo(map);
-    render();
-    const v=DATA.filter(d=>match(d)).sort((a,b)=>dist(a)-dist(b)).slice(0,4);
-    map.fitBounds(L.latLngBounds([st.me,...v.map(d=>[d.lat,d.lng])]).pad(.25),{maxZoom:13});
-  },()=>{$('#neart').textContent=T.near;msg(T.locErr)},{timeout:12000,maximumAge:300000});
-});
 const list=$('#list');
 function onListClick(e){
   if(e.target.closest('[data-reset]'))return doReset();
