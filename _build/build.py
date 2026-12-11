@@ -161,11 +161,18 @@ def head_links(lang, path, alt, pair=True):
     if SITE_URL:
         h += f'<link rel="canonical" href="{SITE_URL}/{path}">'
         ko_p, en_p = (path, alt) if lang == 'ko' else (alt, path)
-        if pair: h += f'<link rel="alternate" hreflang="ko" href="{SITE_URL}/{ko_p}"><link rel="alternate" hreflang="en" href="{SITE_URL}/{en_p}">'
+        if pair: h += f'<link rel="alternate" hreflang="ko" href="{SITE_URL}/{ko_p}"><link rel="alternate" hreflang="en" href="{SITE_URL}/{en_p}"><link rel="alternate" hreflang="x-default" href="{SITE_URL}/{ko_p}">'
         h += f'<meta property="og:url" content="{SITE_URL}/{path}">'
     return h
 
+WARN = []  # printed at the end of the build: search result title/description limits (warnings, the build still runs)
+def meta_check(path, title, desc):
+    if len(title) > 60: WARN.append(f'title {len(title)}자 > 60: /{path}')
+    if len(desc) > 155: WARN.append(f'description {len(desc)}자 > 155: /{path}')
+    if '확인 필요' in desc or 'not confirmed' in desc.lower(): WARN.append(f'description에 확인 필요: /{path}')
+
 def shell(lang, depth, path, alt, title, desc, body, jsonld=None, pair=True, lastmod=None):
+    meta_check(path, title, desc)
     head_extra = head_links(lang, path, alt, pair) + head_common(lang, depth)
     LASTMOD[path] = lastmod or SITE_DATE
     if jsonld:
@@ -266,12 +273,23 @@ def report(lang, d):
             f'<p class="btns"><a class="btn" href="{IG_URL}" target="_blank" rel="noopener">Send an Instagram DM</a><a class="btn ghost" href="{KAKAO_URL}" target="_blank" rel="noopener">KakaoTalk open chat</a></p></section>')
 
 def jsonld(d, lang):
-    n = d['name'] if lang == 'ko' else EN[d['id']][0]
-    addr = d['addr'] if lang == 'ko' else EN[d['id']][2]
-    j = {"@context": "https://schema.org", "@type": "SportsActivityLocation", "name": n, "address": addr,
-         "geo": {"@type": "GeoCoordinates", "latitude": d['lat'], "longitude": d['lng']}, "hasMap": gmap(d), "sport": "Pickleball"}
-    if SITE_URL: j['url'] = f"{SITE_URL}/{'' if lang == 'ko' else 'en/'}courts/{d['id']}.html"
-    return j
+    ko = lang == 'ko'; n = EN[d['id']]
+    pre = '' if ko else 'en/'
+    url = f"{SITE_URL}/{pre}courts/{d['id']}.html"
+    addr = {"@type": "PostalAddress", "streetAddress": d['addr'] if ko else n[2], "addressRegion": d['region'] if ko else EN_REGION[d['region']], "addressCountry": "KR"}
+    if ko: addr['addressLocality'] = d['gu']
+    j = {"@context": "https://schema.org", "@type": "SportsActivityLocation", "name": d['name'] if ko else n[0], "address": addr,
+         "geo": {"@type": "GeoCoordinates", "latitude": d['lat'], "longitude": d['lng']}, "hasMap": gmap(d), "sport": "Pickleball", "url": url}
+    if ko: solo, court = split_price(d['price'])
+    else: solo, court = (n[5] if d['kind'] == 'court' else ''), n[6]
+    pr = ', '.join(v for v in (solo, court) if v and not unk_v(v))
+    if pr and len(pr) <= 100: j['priceRange'] = pr
+    b = book_link(d, lang)
+    if b[3]: j['potentialAction'] = {"@type": "ReserveAction", "target": {"@type": "EntryPoint", "urlTemplate": b[0]}}
+    crumbs = [('지도' if ko else 'Map', f"{SITE_URL}/{pre}"), ('코트 목록' if ko else 'Courts', f"{SITE_URL}/{pre}courts/"), (j['name'], url)]
+    bc = {"@context": "https://schema.org", "@type": "BreadcrumbList",
+          "itemListElement": [{"@type": "ListItem", "position": k + 1, "name": nm, "item": u} for k, (nm, u) in enumerate(crumbs)]}
+    return [j, bc]
 
 def venue_clubs(d, lang):  # clubs that list this place as their venue, or sit within about 60 m of it with no venue given
     def at(c):
@@ -306,6 +324,40 @@ def unk_v(v): return (not v) or '확인 필요' in v or 'not confirmed' in v.low
 def _op(d):  # same rule as open_play() on the map
     s = EN[d['id']][5].lower() if d['kind'] == 'court' else ''
     return 'open play' in s and not s.startswith('no ') and 'open play not confirmed' not in s
+
+def book_link(d, lang):
+    """main button: a booking address written in the data, else Naver booking, else the how-to-book section.
+    Returns (url, label, external, is_booking): is_booking is False for chat or phone-first websites."""
+    T = (lambda a, b: a) if lang == 'ko' else (lambda a, b: b)
+    m = _DOMAIN.search(d['join']); nvb = d['join'].find('네이버 예약')
+    if m and (nvb < 0 or m.start() < nvb):
+        u = m.group(0)
+        if re.match(r'(open|pf)\.kakao\.com', u, re.I): return ('https://' + u, T('카카오톡으로 문의', 'Message on KakaoTalk'), True, False)
+        if '전화' in d['join']: return ('https://' + u, T('홈페이지 열기', 'Open website'), True, False)
+        return ('https://' + u, T('예약 페이지 열기', 'Open booking page'), True, True)
+    if nvb >= 0: return (naver(d), T('네이버 지도에서 예약', 'Book on Naver Map'), True, True)
+    return ('#join', T('참여 방법 보기', 'How to book'), False, False)
+
+# nearest_station in data.json (optional): {name_ko, name_en, line, line_en, exit, walk_min, verified}
+# shown only when verified is true; each missing value drops its part, no name hides the line
+STATION_KEYS = {'name_ko', 'name_en', 'line', 'line_en', 'exit', 'walk_min', 'verified'}
+for _d in L:
+    if 'nearest_station' in _d:
+        assert isinstance(_d['nearest_station'], dict) and set(_d['nearest_station']) <= STATION_KEYS, ('nearest_station', _d['id'])
+def station_line(d, lang):
+    st = d.get('nearest_station') or {}
+    if st.get('verified') is not True: return ''
+    ko = lang == 'ko'
+    name = st.get('name_ko') if ko else st.get('name_en')
+    if not name: return ''
+    line = str(st.get('line') or '') if ko else str(st.get('line_en') or st.get('line') or '')
+    if line.isdigit(): line = f'{line}호선' if ko else f'Line {line}'
+    ex, wm = str(st.get('exit') or ''), st.get('walk_min')
+    if ko:
+        bits = [name + (f' ({line})' if line else '')] + ([f'{ex}번 출구'] if ex else []) + ([f'도보 {wm}분'] if wm else [])
+        return f'<p class="stn"><b>가까운 역</b> {e(", ".join(bits))}</p>'
+    bits = [name + (f' ({line})' if line else '')] + ([f'Exit {ex}'] if ex else []) + ([f'{wm} min walk'] if wm else [])
+    return f'<p class="stn"><b>Nearest station</b> {e(", ".join(bits))}</p>'
 
 def court_body(lang, d):
     ko = lang == 'ko'; i = d['id']; x = EXTRA_EN.get(i, {}); n = EN[i]
@@ -356,18 +408,10 @@ def court_body(lang, d):
     nv = f'<a class="btn ghost" href="{naver(d)}" target="_blank" rel="noopener">{T("네이버 지도", "Naver Map")}</a>'
     gm = f'<a class="btn ghost" href="{gmap(d)}" target="_blank" rel="noopener">{T("구글 지도", "Google Maps")}</a>'
     copy = f'<button class="cpy" type="button" data-copy="{e(d["addr"])}" data-done="{T("복사됨", "Copied")}">{T("주소 복사", "Copy Korean address")}</button>'
-    way = f'<div class="addr"><span>{e(addr)}</span>{copy}</div>'
+    way = f'<div class="addr"><span>{e(addr)}</span>{copy}</div>' + station_line(d, lang)
     if not ko: way += f'<p class="small">In Korean: <span lang="ko">{e(d["addr"])}</span></p>'
     way += f'<p class="two">{nv + gm if ko else gm + nv}</p>'
-    # main button: a booking address written in the data, else Naver booking, else the how-to-book section
-    m = _DOMAIN.search(d['join']); nvb = d['join'].find('네이버 예약')
-    if m and (nvb < 0 or m.start() < nvb):
-        u = m.group(0)
-        lbl = (T('카카오톡으로 문의', 'Message on KakaoTalk') if re.match(r'(open|pf)\.kakao\.com', u, re.I)
-               else T('홈페이지 열기', 'Open website') if '전화' in d['join'] else T('예약 페이지 열기', 'Open booking page'))
-        pri = ('https://' + u, lbl, True)
-    elif nvb >= 0: pri = (naver(d), T('네이버 지도에서 예약', 'Book on Naver Map'), True)
-    else: pri = ('#join', T('참여 방법 보기', 'How to book'), False)
+    pri = book_link(d, lang)
     tgt = ' target="_blank" rel="noopener"' if pri[2] else ''
     favl = T('자주 가는 곳에 저장', 'Save to my courts')
     cta = (f'<div class="cta"><button class="sq" type="button" data-fav="{i}" data-on="★" data-off="☆" aria-pressed="false" aria-label="{favl}" title="{favl}" hidden>☆</button>'
@@ -391,20 +435,56 @@ def court_body(lang, d):
              venue_clubs(d, lang), review(lang, i), nearby(lang, d, ''), report(lang, d), f'<p class="small chk">{checked}</p>', '</article>']
     return '\n'.join(p for p in parts if p)
 
+def fit(sentences, limit=155):
+    """join whole sentences while the total stays within limit (the first one always goes in)"""
+    out = ''
+    for t in sentences:
+        if not t: continue
+        t = t.strip()
+        if not t.endswith(('.', '!', '?')): t += '.'
+        if not out: out = t
+        elif len(out) + 1 + len(t) <= limit: out += ' ' + t
+    return out
+
+def court_desc(d, lang):
+    """search description: confirmed values only, whole sentences, 155 characters at most"""
+    ok = lambda v: v and not unk_v(v)
+    if lang == 'ko':
+        solo, court = split_price(d['price'])
+        bits = ([f'1인 {solo}'] if ok(solo) else []) + ([f'코트 {court}'] if ok(court) else [])
+        where = f"{d['name']}: {d['region']} {d['gu']} {d['inout']} {'공공 코트' if d['kind'] == 'public' else '피클볼장'}"
+        first = [f"{d['name']} {', '.join(bits[:k])}" for k in (2, 1) if len(bits) >= k] + [where]
+        rest = [f"패들 {d['paddle']}" if ok(d['paddle']) else '', '예약 방법까지 정리했어요']
+    else:
+        n = EN[d['id']]
+        solo, court = (n[5] if d['kind'] == 'court' else ''), n[6]
+        bits = ([solo] if ok(solo) else []) + ([('Court rental: ' if d['kind'] == 'court' else 'Fee: ') + court] if ok(court) else [])
+        where = f"{n[0]}: {'public' if d['kind'] == 'public' else 'private'} pickleball court in {n[1]} ({n[3].lower()})"
+        first = [f"{n[0]}: {'. '.join(bits[:k])}" for k in (2, 1) if len(bits) >= k] + [where]
+        rest = [f"Paddles: {n[7]}" if ok(n[7]) else '', 'How to book, in English']
+    head = next((f for f in first if len(fit([f])) <= 155), where)
+    return fit([head] + rest)
+
+def court_title_en(d):
+    nm = EN[d['id']][0]; short = re.sub(r'\s*\(.*?\)', '', nm).strip()
+    for base in (nm, short):  # say "pickleball" once: names that already have it get only "prices, booking"
+        for x in ((': prices, booking',) if 'pickleball' in base.lower() else (': pickleball prices, booking', ': pickleball')):
+            if len(base + x) <= 60: return base + x
+    return short
+
 for d in PLACES:
     i = d['id']
     body = court_body('ko', d)
-    solo, court = split_price(d['price'])
-    desc = f"{d['name']} {('1인 ' + solo + ', ') if solo else ''}코트 {court}. 패들 {d['paddle']}, 예약 방법까지 정리했어요."[:150]
-    wfile(f'courts/{i}.html', shell('ko', 1, f'courts/{i}.html', f'en/courts/{i}.html', f"{re.sub(r'\s*\(.*?\)', '', d['name'])} 요금, 패들 대여, 예약 방법 | 피클볼 지도", desc, body, jsonld(d, 'ko'), lastmod=page_date(d)))
-
-    n = EN[i]
+    wfile(f'courts/{i}.html', shell('ko', 1, f'courts/{i}.html', f'en/courts/{i}.html', f"{re.sub(r'\s*\(.*?\)', '', d['name'])} 요금, 패들 대여, 예약 방법 | 피클볼 지도", court_desc(d, 'ko'), body, jsonld(d, 'ko'), lastmod=page_date(d)))
     body = court_body('en', d)
-    desc = f"{n[0]}: {n[5] + '. ' if d['kind'] == 'court' and n[5] else ''}Court {n[6]}. Paddles: {n[7]}. How to book, in English."[:155]
-    wfile(f'en/courts/{i}.html', shell('en', 2, f'en/courts/{i}.html', f'courts/{i}.html', f"{n[0]}: pickleball prices, paddle rental, booking | pickle_lab", desc, body, jsonld(d, 'en'), lastmod=page_date(d)))
+    wfile(f'en/courts/{i}.html', shell('en', 2, f'en/courts/{i}.html', f'courts/{i}.html', court_title_en(d), court_desc(d, 'en'), body, jsonld(d, 'en'), lastmod=page_date(d)))
 
 # ---------- court list pages ----------
-order = ['서울', '경기', '인천', '전북']
+# regions come from data.json (in KO_REGIONS order), so a court in a new region can never drop off the list
+order = [r for r in KO_REGIONS if any(x['region'] == r for x in PLACES)]
+assert {x['region'] for x in PLACES} <= set(order), {x['region'] for x in PLACES} - set(order)
+REG_KO = ', '.join(order)
+REG_EN = ', '.join(EN_REGION[r] for r in order[:-1]) + ' and ' + EN_REGION[order[-1]]
 def court_list(lang):
     out = []
     for r in order:
@@ -426,10 +506,10 @@ def court_list(lang):
     return ''.join(out)
 
 wfile('courts/index.html', shell('ko', 1, 'courts/', 'en/courts/', '전국 피클볼 코트 목록: 요금, 패들 대여, 예약 방법 | 피클볼 지도',
-      f'서울, 경기, 인천, 전주의 피클볼 코트 {len(PLACES)}곳. 1인 오픈플레이 요금, 코트 대관료, 패들 대여 여부를 코트별로 정리했어요.',
+      f'{REG_KO}의 피클볼 코트 {len(PLACES)}곳. 1인 오픈플레이 요금, 코트 대관료, 패들 대여 여부를 코트별로 정리했어요.',
       f'<p class="crumb"><a href="../">지도</a> / 코트 목록</p><h1>전국 피클볼 코트 목록</h1><p class="lede">피클볼장과 공공 코트 {len(PLACES)}곳이에요. 이름을 누르면 요금, 패들, 예약 방법이 나와요. 클럽까지 지역별로 보려면 ' + ', '.join(f'<a href="../region/{v}.html">{k}</a>' for k, v in REGION_PAGES.items()) + '.</p>' + court_list('ko')))
 wfile('en/courts/index.html', shell('en', 2, 'en/courts/', 'courts/', 'Pickleball courts in Seoul and Korea: prices, paddle rental, booking',
-      f'{len(PLACES)} pickleball courts in Seoul, Gyeonggi, Incheon and Jeonju with drop-in open play prices, court rental fees and paddle rental, in English.',
+      f'{len(PLACES)} pickleball courts in {REG_EN} with drop-in open play prices, court rental fees and paddle rental, in English.',
       f'<p class="crumb"><a href="../">Map</a> / Courts</p><h1>Pickleball courts in Korea</h1><p class="lede">{len(PLACES)} private and public courts. Tap a name for prices, paddle rental and how to book. Also see <a href="../guide/seoul.html">Seoul by neighborhood</a> and <a href="../guide/outside-seoul.html">courts and clubs outside Seoul</a>.</p>' + court_list('en')))
 
 # ---------- guides ----------
@@ -1173,16 +1253,26 @@ def map_page(lang):
     # phones: the page menu folds behind one button (the tab bar does the map's own moves)
     mbtn = f'<button class="mnav" type="button" aria-expanded="false" aria-controls="mnav">' + ic('<path d="M4 7h16M4 12h16M4 17h16"/>') + f'{f["menu"]}</button>'
     for k in ('tabs_label', 'saved', 'sched', 'menu'): del f[k]
+    # every court page as a plain link under the map (the list above is drawn by script)
+    ko = lang == 'ko'
+    dirs = ''.join(f'<section><h3>{e(r if ko else EN_REGION[r])} ({sum(1 for x in PLACES if x["region"] == r)})</h3><ul>'
+                   + ''.join(f'<li><a href="courts/{x["id"]}.html">{e(x["name"] if ko else EN[x["id"]][0])}</a></li>' for x in PLACES if x['region'] == r) + '</ul></section>'
+                   for r in order)
+    more = (' <a href="courts/">코트 목록 전체 보기</a>' + ''.join(f', <a href="region/{v}.html">{k} 코트와 클럽</a>' for k, v in REGION_PAGES.items())) if ko else (
+            ' <a href="courts/">All courts with prices</a>, <a href="guide/seoul.html">Seoul by neighborhood</a>, <a href="guide/outside-seoul.html">outside Seoul</a>')
+    dirs = (f'<nav class="dir" aria-label="{"지역별 피클볼 코트" if ko else "Pickleball courts by region"}"><h2>{"지역별 피클볼 코트" if ko else "Pickleball courts by region"}</h2>'
+            f'<p>{"코트 이름을 누르면 요금, 패들 대여, 예약 방법이 나와요." if ko else "Tap a court for prices, paddle rental and how to book."}{more}</p><div>{dirs}</div></nav>')
     ask = (f'빠진 곳, 바뀐 요금, 틀린 정보는 {KAKAO["ko"]}이나 인스타그램 {IG} DM으로 알려 주세요. 반영 내역은 <a href="updates.html">새 소식</a>에 올려요.') if lang == 'ko' else (f'Spotted a missing court or a price change? Send a DM on Instagram {IG}. Fixes are listed on <a href="updates.html">What\'s new</a>.')
     f.update(lang=lang, ask=ask, foot=foot(lang, depth), vis=VIS[lang], note=NOTE[lang],
              bar=topbar(lang, depth, path, alt).replace('<nav>', mbtn + '<nav id="mnav">', 1), head_extra=head_links(lang, path, alt) + head_common(lang, depth) + (website_ld() if lang == 'ko' else ''),
-             zoom=''.join(f'<button type="button" data-v="{v}">{e(t)}</button>' for v, t in zoom), tabbar=tabbar)
+             zoom=''.join(f'<button type="button" data-v="{v}">{e(t)}</button>' for v, t in zoom), tabbar=tabbar, dirs=dirs)
     t = TPL
     for k, v in f.items():
         assert '{{%s}}' % k in t, k
         t = t.replace('{{%s}}' % k, v)
     assert '{{' not in t, t[t.index('{{'):t.index('{{') + 40]
     t = t.replace('__DATA__', js(rows)).replace('__T__', js(tx)).replace('__PROV__', PROV).replace('__HAN__', HAN).replace('__SUB__', subway_js(lang)).replace('__SEOUL__', SEOUL if lang == 'ko' else SEOUL_EN)
+    meta_check(path, html.unescape(f['title']), html.unescape(f['desc']))
     wfile(path + 'index.html', t); PAGES.append((path, alt)); LASTMOD[path] = SITE_DATE
 
 map_page('ko')
@@ -1231,4 +1321,10 @@ open(os.path.join(OUT, 'robots.txt'), 'w').write(''.join(f'User-agent: {b}\n' fo
 if SITE_URL:
     urls = sorted(set(p for p, _ in PAGES))
     open(os.path.join(OUT, 'sitemap.xml'), 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'<url><loc>{SITE_URL}/{u}</loc><lastmod>{LASTMOD.get(u, SITE_DATE)}</lastmod></url>\n' for u in urls) + '</urlset>\n')
+for lang, pre in (('ko', ''), ('en', 'en/')):  # every court page must be linked from its court list and home page
+    for f in ('courts/index.html', 'index.html'):
+        t = open(os.path.join(OUT, pre + f)).read()
+        for d in PLACES:
+            if f'href="{"" if f.startswith("courts") else "courts/"}{d["id"]}.html"' not in t: WARN.append(f'목록에 링크 없음: /{pre}courts/{d["id"]}.html ({pre}{f})')
 print('pages', len(set(p for p, _ in PAGES)))
+print(f'warnings {len(WARN)}' + ''.join('\n  ' + w for w in WARN))
