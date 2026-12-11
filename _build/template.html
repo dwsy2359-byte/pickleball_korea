@@ -218,7 +218,12 @@ dl{margin:0}dd{margin:0}
 /* PC (1001px and up): filters on the left, cards in the middle, map on the right */
 @media(min-width:1001px){
  .wrap{grid-template-columns:236px minmax(0,1fr) clamp(380px,34vw,620px)}
- .fside{display:block;overflow-y:auto;overscroll-behavior:contain;border-right:1px solid var(--line);padding:14px 16px 28px 22px}
+ .fside{display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;border-right:1px solid var(--line);padding:14px 16px 0 22px}
+ .fside .fsel{width:100%;justify-content:space-between;min-height:38px;border-radius:10px}
+ .fside .adwrap{margin-top:auto;position:sticky;bottom:0;padding:16px 0 18px;background:var(--bg)}
+ .fside .adslot{position:relative;width:100%;aspect-ratio:1;max-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:1.5px dashed var(--line);border-radius:12px;background:var(--card);color:var(--muted);font-size:14px;font-weight:700}
+ .fside .adslot span{position:absolute;top:7px;left:9px;font-size:11px;font-weight:700;border:1px solid var(--line);border-radius:4px;padding:0 5px}
+ .fside .adslot small{font-size:12px;font-weight:400}
  .fside h2{font-size:13.5px;margin:18px 0 8px}.fside h2:first-child{margin-top:4px}
  .fside .chips{flex-wrap:wrap}
  .fside .chip{min-height:34px;font-size:13.5px;padding:3px 11px}
@@ -411,7 +416,7 @@ const IO=[['실내',T.indoor],['실외',T.outdoor]];
 const n=f=>DATA.filter(f).length;
 const regions=[...new Set(DATA.map(d=>d.rg))].sort((a,b)=>T.regions.indexOf(a)-T.regions.indexOf(b));
 $('#chips').innerHTML=
-  `<button class="rsel" id="region" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="rpanel" title="${esc(T.region)}">${esc(T.allRegions)}</button>`+
+  `<button class="rsel" id="region" data-rtrig type="button" aria-haspopup="true" aria-expanded="false" aria-controls="rpanel" title="${esc(T.region)}">${esc(T.allRegions)}</button>`+
   OPTS.map(([k,f,t])=>`<button class="chip${k==='open'?' op':''}" type="button" data-o="${k}" aria-pressed="false">${esc(t)}<small>${n(f)}</small></button>`).join('')+
   '<span class="sep" aria-hidden="true"></span>'+
   KINDS.map(k=>`<button class="chip" type="button" data-k="${k}" aria-pressed="false"><span class="dot ${k}" style="background:${COL[k]}"></span>${esc(T.kinds[k])}<small>${n(d=>kof(d)===k)}</small></button>`).join('')+
@@ -425,22 +430,22 @@ document.body.insertAdjacentHTML('beforeend',`<div class="rpanel" id="rpanel" ro
   (SUDO.length?`<label class="rgrp"><input type="checkbox" data-grp="sudo">${esc(T.sudo)} <em>${esc(SUDO.join(', '))}</em><small>${n(d=>SUDO.includes(d.rg))}</small></label><hr>`:'')+
   regions.map(r=>`<label><input type="checkbox" value="${esc(r)}">${esc(r)}<small>${n(d=>d.rg===r)}</small></label>`).join('')+
   `<div class="rfoot"><button type="button" data-rclear>${esc(T.rClear)}</button><button type="button" data-rdone>${esc(T.rDone)}</button></div></div>`);
-const rpanel=$('#rpanel'),rbtn=$('#region');
+const rpanel=$('#rpanel'),rbtn=$('#region');let ranc=rbtn;
 function rLabel(){
   if(!st.rg.size)return T.allRegions;
   const sudoAll=SUDO.length>1&&SUDO.every(r=>st.rg.has(r));
   const parts=(sudoAll?[T.sudo]:[]).concat(regions.filter(r=>st.rg.has(r)&&!(sudoAll&&SUDO.includes(r))));
   return parts.length<3?parts.join(', '):KO?`${parts[0]} 외 ${parts.length-1}`:`${parts[0]} +${parts.length-1}`}
 function syncRegion(){
-  rbtn.textContent=rLabel();rbtn.classList.toggle('on',st.rg.size>0);
+  document.querySelectorAll('[data-rtrig]').forEach(b=>{b.textContent=rLabel();b.classList.toggle('on',st.rg.size>0)});
   rpanel.querySelectorAll('input[value]').forEach(i=>i.checked=st.rg.has(i.value));
   const g=rpanel.querySelector('[data-grp]');if(g){const k=SUDO.filter(r=>st.rg.has(r)).length;g.checked=k===SUDO.length;g.indeterminate=k>0&&k<SUDO.length}}
-function placePanel(){const r=rbtn.getBoundingClientRect(),w=rpanel.offsetWidth,tb=$('.tabbar');
+function placePanel(){const r=ranc.getBoundingClientRect(),w=rpanel.offsetWidth,tb=$('.tabbar');
   const lim=(tb&&getComputedStyle(tb).display!=='none'?tb.getBoundingClientRect().top:innerHeight)-8;
   rpanel.style.maxHeight='none';const h=rpanel.scrollHeight,below=lim-r.bottom-6,above=r.top-14,up=below<Math.min(h,300)&&above>below;
   const mh=up?above:below;rpanel.style.maxHeight=mh+'px';
   rpanel.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+'px';rpanel.style.top=(up?r.top-6-Math.min(h,mh):r.bottom+6)+'px'}
-function openPanel(on){rpanel.hidden=!on;rbtn.setAttribute('aria-expanded',on);if(on){placePanel();(rpanel.querySelector('input:checked')||rpanel.querySelector('input')).focus()}}
+function openPanel(on,a){if(a)ranc=a;rpanel.hidden=!on;document.querySelectorAll('[data-rtrig]').forEach(b=>b.setAttribute('aria-expanded',on&&b===ranc));if(on){placePanel();(rpanel.querySelector('input:checked')||rpanel.querySelector('input')).focus()}}
 function fitRegion(){const v=DATA.filter(d=>match(d));if(v.length)map.fitBounds(L.latLngBounds(v.map(d=>[d.lat,d.lng])).pad(.3),{maxZoom:12})}
 
 function match(d,anyDate){
@@ -598,7 +603,6 @@ function render(){
   document.querySelectorAll('button[data-k]').forEach(b=>b.setAttribute('aria-pressed',st.kinds.has(b.dataset.k)));
   document.querySelectorAll('button[data-io]').forEach(b=>b.setAttribute('aria-pressed',st.inout===b.dataset.io));
   document.querySelectorAll('button[data-o]').forEach(b=>b.setAttribute('aria-pressed',st[b.dataset.o]));
-  document.querySelectorAll('button[data-r]').forEach(b=>{const r=b.dataset.r;b.setAttribute('aria-pressed',r===''?!st.rg.size:r==='sudo'?SUDO.every(x=>st.rg.has(x)):st.rg.has(r))});
   syncRegion();
   const ids=new Set(vis.map(d=>d.id));
   vis.forEach(d=>(d.g||[]).forEach(h=>ids.add(h)));
@@ -635,24 +639,25 @@ function toggleRegion(r){
   else st.rg.has(r)?st.rg.delete(r):st.rg.add(r);
   if(st.rg.size===regions.length)st.rg.clear();
   render();fitRegion()}
-rbtn.addEventListener('click',()=>openPanel(rpanel.hidden));
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rtrig]');if(b)openPanel(rpanel.hidden||ranc!==b,b)});
 rpanel.addEventListener('change',e=>toggleRegion(e.target.dataset.grp||e.target.value));
 rpanel.addEventListener('click',e=>{if(e.target.closest('[data-rclear]'))toggleRegion('');
-  else if(e.target.closest('[data-rdone]')){openPanel(false);rbtn.focus()}});
-document.addEventListener('click',e=>{if(!rpanel.hidden&&!rpanel.contains(e.target)&&!rbtn.contains(e.target))openPanel(false)});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!rpanel.hidden){openPanel(false);rbtn.focus()}});
+  else if(e.target.closest('[data-rdone]')){openPanel(false);ranc.focus()}});
+document.addEventListener('click',e=>{if(!rpanel.hidden&&!rpanel.contains(e.target)&&!e.target.closest('[data-rtrig]'))openPanel(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!rpanel.hidden){openPanel(false);ranc.focus()}});
 addEventListener('resize',()=>{if(!rpanel.hidden)placePanel()});
 addEventListener('scroll',()=>{if(!rpanel.hidden)placePanel()},{passive:true});
 $('#chips').addEventListener('scroll',()=>{if(!rpanel.hidden)placePanel()},{passive:true});
 /* PC left panel: the same filters as the chip row, in groups */
 const grp=(h,x)=>`<h2>${esc(h)}</h2><div class="chips">${x}</div>`;
 $('#fside').innerHTML=
+  grp(T.fArea,`<button class="rsel fsel" data-rtrig type="button" aria-haspopup="true" aria-expanded="false" aria-controls="rpanel">${esc(T.allRegions)}</button>`)+
   grp(T.fKind,KINDS.map(k=>`<button class="chip" type="button" data-k="${k}" aria-pressed="false"><span class="dot ${k}" style="background:${COL[k]}"></span>${esc(T.kinds[k])}<small>${n(d=>kof(d)===k)}</small></button>`).join(''))+
   grp(T.fHow,OPTS.map(([k,f,t])=>`<button class="chip${k==='open'?' op':''}" type="button" data-o="${k}" aria-pressed="false">${esc(t)}<small>${n(f)}</small></button>`).join('')+`<button class="chip" type="button" data-o="fav" aria-pressed="false">★ ${esc(T.fav)}</button>`)+
   grp(T.fIO,IO.map(([v,t])=>`<button class="chip" type="button" data-io="${v}" aria-pressed="false">${esc(t)}</button>`).join(''))+
-  grp(T.fArea,[['',T.allRegions],...(SUDO.length>1?[['sudo',T.sudo]]:[]),...regions.map(r=>[r,r])].map(([v,t])=>`<button class="chip" type="button" data-r="${esc(v)}" aria-pressed="false">${esc(t)}</button>`).join(''));
+  `<div class="adwrap"><div class="adslot" aria-hidden="true"><span>${esc(T.ad)}</span>${esc(T.adSlot)}<small>200 x 200</small></div></div>`;
+$('#fside').addEventListener('scroll',()=>{if(!rpanel.hidden)placePanel()},{passive:true});
 $('#fside').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.r!==undefined)return toggleRegion(b.dataset.r);
   chipAct(b)});
 $('#dates').addEventListener('click',e=>{const b=e.target.closest('[data-date]');if(!b)return;const v=b.dataset.date;st.date=st.date===v?'':v;render()});
 $('#evbox').addEventListener('click',e=>{
