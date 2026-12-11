@@ -1063,16 +1063,10 @@ TX = {
 
 NOTES = {
  'ko': f'''<div><h2>이 지도 읽는 법</h2><ul>
-<li>파란 원 + 노란 테두리: 피클볼장 (민간 운영: 대관, 오픈플레이, 레슨)</li>
-<li>초록 원: 공공 코트 (구청, 시 운영)</li>
-<li>주황 마름모: 동호회, 협회, 오픈채팅 모임 (주 활동 장소 기준)</li>
-<li>보라 별: 대회. {kdate(TODAY_KST)} 업데이트 기준으로 1년 안에 열리는 대회만 보이고, 끝난 대회는 빠져요. '대회'만 누르면 날짜순으로 볼 수 있고, <a href="schedule.html">대회 일정</a> 페이지에서 따로 볼 수도 있어요.</li>
-<li>노란 '패들 무료대여' 태그는 출처에 대여가 명시된 곳만 붙였어요.</li>
-<li>'오픈플레이' 필터는 1인 참가가 안내된 피클볼장만 보여 줘요. 참가비가 확인 안 된 곳도 들어 있어요.</li>
-<li>날짜를 고르면 그 요일에 운영하거나 모이는 곳과 그날 대회만 보여 줘요. 출처에 요일이 안 적힌 곳은 목록 맨 아래 '운영 요일을 확인하지 못한 곳'에 따로 모아요. 매일 여는 곳이라도 요일이 안 적혀 있으면 여기로 갈 수 있어요.</li>
-<li>'레슨/원데이 클래스' 필터는 레슨, 강습, 원데이 클래스, 클리닉이 안내된 곳이에요. 날짜가 정해진 원데이 클래스(청록 별)도 함께 나와요.</li>
-<li>'게스트 참여' 태그는 게스트비나 게스트 신청 방법이 나와 있는 동호회예요.</li>
-<li>수도권 지하철 노선과 한강은 위치를 가늠하는 용도예요. 지도를 확대하면 역 이름이 보이고, 노선을 누르면 노선 이름이 나와요. 노선 모양은 단순하게 줄였어요.</li>
+<li>핀 색깔은 지도 왼쪽 아래 범례를 보세요.</li>
+<li>오픈플레이, 패들 무료대여, 게스트 참여, 레슨 태그는 출처에 적힌 곳에만 붙였어요. 태그가 없다고 안 되는 곳은 아니에요.</li>
+<li>날짜를 고르면 그 요일에 여는 곳과 그날 대회만 나와요. 운영 요일을 모르는 곳은 목록 맨 아래에 따로 모았어요.</li>
+<li>대회는 1년 안에 열리는 것만 보여요. 전체는 <a href="schedule.html">대회 일정</a>에서 보세요.</li>
 </ul></div>
 <div><h2>꼭 확인하세요</h2><p>{UPDATED_KO} 기준으로 모은 정보예요. 핀은 주소 기준 대략 위치이고, '대략 위치' 표시는 동네 단위로만 찍었어요. 요금과 시간은 자주 바뀌니 네이버 지도나 예약 페이지에서 최신 정보를 확인한 뒤 방문하세요.</p>
 <p>'가까운 순'은 내 위치를 이 브라우저 안에서만 써요. 이 사이트는 위치를 서버로 보내거나 저장하지 않아요.</p></div>
@@ -1080,15 +1074,11 @@ NOTES = {
 <p><a href="courts/">코트 목록</a>, 지역별 정리(<a href="region/seoul.html">서울</a>, <a href="region/gyeonggi.html">경기</a>, <a href="region/incheon.html">인천</a>), <a href="guide/solo.html">오픈플레이 되는 코트</a>, <a href="guide/paddle.html">패들 대여 되는 곳</a>도 정리해 뒀어요.</p>
 <p>카드의 별(☆)을 누르면 자주 가는 곳으로 저장돼요. 저장은 이 브라우저 안에만 남고 서버로 보내지 않아요.</p></div>''',
  'en': f'''<div><h2>How to read this map</h2><ul>
-<li>Blue pins with a yellow ring are private courts (rental, open play, lessons).</li>
-<li>Green pins are public courts run by the city or district.</li>
-<li>"Free paddles" is shown only where the venue says so.</li>
-<li>Orange diamonds are local clubs that list a guest fee or a way for guests to sign up. They organize in Korean, so message them before you go.</li>
-<li>Purple stars are tournaments starting within one year of our update on {edate(TODAY_KST)}. Finished tournaments are removed. Teal stars are one-day classes, listed under Lessons/one-day classes. Tap "Tournaments" to list them by date, or see the <a href="schedule.html">tournament page</a>.</li>
-<li>The "Open play" filter shows private courts that list drop-in play for individuals. Some have not published the fee.</li>
-<li>Pick a date to see places that open or meet on that weekday, plus tournaments on that date. Places whose sources do not list their days are grouped at the bottom of the list, so a place that opens daily can end up there.</li>
-<li>"Korean phone needed" and "Self-service (no staff)" are shown only where a source says so. Other places may have the same rules.</li>
-<li>Subway lines and the Han River in the Seoul area help you get your bearings. Zoom in to see station names, and tap a line to see its name. Line shapes are simplified.</li>
+<li>Pin colors are explained in the legend at the bottom left of the map.</li>
+<li>Tags such as Open play, Free paddles, Guests OK, Lessons, "Korean phone needed" and "Self-service (no staff)" are shown only where a source says so. A place without a tag may still offer it.</li>
+<li>Clubs organize in Korean, so message them before you go.</li>
+<li>Pick a date to see places that open or meet on that weekday, plus tournaments on that date. Places whose sources do not list their days are grouped at the bottom of the list.</li>
+<li>Only tournaments within one year are shown. See all on the <a href="schedule.html">tournament page</a>.</li>
 </ul></div>
 <div><h2>Please check before you go</h2><p>Information as of {UPDATED_EN}. Pins are approximate. Prices and hours change often, so open the court page or the booking page before visiting.</p>
 <p>The Google Maps button searches the street address. The Naver Map button opens the venue on Naver Map. "Copy" puts the Korean name on your clipboard so you can paste it into a map app or show it to a taxi driver.</p>
