@@ -179,6 +179,9 @@ dl{margin:0}dd{margin:0}
 .about summary::before{content:"i";width:18px;height:18px;border-radius:50%;border:1.5px solid currentColor;display:inline-grid;place-items:center;font:700 12px/1 Georgia,serif}
 .dates{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:6px 18px 10px}
 .dates::-webkit-scrollbar{display:none}
+.dwrap{position:relative}
+.dnav{display:none}
+.split{display:none}
 .dt{flex:none;width:50px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:6px 0 5px;text-align:center;cursor:pointer;position:relative;line-height:1.2}
 .dt:hover{border-color:var(--court)}
 .dt .w{display:block;font-size:12px;color:var(--muted)}
@@ -262,9 +265,26 @@ html.lock{overflow:hidden}
 .fside{display:none}
 .evbox .dt2,.evbox .wh{display:none}
 .tag.new{background:light-dark(#ffe9d6,#4a2a17);color:light-dark(#a8470a,#ffb27a);font-weight:700}
+/* mouse screens: arrows and drag on the date strip */
+@media(min-width:801px) and (hover:hover){
+ .dates{cursor:grab;user-select:none;-webkit-user-select:none}
+ .dates.drag{cursor:grabbing;scroll-behavior:auto}
+ .dates.drag .dt{pointer-events:none}
+ .dnav:not([hidden]){display:grid;place-items:center;position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:30px;height:30px;padding:0 0 3px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:22px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(16,34,58,.18)}
+ .dnav:hover{border-color:var(--court);color:var(--court)}
+ .dnav:focus-visible{outline:2px solid var(--court);outline-offset:2px}
+ .dnav.prev{left:6px}.dnav.next{right:6px}
+}
 /* PC (1001px and up): filters on the left, cards in the middle, map on the right */
 @media(min-width:1001px){
- .wrap{grid-template-columns:236px minmax(0,572px) minmax(380px,1fr)}
+ .wrap{grid-template-columns:236px minmax(0,var(--listw,572px)) minmax(380px,1fr)}
+ .split{display:block;position:absolute;left:0;top:0;bottom:0;width:10px;z-index:1001;cursor:col-resize;touch-action:none}
+ .split::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:transparent;transition:background .15s}
+ .split::after{content:"";position:absolute;left:1px;top:50%;width:7px;height:44px;margin-top:-22px;border-radius:4px;background:var(--card);border:1px solid var(--line);box-shadow:0 1px 4px rgba(16,34,58,.2)}
+ .split:hover::before,.split:focus-visible::before,body.resizing .split::before{background:var(--court)}
+ .split:focus-visible{outline:none}
+ body.resizing{cursor:col-resize;user-select:none;-webkit-user-select:none}
+ body.resizing :is(.side,#map){pointer-events:none}
  .fside{display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;border-right:1px solid var(--line);padding:14px 16px 0 22px}
  .fside .fsel{width:100%;justify-content:space-between;min-height:38px;border-radius:10px}
  .fside .adwrap{margin-top:auto;position:sticky;bottom:0;padding:12px 0 14px;background:var(--bg)}
@@ -283,7 +303,8 @@ html.lock{overflow:hidden}
  .tools{order:1;position:static;border-bottom:0;padding:8px 22px 6px}
  .tools .chips{display:none}
  .evbox{order:2;margin:6px 0 4px;border:0;background:none;padding:0 22px}
- .dates{order:3;padding:8px 22px 8px}
+ .dwrap{order:3}
+ .dates{padding:8px 22px 8px}
  .lhead{order:4;padding:6px 22px 0}
  .list{order:5;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));padding:10px 22px 28px}
  .list .card[data-kind=event]{grid-column:1/-1}
@@ -365,7 +386,7 @@ html.lock{overflow:hidden}
  .evbox .evk{display:inline;flex:none;font-size:11.5px;font-weight:700;color:#fff;background:var(--ev);border-radius:999px;padding:2px 7px}
  .evbox .dd{min-width:0}
  .nodays{margin:0 14px 24px}
- body[data-view=map] :is(.dates,.evbox,.nodays){display:none}
+ body[data-view=map] :is(.dwrap,.evbox,.nodays){display:none}
  .foot{padding-bottom:110px}
  body[data-view=map] .leaflet-bottom{bottom:76px}
  .tabbar{display:flex;position:fixed;z-index:1100;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));width:min(380px,calc(100% - 24px));justify-content:space-around;background:color-mix(in srgb,var(--card) 94%,transparent);border:1px solid var(--line);border-radius:22px;box-shadow:0 8px 28px rgba(16,34,58,.18);padding:5px 4px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
@@ -384,7 +405,8 @@ html.lock{overflow:hidden}
  .about summary{font-size:12.5px;min-height:28px;margin-top:0}
  .newbox,.newbox:not([hidden]){display:none}
  .tools{order:1}
- .dates{order:2;padding:8px 14px 6px}
+ .dwrap{order:2}
+ .dates{padding:8px 14px 6px}
  .dt{width:46px;padding:3px 0 2px;border-radius:12px}
  .dt .n{font-size:16px}
  .dt .c{font-size:10.5px}
@@ -447,7 +469,7 @@ html.lock{overflow:hidden}
       </details>
       <div class="newbox" id="newbox" hidden></div>
     </div>
-    <div class="dates" id="dates" role="group"></div>
+    <div class="dwrap"><button class="dnav prev" id="dprev" type="button" hidden>&lsaquo;</button><div class="dates" id="dates" role="group"></div><button class="dnav next" id="dnext" type="button" hidden>&rsaquo;</button></div>
     <div class="evbox" id="evbox" hidden></div>
     <div class="tools">
       <div class="srow">
@@ -465,6 +487,7 @@ html.lock{overflow:hidden}
     <details class="nodays" id="nodays" hidden></details>
   </aside>
   <div class="mapbox">
+    <div class="split" id="split" role="separator" aria-orientation="vertical" tabindex="0"></div>
     <div id="map" role="region" aria-label="{{map_label}}"></div>
     <div class="zoombar" id="zoombar">{{zoom}}</div>
     <div class="mcar" id="mcar" role="list" aria-label="{{panel_label}}"></div>
@@ -694,7 +717,7 @@ function renderDates(){
   for(let i=0;i<14;i++){const ds=addDays(t0,i),w=wdIdx(ds);
     const c=DATA.filter(d=>d.k!=='event'&&match(d,true)&&onDate(d,ds)).length,ev=DATA.some(d=>d.k==='event'&&!d.cl&&onDate(d,ds));
     h+=`<button class="dt${w===5?' sat':w===6?' sun':''}" type="button" data-date="${ds}" aria-pressed="${st.date===ds}" aria-label="${esc(dLabel(ds))}"><span class="w">${esc(i?T.dayNames[w]:T.today)}</span><span class="n">${+ds.slice(8)}</span><span class="c">${c}${esc(T.unit)}</span>${ev?'<i class="ev"></i>':''}</button>`}
-  el.innerHTML=h;el.scrollLeft=x;
+  el.innerHTML=h;el.scrollLeft=x;dNav();
 }
 /* tournaments in a small box: the next few, or the ones on the picked date */
 function renderEv(){
@@ -893,6 +916,23 @@ car.addEventListener('click',e=>{
 car.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('card'))openDetail(e.target.dataset.id)});
 const bar=$('.bar'),mbtn=$('.mnav');
 if(mbtn)mbtn.addEventListener('click',()=>{const on=!bar.classList.contains('open');bar.classList.toggle('open',on);mbtn.setAttribute('aria-expanded',on);sizes()});
+/* date strip on mouse screens: arrows, wheel and drag (phones keep touch swipe) */
+const dEl=$('#dates'),dPrev=$('#dprev'),dNext=$('#dnext');
+function dNav(){const d=$('#dates'),m=d.scrollWidth-d.clientWidth;$('#dprev').hidden=d.scrollLeft<=2;$('#dnext').hidden=d.scrollLeft>=m-2}
+dPrev.setAttribute('aria-label',T.dPrev);dNext.setAttribute('aria-label',T.dNext);
+const dStep=()=>Math.max(120,Math.min(dEl.clientWidth-80,7*56));
+dPrev.addEventListener('click',()=>dEl.scrollBy({left:-dStep(),behavior:'smooth'}));
+dNext.addEventListener('click',()=>dEl.scrollBy({left:dStep(),behavior:'smooth'}));
+dEl.addEventListener('scroll',dNav,{passive:true});addEventListener('resize',dNav);
+dEl.addEventListener('wheel',e=>{if(e.ctrlKey||Math.abs(e.deltaX)>=Math.abs(e.deltaY))return;const m=dEl.scrollWidth-dEl.clientWidth;
+  if((e.deltaY<0&&dEl.scrollLeft>0)||(e.deltaY>0&&dEl.scrollLeft<m)){e.preventDefault();dEl.scrollLeft+=e.deltaY*(e.deltaMode===1?20:1)}},{passive:false});
+let dDrag=null;
+dEl.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;dDrag={x:e.clientX,s:dEl.scrollLeft,id:e.pointerId,on:false}});
+dEl.addEventListener('pointermove',e=>{if(!dDrag||e.pointerId!==dDrag.id)return;const dx=e.clientX-dDrag.x;
+  if(!dDrag.on&&Math.abs(dx)>5){dDrag.on=true;dEl.classList.add('drag');dEl.setPointerCapture(e.pointerId)}
+  if(dDrag.on)dEl.scrollLeft=dDrag.s-dx});
+const dEnd=()=>{if(dDrag&&dDrag.on){dEl.classList.remove('drag');const b=e=>{e.stopPropagation();e.preventDefault()};dEl.addEventListener('click',b,{capture:true,once:true});setTimeout(()=>dEl.removeEventListener('click',b,{capture:true}),0)}dDrag=null};
+dEl.addEventListener('pointerup',dEnd);dEl.addEventListener('pointercancel',dEnd);
 $('#dates').addEventListener('click',e=>{const b=e.target.closest('[data-date]');if(!b)return;const v=b.dataset.date;st.date=st.date===v?'':v;render()});
 $('#evbox').addEventListener('click',e=>{
   if(e.target.closest('[data-evall]')){doReset();st.kinds.add('event');render();if(mq.matches)setView('list');scrollTo({top:$('.tools').offsetTop});return}
@@ -959,6 +999,25 @@ const tb=document.querySelector('.tabbar');if(tb)tb.addEventListener('click',onT
 /* the long intro stays folded on phones */
 wideQ.addEventListener('change',()=>{sizes();render()});
 addEventListener('hashchange',()=>{if(location.hash==='#map'&&mq.matches)setView('map')});
+/* PC: drag the line between the list and the map to change their widths (kept in this browser, double-click resets) */
+const split=$('#split'),LWK='pl_listw',pcq=matchMedia('(min-width:1001px)'),wrapEl=$('.wrap');
+split.setAttribute('aria-label',T.splitL);split.title=T.splitL;
+const lwMax=()=>Math.max(300,wrapEl.clientWidth-236-380);
+function setLW(w,save){if(w==null){wrapEl.style.removeProperty('--listw');split.removeAttribute('aria-valuenow')}
+  else{w=Math.round(Math.min(lwMax(),Math.max(300,w)));wrapEl.style.setProperty('--listw',w+'px');split.setAttribute('aria-valuenow',w)}
+  if(save)try{w==null?localStorage.removeItem(LWK):localStorage.setItem(LWK,w)}catch(e){}
+  map.invalidateSize();dNav()}
+{let sv=null;try{sv=+localStorage.getItem(LWK)||null}catch(e){}if(sv)setLW(sv,false)}
+let lwRaf=0;
+split.addEventListener('pointerdown',e=>{if(!pcq.matches||e.button!==0)return;e.preventDefault();split.setPointerCapture(e.pointerId);document.body.classList.add('resizing');
+  const x0=e.clientX,w0=$('.side').offsetWidth;
+  const mv=ev=>{cancelAnimationFrame(lwRaf);lwRaf=requestAnimationFrame(()=>setLW(w0+ev.clientX-x0,false))};
+  const up=ev=>{split.removeEventListener('pointermove',mv);split.removeEventListener('pointerup',up);split.removeEventListener('pointercancel',up);
+    cancelAnimationFrame(lwRaf);document.body.classList.remove('resizing');setLW(w0+ev.clientX-x0,true)};
+  split.addEventListener('pointermove',mv);split.addEventListener('pointerup',up);split.addEventListener('pointercancel',up)});
+split.addEventListener('dblclick',()=>setLW(null,true));
+split.addEventListener('keydown',e=>{const k=e.key==='ArrowLeft'?-24:e.key==='ArrowRight'?24:0;if(e.key==='Home'||e.key==='Escape'){setLW(null,true);return}if(!k)return;e.preventDefault();setLW($('.side').offsetWidth+k,true)});
+addEventListener('resize',()=>{if(wrapEl.style.getPropertyValue('--listw'))setLW(parseFloat(wrapEl.style.getPropertyValue('--listw')),false)});
 const sizes=()=>{const r=document.documentElement.style;r.setProperty('--barh',$('.bar').offsetHeight+'px');r.setProperty('--toolsh',$('.tools').offsetHeight+'px');map.invalidateSize()};
 sizes();addEventListener('resize',sizes);if(document.fonts)document.fonts.ready.then(sizes);
 mq.addEventListener('change',()=>{if(!mq.matches){document.body.dataset.view='list';firstMap=true;mHide('f');mHide('d')}sizes();render()});
