@@ -4,6 +4,10 @@ import json, os, re, shutil, html
 from en_data import EN, EN_REGION, REVIEW_KO, REVIEW_EN, CLUB_EN, CLUB_PROG_EN, EXTRA_EN
 
 SITE_URL = 'https://playpickleballkorea.com'   # <- 도메인을 사면 여기를 바꾸세요 (끝에 / 없이)
+# 카카오맵 JavaScript 키 (공개용 키, Kakao Developers에 등록한 도메인에서만 동작). 비우면 예전 지도(Leaflet)로 돌아가요.
+KAKAO_JS_KEY = 'fffe1fbdfbca12f4692c580c6760b1c7'
+# 영어 지도도 카카오맵으로 (배경 글자는 한글, 지하철역 이름은 영어 라벨을 덧붙임). False면 영어 지도만 예전 지도로.
+KAKAO_EN = True
 NAVER_VERIFY = '4c1608b15309fc3f954081522a1dd95c2237c14c'   # 네이버 서치어드바이저 소유확인 (모든 페이지 head)
 GA_ID = 'G-FFDBVMX7G6'   # Google 애널리틱스 4 측정 ID (G-로 시작). 비우면 GA 태그를 넣지 않는다
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -1094,7 +1098,7 @@ def privacy(lang):
 <h2>1. 직접 받는 정보</h2>
 <ul>
 <li>회원가입, 로그인, 댓글, 입력 양식이 없어요.</li>
-<li>방문자의 위치 정보를 요청하거나 수집하지 않아요.</li>
+<li>지도의 '내 위치' 버튼을 누를 때만 브라우저에 위치를 요청해요. 위치는 가까운 순 정렬과 지도 표시에만 쓰고 이 사이트 서버로 보내거나 저장하지 않아요. 다만 지도를 그 위치로 옮기면 주변 지도 그림을 지도 서비스에서 받아 와요.</li>
 </ul>
 <h2>2. 제보와 문의로 받는 정보</h2>
 <ul>
@@ -1125,7 +1129,7 @@ def privacy(lang):
 </ul>
 <h2>6. 외부 서비스</h2>
 <ul>
-<li>글꼴은 구글 폰트(fonts.googleapis.com)에서, 지도 프로그램(Leaflet)은 cdnjs(Cloudflare)에서 불러와요. 이때 방문자의 IP 주소 같은 접속 정보가 그 서비스에 전달돼요.</li>
+<li>글꼴은 구글 폰트(fonts.googleapis.com)에서, 지도는 카카오맵(dapi.kakao.com)에서 불러와요. 카카오맵을 쓸 수 없을 때는 예비 지도 프로그램(Leaflet)을 cdnjs(Cloudflare)에서 불러와요. 이때 방문자의 IP 주소 같은 접속 정보가 그 서비스에 전달돼요.</li>
 <li>사이트는 GitHub Pages로 운영해요. GitHub는 보안과 운영을 위해 접속 기록을 남길 수 있어요.</li>
 <li>코트 페이지의 네이버 지도, 구글 지도, 예약 페이지 같은 바깥 링크로 이동하면 그 사이트의 개인정보처리방침이 적용돼요.</li>
 </ul>
@@ -1150,7 +1154,7 @@ def privacy(lang):
 <h2>1. Information we collect directly</h2>
 <ul>
 <li>There are no accounts, logins, comments or forms.</li>
-<li>We do not ask for or collect your location.</li>
+<li>We ask your browser for your location only when you press the My location button on the map. It is used only to sort places by distance and show you on the map; it is not sent to or stored on this site's server. When the map moves there, the map service sends the map images for that area.</li>
 </ul>
 <h2>2. Reports and messages</h2>
 <ul>
@@ -1181,7 +1185,7 @@ def privacy(lang):
 </ul>
 <h2>6. Outside services</h2>
 <ul>
-<li>Fonts load from Google Fonts (fonts.googleapis.com) and the map library (Leaflet) loads from cdnjs (Cloudflare). These services receive connection details such as your IP address.</li>
+<li>Fonts load from Google Fonts (fonts.googleapis.com) and the map loads from Kakao Maps (dapi.kakao.com). If Kakao Maps cannot load, a backup map library (Leaflet) loads from cdnjs (Cloudflare). These services receive connection details such as your IP address.</li>
 <li>The site is hosted on GitHub Pages. GitHub may log access for security and operation.</li>
 <li>Links to Naver Map, Google Maps, booking pages and other sites take you to services with their own privacy policies.</li>
 </ul>
@@ -1615,7 +1619,7 @@ TX = {
             day='요일', anyDay='모든 요일', today='오늘', dayNames=list('월화수목금토일'), lesson='레슨/원데이 클래스',
             tagLesson='레슨', tagGuest='게스트 참여', tagBeg='초보 환영', tagKphone='한국 번호 필요', tagUnmanned='무인 운영',
             fav='자주 가는 곳', favAdd='자주 가는 곳에 저장', favDel='자주 가는 곳에서 빼기', favEmpty='아직 저장한 곳이 없어요. 카드의 별(☆)을 누르면 이 브라우저에 저장돼요.',
-            guideL='사용 방법', gPrev='이전', gNext='다음', gDone='시작하기', gSkip='건너뛰기', gClose='닫기',
+            zIn='확대', zOut='축소', popX='닫기', locate='내 위치', guideL='사용 방법', gPrev='이전', gNext='다음', gDone='시작하기', gSkip='건너뛰기', gClose='닫기',
             guide=[['피클볼 칠 곳을 한눈에', 'PC는 가운데 목록과 오른쪽 지도, 휴대폰은 아래 목록/지도 탭으로 봐요. 핀 색은 종류예요: 피클볼장, 공공 코트, 클럽, 대회(별). 핀은 대략 위치일 수 있어요.'],
                    ['찾고 거르기', '이름이나 동네로 검색하고, 지역과 필터(오픈플레이, 게스트 가능, 무료 패들, 레슨, 실내/실외)로 좁혀요. 휴대폰은 필터 버튼에 모두 있어요.'],
                    ['날짜로 보기', '날짜 칸에서 날짜를 누르면 그 요일에 운영하는 곳만 남아요. 숫자는 그날 갈 수 있는 곳 수, 보라 점은 그날 대회가 있다는 표시예요.'],
@@ -1638,7 +1642,7 @@ TX = {
             day='Day', anyDay='Any day', today='Today', dayNames=['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], lesson='Lessons/one-day classes',
             tagLesson='Lessons', tagGuest='Guests OK', tagBeg='Beginners welcome', tagKphone='Korean phone needed', tagUnmanned='Self-service (no staff)',
             fav='My courts', favAdd='Save to my courts', favDel='Remove from my courts', favEmpty='Nothing saved yet. Tap the star (☆) on a card to save it in this browser.',
-            guideL='How to use', gPrev='Back', gNext='Next', gDone='Start', gSkip='Skip', gClose='Close',
+            zIn='Zoom in', zOut='Zoom out', popX='Close', locate='My location', attribK='Station names: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> contributors', guideL='How to use', gPrev='Back', gNext='Next', gDone='Start', gSkip='Skip', gClose='Close',
             guide=[['Places to play, at a glance', 'On a computer the list is in the middle and the map on the right; on a phone, switch with the List and Map tabs at the bottom. Pin colors show the type: private courts, public courts, clubs and tournaments (stars). Pins can be approximate.'],
                    ['Search and filter', 'Search by name or area, then narrow down by area and filters (open play, guests OK, free paddles, lessons, indoor or outdoor). On a phone they are all behind the Filters button.'],
                    ['Pick a day', 'Tap a date in the date strip to keep only places that run on that weekday. The number is how many places you can go that day; a purple dot means a tournament that day.'],
@@ -1663,6 +1667,8 @@ def website_ld():
     d = {'@context': 'https://schema.org', '@type': 'WebSite', 'name': 'pickle_lab',
          'alternateName': ['Play Pickleball Korea', 'playpickleballkorea.com'], 'url': SITE_URL + '/'}
     return '<script type="application/ld+json">' + json.dumps(d, ensure_ascii=False) + '</script>'
+
+LEAFLET = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min'
 
 def map_page(lang):
     rows = map_rows(lang)
@@ -1710,12 +1716,17 @@ def map_page(lang):
     f.update(lang=lang, ask=ask, foot=foot(lang, depth), vis=VIS[lang], note=NOTE[lang],
              bar=topbar(lang, depth, path, alt).replace('<nav>', mbtn + '<nav id="mnav">', 1), head_extra=head_links(lang, path, alt) + head_common(lang, depth) + (website_ld() if lang == 'ko' else ''),
              zoom=''.join(f'<button type="button" data-v="{v}">{e(t)}</button>' for v, t in zoom), tabbar=tabbar, dirs=dirs)
-    t = TPL
+    # the old map's boundary and subway data live in one file per language: loaded up front without Kakao, only as a fallback with it
+    mb = f'assets/mapbase-{lang}.js'
+    wfile(mb, 'window.MAPBASE={PROV:%s,SEOUL:%s,HAN:%s,SUB:%s};\n' % (PROV, SEOUL if lang == 'ko' else SEOUL_EN, HAN, subway_js(lang)))
+    kk = KAKAO_JS_KEY if lang == 'ko' or KAKAO_EN else ''
+    stn = json.dumps(json.loads(subway_js(lang))['st'], ensure_ascii=False, separators=(',', ':')) if kk and lang == 'en' else 'null'
+    t = TPL.replace('{{mapjs}}', '' if kk else f'<link rel="stylesheet" href="{LEAFLET}.css"><script src="{LEAFLET}.js"></script><script src="{"../" * depth}{mb}"></script>')
     for k, v in f.items():
         assert '{{%s}}' % k in t, k
         t = t.replace('{{%s}}' % k, v)
     assert '{{' not in t, t[t.index('{{'):t.index('{{') + 40]
-    t = t.replace('__DATA__', js(rows)).replace('__T__', js(tx)).replace('__PROV__', PROV).replace('__HAN__', HAN).replace('__SUB__', subway_js(lang)).replace('__SEOUL__', SEOUL if lang == 'ko' else SEOUL_EN)
+    t = t.replace('__DATA__', js(rows)).replace('__T__', js(tx)).replace('__MAPK__', kk).replace('__STN__', stn).replace('__MB__', '../' * depth + mb).replace('__LEAFLET__', LEAFLET)
     meta_check(path, html.unescape(f['title']), html.unescape(f['desc']))
     wfile(path + 'index.html', t); PAGES.append((path, alt)); LASTMOD[path] = SITE_DATE
 

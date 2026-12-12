@@ -8,7 +8,6 @@
 <meta name="description" content="{{desc}}">
 <meta property="og:title" content="{{title}}"><meta property="og:description" content="{{desc}}"><meta property="og:type" content="website">
 {{head_extra}}
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <!-- AdSense: 승인 받은 뒤 애드센스 head 코드를 여기에 넣으세요 -->
@@ -173,6 +172,33 @@ dl{margin:0}dd{margin:0}
 .legend .pin{width:12px;height:12px;border-width:2px;display:inline-block}
 .zoombar{position:absolute;z-index:500;top:10px;left:56px;display:flex;gap:6px;flex-wrap:wrap}
 .zoombar button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:0 11px;min-height:36px;cursor:pointer;font-size:13.5px;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+/* Kakao Maps (2026-12-12): our pins, popup, zoom buttons and legend over Kakao's map images; Kakao's logo stays bottom left */
+.kpin{position:relative;width:16px;height:16px;cursor:pointer}
+/* Kakao's roads are orange and yellow: a dark ring and a slightly bigger pin keep ours apart from them (club diamonds most of all) */
+.kpin>.pin{scale:1.12;box-shadow:0 0 0 1.5px rgba(16,34,58,.7),0 2px 5px rgba(0,0,0,.45)}
+.kpin>.pin.club{background:#d9531c;box-shadow:0 0 0 1.5px #5a1f06,0 2px 5px rgba(0,0,0,.5)}
+.kpin>.pin.event{filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1px #10223a) drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+.kpin:focus-visible{outline:3px solid var(--ball);outline-offset:3px;border-radius:50%}
+.kpop{position:relative;background:var(--card);color:var(--ink);border-radius:12px;box-shadow:0 3px 14px rgba(0,0,0,.3);padding:12px 32px 12px 14px;font:14px/1.45 "Noto Sans KR",system-ui,sans-serif;min-width:220px;max-width:300px;white-space:normal;word-break:keep-all;cursor:auto}
+.kpop::after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top-color:var(--card)}
+.kpop .kx{position:absolute;top:4px;right:4px;width:30px;height:30px;border:0;border-radius:50%;background:none;color:var(--muted);font-size:20px;line-height:1;cursor:pointer}
+.kpop .kx:hover{background:var(--court2)}
+.kpop a{color:var(--link)}
+.kzoom{position:absolute;z-index:3;top:10px;left:10px;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:8px;overflow:hidden;box-shadow:0 1px 5px rgba(0,0,0,.25)}
+.kzoom button{width:34px;height:34px;border:0;background:var(--card);color:var(--ink);font:700 20px/1 system-ui,sans-serif;cursor:pointer}
+.kzoom button+button{border-top:1px solid var(--line)}
+.kzoom button:hover{background:var(--court2)}
+.kleg{position:absolute;z-index:3;left:10px;bottom:36px}
+.kattr{position:absolute;z-index:3;right:0;bottom:0;background:color-mix(in srgb,var(--card) 80%,transparent);color:var(--muted);font-size:9.5px;line-height:1.3;padding:0 4px}
+.kattr a{color:inherit}
+.kstn{display:inline-block;margin-top:9px;padding:0 3px;font-size:11px;line-height:1.25;font-weight:700;white-space:nowrap;color:#1d4f86;background:rgba(255,255,255,.88);border-radius:3px;pointer-events:none}
+body.kk #map{background:light-dark(#f2efe9,#20262e)}
+/* my location: bottom right of the map on PC, under the search bar on phones (the floating menu button stays bottom right) */
+.locbtn{position:absolute;z-index:500;right:12px;bottom:30px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--link);display:grid;place-items:center;cursor:pointer;box-shadow:0 1px 5px rgba(0,0,0,.25)}
+.locbtn:hover{border-color:var(--link)}
+.locbtn.busy svg{animation:locspin 1s linear infinite}
+@keyframes locspin{to{transform:rotate(360deg)}}
+.maptoast{position:absolute;z-index:1001;left:50%;transform:translateX(-50%);bottom:80px;margin:0;max-width:min(360px,calc(100% - 32px));background:#10223a;color:#fff;font-size:13.5px;line-height:1.45;padding:9px 14px;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.3);text-align:center}
 
 .dir{border-top:1px solid var(--line);padding:22px max(4vw,16px) 8px;max-width:1200px;margin:0 auto}
 .dir h2{font-size:18px;margin:0 0 6px}.dir>p{margin:0 0 12px;color:var(--muted);font-size:14px}
@@ -496,6 +522,14 @@ html.lock{overflow:hidden}
  body[data-view=map] .mapbox{height:100dvh}
  body[data-view=map] .leaflet-top{top:calc(var(--toolsh,110px) + 14px)}
  body[data-view=map] .zoombar{top:calc(var(--toolsh,110px) + 24px)}
+ body[data-view=map] .kzoom{top:calc(var(--toolsh,110px) + 14px)}
+ body[data-view=map] .locbtn{top:calc(var(--toolsh,110px) + 44px);bottom:auto}
+ body.kk[data-view=map] .locbtn{top:calc(var(--toolsh,110px) + 14px)}
+ /* Kakao: the map stops at the tab bar so Kakao's logo is not covered; the card row sits just above the logo */
+ body.kk[data-view=map] #map{height:calc(100% - var(--tabh,58px) - max(12px,env(safe-area-inset-bottom)))}
+ body.kk[data-view=map] .mcar{bottom:calc(max(12px,env(safe-area-inset-bottom)) + var(--tabh,58px) + 24px)}
+ body[data-view=map] .maptoast{top:calc(var(--toolsh,110px) + 14px);bottom:auto}
+ body[data-view=list] :is(.locbtn,.maptoast){display:none}
  body[data-view=map] .leaflet-bottom.leaflet-right{top:var(--toolsh,110px);bottom:auto}
  .legend{display:none}
  body[data-view=map] .mcar{display:flex;position:absolute;left:0;right:0;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 68px);z-index:1000;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 16px;padding:4px 16px 8px;scrollbar-width:none}
@@ -544,6 +578,8 @@ html.lock{overflow:hidden}
     <div class="split" id="split" role="separator" aria-orientation="vertical" tabindex="0"></div>
     <div id="map" role="region" aria-label="{{map_label}}"></div>
     <div class="zoombar" id="zoombar">{{zoom}}</div>
+    <button class="locbtn" id="locbtn" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
+    <p class="maptoast" id="maptoast" role="status" hidden></p>
     <div class="mcar" id="mcar" role="list" aria-label="{{panel_label}}"></div>
   </div>
 </main>
@@ -560,15 +596,13 @@ function go(){fetch(u).then(function(r){return r.ok?r.json():Promise.reject()}).
 var c=d&&d.count;if(!c||c==='0')return;v.querySelector('b').textContent=c;v.hidden=false}).catch(function(){})}
 setTimeout(go,1500)})();
 </script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+{{mapjs}}
 <script>
 {
 const DATA=__DATA__;
 const T=__T__;
-const PROV=__PROV__;
-const SEOUL=__SEOUL__;
-const HAN=__HAN__;
-const SUB=__SUB__;
+/* map: Kakao Maps when MAPK is set and its script loads (registered domains only), else the old map from our own boundary and subway data */
+const MAPK='__MAPK__',STN=__STN__,MB='__MB__',LEAFLET='__LEAFLET__';
 const COL={court:'#17457a',public:'#1f9e74',club:'#e0662f',event:'#7b3fb5'};
 const KINDS=Object.keys(T.kinds);
 const kof=d=>d.cl?'cls':d.k; /* one-day classes are lessons, not tournaments: they stay out of every kind chip */
@@ -636,7 +670,7 @@ function placePanel(){const r=ranc.getBoundingClientRect(),w=rpanel.offsetWidth,
   const mh=up?above:below;rpanel.style.maxHeight=mh+'px';
   rpanel.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+'px';rpanel.style.top=(up?r.top-6-Math.min(h,mh):r.bottom+6)+'px'}
 function openPanel(on,a){if(a)ranc=a;rpanel.hidden=!on;document.querySelectorAll('[data-rtrig]').forEach(b=>b.setAttribute('aria-expanded',on&&b===ranc));if(on){placePanel();(rpanel.querySelector('input:checked')||rpanel.querySelector('input')).focus()}}
-function fitRegion(){const v=DATA.filter(d=>match(d));if(v.length)map.fitBounds(L.latLngBounds(v.map(d=>[d.lat,d.lng])).pad(.3),{maxZoom:12})}
+function fitRegion(){const v=DATA.filter(d=>match(d));if(v.length)map.fit([[Math.min(...v.map(d=>d.lat)),Math.min(...v.map(d=>d.lng))],[Math.max(...v.map(d=>d.lat)),Math.max(...v.map(d=>d.lng))]],{pad:.3,max:12})}
 
 function match(d,anyDate){
   if(st.kinds.size&&!st.kinds.has(kof(d)))return false;
@@ -653,31 +687,133 @@ const dist=d=>st.me?km(st.me,[d.lat,d.lng]):0;
 const kmText=x=>x<10?x.toFixed(1)+' km':Math.round(x)+' km';
 
 /* ---------- map ---------- */
-const map=L.map('map',{zoomSnap:.5}).setView([36.4,127.8],7);
-map.attributionControl.setPrefix('').addAttribution(T.attrib);
 const dark=()=>matchMedia('(prefers-color-scheme: dark)').matches&&document.documentElement.dataset.theme!=='light'||document.documentElement.dataset.theme==='dark';
-const landStyle=()=>({color:dark()?'#3a5878':'#8fb0cf',weight:1,fillColor:dark()?'#1a2e47':'#f7fafd',fillOpacity:1});
-const guStyle=()=>({color:dark()?'#2c4766':'#c3d5e7',weight:.8,fill:false});
-const prov=L.geoJSON(PROV,{style:landStyle,interactive:false}).addTo(map);
-const hanStyle=()=>({stroke:false,fillColor:dark()?'#1b4166':'#b9d8f0',fillOpacity:1});
-const han=L.geoJSON(HAN,{style:hanStyle,interactive:false}).addTo(map);
-const gu=L.geoJSON(SEOUL,{style:guStyle,interactive:false}).addTo(map);
-/* subway: lines from zoom 9, station dots from 12, names from 13 (pins stay on top) */
-map.createPane('rail').style.zIndex=420;map.createPane('stn').style.zIndex=430;
-const rails=L.layerGroup(SUB.lines.map(l=>L.polyline(l.g,{pane:'rail',color:l.c,weight:2.5,opacity:.8,lineCap:'round'}).bindTooltip(esc(l.n),{sticky:true})));
-const stDot=()=>({pane:'stn',radius:3,weight:1.2,color:dark()?'#8da2b8':'#5b6b7d',fillColor:dark()?'#0f1e30':'#fff',fillOpacity:1,interactive:false});
-const stDots=L.layerGroup(SUB.st.map(s=>L.circleMarker([s[0],s[1]],stDot())));
-const stNames=L.layerGroup(SUB.st.map(s=>L.marker([s[0],s[1]],{pane:'stn',interactive:false,keyboard:false,icon:L.divIcon({className:'',iconSize:[0,0],html:`<span class="stn">${esc(s[2])}</span>`})})));
-const railZoom=()=>{const z=map.getZoom();
-  z>=9?rails.addTo(map):rails.remove();z>=12?stDots.addTo(map):stDots.remove();z>=13?stNames.addTo(map):stNames.remove();
-  rails.eachLayer(l=>l.setStyle({weight:z<11?2:z<13?3:4}))};
-map.on('zoomend',railZoom);
-const labels=L.layerGroup();
-SEOUL.features.forEach(f=>{const c=L.geoJSON(f).getBounds().getCenter();labels.addLayer(L.marker(c,{interactive:false,icon:L.divIcon({className:'',html:`<span style="font-size:11px;color:${dark()?'#7f98b5':'#7d93ab'};white-space:nowrap;transform:translate(-50%,-50%);display:inline-block">${esc(f.properties.n)}</span>`})}))});
-map.on('zoomend',()=>{map.getZoom()>=11?labels.addTo(map):labels.remove()});
-const legend=L.control({position:'bottomleft'});
-legend.onAdd=()=>{const el=L.DomUtil.create('div','legend');el.innerHTML=KINDS.map(k=>`<span><i class="pin ${k}"></i>${esc(T.kind1[k])}</span>`).join('')+(DATA.some(d=>d.cl)?`<span><i class="pin event cls"></i>${esc(T.kind1.cls)}</span>`:'');return el};
-legend.addTo(map);
+const legendHtml=()=>KINDS.map(k=>`<span><i class="pin ${k}"></i>${esc(T.kind1[k])}</span>`).join('')+(DATA.some(d=>d.cl)?`<span><i class="pin event cls"></i>${esc(T.kind1.cls)}</span>`:'');
+/* the page talks to the map only through this small set of calls (fit, view, zoom, pin ...), so Kakao and the old map are interchangeable.
+   Until a map is ready the stand-in below keeps the last view asked for and the listeners. Zoom numbers are the old map's (Kakao level = 20 - zoom). */
+let map={ready:false,q:[],last:null,fit(b,o){this.last=['fit',b,o]},view(ll,z,a){this.last=['view',ll,z,a]},zoom:()=>7,fix(){},on(e,f){this.q.push([e,f])},
+  size:()=>({x:0,y:0}),center:()=>({lat:36.4,lng:127.8}),box:()=>[[0,0],[0,0]],el:()=>$('#map'),me(){},restyle(){}};
+
+/* the old map: our own province, Han River, Seoul district and subway drawings (no map images) */
+function leafletMap(){
+  const {PROV,SEOUL,HAN,SUB}=window.MAPBASE;
+  const lm=L.map('map',{zoomSnap:.5}).setView([36.4,127.8],7);
+  lm.attributionControl.setPrefix('').addAttribution(T.attrib);
+  const landStyle=()=>({color:dark()?'#3a5878':'#8fb0cf',weight:1,fillColor:dark()?'#1a2e47':'#f7fafd',fillOpacity:1});
+  const guStyle=()=>({color:dark()?'#2c4766':'#c3d5e7',weight:.8,fill:false});
+  const prov=L.geoJSON(PROV,{style:landStyle,interactive:false}).addTo(lm);
+  const hanStyle=()=>({stroke:false,fillColor:dark()?'#1b4166':'#b9d8f0',fillOpacity:1});
+  const han=L.geoJSON(HAN,{style:hanStyle,interactive:false}).addTo(lm);
+  const gu=L.geoJSON(SEOUL,{style:guStyle,interactive:false}).addTo(lm);
+  /* subway: lines from zoom 9, station dots from 12, names from 13 (pins stay on top) */
+  lm.createPane('rail').style.zIndex=420;lm.createPane('stn').style.zIndex=430;
+  const rails=L.layerGroup(SUB.lines.map(l=>L.polyline(l.g,{pane:'rail',color:l.c,weight:2.5,opacity:.8,lineCap:'round'}).bindTooltip(esc(l.n),{sticky:true})));
+  const stDot=()=>({pane:'stn',radius:3,weight:1.2,color:dark()?'#8da2b8':'#5b6b7d',fillColor:dark()?'#0f1e30':'#fff',fillOpacity:1,interactive:false});
+  const stDots=L.layerGroup(SUB.st.map(s=>L.circleMarker([s[0],s[1]],stDot())));
+  const stNames=L.layerGroup(SUB.st.map(s=>L.marker([s[0],s[1]],{pane:'stn',interactive:false,keyboard:false,icon:L.divIcon({className:'',iconSize:[0,0],html:`<span class="stn">${esc(s[2])}</span>`})})));
+  const railZoom=()=>{const z=lm.getZoom();
+    z>=9?rails.addTo(lm):rails.remove();z>=12?stDots.addTo(lm):stDots.remove();z>=13?stNames.addTo(lm):stNames.remove();
+    rails.eachLayer(l=>l.setStyle({weight:z<11?2:z<13?3:4}))};
+  lm.on('zoomend',railZoom);
+  const labels=L.layerGroup();
+  SEOUL.features.forEach(f=>{const c=L.geoJSON(f).getBounds().getCenter();labels.addLayer(L.marker(c,{interactive:false,icon:L.divIcon({className:'',html:`<span style="font-size:11px;color:${dark()?'#7f98b5':'#7d93ab'};white-space:nowrap;transform:translate(-50%,-50%);display:inline-block">${esc(f.properties.n)}</span>`})}))});
+  lm.on('zoomend',()=>{lm.getZoom()>=11?labels.addTo(lm):labels.remove()});
+  const legend=L.control({position:'bottomleft'});
+  legend.onAdd=()=>{const el=L.DomUtil.create('div','legend');el.innerHTML=legendHtml();return el};
+  legend.addTo(lm);
+  lm.getContainer().addEventListener('click',onPick);
+  let meM=null;
+  return {ready:true,kind:'leaflet',
+    fit(b,o={}){let bb=L.latLngBounds(b);if(o.pad)bb=bb.pad(o.pad);lm.fitBounds(bb,o.max?{maxZoom:o.max}:{})},
+    view(ll,z,a){lm.setView(ll,z,{animate:a})},
+    zoom:()=>lm.getZoom(),fix(){lm.invalidateSize()},on(e,f){lm.on(e,f)},el:()=>lm.getContainer(),
+    size(){const s=lm.getSize();return{x:s.x,y:s.y}},center(){const c=lm.getCenter();return{lat:c.lat,lng:c.lng}},
+    box(t,b){const s=lm.getSize(),p=lm.containerPointToLatLng([0,t]),q=lm.containerPointToLatLng([s.x,b]);return[[q.lat,p.lng],[p.lat,q.lng]]},
+    me(ll){if(!ll){if(meM)meM.remove();meM=null;return}
+      if(meM)meM.setLatLng(ll);else meM=L.marker(ll,{interactive:false,keyboard:false,zIndexOffset:2000,icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[16,16]})}).addTo(lm)},
+    restyle(){prov.setStyle(landStyle);gu.setStyle(guStyle);han.setStyle(hanStyle);stDots.eachLayer(l=>l.setStyle(stDot()))},
+    init(){railZoom()},
+    pin(d,html,o){
+      const m=L.marker([d.lat,d.lng],{icon:L.divIcon({className:'',html,iconSize:[16,16],iconAnchor:[8-o[0],8-o[1]],popupAnchor:[o[0],o[1]]}),title:d.name,keyboard:true});
+      m.bindPopup(()=>popHtml(d));
+      m.off('click',m._openPopup,m); /* Leaflet 1.9: the click that opens a bound popup */
+      const p={ll:[d.lat,d.lng],show(on){on?m.addTo(lm):m.remove()},el:()=>m.getElement(),front(on){m.setZIndexOffset(on?1000:0)},
+        open(){m.openPopup()},close(){m.closePopup()},isOpen:()=>m.isPopupOpen()};
+      m.on('click',()=>p.onclick&&p.onclick());
+      return p}};
+}
+
+/* Kakao Maps: Kakao's map images with our pins, popups, legend and zoom buttons on top (Kakao's logo stays visible, bottom left) */
+function kakaoMap(){
+  const K=kakao.maps,el=$('#map'),LL=a=>new K.LatLng(a[0],a[1]),LV=z=>Math.min(14,Math.max(1,Math.round(20-z)));
+  document.body.classList.add('kk');
+  const km=new K.Map(el,{center:LL([36.4,127.8]),level:13});
+  el.insertAdjacentHTML('beforeend',`<div class="kzoom"><button type="button" data-z="1" aria-label="${esc(T.zIn)}" title="${esc(T.zIn)}">+</button><button type="button" data-z="-1" aria-label="${esc(T.zOut)}" title="${esc(T.zOut)}">&minus;</button></div><div class="legend kleg">${legendHtml()}</div>`+(STN?`<div class="kattr">${T.attribK}</div>`:''));
+  /* keep clicks and drags on our controls away from the map */
+  el.querySelectorAll('.kzoom,.kleg,.kattr').forEach(c=>['mousedown','touchstart','pointerdown','dblclick','wheel'].forEach(t=>c.addEventListener(t,e=>e.stopPropagation(),{passive:true})));
+  el.querySelector('.kzoom').addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(b)km.setLevel(km.getLevel()-(+b.dataset.z),{animate:true})});
+  /* one popup at a time, drawn above its pin */
+  const pd=document.createElement('div');pd.className='kpop';
+  const pov=new K.CustomOverlay({content:pd,xAnchor:.5,yAnchor:1,clickable:true,zIndex:20});
+  let popOf=null;
+  const popClose=()=>{if(popOf){pov.setMap(null);popOf=null}};
+  pd.addEventListener('click',e=>{if(e.target.closest('.kx'))return popClose();onPick(e)});
+  ['mousedown','touchstart','pointerdown','dblclick','wheel'].forEach(t=>pd.addEventListener(t,e=>e.stopPropagation(),{passive:true}));
+  const autopan=()=>{const r=pd.getBoundingClientRect(),m=el.getBoundingClientRect(),top=m.top+52,pad=12;let dx=0,dy=0;
+    if(r.top<top)dy=r.top-top;else if(r.bottom>m.bottom-pad)dy=r.bottom-m.bottom+pad;
+    if(r.left<m.left+pad)dx=r.left-m.left-pad;else if(r.right>m.right-pad)dx=r.right-m.right+pad;
+    if(dx||dy)km.panBy(dx,dy)};
+  const popOpen=(p,d,o)=>{pd.innerHTML=`<button class="kx" type="button" aria-label="${esc(T.popX)}" title="${esc(T.popX)}">&times;</button>`+popHtml(d);
+    pd.style.transform=`translate(${o[0]}px,${o[1]-14}px)`;pov.setPosition(LL(p.ll));pov.setMap(km);popOf=p;requestAnimationFrame(autopan)};
+  K.event.addListener(km,'click',popClose);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&popOf){const p=popOf;popClose();const w=p.el();if(w)w.focus()}});
+  /* English page: English station names under Kakao's Korean ones, only for stations in view from zoom 14 */
+  if(STN){const made=new Map();
+    const stUpd=()=>{const on=km.getLevel()<=6,b=km.getBounds(),sw=b.getSouthWest(),ne=b.getNorthEast();
+      STN.forEach((s,i)=>{const vis=on&&s[0]>=sw.getLat()&&s[0]<=ne.getLat()&&s[1]>=sw.getLng()&&s[1]<=ne.getLng();let ov=made.get(i);
+        if(vis&&!ov){const sp=document.createElement('span');sp.className='kstn';sp.textContent=s[2];ov=new K.CustomOverlay({position:LL(s),content:sp,xAnchor:.5,yAnchor:0,zIndex:1});made.set(i,ov)}
+        if(ov&&!!ov.getMap()!==vis)ov.setMap(vis?km:null)})};
+    K.event.addListener(km,'idle',stUpd)}
+  let meO=null;
+  return {ready:true,kind:'kakao',
+    fit(b,o={}){let[[s,w],[n,e]]=b;if(o.pad){const a=(n-s)*o.pad,c=(e-w)*o.pad;s-=a;n+=a;w-=c;e+=c}
+      km.setBounds(new K.LatLngBounds(LL([s,w]),LL([n,e])),0,0,0,0);if(o.max&&km.getLevel()<LV(o.max))km.setLevel(LV(o.max))},
+    view(ll,z,a){const lv=LV(z);if(km.getLevel()!==lv)km.setLevel(lv);a?km.panTo(LL(ll)):km.setCenter(LL(ll))},
+    zoom:()=>20-km.getLevel(),fix(){km.relayout()},el:()=>el,
+    on(e,f){K.event.addListener(km,e==='moveend'?'idle':'zoom_changed',f)},
+    size:()=>({x:el.clientWidth,y:el.clientHeight}),center(){const c=km.getCenter();return{lat:c.getLat(),lng:c.getLng()}},
+    box(t,b){const pj=km.getProjection(),p=pj.coordsFromContainerPoint(new K.Point(0,t)),q=pj.coordsFromContainerPoint(new K.Point(el.clientWidth,b));return[[q.getLat(),p.getLng()],[p.getLat(),q.getLng()]]},
+    me(ll){if(!ll){if(meO)meO.setMap(null);meO=null;return}
+      if(!meO){const m=document.createElement('div');m.className='me';meO=new K.CustomOverlay({content:m,xAnchor:.5,yAnchor:.5,zIndex:15})}
+      meO.setPosition(LL(ll));meO.setMap(km)},
+    restyle(){},init(){},
+    pin(d,html,o){
+      const w=document.createElement('div');w.className='kpin';w.innerHTML=html;w.style.transform=`translate(${o[0]}px,${o[1]}px)`;
+      w.tabIndex=0;w.setAttribute('role','button');w.title=d.name;w.setAttribute('aria-label',d.name);
+      const ov=new K.CustomOverlay({position:LL([d.lat,d.lng]),content:w,xAnchor:.5,yAnchor:.5,clickable:true,zIndex:2});
+      const p={ll:[d.lat,d.lng],on:false,show(on){if(on!==p.on){p.on=on;ov.setMap(on?km:null)}if(!on&&popOf===p)popClose()},
+        el:()=>p.on?w:null,front(on){ov.setZIndex(on?10:2)},open(){popOpen(p,d,o)},close(){if(popOf===p)popClose()},isOpen:()=>popOf===p};
+      w.addEventListener('click',e=>{e.stopPropagation();p.onclick&&p.onclick()});
+      w.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();p.onclick&&p.onclick()}});
+      return p}};
+}
+
+/* Kakao first (when a key is set); the old map if Kakao's script fails, is refused (unregistered domain) or is slow */
+function bootLeaflet(){
+  if(map.ready)return;
+  if(window.L&&window.MAPBASE)return useMap(leafletMap());
+  const c=document.createElement('link');c.rel='stylesheet';c.href=LEAFLET+'.css';document.head.append(c);
+  let n=0;[LEAFLET+'.js',MB].forEach(src=>{const s=document.createElement('script');s.src=src;s.onload=()=>{if(++n===2&&!map.ready)useMap(leafletMap())};document.head.append(s)});
+}
+function bootMap(){
+  if(!MAPK)return bootLeaflet();
+  let done=false;const fall=()=>{if(done)return;done=true;clearTimeout(tm);bootLeaflet()},tm=setTimeout(fall,8000);
+  const s=document.createElement('script');s.src=`https://dapi.kakao.com/v2/maps/sdk.js?appkey=${MAPK}&autoload=false`;
+  s.onerror=fall;
+  s.onload=()=>{if(!window.kakao||!kakao.maps)return fall();
+    kakao.maps.load(()=>{if(done)return;done=true;clearTimeout(tm);let m;try{m=kakaoMap()}catch(e){document.body.classList.remove('kk');$('#map').innerHTML='';return bootLeaflet()}useMap(m)})};
+  document.head.append(s);
+}
 
 function links(d,short){
   if(d.k==='event'){const su=`<a class="pri" href="${esc(d.url)}" target="_blank" rel="noopener">${esc(T.evSignup)}</a>`;
@@ -695,17 +831,38 @@ const MEM={};DATA.forEach(d=>(d.g||[]).forEach(h=>(MEM[h]=MEM[h]||[]).push(d)));
 const pinOf=id=>{const d=DATA.find(x=>x.id===id);return markers[id]||(d&&d.g?markers[d.g[0]]:null)};
 const memHtml=d=>{const m=MEM[d.id];if(!m)return'';return `<div class="mem"><div class="sub">${esc(d.k==='club'?T.memClub:T.memCourt)} ${m.length}</div><ul>${m.map(c=>`<li><button type="button" data-pick="${esc(c.id)}">${esc(c.name)}</button>${c.prog?`<small>${esc(c.prog.length>70?c.prog.slice(0,70)+'...':c.prog)}</small>`:''}</li>`).join('')}</ul></div>`};
 const OFF=[[0,0],[18,0],[-18,0],[0,18],[0,-18]];
-DATA.forEach(d=>{
-  if(d.g)return; /* a club at a venue is listed in that venue's popup */
-  const o=OFF[d.off%OFF.length];
-  const m=L.marker([d.lat,d.lng],{icon:L.divIcon({className:'',html:`<div class="pin ${d.k}${d.cl?' cls':''}"></div>${MEM[d.id]?`<b class="pc">${MEM[d.id].length}</b>`:''}`,iconSize:[16,16],iconAnchor:[8-o[0],8-o[1]],popupAnchor:[o[0],o[1]]}),title:d.name,keyboard:true});
-  m.bindPopup(()=>d.k==='event'?`<div class="pop"><span class="kb event${d.cl?' cls':''}">${esc(d.et||T.kind1.event)}</span><b>${esc(d.name)}</b><div class="when">${esc(d.dt)}</div><div class="sub">${esc(d.where)}</div><div>${esc(T.evReg)}: <span class="evst ${evSt(d)[0]}">${esc(evSt(d)[1])}</span></div><div class="plinks">${links(d,true)}</div></div>`:`<div class="pop"><span class="kb ${d.k}">${esc(T.kind1[d.k])}</span><b>${esc(d.name)}</b>${d.ko?`<div lang="ko">${esc(d.ko)}</div>`:''}<div class="sub">${esc(d.iot)}${d.cts?' | '+esc(d.cts):''}</div>${d.pr.length?`<div>${esc(d.pr[0][0])}: ${esc(d.pr[0][1])}</div>`:''}${d.k==='club'&&d.join?`<div class="sub">${esc(T.join)}: ${esc(d.join)}</div>`:''}<div class="plinks">${links(d,true)}</div>${memHtml(d)}</div>`);
-  m.off('click',m._openPopup,m); /* Leaflet 1.9: the click that opens a bound popup */
-  m.on('click',()=>{select(d.id,false);if(isM())focusCar(d.id);else m.isPopupOpen()?m.closePopup():m.openPopup()});
-  markers[d.id]=m;
-});
+const pinHtml=d=>`<div class="pin ${d.k}${d.cl?' cls':''}"></div>${MEM[d.id]?`<b class="pc">${MEM[d.id].length}</b>`:''}`;
+const popHtml=d=>d.k==='event'?`<div class="pop"><span class="kb event${d.cl?' cls':''}">${esc(d.et||T.kind1.event)}</span><b>${esc(d.name)}</b><div class="when">${esc(d.dt)}</div><div class="sub">${esc(d.where)}</div><div>${esc(T.evReg)}: <span class="evst ${evSt(d)[0]}">${esc(evSt(d)[1])}</span></div><div class="plinks">${links(d,true)}</div></div>`:`<div class="pop"><span class="kb ${d.k}">${esc(T.kind1[d.k])}</span><b>${esc(d.name)}</b>${d.ko?`<div lang="ko">${esc(d.ko)}</div>`:''}<div class="sub">${esc(d.iot)}${d.cts?' | '+esc(d.cts):''}</div>${d.pr.length?`<div>${esc(d.pr[0][0])}: ${esc(d.pr[0][1])}</div>`:''}${d.k==='club'&&d.join?`<div class="sub">${esc(T.join)}: ${esc(d.join)}</div>`:''}<div class="plinks">${links(d,true)}</div>${memHtml(d)}</div>`;
+/* pins follow the filters: render() keeps the ids that pass in pinsOn */
+let pinsOn=new Set();
+const syncPins=()=>DATA.forEach(d=>{const mk=markers[d.id];if(mk)mk.show(pinsOn.has(d.id))});
+function useMap(m){
+  const old=map;map=m;
+  old.q.forEach(([e,f])=>m.on(e,f));
+  DATA.forEach(d=>{
+    if(d.g)return; /* a club at a venue is listed in that venue's popup */
+    const mk=m.pin(d,pinHtml(d),OFF[d.off%OFF.length]);
+    mk.onclick=()=>{select(d.id,false);if(isM())focusCar(d.id);else mk.isOpen()?mk.close():mk.open()};
+    markers[d.id]=mk});
+  syncPins();m.init();
+  const v=old.last||['fit',VIEWS[T.start]];m[v[0]](...v.slice(1));
+  if(st.me)m.me(st.me);
+  if(isM())rebuildCar();
+}
 const VIEWS={all:[[33.0,125.0],[38.7,130.0]],seoul:[[37.43,126.79],[37.70,127.18]],sudo:[[37.15,126.45],[37.85,127.35]]};
-$('#zoombar').addEventListener('click',e=>{const v=e.target.dataset.v;if(v)map.fitBounds(VIEWS[v])});
+$('#zoombar').addEventListener('click',e=>{const v=e.target.dataset.v;if(v)map.fit(VIEWS[v])});
+/* my location: asked only when pressed, kept in this page only; the list then sorts by distance */
+const locb=$('#locbtn'),toast=$('#maptoast');let toastT=0;
+locb.setAttribute('aria-label',T.locate);locb.title=T.locate;
+const say=t=>{toast.textContent=t;toast.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>toast.hidden=true,5000)};
+locb.addEventListener('click',()=>{
+  if(!navigator.geolocation)return say(T.locErr);
+  locb.classList.add('busy');locb.setAttribute('aria-busy','true');say(T.locating);
+  navigator.geolocation.getCurrentPosition(p=>{
+    locb.classList.remove('busy');locb.removeAttribute('aria-busy');toast.hidden=true;
+    st.me=[p.coords.latitude,p.coords.longitude];map.me(st.me);map.view(st.me,Math.max(map.zoom(),13),!mq.matches);render();
+  },()=>{locb.classList.remove('busy');locb.removeAttribute('aria-busy');say(T.locErr)},{timeout:12000,maximumAge:60000});
+});
 
 /* ---------- list ---------- */
 function evCard(d){
@@ -806,7 +963,7 @@ function render(){
   syncRegion();
   const ids=new Set(vis.map(d=>d.id));
   vis.forEach(d=>(d.g||[]).forEach(h=>ids.add(h)));
-  DATA.forEach(d=>{if(markers[d.id])ids.has(d.id)?markers[d.id].addTo(map):markers[d.id].remove()});
+  pinsOn=ids;syncPins();
   $('#cnt').textContent=fmt(st.me?T.countNear:evOnly?T.countEv:st.date?T.countDay:T.count,{n:shown.length,t:shown===vis?DATA.length:DATA.filter(d=>d.k!=='event').length,d:st.date?dLabel(st.date):''});
   $('#favn').textContent=FAV.size;
   const nf=st.kinds.size+(st.inout?1:0)+(st.rg.size?1:0)+OPTS.filter(o=>st[o[0]]).length,fc=$('#fcnt');
@@ -826,11 +983,12 @@ function render(){
 function select(id,fly){
   ensureCard(id);st.sel=id;const d=DATA.find(x=>x.id===id);
   document.querySelectorAll('.card').forEach(c=>c.classList.toggle('on',c.dataset.id===id));
-  if(fly){const mk=pinOf(id);map.setView(mk.getLatLng(),Math.max(map.getZoom(),d.rg===T.regions[0]?13:11),{animate:!mq.matches});if(mq.matches){rebuildCar(id)}else mk.openPopup()}
+  if(fly){const mk=pinOf(id);if(mk)map.view(mk.ll,Math.max(map.zoom(),d.rg===T.regions[0]?13:11),!mq.matches);if(mq.matches){rebuildCar(id)}else if(mk)mk.open()}
   else if(!mq.matches){const el=document.querySelector(`.card[data-id="${CSS.escape(id)}"]`);if(el)el.scrollIntoView({block:'nearest',behavior:'smooth'})}
 }
-function hl(id,on){const mk=pinOf(id),el=mk&&mk.getElement();if(!el)return;el.firstChild.classList.toggle('hl',on);mk.setZIndexOffset(on?1000:0)}
-map.getContainer().addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(!b)return;const id=b.dataset.pick,d=DATA.find(x=>x.id===id);if(!match(d))doReset();if(mq.matches)setView('list');select(id,false);const el=document.querySelector(`.card[data-id="${CSS.escape(id)}"]`);if(el){el.scrollIntoView({block:'nearest',behavior:'smooth'});el.focus({preventScroll:true})}});
+function hl(id,on){const mk=pinOf(id),el=mk&&mk.el();if(!el)return;el.firstChild.classList.toggle('hl',on);mk.front(on)}
+/* a club name inside a venue's popup opens that club's card */
+function onPick(e){const b=e.target.closest('[data-pick]');if(!b)return;const id=b.dataset.pick,d=DATA.find(x=>x.id===id);if(!match(d))doReset();if(mq.matches)setView('list');select(id,false);const el=document.querySelector(`.card[data-id="${CSS.escape(id)}"]`);if(el){el.scrollIntoView({block:'nearest',behavior:'smooth'});el.focus({preventScroll:true})}}
 
 /* ---------- events ---------- */
 function chipAct(b){
@@ -948,13 +1106,13 @@ function mcard(d){
 function carHl(id){if(carSel&&carSel!==id)hl(carSel,false);carSel=id;if(id)hl(id,true);car.querySelectorAll('.card').forEach(c=>c.classList.toggle('on',c.dataset.id===id))}
 /* only pins between the floating search bar and the card row count as in view */
 function rebuildCar(focus){
-  if(!isM())return;
-  const sz=map.getSize(),mr=map.getContainer().getBoundingClientRect();
+  if(!isM()||!map.ready)return;
+  const sz=map.size(),mr=map.el().getBoundingClientRect();
   const top=Math.min(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--toolsh'))||110,sz.y/2);
   const bot=Math.max((car.offsetHeight?car.getBoundingClientRect().top:mr.bottom-190)-mr.top,sz.y/2);
-  const b=L.latLngBounds(map.containerPointToLatLng([0,top]),map.containerPointToLatLng([sz.x,bot]));
-  const c=map.getCenter(),near=d=>(d.lat-c.lat)**2+(d.lng-c.lng)**2;
-  const items=DATA.filter(d=>!d.g&&markers[d.id]&&match(d)&&b.contains([d.lat,d.lng])).sort((x,y)=>near(x)-near(y)).slice(0,40);
+  const b=map.box(top,bot),inb=d=>d.lat>=b[0][0]&&d.lat<=b[1][0]&&d.lng>=b[0][1]&&d.lng<=b[1][1];
+  const c=map.center(),near=d=>(d.lat-c.lat)**2+(d.lng-c.lng)**2;
+  const items=DATA.filter(d=>!d.g&&markers[d.id]&&match(d)&&inb(d)).sort((x,y)=>near(x)-near(y)).slice(0,40);
   if(focus&&!items.some(d=>d.id===focus)){const f=DATA.find(d=>d.id===focus);if(f&&!f.g)items.unshift(f)}
   const sig=items.map(d=>d.id).join(),changed=sig!==car.dataset.sig;
   if(changed){car.dataset.sig=sig;car.innerHTML=items.map(mcard).join('')}
@@ -1019,7 +1177,7 @@ $('#evbox').addEventListener('click',e=>{
   if(e.target.closest('[data-evall]')){doReset();st.kinds.add('event');render();if(mq.matches)setView('list');scrollTo({top:$('.tools').offsetTop});return}
   const b=e.target.closest('[data-go]');if(!b)return;const d=DATA.find(x=>x.id===b.dataset.go);if(!match(d))doReset();if(mq.matches)setView('map');select(d.id,true)});
 $('#q').addEventListener('input',e=>{st.q=e.target.value.trim();render()});
-function doReset(){st.kinds.clear();st.inout=st.date=st.q='';st.rg.clear();st.paddle=st.open=st.lesson=st.guest=st.chat=st.fav=false;$('#q').value='';render();map.fitBounds(VIEWS[mq.matches?T.mstart:T.start])}
+function doReset(){if(st.me){st.me=null;map.me(null)}st.kinds.clear();st.inout=st.date=st.q='';st.rg.clear();st.paddle=st.open=st.lesson=st.guest=st.chat=st.fav=false;$('#q').value='';render();map.fit(VIEWS[mq.matches?T.mstart:T.start])}
 const msg=t=>{$('#msg').textContent=t||''};
 const list=$('#list');
 function onListClick(e){
@@ -1065,7 +1223,7 @@ function setView(v){
   if(v==='map'){
     scrollTo({top:0});
     sizes();
-    if(firstMap&&!st.me)map.fitBounds(VIEWS[T.mstart]);
+    if(firstMap&&!st.me)map.fit(VIEWS[T.mstart]);
     firstMap=false;rebuildCar();
   }else{if(carSel)hl(carSel,false);carSel=null;sizes();scrollTo({top:listY})}
 }
@@ -1088,7 +1246,7 @@ const LWMIN=400,lwMax=()=>Math.max(LWMIN,wrapEl.clientWidth-236-380); /* narrowe
 function setLW(w,save){if(w==null){wrapEl.style.removeProperty('--listw');split.removeAttribute('aria-valuenow')}
   else{w=Math.round(Math.min(lwMax(),Math.max(LWMIN,w)));wrapEl.style.setProperty('--listw',w+'px');split.setAttribute('aria-valuenow',w)}
   if(save)try{w==null?localStorage.removeItem(LWK):localStorage.setItem(LWK,w)}catch(e){}
-  map.invalidateSize();dNav()}
+  map.fix();dNav()}
 {let sv=null;try{sv=+localStorage.getItem(LWK)||null}catch(e){}if(sv)setLW(sv,false)}
 let lwRaf=0;
 split.addEventListener('pointerdown',e=>{if(!pcq.matches||e.button!==0)return;e.preventDefault();split.setPointerCapture(e.pointerId);document.body.classList.add('resizing');
@@ -1100,18 +1258,18 @@ split.addEventListener('pointerdown',e=>{if(!pcq.matches||e.button!==0)return;e.
 split.addEventListener('dblclick',()=>setLW(null,true));
 split.addEventListener('keydown',e=>{const k=e.key==='ArrowLeft'?-24:e.key==='ArrowRight'?24:0;if(e.key==='Home'||e.key==='Escape'){setLW(null,true);return}if(!k)return;e.preventDefault();setLW($('.side').offsetWidth+k,true)});
 addEventListener('resize',()=>{if(wrapEl.style.getPropertyValue('--listw'))setLW(parseFloat(wrapEl.style.getPropertyValue('--listw')),false)});
-const sizes=()=>{const r=document.documentElement.style;r.setProperty('--barh',$('.bar').offsetHeight+'px');r.setProperty('--toolsh',$('.tools').offsetHeight+'px');map.invalidateSize()};
+const sizes=()=>{const r=document.documentElement.style;r.setProperty('--barh',$('.bar').offsetHeight+'px');r.setProperty('--toolsh',$('.tools').offsetHeight+'px');const tb=$('.tabbar');r.setProperty('--tabh',(tb&&tb.offsetHeight||58)+'px');map.fix()};
 sizes();addEventListener('resize',sizes);if(document.fonts)document.fonts.ready.then(sizes);
 mq.addEventListener('change',()=>{if(!mq.matches){document.body.dataset.view='list';firstMap=true;mHide('f');mHide('d')}sizes();render()});
 
-const restyle=()=>{prov.setStyle(landStyle);gu.setStyle(guStyle);han.setStyle(hanStyle);stDots.eachLayer(l=>l.setStyle(stDot()))};
+const restyle=()=>map.restyle();
 new MutationObserver(restyle).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',restyle);
 
 if(location.hash==='#events'&&DATA.some(d=>kof(d)==='event'))st.kinds.add('event');
 render();
-map.fitBounds(VIEWS[T.start]);
-railZoom();
+map.fit(VIEWS[T.start]);
+bootMap();
 /* open the map first on phones for #map links, or when the visitor last picked the map tab */
 if(mq.matches){let sv=null;try{sv=localStorage.getItem(VK)}catch(e){}if(location.hash==='#map'||sv==='map')setView('map')}
 }
