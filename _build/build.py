@@ -1680,8 +1680,9 @@ def map_page(lang):
               f'<button class="tab" type="button" data-view="map">' + ic('<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2ZM9 4v14M15 6v14"/>') + f'{f["map"]}</button>'
               + tab_sched +
               f'<button class="tab" type="button" data-saved aria-pressed="false">' + ic('<path d="m12 3 2.7 5.6 6.1.8-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1-4.4-4.3 6.1-.8Z"/>') + f'{f["saved"]}</button>'
-              # phones: the page menu is the last tab (bottom right) and opens upward (owner 2026-12-12)
-              f'<button class="tab mnav" type="button" aria-expanded="false" aria-controls="mnav">' + ic('<path d="M4 7h16M4 12h16M4 17h16"/>') + f'{f["menu"]}</button></nav>')
+              '</nav>'
+              # phones: the page menu is its own floating button at the bottom right, opening upward (owner 2026-12-12)
+              f'<button class="mfab mnav" type="button" aria-expanded="false" aria-controls="mnav" aria-label="{f["menu"]}" title="{f["menu"]}">' + ic('<path d="M4 7h16M4 12h16M4 17h16"/>') + '</button>')
     mbtn = ''
     for k in ('tabs_label', 'saved', 'sched', 'menu'): del f[k]
     # every court page as a plain link under the map (the list above is drawn by script)
