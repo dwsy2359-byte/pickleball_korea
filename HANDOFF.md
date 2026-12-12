@@ -115,6 +115,7 @@ claude.ai 채팅에서 하던 사이트 작업을 Claude Code로 넘기면서 �
 - 코트 페이지 JSON-LD: SportsActivityLocation(PostalAddress, 좌표, priceRange는 확인된 요금 100자 이하일 때만, ReserveAction은 주 버튼이 예약 페이지나 네이버 예약일 때만) + BreadcrumbList(지도 > 코트 목록 > 코트).
 - data.json의 선택 필드 nearest_station: {name_ko, name_en, line, line_en, exit, walk_min, verified}. verified가 true일 때만 찾아오는 길에 "가까운 역" 줄이 보이고, 없는 값은 그 부분만 빠진다. line이 숫자면 "2호선"/"Line 2"로 보인다. 사장님이 확인한 값만 넣을 것(지금은 넣은 곳 없음).
 - 빌드 끝에 경고를 출력한다(빌드는 계속됨): title 60자 초과, description 155자 초과, description에 확인 필요, 코트 목록이나 홈에 링크 없는 코트 페이지. 2026-12-11 기준 32개, 모두 코트 페이지가 아닌 곳(대회 페이지, 영어 홈, 영어 가이드/목록/일정 title).
+- 대회 페이지 Event JSON-LD(2026-12-12, 서치콘솔 '심각하지 않은 문제' 대응): offers는 fee_ko에서 금액 하나를 읽을 수 있을 때만 넣는다(ev_price: 첫 금액, 팀 요금이 먼저면 팀 요금, '무료'는 0, '다름'/'확인 필요'면 offers 없음). availability는 빌드 시각 기준 접수 전 PreOrder, 접수 중 InStock, 마감 SoldOut이고 validFrom/validThrough에 접수 기간을 넣는다. organizer.url은 events.json의 host_url이 있으면 그것, 없으면 대회 url. performer는 넣지 않는다.
 
 ## 클럽 페이지 (2026-12-11 추가)
 - clubs/<id>.html: 클럽 110곳 전부(한국어). en/clubs/<id>.html: guest true인 63곳. 목록 clubs/, en/clubs/(새 URL). build.py의 "club pages" 블록(club_body, club_ld, club_desc, club_title_en, club_list).

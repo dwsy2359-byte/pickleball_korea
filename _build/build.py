@@ -1427,6 +1427,22 @@ def ev_venue(lang, v):  # (venue name, address) for Event markup; where_* is "ve
     if lang != 'ko' and v.get('where_' + lang): name = v['where_' + lang].split(', ', 1)[0]  # where_en is "venue, address"
     return name, (m.group(2) if m else v.get('where_ko'))
 
+def ev_price(v):
+    """entry fee in won from fee_ko for Event offers: the first amount written (team fee when both are given), 0 for free,
+    None when the text gives no single amount (then the page has no offers)"""
+    t = v.get('fee_ko') or ''
+    if t.strip() == '무료': return 0
+    if '다름' in t or '확인 필요' in t: return None
+    m = re.search(r'(\d{1,3}(?:,\d{3})+|\d+)\s*원', t)
+    if m: return int(m.group(1).replace(',', ''))
+    m = re.search(r'(\d+)\s*만\s*(?:(\d)\s*천\s*)?원', t)
+    if m: return int(m.group(1)) * 10000 + int(m.group(2) or 0) * 1000
+    return None
+
+def ev_avail(v):  # sign-up state when the page is built (Korea time): not open yet, open, closed
+    now = (_dt.now(_tz.utc) + _td(hours=9)).strftime('%Y-%m-%dT%H:%M')
+    return 'https://schema.org/' + ('PreOrder' if now < v['reg_start'] else 'InStock' if now <= v['reg_end'] else 'SoldOut')
+
 def ev_iso(x):  # events.json times are Korean time
     return x if 'T' not in x else x + ':00+09:00'
 
@@ -1451,9 +1467,14 @@ def event_page(lang, v):
           'startDate': ev_iso(v['start']), 'endDate': ev_iso(v['end']),
           'eventStatus': 'https://schema.org/EventScheduled', 'eventAttendanceMode': 'https://schema.org/OfflineEventAttendanceMode',
           'location': {'@type': 'Place', 'name': vn, 'address': {'@type': 'PostalAddress', 'streetAddress': addr, 'addressCountry': 'KR'}},
-          'description': ' '.join(x for x in [ev_line(lang, v, 'fee'), note] if x) or v[lang],
-          'offers': {'@type': 'Offer', 'url': v['url'], 'validFrom': ev_iso(v['reg_start'])}}
-    if v.get('host'): ld['organizer'] = {'@type': 'Organization', 'name': v['host']}
+          'description': ' '.join(x for x in [ev_line(lang, v, 'fee'), note] if x) or v[lang]}
+    # offers only when the fee is one known amount (Search Console asks for price, priceCurrency, availability)
+    price = ev_price(v)
+    if price is not None:
+        ld['offers'] = {'@type': 'Offer', 'url': v['url'], 'price': price, 'priceCurrency': 'KRW', 'availability': ev_avail(v),
+                        'validFrom': ev_iso(v['reg_start']), 'validThrough': ev_iso(v['reg_end'])}
+    # organizer url: the organizer's own event or sign-up page from events.json (no separate organizer site is stored)
+    if v.get('host'): ld['organizer'] = {'@type': 'Organization', 'name': v['host'], 'url': v.get('host_url') or v['url']}
     day = ldate(lang, v['start'][:10])
     title = f'{v[lang]} ({day}) | pickle_lab'
     desc = (f'{day} {vn}에서 열리는 피클볼 대회. ' + '. '.join(x for x in [ev_line(lang, v, 'fee'), '접수: ' + ev_reg(lang, v)] if x)) if ko else \
