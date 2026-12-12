@@ -69,23 +69,16 @@ button.btn.ghost{border:2px solid var(--court)}
 .list.plain li a{text-decoration:underline;text-underline-offset:2px}
 .list.plain li a.btn{display:inline-flex;flex-direction:row;border-radius:999px;align-items:center;line-height:1.2;padding:0 14px;background:var(--court);color:#fff!important;text-decoration:none;align-self:flex-start}
 
-/* schedule month calendar */
-.cal{border:1px solid var(--line);border-radius:12px;background:var(--card);margin:20px 0 28px;overflow:hidden}
-.cal-bar{display:flex;align-items:center;gap:4px;padding:10px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
-.cal-today{border:1px solid var(--line);background:none;border-radius:6px;padding:7px 14px;margin-right:6px;font:inherit;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer}
-.cal-prev,.cal-next{border:0;background:none;width:36px;height:36px;border-radius:50%;font-size:26px;line-height:1;color:var(--ink);cursor:pointer}
-.cal-today:hover,.cal-prev:hover,.cal-next:hover{background:var(--court2)}
-.cal-prev:disabled,.cal-next:disabled{opacity:.3;cursor:default;background:none}
-.cal-cur{font-size:20px;font-weight:600;margin-left:6px}
+/* schedule calendar (2026-12-12): every month at once, stacked on phones, two side by side on wide screens */
+.cal{margin:20px 0 28px}
+.cal-ms{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.cal-m{border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+.cal-bar{display:flex;align-items:center;gap:4px;padding:0 2px 8px;flex-wrap:wrap}
+@media(min-width:900px){.cal{--calw:min(1120px,calc(100vw - 64px));width:var(--calw);margin-left:calc((100% - var(--calw))/2)}.cal-ms{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .cal-key{margin-left:auto;display:flex;align-items:center;gap:4px;font-size:12.5px;color:var(--muted)}
 .cal-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#7b3fb5;margin-left:8px}
 .cal-dot.cls{background:#0b7676}
-.cal:not(.js) .cal-bar{display:none}
-.cal-m.sl{animation:calsl .22s ease-out}.cal-m.sr{animation:calsr .22s ease-out}
-@keyframes calsl{from{opacity:.3;transform:translateX(40px)}}@keyframes calsr{from{opacity:.3;transform:translateX(-40px)}}
-@media(prefers-reduced-motion:reduce){.cal-m.sl,.cal-m.sr{animation:none}}
-.cal-t{margin:0;padding:12px;font-size:18px}
-.cal.js .cal-t{display:none}
+.cal-t{margin:0;padding:12px 14px;font-size:18px;border-bottom:1px solid var(--line)}
 .cal-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
 .cal-wd{text-align:center;font-size:11.5px;font-weight:600;color:var(--muted);padding:8px 0 6px;border-left:1px solid var(--line)}
 .cal-d{min-height:100px;min-width:0;display:flex;flex-direction:column;gap:2px;padding:4px 3px 6px;border-top:1px solid var(--line);border-left:1px solid var(--line)}
@@ -109,7 +102,7 @@ button.btn.ghost{border:2px solid var(--court)}
 .cal-x{position:absolute;top:8px;right:10px;width:34px;height:34px;border:0;border-radius:50%;background:none;font-size:24px;line-height:1;color:var(--muted);cursor:pointer}
 .cal-x:hover{background:var(--court2)}
 .list.plain li:target{border-color:#7b3fb5;box-shadow:0 0 0 2px #7b3fb5}
-@media(max-width:560px){.cal-d{min-height:68px;padding:2px 1px 4px}.cal-ev{font-size:11px;line-height:14px;padding:1px 3px;border-radius:3px;-webkit-line-clamp:3}.cal-ev i{display:none}.cal-key{width:100%;margin:4px 0 0}.cal-cur{font-size:18px}}
+@media(max-width:560px){.cal-d{min-height:68px;padding:2px 1px 4px}.cal-ev{font-size:11px;line-height:14px;padding:1px 3px;border-radius:3px;-webkit-line-clamp:3}.cal-ev i{display:none}.cal-t{font-size:17px}}
 @media (prefers-color-scheme:dark){.cal-dlg a{color:#9cc3e6}.cal-d.sun .cal-n,.cal-wd:nth-child(1){color:#f28b82}.cal-d.sat .cal-n,.cal-wd:nth-child(7){color:#8ab4f8}}
 /* court page (2026-12-11): colour header, price box, opening days, facility grid, action bar (fixed on phones) */
 .cp{--kc:var(--court)}.cp[data-kind=public]{--kc:#1f9e74}

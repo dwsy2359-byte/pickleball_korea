@@ -1342,7 +1342,7 @@ def ev_line(lang, v, k):
     x = v.get(k + '_' + lang) or (v.get(k) if k == 'host' else '')
     return (EV_LABEL[k][0 if lang == 'ko' else 1] + ': ' + x) if x else ''
 
-def ev_calendar(lang):  # month grid like a calendar app; each chip opens the event's details from the list below
+def ev_calendar(lang):  # every month from this one to the last event, stacked (phones) or two side by side (PC), like a flight date picker; chips open the event details
     import calendar as _cal
     ko = lang == 'ko'
     days = {}
@@ -1352,7 +1352,7 @@ def ev_calendar(lang):  # month grid like a calendar app; each chip opens the ev
             days.setdefault(a.strftime('%Y-%m-%d'), []).append((v, a.strftime('%Y-%m-%d') != v['start'][:10]))
             a += _td(days=1)
     y, m = int(TODAY_KST[:4]), int(TODAY_KST[5:7])
-    last = max(v['end'][:7] for v in SCHED)
+    last = max(max(v['end'][:7] for v in SCHED), f'{y + (m == 12)}-{m % 12 + 1:02d}')  # at least this month and the next
     WD = ['일', '월', '화', '수', '목', '금', '토'] if ko else ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
     head = ''.join(f'<div class="cal-wd">{w}</div>' for w in WD)
     months = ''
@@ -1372,12 +1372,9 @@ def ev_calendar(lang):  # month grid like a calendar app; each chip opens the ev
         title = f'{y}년 {m}월' if ko else f'{_cal.month_name[m]} {y}'
         months += f'<section class="cal-m" data-m="{y}-{m:02d}"><h3 class="cal-t">{title}</h3><div class="cal-g">{head}{cells}</div></section>'
         y, m = (y + 1, 1) if m == 12 else (y, m + 1)
-    nav = (f'<div class="cal-bar"><button type="button" class="cal-today">{"오늘" if ko else "Today"}</button>'
-           f'<button type="button" class="cal-prev" aria-label="{"이전 달" if ko else "Previous month"}">&#8249;</button>'
-           f'<button type="button" class="cal-next" aria-label="{"다음 달" if ko else "Next month"}">&#8250;</button><b class="cal-cur"></b>'
-           f'<span class="cal-key"><i class="cal-dot"></i>{"대회" if ko else "Tournament"}</span></div>')
+    nav = f'<div class="cal-bar"><span class="cal-key"><i class="cal-dot"></i>{"대회" if ko else "Tournament"}</span></div>'
     dlg = f'<dialog class="cal-dlg"><button type="button" class="cal-x" aria-label="{"닫기" if ko else "Close"}">&#215;</button><div></div></dialog>'
-    return f'<div class="cal">{nav}{months}</div>{dlg}'
+    return f'<div class="cal">{nav}<div class="cal-ms">{months}</div></div>{dlg}'
 
 def schedule(lang):
     depth = 0 if lang == 'ko' else 1
@@ -1683,8 +1680,9 @@ def map_page(lang):
               f'<button class="tab" type="button" data-view="map">' + ic('<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2ZM9 4v14M15 6v14"/>') + f'{f["map"]}</button>'
               + tab_sched +
               f'<button class="tab" type="button" data-saved aria-pressed="false">' + ic('<path d="m12 3 2.7 5.6 6.1.8-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1-4.4-4.3 6.1-.8Z"/>') + f'{f["saved"]}</button>'
-              # phones: the page menu is the last tab (bottom right) and opens upward (owner 2026-12-12)
-              f'<button class="tab mnav" type="button" aria-expanded="false" aria-controls="mnav">' + ic('<path d="M4 7h16M4 12h16M4 17h16"/>') + f'{f["menu"]}</button></nav>')
+              '</nav>'
+              # phones: the page menu is its own floating button at the bottom right, opening upward (owner 2026-12-12)
+              f'<button class="mfab mnav" type="button" aria-expanded="false" aria-controls="mnav" aria-label="{f["menu"]}" title="{f["menu"]}">' + ic('<path d="M4 7h16M4 12h16M4 17h16"/>') + '</button>')
     mbtn = ''
     for k in ('tabs_label', 'saved', 'sched', 'menu'): del f[k]
     # every court page as a plain link under the map (the list above is drawn by script)
