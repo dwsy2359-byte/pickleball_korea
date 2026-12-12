@@ -1468,6 +1468,9 @@ def event_page(lang, v):
           'eventStatus': 'https://schema.org/EventScheduled', 'eventAttendanceMode': 'https://schema.org/OfflineEventAttendanceMode',
           'location': {'@type': 'Place', 'name': vn, 'address': {'@type': 'PostalAddress', 'streetAddress': addr, 'addressCountry': 'KR'}},
           'description': ' '.join(x for x in [ev_line(lang, v, 'fee'), note] if x) or v[lang]}
+    # image (Search Console asks for one): no event posters are stored on the site and there is no shared OG image yet,
+    # so the site icon (512x512, square, 262,144 px; Google wants 50,000 px or more in 16x9, 4x3 or 1x1)
+    ld['image'] = [f'{SITE_URL}/assets/icons/icon-512.png']
     # offers: one per fee group when events.json lists them ("offers": ko, en, price; "fee_from" when that fee starts later
     # than sign-up), else one when the fee is one known amount (Search Console asks for price, priceCurrency, availability)
     price = ev_price(v)
