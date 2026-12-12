@@ -50,7 +50,26 @@ button,select,input{font:inherit}
 .leaflet-container{font:inherit}
 .stn{font-size:11px;line-height:1;white-space:nowrap;color:light-dark(#4a5a6c,#b9c8d8);text-shadow:0 0 2px light-dark(#fff,#0f1e30),0 0 2px light-dark(#fff,#0f1e30),0 0 3px light-dark(#fff,#0f1e30);transform:translate(6px,-50%);display:inline-block;pointer-events:none}
 
-.intro{padding:20px 18px 8px}
+.intro{padding:20px 18px 8px;position:relative}
+/* how-to guide: once on the first visit, again from the ? button (2026-12-12) */
+.ghelp{position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--link);font:700 16px/1 system-ui,sans-serif;cursor:pointer}
+.ghelp:hover{border-color:var(--link)}
+.intro:has(.ghelp) h1{padding-right:40px}
+.guide{border:0;border-radius:20px;padding:0;width:min(440px,calc(100vw - 32px));background:var(--card);color:var(--ink);box-shadow:0 16px 48px rgba(0,0,0,.35)}
+.guide::backdrop{background:rgba(16,34,58,.45)}
+.guide .gb{padding:26px 24px 18px}
+.guide .gs{font-size:12.5px;font-weight:700;color:var(--muted)}
+.guide h2{font-size:20px;margin:6px 0 10px}
+.guide p{margin:0;font-size:15px;line-height:1.6;color:var(--ink);min-height:96px}
+.guide .gdots{display:flex;gap:6px;justify-content:center;margin:16px 0 4px}
+.guide .gdots i{width:7px;height:7px;border-radius:50%;background:var(--line)}
+.guide .gdots i.on{background:var(--court);width:18px;border-radius:4px}
+.guide .gf{display:flex;gap:8px;align-items:center;padding:0 24px 22px}
+.guide .gf button{min-height:44px;border-radius:12px;padding:0 16px;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.guide .gskip{border:0;background:none;color:var(--muted);margin-right:auto}
+.guide .gprev{border:1px solid var(--line);background:none;color:var(--ink)}
+.guide .gnext{border:0;background:var(--court);color:#fff}
+.guide .gx{position:absolute;top:8px;right:8px;width:40px;height:40px;border:0;border-radius:50%;background:none;color:var(--muted);font-size:24px;line-height:1;cursor:pointer}
 .intro h1{font-size:23px;line-height:1.3;text-wrap:balance}
 .intro p{margin:6px 0 0;color:var(--muted);font-size:14.5px}
 .intro .ask{margin-top:10px;background:var(--court2);border-left:4px solid var(--ball);border-radius:8px;padding:8px 12px;color:var(--ink);font-size:14px}
@@ -953,6 +972,23 @@ car.addEventListener('click',e=>{
   const c=e.target.closest('.card');if(c){carHl(c.dataset.id);openDetail(c.dataset.id)}});
 car.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('card'))openDetail(e.target.dataset.id)});
 const bar=$('.bar'),mbtn=$('.mnav');
+/* how-to guide: opens once on the first visit (remembered in this browser), again from the ? button */
+(()=>{const G=T.guide;if(!G||!document.createElement('dialog').showModal)return;const GK='pl_guide';
+  document.body.insertAdjacentHTML('beforeend',`<dialog class="guide" aria-labelledby="gh"><button type="button" class="gx" aria-label="${esc(T.gClose)}">&times;</button><div class="gb"><div class="gs"></div><h2 id="gh"></h2><p></p><div class="gdots">${G.map(()=>'<i></i>').join('')}</div></div><div class="gf"><button type="button" class="gskip">${esc(T.gSkip)}</button><button type="button" class="gprev">${esc(T.gPrev)}</button><button type="button" class="gnext"></button></div></dialog>`);
+  const dg=document.body.lastElementChild,dots=dg.querySelectorAll('.gdots i');let gi=0,opener=null;
+  const show=i=>{gi=i;dg.querySelector('.gs').textContent=`${i+1} / ${G.length}`;dg.querySelector('h2').textContent=G[i][0];dg.querySelector('p').textContent=G[i][1];
+    dots.forEach((d,k)=>d.classList.toggle('on',k===i));dg.querySelector('.gprev').hidden=i===0;dg.querySelector('.gskip').hidden=i===G.length-1;dg.querySelector('.gnext').textContent=i===G.length-1?T.gDone:T.gNext};
+  const open=b=>{opener=b||null;show(0);dg.showModal()};
+  dg.addEventListener('close',()=>{try{localStorage.setItem(GK,'1')}catch(e){}if(opener&&document.contains(opener))opener.focus()});
+  dg.querySelector('.gx').onclick=dg.querySelector('.gskip').onclick=()=>dg.close();
+  dg.querySelector('.gprev').onclick=()=>show(Math.max(0,gi-1));
+  dg.querySelector('.gnext').onclick=()=>gi===G.length-1?dg.close():show(gi+1);
+  dg.addEventListener('click',e=>{if(e.target===dg)dg.close()});
+  $('.intro').insertAdjacentHTML('afterbegin',`<button type="button" class="ghelp" aria-label="${esc(T.guideL)}" title="${esc(T.guideL)}">?</button>`);
+  $('.ghelp').addEventListener('click',e=>open(e.currentTarget));
+  let seen=false;try{seen=!!localStorage.getItem(GK)}catch(e){seen=true}
+  if(!seen&&!/bot|crawl|spider|lighthouse/i.test(navigator.userAgent))setTimeout(()=>{if(!document.querySelector('dialog[open]'))open()},700);
+})();
 const menuSet=on=>{bar.classList.toggle('open',on);if(mbtn)mbtn.setAttribute('aria-expanded',on)};
 if(mbtn)mbtn.addEventListener('click',e=>{e.stopPropagation();menuSet(!bar.classList.contains('open'))});
 document.addEventListener('click',e=>{if(bar.classList.contains('open')&&!e.target.closest('.bar nav,.mnav'))menuSet(false)});

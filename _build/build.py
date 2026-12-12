@@ -1119,7 +1119,7 @@ def privacy(lang):
 </ul>
 <h2>5. 브라우저에만 저장하는 정보</h2>
 <ul>
-<li>'자주 가는 곳'으로 저장한 장소, 지도와 목록 중 마지막으로 고른 화면, PC 목록 칸 너비를 방문자 브라우저의 로컬 저장소(localStorage)에 저장해요.</li>
+<li>'자주 가는 곳'으로 저장한 장소, 지도와 목록 중 마지막으로 고른 화면, PC 목록 칸 너비, 사용법 안내를 이미 봤는지를 방문자 브라우저의 로컬 저장소(localStorage)에 저장해요.</li>
 <li>인터넷이 끊겨도 페이지를 볼 수 있도록 방문한 페이지를 브라우저 캐시에 저장해요 (서비스 워커).</li>
 <li>이 정보는 이 사이트 서버로 보내지 않아요. 브라우저의 사이트 데이터 삭제로 언제든 지울 수 있어요.</li>
 </ul>
@@ -1175,7 +1175,7 @@ def privacy(lang):
 </ul>
 <h2>5. Stored only in your browser</h2>
 <ul>
-<li>Places you save as favorites, whether you last chose the map or the list, and the list width on desktop are kept in your browser's local storage (localStorage).</li>
+<li>Places you save as favorites, whether you last chose the map or the list, the list width on desktop and whether you have seen the how-to guide are kept in your browser's local storage (localStorage).</li>
 <li>Pages you visit are cached in your browser so they open without a connection (service worker).</li>
 <li>None of this is sent to our server. Clear the site data in your browser to remove it at any time.</li>
 </ul>
@@ -1615,6 +1615,12 @@ TX = {
             day='요일', anyDay='모든 요일', today='오늘', dayNames=list('월화수목금토일'), lesson='레슨/원데이 클래스',
             tagLesson='레슨', tagGuest='게스트 참여', tagBeg='초보 환영', tagKphone='한국 번호 필요', tagUnmanned='무인 운영',
             fav='자주 가는 곳', favAdd='자주 가는 곳에 저장', favDel='자주 가는 곳에서 빼기', favEmpty='아직 저장한 곳이 없어요. 카드의 별(☆)을 누르면 이 브라우저에 저장돼요.',
+            guideL='사용 방법', gPrev='이전', gNext='다음', gDone='시작하기', gSkip='건너뛰기', gClose='닫기',
+            guide=[['피클볼 칠 곳을 한눈에', 'PC는 가운데 목록과 오른쪽 지도, 휴대폰은 아래 목록/지도 탭으로 봐요. 핀 색은 종류예요: 피클볼장, 공공 코트, 클럽, 대회(별). 핀은 대략 위치일 수 있어요.'],
+                   ['찾고 거르기', '이름이나 동네로 검색하고, 지역과 필터(오픈플레이, 게스트 가능, 무료 패들, 레슨, 실내/실외)로 좁혀요. 휴대폰은 필터 버튼에 모두 있어요.'],
+                   ['날짜로 보기', '날짜 칸에서 날짜를 누르면 그 요일에 운영하는 곳만 남아요. 숫자는 그날 갈 수 있는 곳 수, 보라 점은 그날 대회가 있다는 표시예요.'],
+                   ['다가오는 대회', '대회 칸에서 D-day와 접수 상태를 보고, 누르면 지도에서 위치를 보여 줘요. 전체 일정은 대회 일정 페이지 달력에 있고, 캘린더로 구독할 수도 있어요.'],
+                   ['자주 가는 곳 저장', '카드의 별(☆)을 누르면 자주 가는 곳에 저장돼요. 저장은 이 브라우저 안에만 남아요. 이 안내는 ? 버튼으로 다시 볼 수 있어요.']],
             evReg='접수', evBefore='접수 전', evOpen='접수 중', evClosed='접수 마감', evHost='주최', evWhere='장소', evSignup='신청, 안내 페이지', evCourt='코트 정보', evAll='대회 일정 전체',
             tagNew='새로 추가', more='{n}곳 더 보기 (남은 {r}곳)', newWeek='이번 주 새로 추가된 곳', newRecent='최근 추가된 곳', newMore='새 소식 전체 보기', updates='updates.html', memCourt='이 구장을 쓰는 클럽', memClub='같은 곳의 다른 모임',
             guest='게스트 가능', anyDate='전체', anyDateL='날짜 전체', unit='곳', dateL='날짜', dPrev='이전 날짜', dNext='다음 날짜', evPrev='이전 대회', evNext='다음 대회', newPrev='앞으로', newNext='더 보기', splitL='목록과 지도 폭 조절 (더블클릭하면 원래대로)', evUp='다가오는 대회', evOn='{d} 대회', evMore='대회 {n}개 모두 보기', evMoreS='{n}개 ›',
@@ -1632,6 +1638,12 @@ TX = {
             day='Day', anyDay='Any day', today='Today', dayNames=['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], lesson='Lessons/one-day classes',
             tagLesson='Lessons', tagGuest='Guests OK', tagBeg='Beginners welcome', tagKphone='Korean phone needed', tagUnmanned='Self-service (no staff)',
             fav='My courts', favAdd='Save to my courts', favDel='Remove from my courts', favEmpty='Nothing saved yet. Tap the star (☆) on a card to save it in this browser.',
+            guideL='How to use', gPrev='Back', gNext='Next', gDone='Start', gSkip='Skip', gClose='Close',
+            guide=[['Places to play, at a glance', 'On a computer the list is in the middle and the map on the right; on a phone, switch with the List and Map tabs at the bottom. Pin colors show the type: private courts, public courts, clubs and tournaments (stars). Pins can be approximate.'],
+                   ['Search and filter', 'Search by name or area, then narrow down by area and filters (open play, guests OK, free paddles, lessons, indoor or outdoor). On a phone they are all behind the Filters button.'],
+                   ['Pick a day', 'Tap a date in the date strip to keep only places that run on that weekday. The number is how many places you can go that day; a purple dot means a tournament that day.'],
+                   ['Upcoming tournaments', 'The tournament strip shows the D-day and sign-up state; tap one to see it on the map. The full list and a calendar are on the Tournaments page, and you can subscribe in your calendar app.'],
+                   ['Save your courts', 'Tap the star (☆) on a card to save it to My courts. Saved places stay in this browser only. Open this guide again with the ? button.']],
             evReg='Registration', evBefore='Not open yet', evOpen='Open', evClosed='Closed', evHost='Organizer', evWhere='Venue', evSignup='Sign-up page', evCourt='Court info', evAll='All tournaments',
             tagNew='New', more='Show {n} more ({r} left)', newWeek='Added this week', newRecent='Recently added', newMore="See what's new", updates='updates.html', memCourt='Clubs that play here', memClub='Other groups here',
             guest='Guests OK', anyDate='All', anyDateL='Any date', unit='', dateL='Date', dPrev='Earlier dates', dNext='Later dates', evPrev='Earlier tournaments', evNext='Later tournaments', newPrev='Back', newNext='More new places', splitL='Resize list and map (double-click to reset)', evUp='Upcoming tournaments', evOn='Tournaments on {d}', evMore='See all {n} tournaments', evMoreS='All {n} ›',
