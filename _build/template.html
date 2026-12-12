@@ -297,13 +297,16 @@ html.lock{overflow:hidden}
  .dwrap .dnav.prev{left:0}.dwrap .dnav.next{right:0}
  .evbox .evwrap .dnav:not([hidden]){width:26px;height:26px;font-size:19px}
  .evbox .evwrap .dnav.prev{left:0}.evbox .evwrap .dnav.next{right:0}
+ /* 'added this week' row too: its arrows get their own space beside the row (owner 2026-12-12) */
+ .newbox .evwrap{padding:0 30px}
+ .newbox .evwrap ul{margin:0;padding:0 0 2px}
+ .newbox .evwrap .dnav:not([hidden]){width:26px;height:26px;font-size:19px}
+ .newbox .evwrap .dnav.prev{left:0}.newbox .evwrap .dnav.next{right:0}
 }
 @media(min-width:1001px) and (hover:hover){
  .newbox ul{cursor:grab;user-select:none;-webkit-user-select:none}
  .newbox ul.drag{cursor:grabbing}
  .newbox ul.drag li{pointer-events:none}
- .newbox .evwrap .dnav{width:28px;height:28px;font-size:20px}
- .newbox .evwrap .dnav.prev{left:-16px}.newbox .evwrap .dnav.next{right:-16px}
 }
 /* PC (1001px and up): filters on the left, cards in the middle, map on the right */
 @media(min-width:1001px){
