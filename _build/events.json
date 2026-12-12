@@ -241,15 +241,15 @@
   "where_ko": "안산 포시즌 아레나 (경기 안산시 상록구 광덕4로 440)",
   "where_en": "Four Season Arena (포시즌 아레나), 440 Gwangdeok 4-ro, Sangnok-gu, Ansan, Gyeonggi",
   "host": "픽앤런 (PicknRun)",
-  "fee_ko": "부수별로 다름 (대회 요강 참고)",
-  "fee_en": "Varies by division (see the rules PDF)",
+  "fee_ko": "일반 복식 팀당 140,000원, OPEN 복식 팀당 160,000원, 단식 1인 90,000원, OPEN 단식 1인 100,000원, TRIO 팀당 270,000원, 주니어 팀당 120,000원 (일반 접수 기준, 부수마다 따로 냄, 얼리버드는 12월 10일 마감)",
+  "fee_en": "Doubles ₩140,000 per team, OPEN doubles ₩160,000 per team, singles ₩90,000, OPEN singles ₩100,000, TRIO ₩270,000 per team, junior ₩120,000 per team (standard rate, paid per division, early bird ended Dec 10)",
   "reg_ko": "픽앤런 (얼리버드 12월 10일 18시까지, 1차 12월 20일까지, 2차 12월 28일부터)",
   "reg_en": "PicknRun (early bird until 6 pm Dec 10, round 1 until Dec 20, round 2 from Dec 28)",
   "note_ko": "매일 08시 첫 경기, 실내 15면, 44개 부수 최대 1,160명. 대한피클볼연맹(PKF) 공인",
   "note_en": "First matches 8 am each day, 15 indoor courts, 44 divisions, up to 1,160 players. Sanctioned by PKF",
   "src": "PnR TOUR 공식 사이트",
   "url": "https://picknrun.co.kr/ko/events/hRxHqM03CRm8",
-  "checked": "2026-12-10",
+  "checked": "2026-12-12",
   "reg_start": "2026-12-07T18:00",
   "reg_end": "2027-01-15T23:30",
   "lat": 37.3143,
@@ -258,7 +258,41 @@
   "geo_src": "OpenStreetMap 광덕4로 (도로 기준, 건물 위치 아님)",
   "approx": true,
   "short_ko": "PnR Winter Open",
-  "short_en": "PnR Winter Open"
+  "short_en": "PnR Winter Open",
+  "fee_src": "대회 요강 PDF 3장 참가비 표 (2026-12-12 확인, 일반 접수 팀 입금액)",
+  "fee_from": "2026-12-10T18:00",
+  "offers": [
+   {
+    "ko": "일반 복식 (남/여/혼복 5.5~8.0, 35+, 50+)",
+    "en": "Doubles (men's, women's and mixed 5.5 to 8.0, 35+, 50+)",
+    "price": 140000
+   },
+   {
+    "ko": "OPEN 복식 (남/여/혼복 OPEN, 50+ 남복/혼복 OPEN)",
+    "en": "OPEN doubles (men's, women's and mixed OPEN, 50+ men's and mixed OPEN)",
+    "price": 160000
+   },
+   {
+    "ko": "단식 (남자 단식 3.0 미만, 3.0~3.5, 3.5~4.0, 여자 단식 3.5 미만, 3.5 이상)",
+    "en": "Singles (men's under 3.0, 3.0 to 3.5, 3.5 to 4.0, women's under 3.5, 3.5 and above)",
+    "price": 90000
+   },
+   {
+    "ko": "OPEN 단식 (남자 단식 OPEN)",
+    "en": "OPEN singles (men's singles OPEN)",
+    "price": 100000
+   },
+   {
+    "ko": "TRIO (여자, 남자, 혼복 TRIO)",
+    "en": "TRIO (women's, men's and mixed TRIO)",
+    "price": 270000
+   },
+   {
+    "ko": "주니어 (U12, U14, U18, U14 여자복식)",
+    "en": "Junior (U12, U14, U18, U14 women's doubles)",
+    "price": 120000
+   }
+  ]
  },
  {
   "id": "nowon-class-2026-12-13",

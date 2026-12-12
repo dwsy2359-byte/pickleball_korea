@@ -116,6 +116,8 @@ claude.ai 채팅에서 하던 사이트 작업을 Claude Code로 넘기면서 �
 - data.json의 선택 필드 nearest_station: {name_ko, name_en, line, line_en, exit, walk_min, verified}. verified가 true일 때만 찾아오는 길에 "가까운 역" 줄이 보이고, 없는 값은 그 부분만 빠진다. line이 숫자면 "2호선"/"Line 2"로 보인다. 사장님이 확인한 값만 넣을 것(지금은 넣은 곳 없음).
 - 빌드 끝에 경고를 출력한다(빌드는 계속됨): title 60자 초과, description 155자 초과, description에 확인 필요, 코트 목록이나 홈에 링크 없는 코트 페이지. 2026-12-11 기준 32개, 모두 코트 페이지가 아닌 곳(대회 페이지, 영어 홈, 영어 가이드/목록/일정 title).
 - 대회 페이지 Event JSON-LD(2026-12-12, 서치콘솔 '심각하지 않은 문제' 대응): offers는 fee_ko에서 금액 하나를 읽을 수 있을 때만 넣는다(ev_price: 첫 금액, 팀 요금이 먼저면 팀 요금, '무료'는 0, '다름'/'확인 필요'면 offers 없음). availability는 빌드 시각 기준 접수 전 PreOrder, 접수 중 InStock, 마감 SoldOut이고 validFrom/validThrough에 접수 기간을 넣는다. organizer.url은 events.json의 host_url이 있으면 그것, 없으면 대회 url. performer는 넣지 않는다.
+- 대회 참가비가 부수별로 다르면 events.json에 "offers": [{ko, en, price}]를 넣는다(그 그룹마다 Offer 하나, name은 ko/en, 금액은 원문에 나온 팀 입금액). 그 요금이 접수 시작보다 늦게 적용되면 "fee_from"(예: 얼리버드 뒤 일반 요금 시작 시각)이 validFrom이 된다. 출처는 "fee_src"에 적는다. 첫 사례: pnr-winter-open-2027 (대회 요강 PDF 3장 참가비 표, 2026-12-12 확인, 6개 요금 그룹).
+- 홈 "다가오는 대회" 칸(2026-12-12 오너 선택 'A + 태블릿'): PC, 태블릿, 모바일 모두 같은 한 줄 띠(대회 배지, D-day, 이름, 접수 상태, 옆으로 넘김, 최대 8개, 'N개 ›' 링크), 날짜 칸 아래. 마우스 화면은 띠 양쪽에 화살표 자리. 대회는 모든 폭에서 아래 장소 목록에 넣지 않는다(대회 칩을 켰을 때만 목록에 나옴).
 
 ## 클럽 페이지 (2026-12-11 추가)
 - clubs/<id>.html: 클럽 110곳 전부(한국어). en/clubs/<id>.html: guest true인 63곳. 목록 clubs/, en/clubs/(새 URL). build.py의 "club pages" 블록(club_body, club_ld, club_desc, club_title_en, club_list).

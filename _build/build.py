@@ -1468,9 +1468,14 @@ def event_page(lang, v):
           'eventStatus': 'https://schema.org/EventScheduled', 'eventAttendanceMode': 'https://schema.org/OfflineEventAttendanceMode',
           'location': {'@type': 'Place', 'name': vn, 'address': {'@type': 'PostalAddress', 'streetAddress': addr, 'addressCountry': 'KR'}},
           'description': ' '.join(x for x in [ev_line(lang, v, 'fee'), note] if x) or v[lang]}
-    # offers only when the fee is one known amount (Search Console asks for price, priceCurrency, availability)
+    # offers: one per fee group when events.json lists them ("offers": ko, en, price; "fee_from" when that fee starts later
+    # than sign-up), else one when the fee is one known amount (Search Console asks for price, priceCurrency, availability)
     price = ev_price(v)
-    if price is not None:
+    if v.get('offers'):
+        ld['offers'] = [{'@type': 'Offer', 'name': o[lang], 'url': v['url'], 'price': o['price'], 'priceCurrency': 'KRW',
+                         'availability': ev_avail(v), 'validFrom': ev_iso(v.get('fee_from') or v['reg_start']),
+                         'validThrough': ev_iso(v['reg_end'])} for o in v['offers']]
+    elif price is not None:
         ld['offers'] = {'@type': 'Offer', 'url': v['url'], 'price': price, 'priceCurrency': 'KRW', 'availability': ev_avail(v),
                         'validFrom': ev_iso(v['reg_start']), 'validThrough': ev_iso(v['reg_end'])}
     # organizer url: the organizer's own event or sign-up page from events.json (no separate organizer site is stored)
