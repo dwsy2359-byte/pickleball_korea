@@ -197,16 +197,21 @@ dl{margin:0}dd{margin:0}
 .dt[aria-pressed=true] :is(.w,.c){color:#cfe0f3}
 .dt .ev{position:absolute;top:5px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--ev)}
 .dt.all{width:auto;padding:0 13px;font-weight:700;font-size:14px}
-.evbox{margin:0 18px 10px;border:1px solid light-dark(#e4dcf6,#3b2d5a);background:light-dark(#faf8fe,#1d1830);border-radius:14px;padding:7px 12px 6px}
-.evbox h2{font-size:13.5px;display:flex;justify-content:space-between;gap:8px;align-items:baseline;color:light-dark(#5f2c99,#cfb0f5)}
+.evbox{margin:0 18px 10px;border:1px solid light-dark(#e4dcf6,#3b2d5a);background:light-dark(#faf8fe,#1d1830);border-radius:14px;display:flex;align-items:center;gap:8px;padding:2px 10px}
+/* tournaments: one line per event (badge, D-day, name, sign-up state), swiped or scrolled sideways, at every width (owner 2026-12-12) */
+.evbox h2{order:2;flex:none;font-size:13.5px;display:flex;justify-content:space-between;gap:8px;align-items:baseline;color:light-dark(#5f2c99,#cfb0f5)}
 .evbox h2 button{border:0;background:none;padding:0;min-height:30px;cursor:pointer;font-size:13px;font-weight:700;color:var(--link)}
-.evbox ul{list-style:none;margin:0;padding:0}
+.evbox h2 :is(.t,.lg){display:none}
+.evbox ul{list-style:none;margin:0;padding:0;display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.evbox ul::-webkit-scrollbar{display:none}
+.evbox ul.drag{scroll-snap-type:none}
 .evwrap{position:relative}
+.evbox .evwrap{flex:1;min-width:0}
+.evbox li{flex:0 0 calc(100% - 26px);min-width:0;scroll-snap-align:start}
 .evbox li button{border:0;background:none;color:var(--ink);padding:0;cursor:pointer;width:100%;display:flex;align-items:center;gap:8px;min-height:36px;font-size:14px;text-align:left}
-.evbox li+li button{border-top:1px solid light-dark(#ece6f8,#2f2647)}
-.evbox .dd{flex:none;font-size:12.5px;font-weight:700;color:light-dark(#5f2c99,#cfb0f5);min-width:44px}
+.evbox .dd{flex:none;font-size:12.5px;font-weight:700;color:light-dark(#5f2c99,#cfb0f5)}
 .evbox .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.evbox .sh,.evbox .evk{display:none}
+.evbox .evk{flex:none;font-size:11.5px;font-weight:700;color:#fff;background:var(--ev);border-radius:999px;padding:2px 7px}
 .card{border-left:5px solid var(--kc,var(--line))}
 .pcard{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:100px;padding:12px;text-align:center;text-decoration:none;border:1.5px dashed var(--line);border-radius:14px;background:var(--card);color:var(--muted);font-size:12.5px}
 .pcard b{color:var(--ink);font-size:15px}
@@ -280,14 +285,19 @@ html.lock{overflow:hidden}
  .dnav:hover{border-color:var(--court);color:var(--court)}
  .dnav:focus-visible{outline:2px solid var(--court);outline-offset:2px}
  .dnav.prev{left:6px}.dnav.next{right:6px}
+ .evbox ul{cursor:grab;user-select:none;-webkit-user-select:none}
+ .evbox ul.drag{cursor:grabbing}
+ .evbox ul.drag li{pointer-events:none}
+ .evbox .evwrap{padding:0 30px}
+ .evbox .evwrap .dnav:not([hidden]){width:26px;height:26px;font-size:19px}
+ .evbox .evwrap .dnav.prev{left:0}.evbox .evwrap .dnav.next{right:0}
 }
 @media(min-width:1001px) and (hover:hover){
- :is(.evbox,.newbox) ul{cursor:grab;user-select:none;-webkit-user-select:none}
- :is(.evbox,.newbox) ul.drag{cursor:grabbing}
- :is(.evbox,.newbox) ul.drag li{pointer-events:none}
+ .newbox ul{cursor:grab;user-select:none;-webkit-user-select:none}
+ .newbox ul.drag{cursor:grabbing}
+ .newbox ul.drag li{pointer-events:none}
  .newbox .evwrap .dnav{width:28px;height:28px;font-size:20px}
  .newbox .evwrap .dnav.prev{left:-16px}.newbox .evwrap .dnav.next{right:-16px}
- .evwrap .dnav.prev{left:-12px}.evwrap .dnav.next{right:-12px}
 }
 /* PC (1001px and up): filters on the left, cards in the middle, map on the right */
 @media(min-width:1001px){
@@ -316,24 +326,13 @@ html.lock{overflow:hidden}
  .intro{order:0;padding:16px 22px 2px}.intro h1{font-size:20px}
  .tools{order:1;position:static;border-bottom:0;padding:8px 22px 6px}
  .tools .chips{display:none}
- .evbox{order:2;margin:6px 0 4px;border:0;background:none;padding:0 22px}
- .dwrap{order:3}
+ .dwrap{order:2}
+ .evbox{order:3;margin:0 22px 10px}
  .dates{padding:8px 22px 8px}
  .lhead{order:4;padding:6px 22px 0}
  .list{order:5;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));padding:10px 22px 28px}
  .list .card[data-kind=event]{grid-column:1/-1}
  .nodays{order:6;margin:0 22px 28px}
- .evbox h2{color:var(--ink);font-size:17px;margin-bottom:8px}
- .evbox ul{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
- .evbox ul::-webkit-scrollbar{display:none}
- .evbox li{flex:none;width:236px}
- .evbox li button,.evbox li+li button{display:block;height:100%;border:1px solid light-dark(#e4dcf6,#3b2d5a);background:light-dark(#f4effc,#1d1830);border-radius:16px;padding:11px 14px}
- .evbox li button:hover{border-color:var(--ev)}
- .evbox .dt2{display:inline;font-size:12.5px;font-weight:700;color:light-dark(#5f2c99,#cfb0f5)}
- .evbox .dd{display:inline;font-size:12.5px}.evbox .dd::after{content:" | "}
- .evbox .nm{display:block;font-weight:700;font-size:15px;margin:5px 0 2px}
- .evbox .wh{display:block;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
- .evbox .evst{display:inline-block;margin-top:9px}
  .card.cc{padding:0;overflow:hidden;display:flex;flex-direction:column;border-left-width:1px}
  .cc .band{height:48px;background:var(--kc);position:relative;display:flex;justify-content:space-between;align-items:flex-start;padding:8px 6px 0 9px;overflow:hidden}
  .cc .band svg{position:absolute;right:40px;bottom:-9px;width:80px;height:44px;opacity:.3}
@@ -391,17 +390,7 @@ html.lock{overflow:hidden}
  .vtabs{display:none}
  .favchip{display:none}
  .dates{padding:4px 14px 10px}
- .evbox{margin:0 14px 10px;display:flex;align-items:center;gap:8px;padding:2px 10px}
- .evwrap{flex:1;min-width:0}
- .evbox ul{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
- .evbox ul::-webkit-scrollbar{display:none}
- .evbox li{flex:0 0 calc(100% - 26px);min-width:0;scroll-snap-align:start}
- .evbox li+li button{border-top:0}
- .evbox h2{order:2;flex:none}
- .evbox h2 :is(.t,.lg){display:none}
- .evbox h2 .sh{display:inline}
- .evbox .evk{display:inline;flex:none;font-size:11.5px;font-weight:700;color:#fff;background:var(--ev);border-radius:999px;padding:2px 7px}
- .evbox .dd{min-width:0}
+ .evbox{margin:0 14px 10px}
  .nodays{margin:0 14px 24px}
  body[data-view=map] :is(.dwrap,.evbox,.nodays){display:none}
  .foot{padding-bottom:110px}
@@ -742,7 +731,7 @@ function renderDates(){
 function renderEv(){
   const box=$('#evbox'),t0=kToday(),all=DATA.filter(d=>d.k==='event'&&!d.cl&&(!st.rg.size||st.rg.has(d.rg))).sort((a,b)=>a.st.localeCompare(b.st));
   const pick=st.date?all.filter(d=>onDate(d,st.date)):all,cl=d=>evSt(d)[0]==='closed';
-  const show=[...pick.filter(d=>!cl(d)),...pick.filter(cl)].slice(0,wideQ.matches||mq.matches?8:3); /* still taking entries first */
+  const show=[...pick.filter(d=>!cl(d)),...pick.filter(cl)].slice(0,8); /* still taking entries first */
   if(!show.length){box.hidden=true;return}
   const dd=d=>{const n=Math.round((Date.parse(d.st)-Date.parse(t0))/DAY);return n<=0?T.today:'D-'+n};
   $('#evh').innerHTML=`<span class="t">${esc(st.date?fmt(T.evOn,{d:dLabel(st.date)}):T.evUp)}</span><button type="button" data-evall><span class="lg">${esc(fmt(T.evMore,{n:all.length}))}</span><span class="sh">${esc(fmt(T.evMoreS,{n:all.length}))}</span></button>`;
@@ -760,9 +749,9 @@ function render(){
   const evOnly=st.kinds.size===1&&st.kinds.has('event');
   if(st.me)vis=vis.slice().sort((a,b)=>dist(a)-dist(b));
   else if(evOnly)vis=vis.slice().sort((a,b)=>a.st.localeCompare(b.st));
-  /* phones: tournaments live in the small box above, the list is for places to play (open play first) */
+  /* tournaments live in the strip above, the list is for places to play (open play first) */
   let shown=vis;
-  if((mq.matches||wideQ.matches)&&!st.kinds.has('event')){shown=vis.filter(d=>d.k!=='event');if(!st.me)shown=shown.slice().sort((a,b)=>rank(a)-rank(b))}
+  if(!st.kinds.has('event')){shown=vis.filter(d=>d.k!=='event');if(!st.me)shown=shown.slice().sort((a,b)=>rank(a)-rank(b))}
   document.querySelectorAll('button[data-k]').forEach(b=>b.setAttribute('aria-pressed',st.kinds.has(b.dataset.k)));
   document.querySelectorAll('button[data-io]').forEach(b=>b.setAttribute('aria-pressed',st.inout===b.dataset.io));
   document.querySelectorAll('button[data-o]').forEach(b=>b.setAttribute('aria-pressed',st[b.dataset.o]));
@@ -956,7 +945,7 @@ function hScroll(el,prev,next,label,step){
   return nav;
 }
 const dEl=$('#dates'),dNav=hScroll(dEl,$('#dprev'),$('#dnext'),[T.dPrev,T.dNext],()=>Math.max(120,Math.min(dEl.clientWidth-80,7*56)));
-const evL=$('#evl'),evNav=hScroll(evL,$('#evprev'),$('#evnext'),[T.evPrev,T.evNext],()=>Math.max(1,Math.floor((evL.clientWidth-20)/246))*246); /* whole cards: 236px + 10px gap */
+const evL=$('#evl'),evNav=hScroll(evL,$('#evprev'),$('#evnext'),[T.evPrev,T.evNext],()=>{const li=evL.querySelector('li');return li?li.offsetWidth+14:evL.clientWidth}); /* one event: its width + 14px gap */
 $('#dates').addEventListener('click',e=>{const b=e.target.closest('[data-date]');if(!b)return;const v=b.dataset.date;st.date=st.date===v?'':v;render()});
 $('#evbox').addEventListener('click',e=>{
   if(e.target.closest('[data-evall]')){doReset();st.kinds.add('event');render();if(mq.matches)setView('list');scrollTo({top:$('.tools').offsetTop});return}
