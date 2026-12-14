@@ -444,7 +444,7 @@ def court_body(lang, d):
              f'<section id="join"><h2>{T("참여 방법", "How to book")}</h2>{joinbox}</section>',
              # ad space between booking and directions (house ad until AdSense is approved)
              '<!-- AD SLOT (코트 페이지): 애드센스 승인 뒤 아래 a.hbox 대신 광고 단위 코드를 넣으세요 -->'
-             f'<a class="hbox" href="../contact.html#partner"><b>{T("미래의 광고주님을 기다려요", "Your ad here")}</b><small>{T("코트, 용품, 레슨, 대회 홍보 자리예요", "For courts, gear, coaching and tournaments")}</small><em>{T("광고 문의 →", "Contact us →")}</em></a>',
+             f'<a class="hbox" href="../contact.html#partner"><b>{T("이 자리에 소개해 보세요", "Your ad here")}</b><small>{T("피클볼 플레이어에게 코트, 용품, 레슨, 대회를 알려요", "For courts, gear, coaching and tournaments")}</small><em>{T("광고 문의 →", "Contact us →")}</em></a>',
              f'<section id="way"><h2>{T("찾아오는 길", "Getting there")}</h2>{way}</section>',
              venue_clubs(d, lang), review(lang, i), nearby(lang, d, ''), report(lang, d), f'<p class="small chk">{checked}</p>', '</article>']
     return '\n'.join(p for p in parts if p)
@@ -1607,7 +1607,7 @@ def map_rows(lang):
 
 TX = {
  'ko': dict(kinds={'court': '피클볼장', 'public': '공공 코트', 'club': '클럽', 'event': '대회'}, kind1={'court': '피클볼장', 'public': '공공 코트', 'club': '클럽', 'event': '대회', 'cls': '레슨, 원데이 클래스'}, regions=KO_ORDER,
-            region='지역', allRegions='전체 지역', adSlot='미래의 광고주님을 기다려요', adSub='코트, 용품, 레슨, 대회 홍보 자리예요', adCta='광고 문의 →', adHref='contact.html#partner', sudo='수도권', sudoRegions=['서울', '경기', '인천'], rClear='선택 해제', rDone='닫기', indoor='실내', outdoor='실외', free='무료 패들', open='오픈플레이', chat='오픈채팅',
+            region='지역', allRegions='전체 지역', adSlot='이 자리에 소개해 보세요', adSub='피클볼 플레이어에게 코트, 용품, 레슨, 대회를 알려요', adCta='광고 문의 →', adHref='contact.html#partner', sudo='수도권', sudoRegions=['서울', '경기', '인천'], rClear='선택 해제', rDone='닫기', indoor='실내', outdoor='실외', free='무료 패들', open='오픈플레이', chat='오픈채팅',
             tagFree='패들 무료대여', tagPaid='패들 유료대여', tagRent='패들 대여', tagOpen='오픈플레이', tagChat='오픈채팅/모임',
             tagApprox='대략 위치', tagStale='정보 오래됨', paddle='패들', program='운영', join='참여', parking='주차', src='출처',
             details='자세히 보기', naver='네이버 지도', google='구글 지도', naverS='네이버 지도', googleS='구글 지도', googleFirst=False,
