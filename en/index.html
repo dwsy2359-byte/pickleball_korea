@@ -923,10 +923,10 @@ function card(d){
   <div class="acts">${links(d,false)}</div>
 </article>`;
 }
-/* date strip: today and the next 13 days (Korea time), with how many places fit the other filters */
+/* date strip: today and the next 30 days (Korea time, 31 days), with how many places fit the other filters */
 function renderDates(){
   const el=$('#dates'),x=el.scrollLeft,t0=kToday();let h=`<button class="dt all" type="button" data-date="" aria-pressed="${!st.date}">${esc(T.anyDate)}</button>`;
-  for(let i=0;i<14;i++){const ds=addDays(t0,i),w=wdIdx(ds);
+  for(let i=0;i<31;i++){const ds=addDays(t0,i),w=wdIdx(ds);
     const c=DATA.filter(d=>d.k!=='event'&&match(d,true)&&onDate(d,ds)).length,ev=DATA.some(d=>d.k==='event'&&!d.cl&&onDate(d,ds));
     h+=`<button class="dt${w===5?' sat':w===6?' sun':''}" type="button" data-date="${ds}" aria-pressed="${st.date===ds}" aria-label="${esc(dLabel(ds))}"><span class="w">${esc(i?T.dayNames[w]:T.today)}</span><span class="n">${+ds.slice(8)}</span><span class="c">${c}${esc(T.unit)}</span>${ev?'<i class="ev"></i>':''}</button>`}
   el.innerHTML=h;el.scrollLeft=x;dNav();
