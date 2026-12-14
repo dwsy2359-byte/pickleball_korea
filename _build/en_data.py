@@ -114,6 +114,7 @@ REVIEW_KO = {
  'plab_morerally': ('⭐', ['층고 매우 낮음, 좌우 폭 매우 좁음', '신발, 패들 무료 대여', '편리한 매칭 시스템']),
  'picklist': ('⭐⭐⭐⭐⭐', ['높은 층고 및 잘 관리된 시설']),
  'p316': ('⭐⭐⭐⭐', ['만들어진 지 얼마 안 돼서 오픈플레이 구하기가 어려움', '시설 깔끔함']),
+ 'p410': ('⭐⭐⭐⭐ (4.5점)', ['교통이 안 좋음 (차량 필수)', '공 칠 때 공간 음향감이 맛깔남', '층고 높고 좌우 폭 넓음', '대기 공간에 음료, 휴대폰 충전 케이블 등 구비', '화장실 깔끔함, 주차 공간 많음']),
 }
 REVIEW_EN = {
  'spomotive': ('⭐⭐⭐⭐⭐', ['The best court in Seoul (often seen on Instagram)', 'High ceilings make it feel open and fresh']),
@@ -121,6 +122,7 @@ REVIEW_EN = {
  'plab_morerally': ('⭐', ['Very low ceiling, very narrow on the sides', 'Free shoe and paddle rental', 'Easy matching system']),
  'picklist': ('⭐⭐⭐⭐⭐', ['High ceilings and a well-kept facility']),
  'p316': ('⭐⭐⭐⭐', ['New venue, so open play spots are hard to get', 'Clean facility']),
+ 'p410': ('⭐⭐⭐⭐ (4.5/5)', ['Hard to reach by transit (you need a car)', 'The ball sounds great in the hall', 'High ceilings and wide space on the sides', 'Waiting area with drinks and phone charging cables', 'Clean restrooms, plenty of parking']),
 }
 
 # club id: (name, area, indoor/outdoor, fee, paddles, how to join)  -- translated from data.json, keep in sync
