@@ -37,6 +37,7 @@ table.facts{width:100%;border-collapse:collapse;background:var(--card);border:1p
 .review{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--court);border-radius:12px;padding:4px 18px 10px;margin-top:26px}
 .review h2{margin-top:14px}
 .stars{font-size:18px}
+.stars .half{position:relative;display:inline-block}.stars .half>span{filter:grayscale(1);opacity:.35}.stars .half::after{content:"⭐";position:absolute;left:0;top:0;clip-path:inset(0 50% 0 0)}
 .small{font-size:13px;color:var(--muted)}
 ul{padding-left:1.2em}
 ul.list,ul.cards{list-style:none;padding:0;display:grid;gap:10px}
