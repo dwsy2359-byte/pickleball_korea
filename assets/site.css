@@ -179,6 +179,7 @@ button.btn.ghost{border:2px solid var(--court)}
 .op-slot.cancelled .op-c em,.op-slot.closed .op-c em,.op-slot.started .op-c em{color:var(--muted)}
 .op-bar-g{height:6px;border-radius:3px;background:var(--court2);overflow:hidden}
 .op-bar-g i{display:block;height:100%;background:var(--court)}
+.op-min{display:block;font-size:.85rem;margin-top:4px}.op-min.need{color:#9a5b00}.op-min.ok{color:#2f6b2f}
 .op-me{margin:8px 0 0;font-size:15px;font-weight:700}
 .op-me.w{color:light-dark(#8a5a00,#f0c060)}
 .op-me.late,.op-me.cx{color:light-dark(#9a3b00,#ffb37a)}

@@ -8,6 +8,7 @@
     wd: ['월', '화', '수', '목', '금', '토', '일'], ppl: '명', male: '남', female: '여', f: '여', m: '남',
     full: '마감', wait: '대기', closed: '신청 받지 않음', cancelled: '취소(코트 사정)', started: '시작함', paused: '지금은 신청을 잠시 받지 않아요.',
     waitOpen: function (n, m) { return '정원 마감, 대기 ' + n + '/' + m; },
+    minNeed: function (m, k) { return '최소 ' + m + '명, ' + k + '명 더 모이면 진행'; }, minOk: function (m) { return '최소 ' + m + '명 모임'; },
     confirmed: '확정', order: function (n) { return n + '번째'; }, waitNo: function (n) { return '대기 ' + n + '번'; },
     late: function (w) { return '늦은 취소 (늦은 취소비 ' + w + ')'; }, courtCancel: '코트 사정으로 취소된 칸이에요',
     cancel: '취소', mine: '내 신청', names: function (n) { return '신청자 ' + n + '명 보기'; },
@@ -28,6 +29,7 @@
     wd: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], ppl: '', male: 'M', female: 'F', f: 'F', m: 'M',
     full: 'Full', wait: 'Waitlist', closed: 'Not taking sign-ups', cancelled: 'Cancelled (court)', started: 'Started', paused: 'Sign-ups are paused for now.',
     waitOpen: function (n, m) { return 'Full, waitlist ' + n + '/' + m; },
+    minNeed: function (m, k) { return 'Min ' + m + ' players, ' + k + ' more needed'; }, minOk: function (m) { return 'Min ' + m + ' players reached'; },
     confirmed: 'Confirmed', order: function (n) { return 'No. ' + n; }, waitNo: function (n) { return 'Waitlist ' + n; },
     late: function (w) { return 'Late cancellation (fee ' + w + ')'; }, courtCancel: 'This slot was cancelled by the court',
     cancel: 'Cancel', mine: 'My sign-ups', names: function (n) { return 'See ' + n + ' signed up'; },
@@ -117,7 +119,7 @@
     });
     demoSave();
     var p = C.sample.pay;
-    return { court: { court_id: C.court, name: C.name, notice: C.sample.notice || '', paused: false, cancel_hours: 3, late_fee_won: 5000, show_names: true,
+    return { court: { court_id: C.court, name: C.name, notice: C.sample.notice || '', paused: false, cancel_hours: 3, late_fee_won: 5000, min_players: C.sample.min == null ? 4 : C.sample.min, show_names: true,
         levels: ['초급', '초중급', '중급', '중상급', '상급'], pay_set: true },
       today: st.today, sessions: sessions, names: names, mine: mine,
       pay: conf.length || late.length ? { bank: p.bank, account: p.account, holder: p.holder, fee_won: p.fee_won, note: '입금자명은 신청한 이름으로 해 주세요', late_fee_won: 5000, confirmed_sessions: conf, late_sessions: late } : null };
@@ -187,6 +189,11 @@
     var btn = /^(confirmed|waiting)$/.test(m.status) && Date.now() < startOf(s) ? ' <button type="button" class="op-cx" data-cancel="' + m.signup_id + '">' + T.cancel + '</button>' : '';
     return '<p class="op-me ' + (m.status === 'waiting' ? 'w' : 'ok') + '">' + T.mine + ': ' + esc(lab) + btn + '</p>';
   }
+  function minLine(s, st) {   // 최소 인원 안내 (확정 인원 기준, 자동 취소 없음)
+    var mn = D.court.min_players || 0;
+    if (!mn || mn > s.capacity || st === 'cancelled' || st === 'started') return '';
+    return s.confirmed < mn ? '<span class="op-min need">' + esc(T.minNeed(mn, mn - s.confirmed)) + '</span>' : '<span class="op-min ok">' + esc(T.minOk(mn)) + '</span>';
+  }
   function slotHtml(s) {
     var st = state(s), m = mineFor(s.session_id), mine = live(m);
     var pct = Math.min(100, Math.round(100 * s.confirmed / s.capacity));
@@ -199,7 +206,7 @@
       '<label' + (can ? '' : ' class="dis"') + '><input type="checkbox" data-sid="' + s.session_id + '"' + (sel[s.session_id] ? ' checked' : '') + (can ? '' : ' disabled') + '>' +
       '<span class="op-t"><b>' + esc(slotName(s)) + '</b>' + (s.fee_won != null ? ' <small>' + esc(T.won(s.fee_won)) + '</small>' : '') + '</span>' +
       '<span class="op-c"><b>' + s.confirmed + '/' + s.capacity + T.ppl + '</b> <small>' + T.male + ' ' + s.male + ' ' + T.female + ' ' + s.female + '</small>' + (badge ? ' <em>' + esc(badge) + '</em>' : '') + '</span>' +
-      '<span class="op-bar-g"><i style="width:' + pct + '%"></i></span></label>' + mineLabel(m, s) + list + '</div>';
+      '<span class="op-bar-g"><i style="width:' + pct + '%"></i></span>' + minLine(s, st) + '</label>' + mineLabel(m, s) + list + '</div>';
   }
   function weekIdx(s) {   // 0 이번 주, 1 다음 주 (월요일 시작, 한국 날짜 기준)
     var t = new Date(D.today + 'T00:00:00'), mon = new Date(t); mon.setDate(t.getDate() - ((t.getDay() + 6) % 7));

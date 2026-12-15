@@ -22,6 +22,7 @@ create table if not exists op_courts (
   cancel_hours integer not null default 3 check (cancel_hours between 0 and 72),
   late_fee_won integer not null default 5000 check (late_fee_won between 0 and 100000),
   default_capacity integer not null default 12 check (default_capacity between 1 and 100),
+  min_players integer not null default 4 check (min_players between 0 and 100),   -- 최소 인원 (안내만, 0이면 없음)
   show_names boolean not null default true,           -- 이름 공개 (기본 켜짐, 가운데 가림)
   levels text[] not null default array['초급','초중급','중급','중상급','상급'],
   created_at timestamptz not null default now()
@@ -130,6 +131,9 @@ create table if not exists op_meta (
 );
 
 -- ---------- 접근 막기 (RLS) ----------
+-- 1단계 첫 버전에서 만든 표에 나중에 더한 열 (다시 실행해도 됨)
+alter table op_courts add column if not exists min_players integer not null default 4 check (min_players between 0 and 100);
+
 alter table op_courts enable row level security;
 alter table op_templates enable row level security;
 alter table op_sessions enable row level security;
@@ -337,7 +341,7 @@ begin
   if p_device is not null and op__device_ok(p_device) then h := op__h(p_device); end if;
   res := jsonb_build_object(
     'court', jsonb_build_object('court_id', c.court_id, 'name', c.name, 'notice', c.notice, 'paused', c.paused,
-       'cancel_hours', c.cancel_hours, 'late_fee_won', c.late_fee_won, 'show_names', c.show_names, 'levels', to_jsonb(c.levels),
+       'cancel_hours', c.cancel_hours, 'late_fee_won', c.late_fee_won, 'min_players', c.min_players, 'show_names', c.show_names, 'levels', to_jsonb(c.levels),
        'pay_set', exists (select 1 from op_court_pay p where p.court_id = c.court_id and p.account <> '')),   -- 계좌가 있는지만 (대기 기기 안내용)
     'today', op__today(), 'now', now(),
     'sessions', (select coalesce(jsonb_agg(to_jsonb(v) || jsonb_build_object('starts_at', op__starts(v.play_date, v.start_time))
@@ -623,23 +627,39 @@ begin
   return jsonb_build_object('signup_id', new_id, 'status', st, 'order', act + 1);
 end $$;
 
--- 설정 (대표만): 공지, 신청 잠시 막기, 취소 마감 시간, 늦은 취소비, 기본 정원, 이름 공개
-create or replace function op_admin_settings(p_key text, p_notice text, p_paused boolean, p_cancel_hours integer,
-  p_late_fee integer, p_default_capacity integer, p_show_names boolean) returns jsonb
+-- 공지 한 줄과 신청 잠시 막기 (대표와 관리자 모두, 2026-12-15 소유자 결정)
+create or replace function op_admin_notice(p_key text, p_notice text, p_paused boolean) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare a op_admins; c op_courts; n op_courts; o jsonb := '{}'; w jsonb := '{}';
+begin
+  a := op__auth(p_key, false);
+  if char_length(coalesce(p_notice, '')) > 200 or p_paused is null then perform op__err('invalid'); end if;
+  select * into c from op_courts where court_id = a.court_id for update;
+  update op_courts set notice = btrim(coalesce(p_notice, '')), paused = p_paused where court_id = a.court_id returning * into n;
+  if c.notice is distinct from n.notice then o := o || jsonb_build_object('notice', c.notice); w := w || jsonb_build_object('notice', n.notice); end if;
+  if c.paused is distinct from n.paused then o := o || jsonb_build_object('paused', c.paused); w := w || jsonb_build_object('paused', n.paused); end if;
+  if w <> '{}'::jsonb then perform op__log(a.court_id, a, '공지와 신청 막기', null, o, w); end if;
+  return jsonb_build_object('notice', n.notice, 'paused', n.paused);
+end $$;
+
+-- 설정 (대표만): 취소 마감 시간, 늦은 취소비, 기본 정원, 최소 인원, 이름 공개
+drop function if exists op_admin_settings(text, text, boolean, integer, integer, integer, boolean);
+drop function if exists op_admin_settings(text, text, boolean, integer, integer, integer, integer, boolean);
+create or replace function op_admin_settings(p_key text, p_cancel_hours integer,
+  p_late_fee integer, p_default_capacity integer, p_min_players integer, p_show_names boolean) returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
 declare a op_admins; c op_courts; n op_courts; o jsonb := '{}'; w jsonb := '{}';
 begin
   a := op__auth(p_key, true);
-  if char_length(coalesce(p_notice, '')) > 200 or p_cancel_hours not between 0 and 72 or p_late_fee not between 0 and 100000
-     or p_default_capacity not between 1 and 100 or p_paused is null or p_show_names is null then perform op__err('invalid'); end if;
+  if p_cancel_hours not between 0 and 72 or p_late_fee not between 0 and 100000
+     or p_default_capacity not between 1 and 100 or p_min_players is null or p_min_players not between 0 and 100 or p_show_names is null then perform op__err('invalid'); end if;
   select * into c from op_courts where court_id = a.court_id for update;
-  update op_courts set notice = btrim(coalesce(p_notice, '')), paused = p_paused, cancel_hours = p_cancel_hours, late_fee_won = p_late_fee,
-         default_capacity = p_default_capacity, show_names = p_show_names where court_id = a.court_id returning * into n;
-  if c.notice is distinct from n.notice then o := o || jsonb_build_object('notice', c.notice); w := w || jsonb_build_object('notice', n.notice); end if;
-  if c.paused is distinct from n.paused then o := o || jsonb_build_object('paused', c.paused); w := w || jsonb_build_object('paused', n.paused); end if;
+  update op_courts set cancel_hours = p_cancel_hours, late_fee_won = p_late_fee,
+         default_capacity = p_default_capacity, min_players = p_min_players, show_names = p_show_names where court_id = a.court_id returning * into n;
   if c.cancel_hours is distinct from n.cancel_hours then o := o || jsonb_build_object('cancel_hours', c.cancel_hours); w := w || jsonb_build_object('cancel_hours', n.cancel_hours); end if;
   if c.late_fee_won is distinct from n.late_fee_won then o := o || jsonb_build_object('late_fee_won', c.late_fee_won); w := w || jsonb_build_object('late_fee_won', n.late_fee_won); end if;
   if c.default_capacity is distinct from n.default_capacity then o := o || jsonb_build_object('default_capacity', c.default_capacity); w := w || jsonb_build_object('default_capacity', n.default_capacity); end if;
+  if c.min_players is distinct from n.min_players then o := o || jsonb_build_object('min_players', c.min_players); w := w || jsonb_build_object('min_players', n.min_players); end if;
   if c.show_names is distinct from n.show_names then o := o || jsonb_build_object('show_names', c.show_names); w := w || jsonb_build_object('show_names', n.show_names); end if;
   if w <> '{}'::jsonb then perform op__log(a.court_id, a, '설정', null, o, w); end if;
   return to_jsonb(n);

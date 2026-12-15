@@ -2078,7 +2078,7 @@ wfile('assets/op-admin.js', open(os.path.join(ROOT, 'op-admin.js')).read())
 # search engines and AI search tools may crawl; crawlers that collect pages to train AI models may not (robots.txt is voluntary)
 AI_TRAIN = ['GPTBot', 'ClaudeBot', 'anthropic-ai', 'CCBot', 'Google-Extended', 'Applebot-Extended', 'Bytespider', 'meta-externalagent', 'cohere-training-data-crawler', 'Diffbot', 'omgili', 'img2dataset']
 open(os.path.join(OUT, 'ads.txt'), 'w').write('google.com, pub-2866912670360412, DIRECT, f08c47fec0942fa0\n')  # AdSense authorized seller line
-open(os.path.join(OUT, 'robots.txt'), 'w').write(''.join(f'User-agent: {b}\n' for b in AI_TRAIN) + 'Disallow: /\n\nUser-agent: *\nAllow: /\nDisallow: /openplay/\nDisallow: /en/openplay/\n' + (f'\nSitemap: {SITE_URL}/sitemap.xml\n' if SITE_URL else ''))
+open(os.path.join(OUT, 'robots.txt'), 'w').write(''.join(f'User-agent: {b}\n' for b in AI_TRAIN) + 'Disallow: /\n\nUser-agent: *\nAllow: /\n' + (f'\nSitemap: {SITE_URL}/sitemap.xml\n' if SITE_URL else ''))
 if SITE_URL:
     urls = sorted(set(p for p, _ in PAGES) - NOINDEX)
     open(os.path.join(OUT, 'sitemap.xml'), 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'<url><loc>{SITE_URL}/{u}</loc><lastmod>{LASTMOD.get(u, SITE_DATE)}</lastmod></url>\n' for u in urls) + '</urlset>\n')

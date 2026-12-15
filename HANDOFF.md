@@ -59,9 +59,11 @@ claude.ai 채팅에서 하던 사이트 작업을 Claude Code로 넘기면서 �
 - 이름은 실명 (2026-12-15 소유자 결정). 공개 목록은 가운데 글자를 가린 이름(예: 홍*동, DB 함수 op__mask, 예시 화면은 op.js mask), 내 기기에서는 내 전체 이름 + (나), 관리 명단은 전체 이름. 이름/성별/레벨/DUPR은 폰(localStorage op_profile)에 기억해서 다음에 자동 입력. 서버는 그대로 모임 30일 뒤 삭제. DB 열 이름은 nickname 그대로.
 - 레벨 선택지는 "초급 (2.0~2.5)"처럼 DUPR 범위를 붙여 보여 줌 (op.js LV_DUPR). 이번 주 / 다음 주 오픈플레이는 같은 h2 양식 (2026-12-15 소유자 요청).
 - 만 14세 미만 안내 문구(신청 동의, 개인정보 처리방침)는 소유자 요청이 아니라 1단계 때 넣은 것. 개인정보 보호법 제22조의2(14세 미만 법정대리인 동의) 때문에 넣었고 나이 확인 기능은 없음. 2026-12-15 소유자 결정: 지금처럼 유지. 법적 확인은 여전히 필요.
+- 공지 한 줄과 신청 잠시 막기는 대표와 관리자(방장) 모두 바꿀 수 있음 (2026-12-15 소유자 결정). 관리 화면 '칸과 명단' 탭 맨 위, 함수 op_admin_notice, 수정 기록 이름 '공지와 신청 막기'. 나머지 설정(취소 마감, 취소비, 기본 정원, 최소 인원, 이름 공개)과 계좌는 대표만.
+- 최소 인원 4명 (2026-12-15 소유자 결정). op_courts.min_players 기본 4, 대표가 설정 탭에서 바꿈 (0이면 표시 안 함). 확정 인원이 모자라면 신청 화면 칸에 "최소 4명, N명 더 모이면 진행", 다 차면 "최소 4명 모임", 관리 화면 칸에 "최소 4명 미달 (N명 부족)". 안내만 하고 자동 취소나 알림은 없음. 코트 페이지 칸(data-op-box)에는 안 넣음.
 - 지금은 예시 코트(optest, demo: true)만 실제 모집판(Supabase) 대상. demo: true면 신청/관리 화면 위에 "예시 화면" 표시. 피클존, 316 피클볼(p316)은 회장님 허락 뒤 소유자가 말할 때 courts에 넣는다 (box: true면 코트 페이지와 guide/solo.html에 '이번 주 오픈플레이' 칸).
 - 데이터베이스: supabase/schema.sql (소유자가 SQL Editor에서 실행, 파일 끝 주석이 SY 키 만들기). 브라우저는 함수로만 쓰고, op_signups, op_admins, op_audit, op_site_keys, op_court_pay는 anon 정책 없음.
-- 화면: openplay/<id>.html, en/openplay/<id>.html (신청, noindex, robots Disallow, sitemap 제외), openplay/admin.html#관리키 (코트 관리, 한국어), openplay/site-admin.html#SY키 (SY 전용). 관리 화면에는 GA4, 광고, 외부 글꼴 없음.
+- 화면: openplay/<id>.html, en/openplay/<id>.html (신청, noindex, sitemap 제외. robots.txt로는 막지 않음: 2026-12-15 소유자 결정, noindex만 씀), openplay/admin.html#관리키 (코트 관리, 한국어), openplay/site-admin.html#SY키 (SY 전용). 관리 화면에는 GA4, 광고, 외부 글꼴 없음.
 - 스크립트: _build/op.js(신청), _build/op-admin.js(관리 두 곳), site.js의 data-op-box 부분(코트 페이지 칸). .github/workflows/openplay-ping.yml이 매일 04:17(한국 시간) op_ping 호출.
 - 실제 Supabase로는 아직 시험 못 함 (로컬 Postgres 16 + PostgREST로만 시험). 키를 받은 뒤 확인할 것: publishable 키를 apikey 헤더만으로 보내는 방식, pgcrypto가 extensions 스키마에 있는지, 기본 권한, view 경고.
 

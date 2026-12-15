@@ -101,7 +101,8 @@
     var note = cx ? '<div class="warn"><b>신청자에게 직접 알려 주세요.</b> 사이트는 연락처를 받지 않아서 알림을 보내지 못해요. 아래 명단을 복사해 오픈채팅에 올려 주세요.<br>' +
       '<button type="button" class="btn sm" data-copytext="' + esc(rosterText(s, true)) + '">취소된 칸 명단 복사</button></div>' : '';
     return '<section class="opa-s ' + s.status + '" data-sid="' + s.session_id + '"><h3>' + esc(slot(s)) + ' <span class="st">' + SS[s.status] + '</span>' + (s.edited ? ' <span class="tg">한 주 수정</span>' : '') + '</h3>' +
-      '<p>확정 <b>' + s.confirmed + '/' + s.capacity + '</b> (남 ' + s.male + ' 여 ' + s.female + '), 대기 ' + s.waiting + '/' + s.wait_max + (s.fee_won != null ? ', 참가비 ' + won(s.fee_won) : '') + '</p>' + note +
+      '<p>확정 <b>' + s.confirmed + '/' + s.capacity + '</b> (남 ' + s.male + ' 여 ' + s.female + '), 대기 ' + s.waiting + '/' + s.wait_max + (s.fee_won != null ? ', 참가비 ' + won(s.fee_won) : '') +
+        (ME.court.min_players && s.status !== 'cancelled' && s.confirmed < ME.court.min_players ? ' <span class="tg warn">최소 ' + ME.court.min_players + '명 미달 (' + (ME.court.min_players - s.confirmed) + '명 부족)</span>' : '') + '</p>' + note +
       '<p class="opa-btns"><button type="button" data-edit="' + s.session_id + '">시간, 레벨, 정원 바꾸기</button>' +
       (s.status === 'open' ? '<button type="button" data-status="closed">신청 막기</button>' : '<button type="button" data-status="open">다시 열기</button>') +
       (cx ? '' : '<button type="button" data-status="cancelled" class="danger">코트 사정으로 취소</button>') +
@@ -123,9 +124,17 @@
   }
   function renderWeek() {
     var b = body();
-    b.innerHTML = '<div class="opa-wk"><button type="button" data-wk="-7">지난 주</button><b>' + md(week) + '(월) ~ ' + md(addDays(week, 6)) + '(일)</b><button type="button" data-wk="7">다음 주</button></div>' +
+    var c = ME.court;
+    b.innerHTML = '<details class="opa-note"' + (c.paused ? ' open' : '') + '><summary>공지와 신청 잠시 막기' + (c.paused ? ' <span class="tg warn">신청 막힘</span>' : '') + (c.notice ? '' : ' <small>(공지 없음)</small>') + '</summary>' +
+      '<form class="opa-f col" id="f-note"><label>공지 한 줄 (신청 화면 위, 200자까지) <input name="notice" maxlength="200" value="' + esc(c.notice) + '"></label>' +
+      '<label class="ck"><input type="checkbox" name="paused"' + (c.paused ? ' checked' : '') + '> 신청 잠시 막기 (모든 칸에 새 신청을 받지 않음. 이미 한 신청과 취소는 그대로)</label>' +
+      '<button class="btn sm">저장</button></form></details>' +
+      '<div class="opa-wk"><button type="button" data-wk="-7">지난 주</button><b>' + md(week) + '(월) ~ ' + md(addDays(week, 6)) + '(일)</b><button type="button" data-wk="7">다음 주</button></div>' +
       (SESS.length ? SESS.map(sessionCard).join('') : '<p class="small">이 주에는 칸이 없어요. 반복 일정을 등록하거나 아래에서 칸을 추가하세요.</p>') +
       '<details class="opa-add"><summary>이 주에 칸 하나 추가</summary><form class="opa-f" data-newsession>' + sessionFields({ play_date: week < ME.today ? ME.today : week }) + '<button class="btn sm">칸 추가</button></form></details>';
+    b.querySelector('#f-note').onsubmit = function (ev) { ev.preventDefault(); var f = ev.target;
+      rpc('op_admin_notice', { p_key: KEY, p_notice: val(f, 'notice'), p_paused: val(f, 'paused') })
+        .then(function (r) { ME.court.notice = r.notice; ME.court.paused = r.paused; renderWeek(); alert('저장했어요.'); }).catch(fail); };
     b.querySelectorAll('[data-wk]').forEach(function (x) { x.onclick = function () { week = addDays(week, +x.dataset.wk); drawWeek(); }; });
     b.querySelector('[data-newsession]').onsubmit = function (ev) { ev.preventDefault(); var f = ev.target;
       rpc('op_admin_session_save', { p_key: KEY, p_id: null, p_date: val(f, 'date'), p_start: val(f, 'start'), p_end: val(f, 'end'), p_level: val(f, 'level'), p_capacity: num(val(f, 'cap')), p_fee: num(val(f, 'fee')) }).then(drawWeek).catch(fail); };
@@ -192,11 +201,10 @@
   function drawSet() {
     var c = ME.court, p = ME.pay || {};
     body().innerHTML = '<h3>모집 설정</h3><form class="opa-f col" id="f-set">' +
-      '<label>공지 한 줄 (신청 화면 위) <input name="notice" maxlength="200" value="' + esc(c.notice) + '"></label>' +
-      '<label class="ck"><input type="checkbox" name="paused"' + (c.paused ? ' checked' : '') + '> 신청 잠시 막기</label>' +
       '<label>무료 취소 마감 (시작 몇 시간 전까지) <input type="number" name="hours" min="0" max="72" value="' + c.cancel_hours + '"></label>' +
       '<label>늦은 취소비(원) <input type="number" name="late" min="0" max="100000" step="1000" value="' + c.late_fee_won + '"></label>' +
       '<label>새 칸 기본 정원 <input type="number" name="cap" min="1" max="100" value="' + c.default_capacity + '"></label>' +
+      '<label>최소 인원 (확정 인원이 이보다 적으면 신청 화면에 "N명 더 모이면 진행" 표시, 자동 취소는 없음, 0이면 표시 안 함) <input type="number" name="min" min="0" max="100" value="' + c.min_players + '"></label>' +
       '<label class="ck"><input type="checkbox" name="names"' + (c.show_names ? ' checked' : '') + '> 이름 공개 (신청 화면에 신청 순서대로 가운데 가린 이름과 성별 표시, 예: 홍*동. 끄면 인원 수와 남/여 수만)</label>' +
       '<button class="btn sm">저장</button></form>' +
       '<h3>참가비 계좌</h3><p class="small">사이트는 돈을 받지 않아요. 계좌는 그 칸에 확정된 사람의 기기에만 보여요 (대기 중이면 "확정되면 입금 계좌가 보여요"). 계좌번호를 비우고 저장하면 계좌 안내가 사라져요. 수정 기록에는 계좌번호 뒤 4자리만 남아요.</p>' +
@@ -207,7 +215,7 @@
       '<label>안내 한 줄 <input name="note" maxlength="100" value="' + esc(p.note || '입금자명은 신청한 이름으로 해 주세요') + '"></label>' +
       '<button class="btn sm">계좌 저장</button></form>';
     document.getElementById('f-set').onsubmit = function (ev) { ev.preventDefault(); var f = ev.target;
-      rpc('op_admin_settings', { p_key: KEY, p_notice: val(f, 'notice'), p_paused: val(f, 'paused'), p_cancel_hours: num(val(f, 'hours')), p_late_fee: num(val(f, 'late')), p_default_capacity: num(val(f, 'cap')), p_show_names: val(f, 'names') })
+      rpc('op_admin_settings', { p_key: KEY, p_cancel_hours: num(val(f, 'hours')), p_late_fee: num(val(f, 'late')), p_default_capacity: num(val(f, 'cap')), p_min_players: num(val(f, 'min')), p_show_names: val(f, 'names') })
         .then(function () { return rpc('op_admin_me', { p_key: KEY }); }).then(function (j) { ME = j; drawSet(); alert('저장했어요.'); }).catch(fail); };
     document.getElementById('f-pay').onsubmit = function (ev) { ev.preventDefault(); var f = ev.target;
       rpc('op_admin_pay_save', { p_key: KEY, p_bank: val(f, 'bank'), p_account: val(f, 'acct'), p_holder: val(f, 'holder'), p_fee: num(val(f, 'fee')), p_note: val(f, 'note') })
