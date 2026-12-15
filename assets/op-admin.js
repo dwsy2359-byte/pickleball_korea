@@ -8,7 +8,7 @@
   var WD = ['월', '화', '수', '목', '금', '토', '일'];
   var ERR = { bad_key: '링크가 맞지 않거나 회수된 링크예요. 대표 관리자(또는 SY)에게 새 링크를 받아 주세요.', forbidden: '대표 관리자만 할 수 있어요.',
     invalid: '입력값을 확인해 주세요.', not_found: '찾을 수 없어요. 새로고침해 주세요.', full: '정원과 대기가 모두 찼어요.', closed: '취소된 칸이에요.',
-    nickname: '닉네임은 1~12자로 써 주세요.', gender: '성별을 골라 주세요.', level: '레벨을 골라 주세요.', dupr: 'DUPR은 비우거나 1~8 사이 숫자로 써 주세요.',
+    nickname: '이름은 1~12자로 써 주세요.', gender: '성별을 골라 주세요.', level: '레벨을 골라 주세요.', dupr: 'DUPR은 비우거나 1~8 사이 숫자로 써 주세요.',
     exists: '이미 등록된 코트예요.', net: '연결이 안 돼요. 잠시 뒤 다시 해 주세요.' };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function rpc(fn, body) {
@@ -107,8 +107,8 @@
       (cx ? '' : '<button type="button" data-status="cancelled" class="danger">코트 사정으로 취소</button>') +
       '<button type="button" data-copytext="' + esc(rosterText(s)) + '">명단 복사</button></p>' +
       '<form class="opa-f" data-editform hidden>' + sessionFields(s) + '<button class="btn sm">저장</button></form>' +
-      (rows ? '<div class="opa-tw"><table class="opa-t"><thead><tr><th>순서</th><th>닉네임</th><th>성별</th><th>레벨</th><th>DUPR</th><th>신청 시각</th><th>상태</th><th>체크</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<p class="small">신청 없음</p>') +
-      (cx ? '' : '<details><summary>직접 추가 (카톡, 전화로 받은 사람)</summary><form class="opa-f" data-addform><label>닉네임 <input name="nick" maxlength="12" required></label>' +
+      (rows ? '<div class="opa-tw"><table class="opa-t"><thead><tr><th>순서</th><th>이름</th><th>성별</th><th>레벨</th><th>DUPR</th><th>신청 시각</th><th>상태</th><th>체크</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<p class="small">신청 없음</p>') +
+      (cx ? '' : '<details><summary>직접 추가 (카톡, 전화로 받은 사람)</summary><form class="opa-f" data-addform><label>이름 <input name="nick" maxlength="12" required></label>' +
       '<label>성별 <select name="g"><option value="M">남</option><option value="F">여</option></select></label><label>레벨 <select name="lv">' + ME.court.levels.map(function (l) { return '<option>' + esc(l) + '</option>'; }).join('') + '</select></label>' +
       '<label>DUPR <input name="dupr" inputmode="decimal" maxlength="5"></label><button class="btn sm">추가</button></form></details>') + '</section>';
   }
@@ -197,14 +197,14 @@
       '<label>무료 취소 마감 (시작 몇 시간 전까지) <input type="number" name="hours" min="0" max="72" value="' + c.cancel_hours + '"></label>' +
       '<label>늦은 취소비(원) <input type="number" name="late" min="0" max="100000" step="1000" value="' + c.late_fee_won + '"></label>' +
       '<label>새 칸 기본 정원 <input type="number" name="cap" min="1" max="100" value="' + c.default_capacity + '"></label>' +
-      '<label class="ck"><input type="checkbox" name="names"' + (c.show_names ? ' checked' : '') + '> 닉네임 공개 (신청 화면에 신청 순서대로 닉네임과 성별 표시. 끄면 인원 수와 남/여 수만)</label>' +
+      '<label class="ck"><input type="checkbox" name="names"' + (c.show_names ? ' checked' : '') + '> 이름 공개 (신청 화면에 신청 순서대로 가운데 가린 이름과 성별 표시, 예: 홍*동. 끄면 인원 수와 남/여 수만)</label>' +
       '<button class="btn sm">저장</button></form>' +
       '<h3>참가비 계좌</h3><p class="small">사이트는 돈을 받지 않아요. 계좌는 그 칸에 확정된 사람의 기기에만 보여요 (대기 중이면 "확정되면 입금 계좌가 보여요"). 계좌번호를 비우고 저장하면 계좌 안내가 사라져요. 수정 기록에는 계좌번호 뒤 4자리만 남아요.</p>' +
       '<form class="opa-f col" id="f-pay"><label>은행 <input name="bank" maxlength="30" value="' + esc(p.bank) + '"></label>' +
       '<label>계좌번호 (숫자와 -) <input name="acct" maxlength="40" inputmode="numeric" value="' + esc(p.account) + '"></label>' +
       '<label>예금주 <input name="holder" maxlength="30" value="' + esc(p.holder) + '"></label>' +
       '<label>참가비(원) <input type="number" name="fee" min="0" step="1000" value="' + esc(p.fee_won == null ? '' : p.fee_won) + '"></label>' +
-      '<label>안내 한 줄 <input name="note" maxlength="100" value="' + esc(p.note || '입금자명은 닉네임으로 해 주세요') + '"></label>' +
+      '<label>안내 한 줄 <input name="note" maxlength="100" value="' + esc(p.note || '입금자명은 신청한 이름으로 해 주세요') + '"></label>' +
       '<button class="btn sm">계좌 저장</button></form>';
     document.getElementById('f-set').onsubmit = function (ev) { ev.preventDefault(); var f = ev.target;
       rpc('op_admin_settings', { p_key: KEY, p_notice: val(f, 'notice'), p_paused: val(f, 'paused'), p_cancel_hours: num(val(f, 'hours')), p_late_fee: num(val(f, 'late')), p_default_capacity: num(val(f, 'cap')), p_show_names: val(f, 'names') })
@@ -244,7 +244,7 @@
   }
   function drawAudit(filter) {
     Promise.all([rpc('op_admin_admins', { p_key: KEY }), rpc('op_admin_audit', { p_key: KEY, p_admin: filter || null, p_limit: 300 })]).then(function (r) {
-      body().innerHTML = '<p class="small">최근 것부터. 1년 지나면 지워져요. 명단 기록에는 닉네임 없이 칸과 순서 번호만 남아요.</p><label>관리자별 <select id="f-aud"><option value="">모두</option>' +
+      body().innerHTML = '<p class="small">최근 것부터. 1년 지나면 지워져요. 명단 기록에는 신청자 이름 없이 칸과 순서 번호만 남아요.</p><label>관리자별 <select id="f-aud"><option value="">모두</option>' +
         r[0].map(function (x) { return '<option value="' + x.id + '"' + (x.id === filter ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join('') + '</select></label>' + auditTable(r[1], false);
       document.getElementById('f-aud').onchange = function (ev) { drawAudit(ev.target.value ? +ev.target.value : null); };
     }).catch(fail);
@@ -257,7 +257,7 @@
       var opts = (C.choices || []).filter(function (x) { return !have[x.id]; }).map(function (x) { return '<option value="' + esc(x.id) + '" data-name="' + esc(x.name) + '">' + esc(x.name) + ' (' + esc(x.region) + ', ' + esc(x.id) + ')</option>'; }).join('');
       M.innerHTML = '<div class="opa-who">SY 전용 화면 | 이 주소를 다른 사람에게 보내지 마세요.</div>' + (once || '') +
         '<h2>코트 추가</h2><form class="opa-f" id="f-court"><label>코트 <select name="court" required>' + opts + '</select></label><label>대표 관리자 이름 <input name="owner" maxlength="30" required></label><button class="btn sm">추가하고 대표 링크 만들기</button></form>' +
-        '<p class="small">신청 화면(openplay/코트id.html)은 _build/openplay.json의 courts에 넣고 빌드해야 생겨요. 새 코트는 닉네임 공개가 켜진 상태로 시작해요.</p>' +
+        '<p class="small">신청 화면(openplay/코트id.html)은 _build/openplay.json의 courts에 넣고 빌드해야 생겨요. 새 코트는 이름 공개(가운데 가림)가 켜진 상태로 시작해요.</p>' +
         '<h2>코트별 관리자</h2>' + (cs.length ? cs.map(function (c) {
           return '<section class="opa-s"><h3>' + esc(c.name) + ' <small>(' + esc(c.court_id) + ')</small> <span class="st">' + (c.active ? '사용 중' : '꺼짐') + '</span></h3>' +
             '<div class="opa-tw"><table class="opa-t"><tbody>' + c.admins.map(function (x) { return '<tr class="' + (x.revoked_at ? 'off' : '') + '"><td>' + esc(x.name) + '</td><td>' + (x.role === 'owner' ? '대표' : '관리자') + '</td><td>' + kst(x.created_at) + '</td><td>' + (x.revoked_at ? '회수 ' + kst(x.revoked_at) : '<button type="button" data-srv="' + x.id + '">회수</button>') + '</td></tr>'; }).join('') + '</tbody></table></div>' +

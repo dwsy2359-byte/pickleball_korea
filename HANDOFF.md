@@ -56,6 +56,9 @@ claude.ai 채팅에서 하던 사이트 작업을 Claude Code로 넘기면서 �
 - 설정은 _build/openplay.json 한 곳: supabase_url, publishable_key(지금은 빈 자리표시자), courts(모집판 코트). 비어 있으면 신청 화면은 "지금 신청을 받을 수 없어요"와 참여 방법만 보여 준다. secret 키는 넣지 않는다 (빌드가 막음).
 - 예시 화면 (2026-12-15 소유자 요청, 코트 주인에게 보여 드리기용): openplay/picklezone.html, openplay/p316.html (영어판도). openplay.json의 sample 값으로 브라우저 안에서만 신청/취소를 흉내 내고 Supabase에 연결하지 않으며 아무것도 저장하지 않는다. 피클존 칸은 오픈채팅 12/5~6 공지(토/일 18~20 초중급, 20~22 중상급, 정원 7, 2만원), 316 칸은 12/12~14 카톡 투표(정원 12와 참가비는 확인 필요라 예시 값). 인원 수는 예시. 허락을 받으면 sample을 지우고 Supabase에 코트를 등록한다.
 - 대기 중인 신청은 시작 3시간 안에 취소해도 무료 (2026-12-15 소유자 결정). 늦은 취소는 확정된 신청만.
+- 이름은 실명 (2026-12-15 소유자 결정). 공개 목록은 가운데 글자를 가린 이름(예: 홍*동, DB 함수 op__mask, 예시 화면은 op.js mask), 내 기기에서는 내 전체 이름 + (나), 관리 명단은 전체 이름. 이름/성별/레벨/DUPR은 폰(localStorage op_profile)에 기억해서 다음에 자동 입력. 서버는 그대로 모임 30일 뒤 삭제. DB 열 이름은 nickname 그대로.
+- 레벨 선택지는 "초급 (2.0~2.5)"처럼 DUPR 범위를 붙여 보여 줌 (op.js LV_DUPR). 이번 주 / 다음 주 오픈플레이는 같은 h2 양식 (2026-12-15 소유자 요청).
+- 만 14세 미만 안내 문구(신청 동의, 개인정보 처리방침)는 소유자 요청이 아니라 1단계 때 넣은 것. 개인정보 보호법 제22조의2(14세 미만 법정대리인 동의) 때문에 넣었고 나이 확인 기능은 없음. 유지/삭제/보호자 신청 방식은 소유자 결정 대기, 법적 확인 필요.
 - 지금은 예시 코트(optest, demo: true)만 실제 모집판(Supabase) 대상. demo: true면 신청/관리 화면 위에 "예시 화면" 표시. 피클존, 316 피클볼(p316)은 회장님 허락 뒤 소유자가 말할 때 courts에 넣는다 (box: true면 코트 페이지와 guide/solo.html에 '이번 주 오픈플레이' 칸).
 - 데이터베이스: supabase/schema.sql (소유자가 SQL Editor에서 실행, 파일 끝 주석이 SY 키 만들기). 브라우저는 함수로만 쓰고, op_signups, op_admins, op_audit, op_site_keys, op_court_pay는 anon 정책 없음.
 - 화면: openplay/<id>.html, en/openplay/<id>.html (신청, noindex, robots Disallow, sitemap 제외), openplay/admin.html#관리키 (코트 관리, 한국어), openplay/site-admin.html#SY키 (SY 전용). 관리 화면에는 GA4, 광고, 외부 글꼴 없음.

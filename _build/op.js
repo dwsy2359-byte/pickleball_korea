@@ -1,6 +1,6 @@
 // 오픈플레이 모집판 신청 화면 (openplay/<id>.html, en/openplay/<id>.html)
-// Supabase 함수(op_week, op_signup, op_cancel)만 부른다. 닉네임 목록과 계좌는 함수 응답으로 받아 화면에서만 그린다.
-// localStorage에는 기기 토큰과 내가 쓴 닉네임/성별/레벨/DUPR만 둔다 (계좌는 저장하지 않음).
+// Supabase 함수(op_week, op_signup, op_cancel)만 부른다. 신청자 목록(가운데 가린 이름)과 계좌는 함수 응답으로 받아 화면에서만 그린다.
+// localStorage에는 기기 토큰과 내가 쓴 이름/성별/레벨/DUPR만 둔다 (다음 신청 때 자동으로 채움) (계좌는 저장하지 않음).
 (function () {
   'use strict';
   var C = window.OPCFG || {}, ko = C.lang !== 'en';
@@ -18,7 +18,7 @@
     askCancel: '이 칸 신청을 취소할까요?',
     askLate: function (h, w) { return '시작 ' + h + '시간 안이라 늦은 취소로 기록돼요. 늦은 취소비 ' + w + '은 코트에 직접 내 주세요. 취소할까요?'; },
     r: { confirmed: '확정', waiting: '대기', updated: '정보 고침', full: '마감되어 신청 못 함', closed: '신청 받지 않는 칸', started: '이미 시작한 칸', limit: '하루 10칸까지만 신청할 수 있어요' },
-    err: { nickname: '닉네임은 2~12자로, 링크나 전화번호 없이 써 주세요.', gender: '성별을 골라 주세요.', level: '레벨을 골라 주세요.', dupr: 'DUPR은 비우거나 숫자(예: 3.25)로 써 주세요.',
+    err: { nickname: '이름은 2~12자로, 링크나 전화번호 없이 써 주세요.', gender: '성별을 골라 주세요.', level: '레벨을 골라 주세요.', dupr: 'DUPR은 비우거나 숫자(예: 3.25)로 써 주세요.',
       consent: '안내에 동의해 주세요.', device: '이 브라우저에서는 신청할 수 없어요.', sessions: '칸을 다시 골라 주세요.', not_yours: '이 기기에서 한 신청만 취소할 수 있어요.',
       not_active: '이미 취소된 신청이에요.', started: '이미 시작한 칸은 취소할 수 없어요.', no_court: '지금 신청을 받지 않는 코트예요.', net: '연결이 안 돼요. 잠시 뒤 다시 해 주세요.' },
     payTitle: '참가비 입금 안내', confFor: '확정된 칸', lateFor: '늦은 취소한 칸', payLate: '늦은 취소비 입금 안내', bank: '은행', acct: '계좌번호', holder: '예금주', fee: '참가비', lateFee: '늦은 취소비',
@@ -38,13 +38,15 @@
     askCancel: 'Cancel this sign-up?',
     askLate: function (h, w) { return 'It is less than ' + h + ' hours before the start, so this counts as a late cancellation. Please pay the ' + w + ' late fee to the court directly. Cancel?'; },
     r: { confirmed: 'Confirmed', waiting: 'Waitlist', updated: 'Details updated', full: 'Full, not signed up', closed: 'Not taking sign-ups', started: 'Already started', limit: 'You can sign up for up to 10 slots a day' },
-    err: { nickname: 'Use a nickname of 2 to 12 characters, without links or phone numbers.', gender: 'Choose your gender.', level: 'Choose your level.', dupr: 'Leave DUPR empty or enter a number such as 3.25.',
+    err: { nickname: 'Enter a name of 2 to 12 characters, without links or phone numbers.', gender: 'Choose your gender.', level: 'Choose your level.', dupr: 'Leave DUPR empty or enter a number such as 3.25.',
       consent: 'Please agree to the notice.', device: 'Sign-ups do not work in this browser.', sessions: 'Please pick the slots again.', not_yours: 'You can only cancel sign-ups made on this device.',
       not_active: 'This sign-up is already cancelled.', started: 'A slot that has started cannot be cancelled.', no_court: 'This court is not taking sign-ups.', net: 'Could not connect. Please try again shortly.' },
     payTitle: 'Paying the fee', confFor: 'Confirmed', lateFor: 'Late cancellation', payLate: 'Paying the late fee', bank: 'Bank', acct: 'Account', holder: 'Account holder', fee: 'Fee', lateFee: 'Late fee',
     copy: 'Copy', copied: 'Copied', payWait: 'The account for the fee appears once you are confirmed.', done: 'Result', share: 'Copy my sign-up (to paste in KakaoTalk)',
     shareTxt: function (s) { return 'Signed up: ' + s; }, empty: 'No sessions posted yet.', mineEmpty: ''
   };
+  var LV_DUPR = { '초급': '2.0~2.5', '초중급': '2.5~3.0', '중급': '3.0~3.5', '중상급': '3.5~4.0', '상급': '4.0~' };
+  function lvOpt(x) { return lv(x) + (LV_DUPR[x] ? ' (' + LV_DUPR[x] + ')' : ''); }
   var LV_EN = { '초급': 'Beginner', '초중급': 'Advanced beginner', '중급': 'Intermediate', '중상급': 'Upper intermediate', '상급': 'Advanced', '올레벨': 'All levels', '전체': 'All levels' };
   function lv(x) { return ko ? x : (LV_EN[x] ? LV_EN[x] + ' (' + x + ')' : x); }
   var $ = function (id) { return document.getElementById(id); };
@@ -70,6 +72,9 @@
 
   // ---------- 예시 화면 (sample): 서버에 아무것도 보내지 않고 이 탭 안에서만 신청/취소를 흉내 낸다 ----------
   var DM = null;
+  var SAMPLE_NAMES = ko ? ['김민준', '이서연', '박지훈', '최수아', '정도윤', '강하은', '조현우', '윤지민', '장서준', '임예린', '한승민', '오유진']
+    : ['Minjun Kim', 'Seoyeon Lee', 'Jihoon Park', 'Sua Choi', 'Doyun Jung', 'Haeun Kang', 'Hyunwoo Cho', 'Jimin Yoon', 'Seojun Jang', 'Yerin Lim', 'Seungmin Han', 'Yujin Oh'];
+  function mask(n) { n = String(n); var c = Array.from(n); return c.length <= 1 ? n : c.length === 2 ? c[0] + '*' : c[0] + new Array(c.length - 1).join('*') + c[c.length - 1]; }
   function demoState() {
     if (DM) return DM;
     var smp = C.sample, today = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
@@ -81,7 +86,7 @@
         var s = { session_id: ++id, play_date: ds, start_time: x.start + ':00', end_time: x.end + ':00', level: x.level, capacity: x.cap, fee_won: x.fee, status: 'open',
           wait_max: Math.ceil(x.cap / 2), starts_at: ds + 'T' + x.start + ':00+09:00' };
         var n = k + dow < 7 ? x.n : Math.floor(x.n / 2);
-        base[s.session_id] = []; for (var j = 0; j < n; j++) base[s.session_id].push({ nickname: (ko ? '예시회원' : 'Sample') + (j + 1), gender: j < (x.f || 0) * n / Math.max(x.n, 1) ? 'F' : 'M', seq: j });
+        base[s.session_id] = []; for (var j = 0; j < n; j++) base[s.session_id].push({ nickname: SAMPLE_NAMES[(j * 7 + x.wd * 3 + +x.start.slice(0, 2)) % SAMPLE_NAMES.length], gender: j < (x.f || 0) * n / Math.max(x.n, 1) ? 'F' : 'M', seq: j });
         sess.push(s);
       });
     }
@@ -101,13 +106,13 @@
     var st = demoState(), names = [], mine = [], conf = [], late = [];
     var sessions = st.sess.map(function (s) {
       var L = demoList(s.session_id), cap = s.capacity, c = L.slice(0, cap), m = c.filter(function (x) { return x.gender === 'M'; }).length;
-      L.forEach(function (x, k) { names.push({ session_id: s.session_id, ord: k + 1, nickname: x.nickname, gender: x.gender, waiting: k >= cap });
+      L.forEach(function (x, k) { names.push({ session_id: s.session_id, ord: k + 1, nickname: mask(x.nickname), gender: x.gender, waiting: k >= cap });
         if (x.signup_id) { x.status = k < cap ? 'confirmed' : 'waiting'; } });
       return Object.assign({}, s, { confirmed: c.length, waiting: Math.max(0, L.length - cap), male: m, female: c.length - m });
     });
     st.mine.forEach(function (x) {
       var s = st.sess.filter(function (y) { return y.session_id === x.session_id; })[0], L = demoList(x.session_id), o = L.indexOf(x) + 1;
-      mine.push({ signup_id: x.signup_id, session_id: x.session_id, status: x.status, session_status: 'open', cancel_by: null, order: o || null, wait_no: x.status === 'waiting' ? o - s.capacity : null });
+      mine.push({ signup_id: x.signup_id, session_id: x.session_id, status: x.status, nickname: x.nickname, gender: x.gender, session_status: 'open', cancel_by: null, order: o || null, wait_no: x.status === 'waiting' ? o - s.capacity : null });
       if (x.status === 'confirmed') conf.push(x.session_id); if (x.status === 'late_cancel') late.push(x.session_id);
     });
     demoSave();
@@ -115,7 +120,7 @@
     return { court: { court_id: C.court, name: C.name, notice: C.sample.notice || '', paused: false, cancel_hours: 3, late_fee_won: 5000, show_names: true,
         levels: ['초급', '초중급', '중급', '중상급', '상급'], pay_set: true },
       today: st.today, sessions: sessions, names: names, mine: mine,
-      pay: conf.length || late.length ? { bank: p.bank, account: p.account, holder: p.holder, fee_won: p.fee_won, note: '입금자명은 닉네임으로 해 주세요', late_fee_won: 5000, confirmed_sessions: conf, late_sessions: late } : null };
+      pay: conf.length || late.length ? { bank: p.bank, account: p.account, holder: p.holder, fee_won: p.fee_won, note: '입금자명은 신청한 이름으로 해 주세요', late_fee_won: 5000, confirmed_sessions: conf, late_sessions: late } : null };
   }
   function demo(fn, b) {
     var st = demoState();
@@ -189,7 +194,7 @@
     var can = !mine && (st === 'open' || st === 'wait');
     var names = (D.names || []).filter(function (n) { return n.session_id === s.session_id; });
     var list = D.court.show_names && names.length && st !== 'cancelled' ? '<details class="op-nl"><summary>' + esc(T.names(names.length)) + '</summary><div data-nosnippet>' +
-      names.map(function (n) { return '<p' + (n.waiting ? ' class="w"' : '') + '>' + n.ord + '. ' + esc(n.nickname) + ' (' + (n.gender === 'F' ? T.f : T.m) + ')' + (n.waiting ? ' <small>' + T.wait + '</small>' : '') + '</p>'; }).join('') + '</div></details>' : '';
+      names.map(function (n) { return '<p' + (n.waiting ? ' class="w"' : '') + '>' + n.ord + '. ' + esc(m && live(m) && m.order === n.ord ? m.nickname + (ko ? ' (나)' : ' (me)') : n.nickname) + ' (' + (n.gender === 'F' ? T.f : T.m) + ')' + (n.waiting ? ' <small>' + T.wait + '</small>' : '') + '</p>'; }).join('') + '</div></details>' : '';
     return '<div class="op-slot ' + st + (sel[s.session_id] ? ' on' : '') + (mine ? ' mine' : '') + '">' +
       '<label' + (can ? '' : ' class="dis"') + '><input type="checkbox" data-sid="' + s.session_id + '"' + (sel[s.session_id] ? ' checked' : '') + (can ? '' : ' disabled') + '>' +
       '<span class="op-t"><b>' + esc(slotName(s)) + '</b>' + (s.fee_won != null ? ' <small>' + esc(T.won(s.fee_won)) + '</small>' : '') + '</span>' +
@@ -211,9 +216,8 @@
     $('op-slots0').innerHTML = w[0].length ? w[0].map(slotHtml).join('') : '<p class="small">' + T.empty + '</p>';
     $('op-slots1').innerHTML = w[1].map(slotHtml).join('');
     $('op-week').hidden = false; $('op-next').hidden = !w[1].length;
-    if (!w[0].length && w[1].length) $('op-next').open = true;
     var lvSel = $('op-level'), cur = lvSel.value || (prof().level || '');
-    lvSel.innerHTML = '<option value="">' + (ko ? '골라 주세요' : 'Choose') + '</option>' + c.levels.map(function (x) { return '<option value="' + esc(x) + '">' + esc(lv(x)) + '</option>'; }).join('');
+    lvSel.innerHTML = '<option value="">' + (ko ? '골라 주세요' : 'Choose') + '</option>' + c.levels.map(function (x) { return '<option value="' + esc(x) + '">' + esc(lvOpt(x)) + '</option>'; }).join('');
     lvSel.value = c.levels.indexOf(cur) >= 0 ? cur : '';
     renderPay(); $('op-form').hidden = false; button();
   }
@@ -285,7 +289,7 @@
     if (!$('op-agree').checked) { msg(T.err.consent, 1); $('op-agree').focus(); return; }
     if (!dev) { msg(T.err.device, 1); return; }
     var ids = Object.keys(sel).map(Number), n = ids.length;
-    myLive().forEach(function (x) { if (ids.indexOf(x) < 0) ids.push(x); });   // 내 신청 칸도 같이 보내 닉네임/레벨만 고침 (순서 유지)
+    myLive().forEach(function (x) { if (ids.indexOf(x) < 0) ids.push(x); });   // 내 신청 칸도 같이 보내 이름/레벨만 고침 (순서 유지)
     if (!ids.length) return;
     $('op-submit').disabled = true; msg('...');
     api('op_signup', { p_sessions: ids, p_nickname: nick, p_gender: gender, p_level: level, p_dupr: du ? Number(du) : null, p_device: dev, p_consent: true }).then(function (j) {

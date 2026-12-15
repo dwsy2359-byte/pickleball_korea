@@ -1210,7 +1210,7 @@ def privacy(lang):
     if lang == 'ko':
         body = f'''<p class="crumb"><a href="./">지도</a> / 개인정보처리방침</p>
 <h1>개인정보처리방침</h1>
-<p class="lede">pickle_lab(이하 '이 사이트')은 방문자의 개인정보를 소중히 다뤄요. 회원가입은 없고, 오픈플레이 모집판에서만 닉네임, 성별, 레벨, DUPR(선택)을 받아요. 이름, 전화번호, 이메일은 받지 않아요. 아래는 이 사이트가 쓰는 오픈플레이 모집판, 방문 통계, 브라우저 저장 기능, 광고, 문의 처리에 관한 안내예요.</p>
+<p class="lede">pickle_lab(이하 '이 사이트')은 방문자의 개인정보를 소중히 다뤄요. 회원가입은 없고, 오픈플레이 모집판에서만 이름, 성별, 레벨, DUPR(선택)을 받아요. 전화번호와 이메일은 받지 않아요. 아래는 이 사이트가 쓰는 오픈플레이 모집판, 방문 통계, 브라우저 저장 기능, 광고, 문의 처리에 관한 안내예요.</p>
 <h2>1. 직접 받는 정보</h2>
 <ul>
 <li>회원가입, 로그인, 댓글이 없어요. 입력 양식은 오픈플레이 모집판 신청 화면에만 있어요 (아래 2번).</li>
@@ -1219,22 +1219,22 @@ def privacy(lang):
 <h2>2. 오픈플레이 모집판</h2>
 <p>코트별 오픈플레이 신청 화면(openplay/)에서 신청할 때만 아래 정보를 받아요.</p>
 <ul>
-<li><b>받는 항목</b>: 닉네임(필수), 성별(남/여, 필수), 레벨(셀프 평가, 필수), DUPR 점수(선택), 이 브라우저에서 만든 무작위 기기 값, 신청 시각과 신청 상태(확정, 대기, 취소, 늦은 취소). 실명, 전화번호, 이메일, 계좌는 받지 않아요.</li>
+<li><b>받는 항목</b>: 이름(실명, 필수), 성별(남/여, 필수), 레벨(셀프 평가, 필수), DUPR 점수(선택), 이 브라우저에서 만든 무작위 기기 값, 신청 시각과 신청 상태(확정, 대기, 취소, 늦은 취소). 전화번호, 이메일, 계좌는 받지 않아요.</li>
 <li><b>이용 목적</b>: 코트 운영자의 명단 확인, 정원과 대기 관리, 레벨별, 남녀별 칸 맞추기, 내 신청 취소와 중복 신청 막기.</li>
-<li><b>공개되는 정보</b>: 닉네임, 성별, 신청 순서가 그 칸의 신청 목록에 공개돼요 (예: "1. 닉네임 (여)"). 코트가 닉네임 공개를 끄면 인원 수와 남/여 인원 수만 보여요. 신청 화면은 검색 결과에 나오지 않게 설정했어요. 실명 대신 닉네임을 써 주세요.</li>
+<li><b>공개되는 정보</b>: 이름 가운데 글자를 가린 것(예: 홍*동), 성별, 신청 순서가 그 칸의 신청 목록에 공개돼요 (예: "1. 홍*동 (남)"). 전체 이름은 공개하지 않아요. 코트가 이름 공개를 끄면 인원 수와 남/여 인원 수만 보여요. 신청 화면은 검색 결과에 나오지 않게 설정했어요.</li>
 <li><b>기기 값</b>: 서버에는 기기 값을 바꿔 만든 해시만 저장하고, 내 신청을 확인하고 취소하는 데만 써요.</li>
 <li><b>보관 기간</b>: 모임 날짜로부터 30일이 지나면 신청 기록을 지우고, 통계용으로 칸별 인원 숫자만 남겨요.</li>
 <li>만 14세 미만은 신청하지 말아 주세요.</li>
 </ul>
 <h2>3. 코트 운영자에게 주는 정보</h2>
 <ul>
-<li>신청한 코트의 운영자(대표 관리자와 그가 추가한 관리자)에게 닉네임, 성별, 레벨, DUPR, 신청 순서와 시각, 참석/노쇼, 참가비 입금 여부, 늦은 취소 여부와 취소비 받음 여부를 명단으로 보여 줘요.</li>
+<li>신청한 코트의 운영자(대표 관리자와 그가 추가한 관리자)에게 이름(전체), 성별, 레벨, DUPR, 신청 순서와 시각, 참석/노쇼, 참가비 입금 여부, 늦은 취소 여부와 취소비 받음 여부를 명단으로 보여 줘요.</li>
 <li>운영자는 이 명단을 오픈채팅 공지 등에 복사해 쓸 수 있어요.</li>
 </ul>
 <h2>4. 코트 관리자 정보와 수정 기록</h2>
 <ul>
 <li>코트 관리 화면을 쓰는 관리자의 이름(대표 관리자가 붙인 이름)과 관리 링크 키를 저장해요. 키는 해시로만 저장해요.</li>
-<li>일정, 칸, 설정, 관리자 추가/회수, 참석/입금/취소비 체크, 직접 추가를 할 때마다 누가, 언제, 무엇을, 이전 값과 새 값을 기록해요. 명단 관련 기록에는 신청자 닉네임을 넣지 않고 칸과 순서 번호만 남겨요.</li>
+<li>일정, 칸, 설정, 관리자 추가/회수, 참석/입금/취소비 체크, 직접 추가를 할 때마다 누가, 언제, 무엇을, 이전 값과 새 값을 기록해요. 명단 관련 기록에는 신청자 이름을 넣지 않고 칸과 순서 번호만 남겨요.</li>
 <li>수정 기록은 그 코트의 대표 관리자와 이 사이트 운영자만 보고, 1년이 지나면 지워요.</li>
 </ul>
 <h2>5. 코트 운영자의 계좌 정보</h2>
@@ -1256,7 +1256,7 @@ def privacy(lang):
 <ul>
 <li><b>구글 애널리틱스 4 (Google Analytics)</b>: 어떤 페이지를 많이 보는지, 어떤 경로로 들어오는지 알기 위해 써요. 구글이 쿠키로 방문한 페이지, 기기와 브라우저 종류, 대략적인 지역, 유입 경로 같은 정보를 모아요. 이름이나 연락처는 모으지 않아요. 구글이 정보를 쓰는 방법은 <a href="https://policies.google.com/technologies/partner-sites?hl=ko" target="_blank" rel="noopener">구글 안내</a>에 있어요. {GA_OPT}구글 애널리틱스 차단 브라우저 부가기능</a>으로 수집을 막을 수 있어요.</li>
 <li><b>GoatCounter</b>: 페이지 조회수와 바닥글의 누적 방문자 수를 세는 데 써요. 쿠키를 쓰지 않는 통계 도구예요.</li>
-<li>오픈플레이 모집판의 신청과 취소 횟수를 구글 애널리틱스 이벤트로 세지만, 닉네임, 성별, DUPR, 계좌는 보내지 않아요. 코트 관리 화면에는 방문 통계와 광고를 넣지 않아요.</li>
+<li>오픈플레이 모집판의 신청과 취소 횟수를 구글 애널리틱스 이벤트로 세지만, 이름, 성별, DUPR, 계좌는 보내지 않아요. 코트 관리 화면에는 방문 통계와 광고를 넣지 않아요.</li>
 </ul>
 <h2>8. 광고 (구글 애드센스)</h2>
 <p>이 사이트는 운영비를 위해 구글 애드센스 광고를 넣을 예정이에요. 광고가 표시되면 아래 내용이 적용돼요.</p>
@@ -1270,7 +1270,7 @@ def privacy(lang):
 <ul>
 <li>'자주 가는 곳'으로 저장한 장소, 지도와 목록 중 마지막으로 고른 화면, PC 목록 칸 너비, 사용법 안내를 이미 봤는지를 방문자 브라우저의 로컬 저장소(localStorage)에 저장해요.</li>
 <li>인터넷이 끊겨도 페이지를 볼 수 있도록 방문한 페이지를 브라우저 캐시에 저장해요 (서비스 워커).</li>
-<li>오픈플레이 모집판 신청 화면에서는 무작위 기기 값과 마지막으로 쓴 닉네임, 성별, 레벨, DUPR을 저장해 다음 신청 때 자동으로 넣어요. 기기 값은 신청과 취소 때 서버로 보내고, 서버에는 해시로만 저장해요.</li>
+<li>오픈플레이 모집판 신청 화면에서는 무작위 기기 값과 마지막으로 쓴 이름, 성별, 레벨, DUPR을 저장해 다음 신청 때 자동으로 넣어요. 기기 값은 신청과 취소 때 서버로 보내고, 서버에는 해시로만 저장해요.</li>
 <li>그 밖의 정보는 이 사이트 서버로 보내지 않아요. 브라우저의 사이트 데이터 삭제로 언제든 지울 수 있어요.</li>
 </ul>
 <h2>10. 외부 서비스</h2>
@@ -1298,7 +1298,7 @@ def privacy(lang):
                      'pickle_lab 피클볼 지도의 개인정보처리방침이에요. 오픈플레이 모집판, 방문 통계, 쿠키, 광고, 제보와 문의로 받은 정보를 어떻게 다루는지 안내해요.', body, lastmod=PRIVACY_DATE)
     body = f'''<p class="crumb"><a href="./">Map</a> / Privacy policy</p>
 <h1>Privacy policy</h1>
-<p class="lede">pickle_lab ("this site") has no accounts. Only the open play sign-up board asks for a nickname, gender, level and, optionally, a DUPR rating. We do not ask for your name, phone number or email. This page explains the open play board, visitor statistics, browser storage, advertising and message handling this site uses.</p>
+<p class="lede">pickle_lab ("this site") has no accounts. Only the open play sign-up board asks for your name, gender, level and, optionally, a DUPR rating. We do not ask for your phone number or email. This page explains the open play board, visitor statistics, browser storage, advertising and message handling this site uses.</p>
 <h2>1. Information we collect directly</h2>
 <ul>
 <li>There are no accounts, logins or comments. The only form is the open play sign-up page (section 2).</li>
@@ -1307,22 +1307,22 @@ def privacy(lang):
 <h2>2. Open play sign-up board</h2>
 <p>We collect the following only when you sign up on a court's open play page (openplay/).</p>
 <ul>
-<li><b>What we collect</b>: nickname (required), gender (male/female, required), level (self-rated, required), DUPR rating (optional), a random device value created in your browser, and the sign-up time and status (confirmed, waitlist, cancelled, late cancellation). We do not collect real names, phone numbers, email addresses or bank details.</li>
+<li><b>What we collect</b>: your real name (required), gender (male/female, required), level (self-rated, required), DUPR rating (optional), a random device value created in your browser, and the sign-up time and status (confirmed, waitlist, cancelled, late cancellation). We do not collect phone numbers, email addresses or bank details.</li>
 <li><b>Why</b>: so the court organizer can check the list, to manage capacity and the waitlist, to balance sessions by level and by gender, and to let you cancel your own sign-up and prevent duplicates.</li>
-<li><b>What is public</b>: your nickname, gender and place in line appear in that session's sign-up list (for example "1. nickname (F)"). If the court turns this off, only the head count and the number of men and women are shown. Sign-up pages are set to stay out of search results. Please use a nickname, not your real name.</li>
+<li><b>What is public</b>: your name with the middle letters hidden (for example J**n), your gender and place in line appear in that session's sign-up list (for example "1. J**n (M)"). Your full name is not made public. If the court turns this off, only the head count and the number of men and women are shown. Sign-up pages are set to stay out of search results.</li>
 <li><b>Device value</b>: the server stores only a hash of it, used only to find and cancel your own sign-ups.</li>
 <li><b>How long</b>: sign-up records are deleted 30 days after the session date. Only the head count per session is kept for statistics.</li>
 <li>Please do not sign up if you are under 14.</li>
 </ul>
 <h2>3. Information shared with the court organizer</h2>
 <ul>
-<li>The organizers of the court you sign up for (its lead admin and the admins they add) see a list with nickname, gender, level, DUPR, place in line and sign-up time, attendance or no-show, whether the fee was paid, and whether a late cancellation fee applies and was paid.</li>
+<li>The organizers of the court you sign up for (its lead admin and the admins they add) see a list with your full name, gender, level, DUPR, place in line and sign-up time, attendance or no-show, whether the fee was paid, and whether a late cancellation fee applies and was paid.</li>
 <li>Organizers may copy this list, for example into their KakaoTalk open chat.</li>
 </ul>
 <h2>4. Court admins and the change log</h2>
 <ul>
 <li>We store the name given to each court admin by the lead admin and their admin link key. Keys are stored only as hashes.</li>
-<li>Each change to schedules, sessions, settings, admins, attendance, payment and fee checks, or manual sign-ups is logged with who, when, what, and the old and new values. Log entries about the sign-up list do not include nicknames, only the session and place in line.</li>
+<li>Each change to schedules, sessions, settings, admins, attendance, payment and fee checks, or manual sign-ups is logged with who, when, what, and the old and new values. Log entries about the sign-up list do not include names, only the session and place in line.</li>
 <li>Only the court's lead admin and the site operator can see the log. Entries are deleted after one year.</li>
 </ul>
 <h2>5. Court organizers' bank account details</h2>
@@ -1344,7 +1344,7 @@ def privacy(lang):
 <ul>
 <li><b>Google Analytics 4</b>: we use it to see which pages are read and how visitors find the site. Google uses cookies to collect the pages you visit, your device and browser type, approximate region and referral source. It does not collect your name or contact details. See <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">how Google uses this information</a>. You can block it with the {GA_OPT}Google Analytics opt-out browser add-on</a>.</li>
 <li><b>GoatCounter</b>: counts page views and the visitor total in the footer. It does not use cookies.</li>
-<li>We count open play sign-ups and cancellations as Google Analytics events, without nicknames, gender, DUPR or bank details. Court admin pages have no visitor statistics or ads.</li>
+<li>We count open play sign-ups and cancellations as Google Analytics events, without names, gender, DUPR or bank details. Court admin pages have no visitor statistics or ads.</li>
 </ul>
 <h2>8. Advertising (Google AdSense)</h2>
 <p>We plan to show Google AdSense ads to cover running costs. When ads are shown, the following applies.</p>
@@ -1358,7 +1358,7 @@ def privacy(lang):
 <ul>
 <li>Places you save as favorites, whether you last chose the map or the list, the list width on desktop and whether you have seen the how-to guide are kept in your browser's local storage (localStorage).</li>
 <li>Pages you visit are cached in your browser so they open without a connection (service worker).</li>
-<li>On open play sign-up pages, a random device value and the nickname, gender, level and DUPR you last used are kept so the form fills in next time. The device value is sent when you sign up or cancel, and the server stores only its hash.</li>
+<li>On open play sign-up pages, a random device value and the name, gender, level and DUPR you last used are kept so the form fills in next time. The device value is sent when you sign up or cancel, and the server stores only its hash.</li>
 <li>Nothing else here is sent to our server. Clear the site data in your browser to remove it at any time.</li>
 </ul>
 <h2>10. Outside services</h2>
@@ -1961,20 +1961,20 @@ OP_TXT = {
         level_note='레벨은 셀프 평가이며, DUPR이 있는 분은 DUPR 기준을 권장합니다.',   # 소유자가 정한 문구, 바꾸지 말 것
         rule='시작 3시간 전까지 무료 취소, 그 뒤 취소는 늦은 취소비 5,000원이에요. 대기 중일 때는 언제 취소해도 무료예요.',
         rental='코트 대관이 잡히면 오픈플레이가 취소될 수 있어요. 이때는 취소비가 없어요.',
-        names='닉네임과 성별이 신청 목록에 공개돼요. 실명 말고 닉네임을 쓰세요.',
-        consent='닉네임, 성별, 레벨, DUPR은 이 코트 운영자에게 명단으로 전달되고, 모임 30일 뒤 지워져요. 만 14세 미만은 신청하지 말아 주세요.',
+        names='신청 목록에는 이름 가운데 글자를 가려서 성별과 함께 보여 줘요 (예: 홍*동). 코트 운영자는 전체 이름을 봐요.',
+        consent='이름, 성별, 레벨, DUPR은 이 코트 운영자에게 명단으로 전달되고, 모임 30일 뒤 지워져요. 만 14세 미만은 신청하지 말아 주세요.',
         down='지금 신청을 받을 수 없어요.', down2='아래 방법으로 신청해 주세요.', loading='일정을 불러오는 중이에요...',
-        this_week='이번 주 오픈플레이', next_week='다음 주 일정', nick='닉네임', nick_ph='카톡 닉네임 추천 (2~12자)', gender='성별', male='남', female='여',
+        this_week='이번 주 오픈플레이', next_week='다음 주 오픈플레이', nick='이름 (실명)', nick_ph='예: 홍길동', gender='성별', male='남', female='여',
         level='레벨', dupr='DUPR (선택)', dupr_ph='예: 3.25', agree='위 내용에 동의해요', submit='칸을 골라 주세요', pay_title='참가비 입금 안내',
         crumb='오픈플레이', privacy='개인정보처리방침', fee='1인 요금'),
     'en': dict(
         level_note='Levels are self-rated. If you have a DUPR rating, we recommend going by DUPR.',   # 번역 초안, SY 확인 필요
         rule='Free cancellation until 3 hours before the start. Later cancellations carry a 5,000 won late fee. Leaving the waitlist is always free.',
         rental='If the court gets booked for a rental, open play may be cancelled. There is no cancellation fee in that case.',
-        names='Your nickname and gender appear in the sign-up list. Use a nickname, not your real name.',
-        consent="Your nickname, gender, level and DUPR go to this court's organizer as a sign-up list and are deleted 30 days after the session. Please do not sign up if you are under 14.",
+        names='The sign-up list shows your name with the middle letters hidden (for example J**n), with your gender. The court organizer sees your full name.',
+        consent="Your name, gender, level and DUPR go to this court's organizer as a sign-up list and are deleted 30 days after the session. Please do not sign up if you are under 14.",
         down='Sign-ups are not available right now.', down2='Please sign up this way instead:', loading='Loading the schedule...',
-        this_week='Open play this week', next_week='Next week', nick='Nickname', nick_ph='Your KakaoTalk nickname works well (2 to 12 characters)', gender='Gender', male='Male', female='Female',
+        this_week='Open play this week', next_week='Open play next week', nick='Name (real name)', nick_ph='e.g. Minsu Kim', gender='Gender', male='Male', female='Female',
         level='Level', dupr='DUPR (optional)', dupr_ph='e.g. 3.25', agree='I agree', submit='Pick a time slot', pay_title='Paying the fee',
         crumb='Open play', privacy='Privacy policy', fee='Per person'),
 }
@@ -2010,16 +2010,16 @@ def op_page(i, lang):
     body = f'''{crumb}
 <article class="op" id="op">
 {demo}<h1>{e(name)} {"오픈플레이 신청" if ko else "open play sign-up"}</h1>
-<p class="meta">{t["this_week"]}{(" | " + t["fee"] + " " + e(fee)) if fee and not unk_v(fee) else ""}</p>
+{(f'<p class="meta">{t["fee"]} {e(fee)}</p>') if fee and not unk_v(fee) else ""}
 <p class="op-notice" id="op-notice" hidden></p>
 <p class="small" id="op-loading">{t["loading"]}</p>
 {fallback}
 <div id="op-mine"></div>
 <div class="op-pay" id="op-pay" hidden></div>
 <section id="op-week" hidden><h2>{t["this_week"]}</h2><div class="op-slots" id="op-slots0"></div></section>
-<details id="op-next" hidden><summary>{t["next_week"]}</summary><div class="op-slots" id="op-slots1"></div></details>
+<section id="op-next" hidden><h2>{t["next_week"]}</h2><div class="op-slots" id="op-slots1"></div></section>
 <form class="op-form" id="op-form" hidden novalidate>
-<label class="op-f"><b>{t["nick"]}</b><input id="op-nick" name="nickname" maxlength="12" minlength="2" autocomplete="nickname" placeholder="{e(t["nick_ph"])}" required></label>
+<label class="op-f"><b>{t["nick"]}</b><input id="op-nick" name="nickname" maxlength="12" minlength="2" autocomplete="name" placeholder="{e(t["nick_ph"])}" required></label>
 <p class="small op-names-note" id="op-names-note">{t["names"]}</p>
 <div class="op-f"><b id="op-g-l">{t["gender"]}</b><div class="op-g" role="group" aria-labelledby="op-g-l"><button type="button" data-g="M" aria-pressed="false">{t["male"]}</button><button type="button" data-g="F" aria-pressed="false">{t["female"]}</button></div></div>
 <label class="op-f"><b>{t["level"]}</b><select id="op-level" required></select></label>

@@ -20,24 +20,24 @@
 <p class="crumb"><a href="../">Map</a> / <a href="../guide/visitors.html">Open play</a></p>
 <article class="op" id="op">
 <p class="op-demo"><b>Sample screen</b> This page shows how the open play board will look. It does not take real sign-ups yet.</p><h1>Sample court open play sign-up</h1>
-<p class="meta">Open play this week</p>
+
 <p class="op-notice" id="op-notice" hidden></p>
 <p class="small" id="op-loading">Loading the schedule...</p>
 <div class="op-down" id="op-down" hidden><p><b>Sign-ups are not available right now.</b> Please sign up this way instead:</p><p>Sample screen for the open play board. Not a real court.</p></div>
 <div id="op-mine"></div>
 <div class="op-pay" id="op-pay" hidden></div>
 <section id="op-week" hidden><h2>Open play this week</h2><div class="op-slots" id="op-slots0"></div></section>
-<details id="op-next" hidden><summary>Next week</summary><div class="op-slots" id="op-slots1"></div></details>
+<section id="op-next" hidden><h2>Open play next week</h2><div class="op-slots" id="op-slots1"></div></section>
 <form class="op-form" id="op-form" hidden novalidate>
-<label class="op-f"><b>Nickname</b><input id="op-nick" name="nickname" maxlength="12" minlength="2" autocomplete="nickname" placeholder="Your KakaoTalk nickname works well (2 to 12 characters)" required></label>
-<p class="small op-names-note" id="op-names-note">Your nickname and gender appear in the sign-up list. Use a nickname, not your real name.</p>
+<label class="op-f"><b>Name (real name)</b><input id="op-nick" name="nickname" maxlength="12" minlength="2" autocomplete="name" placeholder="e.g. Minsu Kim" required></label>
+<p class="small op-names-note" id="op-names-note">The sign-up list shows your name with the middle letters hidden (for example J**n), with your gender. The court organizer sees your full name.</p>
 <div class="op-f"><b id="op-g-l">Gender</b><div class="op-g" role="group" aria-labelledby="op-g-l"><button type="button" data-g="M" aria-pressed="false">Male</button><button type="button" data-g="F" aria-pressed="false">Female</button></div></div>
 <label class="op-f"><b>Level</b><select id="op-level" required></select></label>
 <div class="op-lv"><p>Levels are self-rated. If you have a DUPR rating, we recommend going by DUPR.</p><ul><li>Beginner (초급) 2.0~2.5</li><li>Advanced beginner (초중급) 2.5~3.0</li><li>Intermediate (중급) 3.0~3.5</li><li>Upper intermediate (중상급) 3.5~4.0</li><li>Advanced (상급) 4.0~</li></ul></div>
 <label class="op-f"><b>DUPR (optional)</b><input id="op-dupr" inputmode="decimal" placeholder="e.g. 3.25" maxlength="5"></label>
 <p class="op-rule" id="op-rule">Free cancellation until 3 hours before the start. Later cancellations carry a 5,000 won late fee. Leaving the waitlist is always free.</p>
 <p class="op-rule">If the court gets booked for a rental, open play may be cancelled. There is no cancellation fee in that case.</p>
-<label class="op-agree"><input type="checkbox" id="op-agree"> <span>Your nickname, gender, level and DUPR go to this court's organizer as a sign-up list and are deleted 30 days after the session. Please do not sign up if you are under 14. <a href="../privacy.html">Privacy policy</a></span></label>
+<label class="op-agree"><input type="checkbox" id="op-agree"> <span>Your name, gender, level and DUPR go to this court's organizer as a sign-up list and are deleted 30 days after the session. Please do not sign up if you are under 14. <a href="../privacy.html">Privacy policy</a></span></label>
 <p class="op-msg" id="op-msg" role="status" aria-live="polite"></p>
 <div class="op-bar"><button type="submit" class="btn" id="op-submit" disabled>Pick a time slot</button></div>
 </form>

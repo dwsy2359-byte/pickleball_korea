@@ -2,7 +2,7 @@
 -- 실행: Supabase 대시보드 > SQL Editor에 이 파일 전체를 붙여넣고 Run. 다시 실행해도 되게 만들었다
 --       (표는 있으면 그대로 두고, 함수와 정책은 새로 만든다).
 -- 브라우저는 publishable 키(anon 역할)만 쓴다. secret 키는 필요 없다.
--- anon이 직접 읽을 수 있는 것: op_courts, op_templates, op_sessions(키, 계좌, 닉네임 없음)와 view op_session_counts.
+-- anon이 직접 읽을 수 있는 것: op_courts, op_templates, op_sessions(키, 계좌, 신청자 이름 없음)와 view op_session_counts.
 -- 나머지(op_signups, op_admins, op_audit, op_site_keys, op_court_pay, op_meta)는 anon 정책이 없고
 -- 아래 SECURITY DEFINER 함수로만 다룬다.
 -- 키(기기 토큰, 관리자 키, SY 키)는 sha256 해시로만 저장하고 비교한다.
@@ -22,7 +22,7 @@ create table if not exists op_courts (
   cancel_hours integer not null default 3 check (cancel_hours between 0 and 72),
   late_fee_won integer not null default 5000 check (late_fee_won between 0 and 100000),
   default_capacity integer not null default 12 check (default_capacity between 1 and 100),
-  show_names boolean not null default true,           -- 닉네임 공개 (기본 켜짐)
+  show_names boolean not null default true,           -- 이름 공개 (기본 켜짐, 가운데 가림)
   levels text[] not null default array['초급','초중급','중급','중상급','상급'],
   created_at timestamptz not null default now()
 );
@@ -65,7 +65,7 @@ create table if not exists op_signups (
   id bigint generated always as identity primary key,
   session_id bigint not null references op_sessions(id) on delete cascade,
   court_id text not null references op_courts(court_id) on delete cascade,
-  nickname text not null,
+  nickname text not null,                             -- 신청자 이름(실명, 2026-12-15 소유자 결정). 공개 목록에는 가운데를 가려서(op__mask) 내보냄
   gender text not null check (gender in ('M','F')),
   level text not null,
   dupr numeric(4,3),
@@ -120,7 +120,7 @@ create table if not exists op_court_pay (
   account text not null default '' check (char_length(account) <= 40),
   holder text not null default '' check (char_length(holder) <= 30),
   fee_won integer check (fee_won between 0 and 1000000),
-  note text not null default '입금자명은 닉네임으로 해 주세요' check (char_length(note) <= 100),
+  note text not null default '입금자명은 신청한 이름으로 해 주세요' check (char_length(note) <= 100),
   updated_at timestamptz not null default now()
 );
 
@@ -151,7 +151,7 @@ drop policy if exists op_sessions_read on op_sessions;
 create policy op_sessions_read on op_sessions for select to anon, authenticated using (true);
 -- op_signups, op_admins, op_audit, op_site_keys, op_court_pay, op_meta: anon 정책 없음
 
--- ---------- 공개 view: 칸별 인원 숫자만 (닉네임, 기기 값 없음) ----------
+-- ---------- 공개 view: 칸별 인원 숫자만 (신청자 이름, 기기 값 없음) ----------
 -- 이 view는 만든 사람(postgres) 권한으로 op_signups를 세서 숫자만 내보낸다.
 drop view if exists op_session_counts;
 create view op_session_counts as
@@ -287,6 +287,12 @@ create or replace function op__nick_ok(n text) returns boolean language sql immu
      and n !~ '01[016789][-. ]?[0-9]{3,4}'
      and n !~ '[<>\x00-\x1f]' $$;
 
+-- 공개 목록용 이름 가리기: 홍길동 -> 홍*동, 김수 -> 김*, 남궁민수 -> 남**수
+create or replace function op__mask(n text) returns text language sql immutable as $$
+  select case when char_length(n) <= 1 then n
+              when char_length(n) = 2 then left(n, 1) || '*'
+              else left(n, 1) || repeat('*', char_length(n) - 2) || right(n, 1) end $$;
+
 create or replace function op__device_ok(t text) returns boolean language sql immutable as $$
   select t ~ '^[A-Za-z0-9_-]{20,100}$' $$;
 
@@ -313,7 +319,7 @@ create or replace function op__log(p_court text, a op_admins, p_action text, p_t
   insert into op_audit (court_id, admin_id, actor, action, target, old_value, new_value)
   values (p_court, a.id, coalesce(a.name, 'SY'), p_action, p_target, p_old, p_new) $$;
 
--- 명단 기록용 칸 이름과 순서 (닉네임 없음)
+-- 명단 기록용 칸 이름과 순서 (신청자 이름 없음)
 create or replace function op__signup_target(p_signup bigint) returns text language sql stable as $$
   select op__slot(s) || ' 칸 ' || coalesce(op__order(g.id)::text || '번', '취소된 신청')
   from op_signups g join op_sessions s on s.id = g.session_id where g.id = p_signup $$;
@@ -343,10 +349,10 @@ begin
   return res;
 end $$;
 
--- 닉네임 공개가 켜진 코트만: 칸별 순서, 닉네임, 성별 (꺼진 코트는 빈 결과)
+-- 이름 공개가 켜진 코트만: 칸별 순서, 가운데를 가린 이름, 성별 (꺼진 코트는 빈 결과). 전체 이름은 내보내지 않음
 create or replace function op_names(p_court text) returns table (session_id bigint, ord integer, nickname text, gender text, waiting boolean)
 language sql stable security definer set search_path = public, extensions as $$
-  select x.session_id, x.rn::int, x.nickname, x.gender, x.rn > x.capacity
+  select x.session_id, x.rn::int, op__mask(x.nickname), x.gender, x.rn > x.capacity
   from (select g.session_id, g.nickname, g.gender, s.capacity,
                row_number() over (partition by g.session_id order by g.created_at, g.id) rn
         from op_signups g join op_sessions s on s.id = g.session_id join op_courts c on c.court_id = s.court_id
@@ -354,7 +360,7 @@ language sql stable security definer set search_path = public, extensions as $$
           and s.play_date >= op__today() and g.status in ('confirmed','waiting','attended','noshow')) x
 $$;
 
--- 여러 칸 한 번에 신청. 이미 살아 있는 신청이 있는 칸은 닉네임/성별/레벨/DUPR만 고침(순서 유지)
+-- 여러 칸 한 번에 신청. 이미 살아 있는 신청이 있는 칸은 이름/성별/레벨/DUPR만 고침(순서 유지)
 create or replace function op_signup(p_sessions bigint[], p_nickname text, p_gender text, p_level text, p_dupr numeric,
                                      p_device text, p_consent boolean) returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
@@ -617,7 +623,7 @@ begin
   return jsonb_build_object('signup_id', new_id, 'status', st, 'order', act + 1);
 end $$;
 
--- 설정 (대표만): 공지, 신청 잠시 막기, 취소 마감 시간, 늦은 취소비, 기본 정원, 닉네임 공개
+-- 설정 (대표만): 공지, 신청 잠시 막기, 취소 마감 시간, 늦은 취소비, 기본 정원, 이름 공개
 create or replace function op_admin_settings(p_key text, p_notice text, p_paused boolean, p_cancel_hours integer,
   p_late_fee integer, p_default_capacity integer, p_show_names boolean) returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
@@ -658,14 +664,14 @@ begin
   end if;
   insert into op_court_pay (court_id, bank, account, holder, fee_won, note, updated_at)
   values (a.court_id, btrim(coalesce(p_bank, '')), acc, btrim(coalesce(p_holder, '')), p_fee,
-          coalesce(nullif(btrim(coalesce(p_note, '')), ''), '입금자명은 닉네임으로 해 주세요'), now())
+          coalesce(nullif(btrim(coalesce(p_note, '')), ''), '입금자명은 신청한 이름으로 해 주세요'), now())
   on conflict (court_id) do update set bank = excluded.bank, account = excluded.account, holder = excluded.holder,
      fee_won = excluded.fee_won, note = excluded.note, updated_at = now();
   mask := '****' || right(regexp_replace(acc, '\D', '', 'g'), 4);
   perform op__log(a.court_id, a, '참가비 계좌', null,
     case when p.court_id is null then null else jsonb_build_object('bank', p.bank, 'account', '****' || right(regexp_replace(p.account, '\D', '', 'g'), 4), 'holder', p.holder, 'fee_won', p.fee_won, 'note', p.note) end,
     jsonb_build_object('bank', btrim(coalesce(p_bank, '')), 'account', mask, 'holder', btrim(coalesce(p_holder, '')), 'fee_won', p_fee,
-                       'note', coalesce(nullif(btrim(coalesce(p_note, '')), ''), '입금자명은 닉네임으로 해 주세요')));
+                       'note', coalesce(nullif(btrim(coalesce(p_note, '')), ''), '입금자명은 신청한 이름으로 해 주세요')));
   return (select to_jsonb(x) - 'court_id' from op_court_pay x where court_id = a.court_id);
 end $$;
 

@@ -20,24 +20,24 @@
 <p class="crumb"><a href="../">지도</a> / <a href="../guide/solo.html">오픈플레이</a> / <a href="../courts/picklezone.html">피클존 영등포</a></p>
 <article class="op" id="op">
 <p class="op-demo"><b>예시 화면</b> 모집판이 어떻게 보이는지 보여 드리는 화면이에요. 일정과 인원은 예시이고, 신청하거나 취소해도 이 화면 안에서만 바뀌고 어디에도 저장되지 않아요.</p><h1>피클존 영등포 오픈플레이 신청</h1>
-<p class="meta">이번 주 오픈플레이 | 1인 요금 오픈플레이 2시간 2만원</p>
+<p class="meta">1인 요금 오픈플레이 2시간 2만원</p>
 <p class="op-notice" id="op-notice" hidden></p>
 <p class="small" id="op-loading">일정을 불러오는 중이에요...</p>
 <div class="op-down" id="op-down" hidden><p><b>지금 신청을 받을 수 없어요.</b> 아래 방법으로 신청해 주세요.</p><p>네이버 예약</p></div>
 <div id="op-mine"></div>
 <div class="op-pay" id="op-pay" hidden></div>
 <section id="op-week" hidden><h2>이번 주 오픈플레이</h2><div class="op-slots" id="op-slots0"></div></section>
-<details id="op-next" hidden><summary>다음 주 일정</summary><div class="op-slots" id="op-slots1"></div></details>
+<section id="op-next" hidden><h2>다음 주 오픈플레이</h2><div class="op-slots" id="op-slots1"></div></section>
 <form class="op-form" id="op-form" hidden novalidate>
-<label class="op-f"><b>닉네임</b><input id="op-nick" name="nickname" maxlength="12" minlength="2" autocomplete="nickname" placeholder="카톡 닉네임 추천 (2~12자)" required></label>
-<p class="small op-names-note" id="op-names-note">닉네임과 성별이 신청 목록에 공개돼요. 실명 말고 닉네임을 쓰세요.</p>
+<label class="op-f"><b>이름 (실명)</b><input id="op-nick" name="nickname" maxlength="12" minlength="2" autocomplete="name" placeholder="예: 홍길동" required></label>
+<p class="small op-names-note" id="op-names-note">신청 목록에는 이름 가운데 글자를 가려서 성별과 함께 보여 줘요 (예: 홍*동). 코트 운영자는 전체 이름을 봐요.</p>
 <div class="op-f"><b id="op-g-l">성별</b><div class="op-g" role="group" aria-labelledby="op-g-l"><button type="button" data-g="M" aria-pressed="false">남</button><button type="button" data-g="F" aria-pressed="false">여</button></div></div>
 <label class="op-f"><b>레벨</b><select id="op-level" required></select></label>
 <div class="op-lv"><p>레벨은 셀프 평가이며, DUPR이 있는 분은 DUPR 기준을 권장합니다.</p><ul><li>초급 2.0~2.5</li><li>초중급 2.5~3.0</li><li>중급 3.0~3.5</li><li>중상급 3.5~4.0</li><li>상급 4.0~</li></ul></div>
 <label class="op-f"><b>DUPR (선택)</b><input id="op-dupr" inputmode="decimal" placeholder="예: 3.25" maxlength="5"></label>
 <p class="op-rule" id="op-rule">시작 3시간 전까지 무료 취소, 그 뒤 취소는 늦은 취소비 5,000원이에요. 대기 중일 때는 언제 취소해도 무료예요.</p>
 <p class="op-rule">코트 대관이 잡히면 오픈플레이가 취소될 수 있어요. 이때는 취소비가 없어요.</p>
-<label class="op-agree"><input type="checkbox" id="op-agree"> <span>닉네임, 성별, 레벨, DUPR은 이 코트 운영자에게 명단으로 전달되고, 모임 30일 뒤 지워져요. 만 14세 미만은 신청하지 말아 주세요. <a href="../privacy.html">개인정보처리방침</a></span></label>
+<label class="op-agree"><input type="checkbox" id="op-agree"> <span>이름, 성별, 레벨, DUPR은 이 코트 운영자에게 명단으로 전달되고, 모임 30일 뒤 지워져요. 만 14세 미만은 신청하지 말아 주세요. <a href="../privacy.html">개인정보처리방침</a></span></label>
 <p class="op-msg" id="op-msg" role="status" aria-live="polite"></p>
 <div class="op-bar"><button type="submit" class="btn" id="op-submit" disabled>칸을 골라 주세요</button></div>
 </form>
