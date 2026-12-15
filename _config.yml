@@ -5,3 +5,4 @@ exclude:
   - CLAUDE.md
   - HANDOFF.md
   - audit
+  - supabase

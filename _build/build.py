@@ -44,6 +44,12 @@ for c in CHANGES:
     assert DATE.match(c['date']) and c['ko'] and c['en'] and all(i in BYID for i in c['ids']), c
 # regular schedules (open play, tournaments, recruiting). Pages and calendar files are made only when this has entries
 EVENTS = json.load(open(os.path.join(BASE, 'events.json')))
+# 오픈플레이 모집판 설정 (supabase 주소와 publishable 키, 모집판 코트). OP_CONFIG 환경 변수로 다른 파일을 쓸 수 있다 (로컬 시험용)
+OPC = json.load(open(os.environ.get('OP_CONFIG') or os.path.join(BASE, 'openplay.json')))
+assert not re.search(r'secret|service_role', OPC.get('publishable_key', ''), re.I), 'publishable 키만 넣을 것'
+assert OPC.get('publishable_key', '') == '' or OPC['publishable_key'].startswith('sb_publishable_') or OPC['publishable_key'].startswith('eyJ'), 'publishable 키 모양이 아님'
+OP_COURTS = OPC.get('courts', {})
+OP_URL, OP_KEY = OPC.get('supabase_url', '').rstrip('/'), OPC.get('publishable_key', '')
 KO_REGIONS = ['서울', '경기', '인천', '부산', '대구', '대전', '광주', '울산', '세종', '강원', '충북', '충남', '전북', '전남', '경북', '경남', '제주']
 EV_TYPES = {'tournament': ('대회', 'Tournaments'), 'openplay': ('오픈플레이', 'Open play'), 'class': ('레슨, 원데이 클래스', 'Lessons, one-day classes'), 'recruit': ('모집', 'Recruiting')}
 _EVT = re.compile(r'\d{4}-\d\d-\d\d(T\d\d:\d\d)?$')  # date only = all-day event
@@ -378,6 +384,14 @@ def station_line(d, lang):
     bits = [name + (f' ({line})' if line else '')] + ([f'Exit {ex}'] if ex else []) + ([f'{wm} min walk'] if wm else [])
     return f'<p class="stn"><b>Nearest station</b> {e(", ".join(bits))}</p>'
 
+def op_box(lang, i):
+    # '이번 주 오픈플레이' 칸: 다음 3개 일정, 인원과 남/여 수, 신청 버튼 (닉네임과 계좌는 넣지 않음). site.js가 공개 view에서 채운다
+    if not (OP_COURTS.get(i, {}).get('box') and not OP_COURTS[i].get('sample') and OP_URL and OP_KEY): return ''
+    ko = lang == 'ko'
+    return (f'<section class="opbox" data-op-box="{i}" data-op-url="{e(OP_URL)}" data-op-key="{e(OP_KEY)}" data-lang="{lang}" hidden>'
+            f'<h2>{"이번 주 오픈플레이" if ko else "Open play this week"}</h2><ul class="opbox-l"></ul>'
+            f'<a class="btn sm" href="../openplay/{i}.html">{"신청하기" if ko else "Sign up"}</a></section>')
+
 def court_body(lang, d):
     ko = lang == 'ko'; i = d['id']; x = EXTRA_EN.get(i, {}); n = EN[i]
     T = (lambda a, b: a) if ko else (lambda a, b: b)
@@ -447,6 +461,7 @@ def court_body(lang, d):
              f'<section><h2>{T("운영 요일", "Opening days")}</h2>{week}</section>',
              f'<section><h2>{T("시설 정보", "Facilities")}</h2>{amen}</section>',
              f'<section id="join"><h2>{T("참여 방법", "How to book")}</h2>{joinbox}</section>',
+             op_box(lang, i),
              # ad space between booking and directions (house ad until AdSense is approved)
              '<!-- AD SLOT (코트 페이지): 애드센스 승인 뒤 아래 a.hbox 대신 광고 단위 코드를 넣으세요 -->'
              f'<a class="hbox" href="../contact.html#partner"><b>{T("이 자리에 소개해 보세요", "Your ad here")}</b><small>{T("피클볼 플레이어에게 코트, 용품, 레슨, 대회를 알려요", "For courts, gear, coaching and tournaments")}</small><em>{T("광고 문의 →", "Contact us →")}</em></a>',
@@ -578,6 +593,7 @@ def solo_items(lang):
         if i in SOLO_LINK:
             url, ko, en = SOLO_LINK[i]
             btn = f'<span class="btns"><a class="btn sm" href="{e(url or naver(d))}" target="_blank" rel="noopener">{e(ko if lang == "ko" else en)}</a></span>'
+        btn += op_box(lang, i)
         if lang == 'ko':
             solo, _ = split_price(d['price'])
             out.append(f'<li><a href="../courts/{i}.html"><b>{e(d["name"])}</b></a><span>{e(d["region"] + " " + d["gu"])} | {e(solo)}</span><span>예약: {e(d["join"])}</span>{btn}</li>')
@@ -1188,19 +1204,47 @@ wfile('contact.html', contact('ko'))
 wfile('en/contact.html', contact('en'))
 
 # ---------- privacy policy and about pages (before applying for AdSense, 2026-12-12) ----------
-PRIVACY_DATE = '2026-12-12'  # 개인정보처리방침 시행일: 내용을 바꾸면 이 날짜도 바꾼다
+PRIVACY_DATE = '2026-12-15'  # 개인정보처리방침 시행일: 내용을 바꾸면 이 날짜도 바꾼다
 GA_OPT = '<a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener">'
 def privacy(lang):
     if lang == 'ko':
         body = f'''<p class="crumb"><a href="./">지도</a> / 개인정보처리방침</p>
 <h1>개인정보처리방침</h1>
-<p class="lede">pickle_lab(이하 '이 사이트')은 방문자의 개인정보를 소중히 다뤄요. 이 사이트에는 회원가입이나 입력 양식이 없어서 이름, 전화번호 같은 정보를 직접 받지 않아요. 아래는 이 사이트가 쓰는 방문 통계, 브라우저 저장 기능, 광고, 문의 처리에 관한 안내예요.</p>
+<p class="lede">pickle_lab(이하 '이 사이트')은 방문자의 개인정보를 소중히 다뤄요. 회원가입은 없고, 오픈플레이 모집판에서만 닉네임, 성별, 레벨, DUPR(선택)을 받아요. 이름, 전화번호, 이메일은 받지 않아요. 아래는 이 사이트가 쓰는 오픈플레이 모집판, 방문 통계, 브라우저 저장 기능, 광고, 문의 처리에 관한 안내예요.</p>
 <h2>1. 직접 받는 정보</h2>
 <ul>
-<li>회원가입, 로그인, 댓글, 입력 양식이 없어요.</li>
+<li>회원가입, 로그인, 댓글이 없어요. 입력 양식은 오픈플레이 모집판 신청 화면에만 있어요 (아래 2번).</li>
 <li>지도의 '내 위치' 버튼을 누를 때만 브라우저에 위치를 요청해요. 위치는 가까운 순 정렬과 지도 표시에만 쓰고 이 사이트 서버로 보내거나 저장하지 않아요. 다만 지도를 그 위치로 옮기면 주변 지도 그림을 지도 서비스에서 받아 와요.</li>
 </ul>
-<h2>2. 제보와 문의로 받는 정보</h2>
+<h2>2. 오픈플레이 모집판</h2>
+<p>코트별 오픈플레이 신청 화면(openplay/)에서 신청할 때만 아래 정보를 받아요.</p>
+<ul>
+<li><b>받는 항목</b>: 닉네임(필수), 성별(남/여, 필수), 레벨(셀프 평가, 필수), DUPR 점수(선택), 이 브라우저에서 만든 무작위 기기 값, 신청 시각과 신청 상태(확정, 대기, 취소, 늦은 취소). 실명, 전화번호, 이메일, 계좌는 받지 않아요.</li>
+<li><b>이용 목적</b>: 코트 운영자의 명단 확인, 정원과 대기 관리, 레벨별, 남녀별 칸 맞추기, 내 신청 취소와 중복 신청 막기.</li>
+<li><b>공개되는 정보</b>: 닉네임, 성별, 신청 순서가 그 칸의 신청 목록에 공개돼요 (예: "1. 닉네임 (여)"). 코트가 닉네임 공개를 끄면 인원 수와 남/여 인원 수만 보여요. 신청 화면은 검색 결과에 나오지 않게 설정했어요. 실명 대신 닉네임을 써 주세요.</li>
+<li><b>기기 값</b>: 서버에는 기기 값을 바꿔 만든 해시만 저장하고, 내 신청을 확인하고 취소하는 데만 써요.</li>
+<li><b>보관 기간</b>: 모임 날짜로부터 30일이 지나면 신청 기록을 지우고, 통계용으로 칸별 인원 숫자만 남겨요.</li>
+<li>만 14세 미만은 신청하지 말아 주세요.</li>
+</ul>
+<h2>3. 코트 운영자에게 주는 정보</h2>
+<ul>
+<li>신청한 코트의 운영자(대표 관리자와 그가 추가한 관리자)에게 닉네임, 성별, 레벨, DUPR, 신청 순서와 시각, 참석/노쇼, 참가비 입금 여부, 늦은 취소 여부와 취소비 받음 여부를 명단으로 보여 줘요.</li>
+<li>운영자는 이 명단을 오픈채팅 공지 등에 복사해 쓸 수 있어요.</li>
+</ul>
+<h2>4. 코트 관리자 정보와 수정 기록</h2>
+<ul>
+<li>코트 관리 화면을 쓰는 관리자의 이름(대표 관리자가 붙인 이름)과 관리 링크 키를 저장해요. 키는 해시로만 저장해요.</li>
+<li>일정, 칸, 설정, 관리자 추가/회수, 참석/입금/취소비 체크, 직접 추가를 할 때마다 누가, 언제, 무엇을, 이전 값과 새 값을 기록해요. 명단 관련 기록에는 신청자 닉네임을 넣지 않고 칸과 순서 번호만 남겨요.</li>
+<li>수정 기록은 그 코트의 대표 관리자와 이 사이트 운영자만 보고, 1년이 지나면 지워요.</li>
+</ul>
+<h2>5. 코트 운영자의 계좌 정보</h2>
+<ul>
+<li>이 사이트는 참가비를 받지 않아요. 참가자가 코트 운영자 계좌로 직접 보내요.</li>
+<li>대표 관리자가 넣은 은행, 계좌번호, 예금주, 참가비를 참가비 입금 안내에만 써요.</li>
+<li>계좌는 그 코트에 확정된 신청(또는 늦은 취소)이 있는 기기의 신청 화면에만 보여요. 검색, 공개 목록, 방문 통계에는 넣지 않아요.</li>
+<li>운영자가 계좌를 지우거나 코트가 모집판을 그만 쓰면 지워요. 계좌 변경 기록에는 계좌번호 뒤 4자리만 남겨요.</li>
+</ul>
+<h2>6. 제보와 문의로 받는 정보</h2>
 <ul>
 <li>카카오톡 오픈채팅, 인스타그램 DM, 이메일({MAIL})로 제보나 문의를 보내시면, 보내신 내용과 그 서비스의 계정 이름 또는 이메일 주소를 받게 돼요.</li>
 <li>이 정보는 제보 내용을 확인하고 답하는 데만 써요.</li>
@@ -1208,12 +1252,13 @@ def privacy(lang):
 <li>다른 곳에 넘기거나 팔지 않아요.</li>
 <li>메시지는 카카오, 메타(인스타그램), 네이버(이메일) 같은 각 서비스를 거쳐 오고, 그 서비스의 개인정보처리방침이 함께 적용돼요.</li>
 </ul>
-<h2>3. 방문 통계</h2>
+<h2>7. 방문 통계</h2>
 <ul>
 <li><b>구글 애널리틱스 4 (Google Analytics)</b>: 어떤 페이지를 많이 보는지, 어떤 경로로 들어오는지 알기 위해 써요. 구글이 쿠키로 방문한 페이지, 기기와 브라우저 종류, 대략적인 지역, 유입 경로 같은 정보를 모아요. 이름이나 연락처는 모으지 않아요. 구글이 정보를 쓰는 방법은 <a href="https://policies.google.com/technologies/partner-sites?hl=ko" target="_blank" rel="noopener">구글 안내</a>에 있어요. {GA_OPT}구글 애널리틱스 차단 브라우저 부가기능</a>으로 수집을 막을 수 있어요.</li>
 <li><b>GoatCounter</b>: 페이지 조회수와 바닥글의 누적 방문자 수를 세는 데 써요. 쿠키를 쓰지 않는 통계 도구예요.</li>
+<li>오픈플레이 모집판의 신청과 취소 횟수를 구글 애널리틱스 이벤트로 세지만, 닉네임, 성별, DUPR, 계좌는 보내지 않아요. 코트 관리 화면에는 방문 통계와 광고를 넣지 않아요.</li>
 </ul>
-<h2>4. 광고 (구글 애드센스)</h2>
+<h2>8. 광고 (구글 애드센스)</h2>
 <p>이 사이트는 운영비를 위해 구글 애드센스 광고를 넣을 예정이에요. 광고가 표시되면 아래 내용이 적용돼요.</p>
 <ul>
 <li>구글을 포함한 제3자 광고 업체는 쿠키를 써서 방문자가 이 사이트나 다른 사이트를 방문한 기록을 바탕으로 광고를 보여 줘요.</li>
@@ -1221,42 +1266,73 @@ def privacy(lang):
 <li><a href="https://adssettings.google.com" target="_blank" rel="noopener">구글 광고 설정</a>에서 맞춤 광고를 끌 수 있어요. 다른 광고 업체의 맞춤 광고 쿠키는 <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener">www.aboutads.info</a>에서 끌 수 있어요.</li>
 <li>광고는 "광고"로 표시하고, 지도와 목록의 정보와 순서는 광고와 관계없이 똑같이 정리해요.</li>
 </ul>
-<h2>5. 브라우저에만 저장하는 정보</h2>
+<h2>9. 브라우저에만 저장하는 정보</h2>
 <ul>
 <li>'자주 가는 곳'으로 저장한 장소, 지도와 목록 중 마지막으로 고른 화면, PC 목록 칸 너비, 사용법 안내를 이미 봤는지를 방문자 브라우저의 로컬 저장소(localStorage)에 저장해요.</li>
 <li>인터넷이 끊겨도 페이지를 볼 수 있도록 방문한 페이지를 브라우저 캐시에 저장해요 (서비스 워커).</li>
-<li>이 정보는 이 사이트 서버로 보내지 않아요. 브라우저의 사이트 데이터 삭제로 언제든 지울 수 있어요.</li>
+<li>오픈플레이 모집판 신청 화면에서는 무작위 기기 값과 마지막으로 쓴 닉네임, 성별, 레벨, DUPR을 저장해 다음 신청 때 자동으로 넣어요. 기기 값은 신청과 취소 때 서버로 보내고, 서버에는 해시로만 저장해요.</li>
+<li>그 밖의 정보는 이 사이트 서버로 보내지 않아요. 브라우저의 사이트 데이터 삭제로 언제든 지울 수 있어요.</li>
 </ul>
-<h2>6. 외부 서비스</h2>
+<h2>10. 외부 서비스</h2>
 <ul>
 <li>글꼴은 구글 폰트(fonts.googleapis.com)에서, 지도는 카카오맵(dapi.kakao.com)에서 불러와요. 카카오맵을 쓸 수 없을 때는 예비 지도 프로그램(Leaflet)을 cdnjs(Cloudflare)에서 불러와요. 이때 방문자의 IP 주소 같은 접속 정보가 그 서비스에 전달돼요.</li>
 <li>사이트는 GitHub Pages로 운영해요. GitHub는 보안과 운영을 위해 접속 기록을 남길 수 있어요.</li>
+<li><b>처리를 맡기는 곳</b>: 오픈플레이 모집판의 신청, 관리자, 수정 기록, 계좌 정보는 Supabase(데이터베이스, 서울 리전)에 저장해요. Supabase는 운영을 위해 IP 주소 같은 접속 기록을 남길 수 있어요.</li>
 <li>코트 페이지의 네이버 지도, 구글 지도, 예약 페이지 같은 바깥 링크로 이동하면 그 사이트의 개인정보처리방침이 적용돼요.</li>
 </ul>
-<h2>7. 쿠키를 거부하는 방법</h2>
+<h2>11. 쿠키를 거부하는 방법</h2>
 <p>브라우저 설정에서 쿠키를 막거나 지울 수 있어요. 쿠키를 막아도 지도와 코트 정보는 그대로 볼 수 있어요.</p>
-<h2>8. 아동의 개인정보</h2>
+<h2>12. 아동의 개인정보</h2>
 <p>14세 미만 아동의 개인정보를 일부러 받지 않아요.</p>
-<h2>9. 방문자의 권리와 문의</h2>
+<h2>13. 방문자의 권리와 문의</h2>
 <ul>
 <li>보내신 제보나 문의 내용을 확인하거나 지워 달라고 요청할 수 있어요.</li>
+<li>오픈플레이 신청은 신청한 기기의 신청 화면에서 직접 취소할 수 있어요. 다른 기기에서 한 신청을 지워 달라는 요청은 코트 운영자나 아래 연락처로 해 주세요.</li>
 <li>개인정보 보호 담당: pickle_lab, 이메일 {MAIL}</li>
 <li>개인정보 침해 신고와 상담은 <a href="https://privacy.kisa.or.kr" target="_blank" rel="noopener">개인정보침해신고센터</a>(국번 없이 118)에서도 받아요.</li>
 </ul>
-<h2>10. 바뀌는 경우</h2>
+<h2>14. 바뀌는 경우</h2>
 <p>이 방침을 바꾸면 이 페이지에 바뀐 날짜와 함께 올려요.</p>
 <p>시행일: {kdate(PRIVACY_DATE)}</p>'''
         return shell('ko', 0, 'privacy.html', 'en/privacy.html', '개인정보처리방침 | 피클볼 지도 pickle_lab',
-                     'pickle_lab 피클볼 지도의 개인정보처리방침이에요. 방문 통계, 쿠키, 광고, 제보와 문의로 받은 정보를 어떻게 다루는지 안내해요.', body, lastmod=PRIVACY_DATE)
+                     'pickle_lab 피클볼 지도의 개인정보처리방침이에요. 오픈플레이 모집판, 방문 통계, 쿠키, 광고, 제보와 문의로 받은 정보를 어떻게 다루는지 안내해요.', body, lastmod=PRIVACY_DATE)
     body = f'''<p class="crumb"><a href="./">Map</a> / Privacy policy</p>
 <h1>Privacy policy</h1>
-<p class="lede">pickle_lab ("this site") does not have sign-ups or forms, so we do not ask for your name or phone number. This page explains the visitor statistics, browser storage, advertising and message handling this site uses.</p>
+<p class="lede">pickle_lab ("this site") has no accounts. Only the open play sign-up board asks for a nickname, gender, level and, optionally, a DUPR rating. We do not ask for your name, phone number or email. This page explains the open play board, visitor statistics, browser storage, advertising and message handling this site uses.</p>
 <h2>1. Information we collect directly</h2>
 <ul>
-<li>There are no accounts, logins, comments or forms.</li>
+<li>There are no accounts, logins or comments. The only form is the open play sign-up page (section 2).</li>
 <li>We ask your browser for your location only when you press the My location button on the map. It is used only to sort places by distance and show you on the map; it is not sent to or stored on this site's server. When the map moves there, the map service sends the map images for that area.</li>
 </ul>
-<h2>2. Reports and messages</h2>
+<h2>2. Open play sign-up board</h2>
+<p>We collect the following only when you sign up on a court's open play page (openplay/).</p>
+<ul>
+<li><b>What we collect</b>: nickname (required), gender (male/female, required), level (self-rated, required), DUPR rating (optional), a random device value created in your browser, and the sign-up time and status (confirmed, waitlist, cancelled, late cancellation). We do not collect real names, phone numbers, email addresses or bank details.</li>
+<li><b>Why</b>: so the court organizer can check the list, to manage capacity and the waitlist, to balance sessions by level and by gender, and to let you cancel your own sign-up and prevent duplicates.</li>
+<li><b>What is public</b>: your nickname, gender and place in line appear in that session's sign-up list (for example "1. nickname (F)"). If the court turns this off, only the head count and the number of men and women are shown. Sign-up pages are set to stay out of search results. Please use a nickname, not your real name.</li>
+<li><b>Device value</b>: the server stores only a hash of it, used only to find and cancel your own sign-ups.</li>
+<li><b>How long</b>: sign-up records are deleted 30 days after the session date. Only the head count per session is kept for statistics.</li>
+<li>Please do not sign up if you are under 14.</li>
+</ul>
+<h2>3. Information shared with the court organizer</h2>
+<ul>
+<li>The organizers of the court you sign up for (its lead admin and the admins they add) see a list with nickname, gender, level, DUPR, place in line and sign-up time, attendance or no-show, whether the fee was paid, and whether a late cancellation fee applies and was paid.</li>
+<li>Organizers may copy this list, for example into their KakaoTalk open chat.</li>
+</ul>
+<h2>4. Court admins and the change log</h2>
+<ul>
+<li>We store the name given to each court admin by the lead admin and their admin link key. Keys are stored only as hashes.</li>
+<li>Each change to schedules, sessions, settings, admins, attendance, payment and fee checks, or manual sign-ups is logged with who, when, what, and the old and new values. Log entries about the sign-up list do not include nicknames, only the session and place in line.</li>
+<li>Only the court's lead admin and the site operator can see the log. Entries are deleted after one year.</li>
+</ul>
+<h2>5. Court organizers' bank account details</h2>
+<ul>
+<li>This site does not take payments. Players pay the court organizer directly.</li>
+<li>The bank name, account number, account holder and fee entered by the lead admin are used only to show how to pay the fee.</li>
+<li>The account is shown only on the sign-up page of a device with a confirmed sign-up (or a late cancellation) at that court. It is never put in search results, public lists or visitor statistics.</li>
+<li>It is deleted when the organizer removes it or the court stops using the board. The change log keeps only the last 4 digits of the account number.</li>
+</ul>
+<h2>6. Reports and messages</h2>
 <ul>
 <li>When you contact us by KakaoTalk open chat, Instagram DM or email ({MAIL}), we receive your message and your account name or email address on that service.</li>
 <li>We use it only to check your report and reply.</li>
@@ -1264,12 +1340,13 @@ def privacy(lang):
 <li>We do not share or sell it.</li>
 <li>Messages reach us through Kakao, Meta (Instagram) or Naver (email), and their privacy policies also apply.</li>
 </ul>
-<h2>3. Visitor statistics</h2>
+<h2>7. Visitor statistics</h2>
 <ul>
 <li><b>Google Analytics 4</b>: we use it to see which pages are read and how visitors find the site. Google uses cookies to collect the pages you visit, your device and browser type, approximate region and referral source. It does not collect your name or contact details. See <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">how Google uses this information</a>. You can block it with the {GA_OPT}Google Analytics opt-out browser add-on</a>.</li>
 <li><b>GoatCounter</b>: counts page views and the visitor total in the footer. It does not use cookies.</li>
+<li>We count open play sign-ups and cancellations as Google Analytics events, without nicknames, gender, DUPR or bank details. Court admin pages have no visitor statistics or ads.</li>
 </ul>
-<h2>4. Advertising (Google AdSense)</h2>
+<h2>8. Advertising (Google AdSense)</h2>
 <p>We plan to show Google AdSense ads to cover running costs. When ads are shown, the following applies.</p>
 <ul>
 <li>Third party vendors, including Google, use cookies to serve ads based on your prior visits to this site or other websites.</li>
@@ -1277,32 +1354,35 @@ def privacy(lang):
 <li>You can opt out of personalized advertising in <a href="https://adssettings.google.com" target="_blank" rel="noopener">Google Ads Settings</a>. You can opt out of other vendors' cookies for personalized advertising at <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener">www.aboutads.info</a>.</li>
 <li>Ads are labeled as ads. Listings and their order stay the same whether or not a place advertises.</li>
 </ul>
-<h2>5. Stored only in your browser</h2>
+<h2>9. Stored only in your browser</h2>
 <ul>
 <li>Places you save as favorites, whether you last chose the map or the list, the list width on desktop and whether you have seen the how-to guide are kept in your browser's local storage (localStorage).</li>
 <li>Pages you visit are cached in your browser so they open without a connection (service worker).</li>
-<li>None of this is sent to our server. Clear the site data in your browser to remove it at any time.</li>
+<li>On open play sign-up pages, a random device value and the nickname, gender, level and DUPR you last used are kept so the form fills in next time. The device value is sent when you sign up or cancel, and the server stores only its hash.</li>
+<li>Nothing else here is sent to our server. Clear the site data in your browser to remove it at any time.</li>
 </ul>
-<h2>6. Outside services</h2>
+<h2>10. Outside services</h2>
 <ul>
 <li>Fonts load from Google Fonts (fonts.googleapis.com) and the map loads from Kakao Maps (dapi.kakao.com). If Kakao Maps cannot load, a backup map library (Leaflet) loads from cdnjs (Cloudflare). These services receive connection details such as your IP address.</li>
 <li>The site is hosted on GitHub Pages. GitHub may log access for security and operation.</li>
+<li><b>Processor</b>: open play sign-ups, admins, the change log and organizers' account details are stored with Supabase (database, Seoul region). Supabase may log connection details such as IP addresses for operation.</li>
 <li>Links to Naver Map, Google Maps, booking pages and other sites take you to services with their own privacy policies.</li>
 </ul>
-<h2>7. Refusing cookies</h2>
+<h2>11. Refusing cookies</h2>
 <p>You can block or delete cookies in your browser settings. The map and court information still work without cookies.</p>
-<h2>8. Children</h2>
+<h2>12. Children</h2>
 <p>We do not knowingly collect information from children under 14.</p>
-<h2>9. Your rights and contact</h2>
+<h2>13. Your rights and contact</h2>
 <ul>
 <li>You can ask us to show or delete a message you sent.</li>
+<li>You can cancel an open play sign-up yourself on the sign-up page of the device you used. To remove a sign-up made on another device, contact the court organizer or us.</li>
 <li>Privacy contact: pickle_lab, {MAIL}</li>
 </ul>
-<h2>10. Changes</h2>
+<h2>14. Changes</h2>
 <p>If we change this policy, we post the new version on this page with the date.</p>
 <p>Effective {edate(PRIVACY_DATE)}</p>'''
     return shell('en', 1, 'en/privacy.html', 'privacy.html', 'Privacy policy | pickle_lab Korea pickleball map',
-                 'Privacy policy for the pickle_lab pickleball map: visitor statistics, cookies, advertising and how we handle reports and messages.', body, lastmod=PRIVACY_DATE)
+                 'Privacy policy for the pickle_lab pickleball map: the open play board, visitor statistics, cookies, advertising and how we handle reports and messages.', body, lastmod=PRIVACY_DATE)
 wfile('privacy.html', privacy('ko'))
 wfile('en/privacy.html', privacy('en'))
 
@@ -1852,7 +1932,7 @@ for lang, start in (('ko', '/'), ('en', '/en/')):
     wfile(('' if lang == 'ko' else 'en/') + 'manifest.webmanifest', json.dumps(m, ensure_ascii=False, indent=1))
 # pages: network first (always fresh when online), cached copy when offline. CSS, JS, icons: cache, then refresh in the background
 import hashlib
-_ver = hashlib.sha1((open(os.path.join(ROOT, 'site.css')).read() + open(os.path.join(ROOT, 'site.js')).read() + SITE_DATE).encode()).hexdigest()[:10]
+_ver = hashlib.sha1((open(os.path.join(ROOT, 'site.css')).read() + open(os.path.join(ROOT, 'site.js')).read() + open(os.path.join(ROOT, 'op.js')).read() + open(os.path.join(ROOT, 'op-admin.js')).read() + SITE_DATE).encode()).hexdigest()[:10]
 wfile('sw.js', f"""const V='pl-{_ver}';
 self.addEventListener('install',e=>{{self.skipWaiting();e.waitUntil(caches.open(V).then(c=>c.addAll(['/','/en/','/assets/site.css','/assets/site.js'])).catch(()=>{{}}))}});
 self.addEventListener('activate',e=>{{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))}});
@@ -1870,10 +1950,135 @@ self.addEventListener('fetch',e=>{{
 }});
 """)
 
+# ---------- 오픈플레이 모집판 (openplay/) ----------
+# 신청 화면: openplay/<id>.html(한국어), en/openplay/<id>.html(영어). noindex, robots.txt Disallow, sitemap 제외, JSON-LD 없음.
+# 칸, 인원, 신청자 목록, 계좌는 브라우저가 Supabase 함수로 받아 화면에서만 그린다 (정적 HTML에는 닉네임과 계좌가 없다).
+# 관리 화면(openplay/admin.html, openplay/site-admin.html)은 한국어만, GA4와 외부 스크립트 없음 (주소 # 뒤의 키가 새지 않게).
+OP_LEVEL_KO = ['초급 2.0~2.5', '초중급 2.5~3.0', '중급 3.0~3.5', '중상급 3.5~4.0', '상급 4.0~']
+OP_LEVEL_EN = ['Beginner (초급) 2.0~2.5', 'Advanced beginner (초중급) 2.5~3.0', 'Intermediate (중급) 3.0~3.5', 'Upper intermediate (중상급) 3.5~4.0', 'Advanced (상급) 4.0~']   # 번역 초안, SY 확인 필요
+OP_TXT = {
+    'ko': dict(
+        level_note='레벨은 셀프 평가이며, DUPR이 있는 분은 DUPR 기준을 권장합니다.',   # 소유자가 정한 문구, 바꾸지 말 것
+        rule='시작 3시간 전까지 무료 취소, 그 뒤 취소는 늦은 취소비 5,000원이에요. 대기 중일 때는 언제 취소해도 무료예요.',
+        rental='코트 대관이 잡히면 오픈플레이가 취소될 수 있어요. 이때는 취소비가 없어요.',
+        names='닉네임과 성별이 신청 목록에 공개돼요. 실명 말고 닉네임을 쓰세요.',
+        consent='닉네임, 성별, 레벨, DUPR은 이 코트 운영자에게 명단으로 전달되고, 모임 30일 뒤 지워져요. 만 14세 미만은 신청하지 말아 주세요.',
+        down='지금 신청을 받을 수 없어요.', down2='아래 방법으로 신청해 주세요.', loading='일정을 불러오는 중이에요...',
+        this_week='이번 주 오픈플레이', next_week='다음 주 일정', nick='닉네임', nick_ph='카톡 닉네임 추천 (2~12자)', gender='성별', male='남', female='여',
+        level='레벨', dupr='DUPR (선택)', dupr_ph='예: 3.25', agree='위 내용에 동의해요', submit='칸을 골라 주세요', pay_title='참가비 입금 안내',
+        crumb='오픈플레이', privacy='개인정보처리방침', fee='1인 요금'),
+    'en': dict(
+        level_note='Levels are self-rated. If you have a DUPR rating, we recommend going by DUPR.',   # 번역 초안, SY 확인 필요
+        rule='Free cancellation until 3 hours before the start. Later cancellations carry a 5,000 won late fee. Leaving the waitlist is always free.',
+        rental='If the court gets booked for a rental, open play may be cancelled. There is no cancellation fee in that case.',
+        names='Your nickname and gender appear in the sign-up list. Use a nickname, not your real name.',
+        consent="Your nickname, gender, level and DUPR go to this court's organizer as a sign-up list and are deleted 30 days after the session. Please do not sign up if you are under 14.",
+        down='Sign-ups are not available right now.', down2='Please sign up this way instead:', loading='Loading the schedule...',
+        this_week='Open play this week', next_week='Next week', nick='Nickname', nick_ph='Your KakaoTalk nickname works well (2 to 12 characters)', gender='Gender', male='Male', female='Female',
+        level='Level', dupr='DUPR (optional)', dupr_ph='e.g. 3.25', agree='I agree', submit='Pick a time slot', pay_title='Paying the fee',
+        crumb='Open play', privacy='Privacy policy', fee='Per person'),
+}
+
+def op_info(i, lang):
+    # (이름, 1인 요금, 신청 안 될 때 보여 줄 참여 방법 글, 링크)
+    c = OP_COURTS[i]; d = BYID.get(i)
+    if d:
+        if lang == 'ko': name, fee, join = re.sub(r'\s*\(.*?\)', '', d['name']), split_price(d['price'])[0], d['join']
+        else: name, fee, join = EN[i][0], EN[i][5], EN[i][9]
+        url = SOLO_LINK.get(i, (None,))[0]
+    else:
+        name, fee, join, url = c['name_' + lang], '', c['join_' + lang], c.get('url')
+    return name, fee, no_phone(join), url
+
+def op_page(i, lang):
+    t = OP_TXT[lang]; ko = lang == 'ko'; smp = OP_COURTS[i].get('sample')
+    name, fee, join, url = op_info(i, lang)
+    path = f'openplay/{i}.html' if ko else f'en/openplay/{i}.html'
+    alt = f'en/openplay/{i}.html' if ko else f'openplay/{i}.html'
+    levels = ''.join(f'<li>{e(x)}</li>' for x in (OP_LEVEL_KO if ko else OP_LEVEL_EN))
+    court_link = (f'../courts/{i}.html' if i in BYID else '')
+    crumb = (f'<p class="crumb"><a href="../{"" if ko else ""}">{"지도" if ko else "Map"}</a> / <a href="../{"guide/solo.html" if ko else "guide/visitors.html"}">{t["crumb"]}</a>'
+             + (f' / <a href="{court_link}">{e(name)}</a>' if court_link else '') + '</p>')
+    fallback = (f'<div class="op-down" id="op-down" hidden><p><b>{t["down"]}</b> {t["down2"]}</p><p>{e(join)}</p>'
+                + (f'<p><a class="btn sm" href="{e(url)}" target="_blank" rel="noopener">{"오픈채팅에서 신청하기" if ko else "Sign up on KakaoTalk"}</a></p>' if url else '') + '</div>')
+    cfg = json.dumps({'url': OP_URL, 'key': OP_KEY, 'court': i, 'lang': lang, 'name': name, 'sample': {k: v for k, v in smp.items() if not k.startswith('_')} if smp else None}, ensure_ascii=False).replace('<', '\\u003c')
+    demo = (f'<p class="op-demo"><b>{"예시 화면" if ko else "Sample screen"}</b> ' + (
+              ("모집판이 어떻게 보이는지 보여 드리는 화면이에요. 일정과 인원은 예시이고, 신청하거나 취소해도 이 화면 안에서만 바뀌고 어디에도 저장되지 않아요." if ko else
+               "This page shows how the open play board would look. Times and head counts are examples. Signing up or cancelling here only changes this screen and is not saved anywhere.") if smp else
+              ("모집판이 어떻게 보이는지 보여 주는 화면이에요. 아직 실제 코트의 신청을 받지 않아요." if ko else "This page shows how the open play board will look. It does not take real sign-ups yet.")) + '</p>'
+            if OP_COURTS[i].get('demo') else '')
+    body = f'''{crumb}
+<article class="op" id="op">
+{demo}<h1>{e(name)} {"오픈플레이 신청" if ko else "open play sign-up"}</h1>
+<p class="meta">{t["this_week"]}{(" | " + t["fee"] + " " + e(fee)) if fee and not unk_v(fee) else ""}</p>
+<p class="op-notice" id="op-notice" hidden></p>
+<p class="small" id="op-loading">{t["loading"]}</p>
+{fallback}
+<div id="op-mine"></div>
+<div class="op-pay" id="op-pay" hidden></div>
+<section id="op-week" hidden><h2>{t["this_week"]}</h2><div class="op-slots" id="op-slots0"></div></section>
+<details id="op-next" hidden><summary>{t["next_week"]}</summary><div class="op-slots" id="op-slots1"></div></details>
+<form class="op-form" id="op-form" hidden novalidate>
+<label class="op-f"><b>{t["nick"]}</b><input id="op-nick" name="nickname" maxlength="12" minlength="2" autocomplete="nickname" placeholder="{e(t["nick_ph"])}" required></label>
+<p class="small op-names-note" id="op-names-note">{t["names"]}</p>
+<div class="op-f"><b id="op-g-l">{t["gender"]}</b><div class="op-g" role="group" aria-labelledby="op-g-l"><button type="button" data-g="M" aria-pressed="false">{t["male"]}</button><button type="button" data-g="F" aria-pressed="false">{t["female"]}</button></div></div>
+<label class="op-f"><b>{t["level"]}</b><select id="op-level" required></select></label>
+<div class="op-lv"><p>{t["level_note"]}</p><ul>{levels}</ul></div>
+<label class="op-f"><b>{t["dupr"]}</b><input id="op-dupr" inputmode="decimal" placeholder="{t["dupr_ph"]}" maxlength="5"></label>
+<p class="op-rule" id="op-rule">{t["rule"]}</p>
+<p class="op-rule">{t["rental"]}</p>
+<label class="op-agree"><input type="checkbox" id="op-agree"> <span>{t["consent"]} <a href="../{"privacy.html" if ko else "privacy.html"}">{t["privacy"]}</a></span></label>
+<p class="op-msg" id="op-msg" role="status" aria-live="polite"></p>
+<div class="op-bar"><button type="submit" class="btn" id="op-submit" disabled>{t["submit"]}</button></div>
+</form>
+</article>
+<script>window.OPCFG={cfg}</script>
+<script src="{"../" if ko else "../../"}assets/op.js" defer></script>'''
+    title = f'{name} 오픈플레이 신청' if ko else f'{name} open play sign-up'
+    desc = '이번 주 일정과 남은 자리를 보고 바로 신청하세요' if ko else "See this week's open play times and open spots, and sign up"
+    return shell(lang, 1 if ko else 2, path, alt, title, desc, body, None, noindex=True)
+
+for i in OP_COURTS:
+    assert re.fullmatch(r'[a-z0-9_]{2,40}', i), i
+    assert i in BYID or all(OP_COURTS[i].get(k) for k in ('name_ko', 'name_en', 'join_ko', 'join_en')), i
+    wfile(f'openplay/{i}.html', op_page(i, 'ko'))
+    wfile(f'en/openplay/{i}.html', op_page(i, 'en'))
+
+def op_admin_page(path, title, kind, extra):
+    # 관리 화면: GA4, GoatCounter, 광고, 구글 폰트 없음. 같은 사이트의 site.css와 op-admin.js만 쓴다
+    cfg = json.dumps({'url': OP_URL, 'key': OP_KEY, 'kind': kind, **extra}, ensure_ascii=False).replace('<', '\\u003c')
+    return f'''<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>{e(title)}</title>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body class="opa">
+<header class="bar"><span class="brand">pickle_lab</span><span class="small">{e(title)}</span></header>
+<main class="page wide" id="opa"><p class="small" id="opa-msg">불러오는 중이에요...</p></main>
+<script>window.OPCFG={cfg}</script>
+<script src="../assets/op-admin.js" defer></script>
+</body>
+</html>'''
+
+_op_choices = [{'id': d['id'], 'name': re.sub(r'\s*\(.*?\)', '', d['name']), 'region': d['region'] + ' ' + d['gu']} for d in PLACES if d['kind'] == 'court']
+_op_choices += [{'id': i, 'name': c['name_ko'], 'region': '테스트'} for i, c in OP_COURTS.items() if i not in BYID]
+wfile('openplay/admin.html', op_admin_page('openplay/admin.html', '오픈플레이 관리', 'admin', {'demo': sorted(i for i, c in OP_COURTS.items() if c.get('demo'))}))
+wfile('openplay/site-admin.html', op_admin_page('openplay/site-admin.html', '모집판 사이트 관리 (SY 전용)', 'site', {'choices': _op_choices}))
+for _pre in ('openplay', 'en/openplay'):   # 설정에서 빠진 코트의 옛 신청 화면 지우기
+    for _f in os.listdir(os.path.join(OUT, _pre)):
+        if _f.endswith('.html') and _f[:-5] not in OP_COURTS and _f not in ('admin.html', 'site-admin.html'): os.remove(os.path.join(OUT, _pre, _f))
+wfile('assets/op.js', open(os.path.join(ROOT, 'op.js')).read())
+wfile('assets/op-admin.js', open(os.path.join(ROOT, 'op-admin.js')).read())
+
 # search engines and AI search tools may crawl; crawlers that collect pages to train AI models may not (robots.txt is voluntary)
 AI_TRAIN = ['GPTBot', 'ClaudeBot', 'anthropic-ai', 'CCBot', 'Google-Extended', 'Applebot-Extended', 'Bytespider', 'meta-externalagent', 'cohere-training-data-crawler', 'Diffbot', 'omgili', 'img2dataset']
 open(os.path.join(OUT, 'ads.txt'), 'w').write('google.com, pub-2866912670360412, DIRECT, f08c47fec0942fa0\n')  # AdSense authorized seller line
-open(os.path.join(OUT, 'robots.txt'), 'w').write(''.join(f'User-agent: {b}\n' for b in AI_TRAIN) + 'Disallow: /\n\nUser-agent: *\nAllow: /\n' + (f'\nSitemap: {SITE_URL}/sitemap.xml\n' if SITE_URL else ''))
+open(os.path.join(OUT, 'robots.txt'), 'w').write(''.join(f'User-agent: {b}\n' for b in AI_TRAIN) + 'Disallow: /\n\nUser-agent: *\nAllow: /\nDisallow: /openplay/\nDisallow: /en/openplay/\n' + (f'\nSitemap: {SITE_URL}/sitemap.xml\n' if SITE_URL else ''))
 if SITE_URL:
     urls = sorted(set(p for p, _ in PAGES) - NOINDEX)
     open(os.path.join(OUT, 'sitemap.xml'), 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'<url><loc>{SITE_URL}/{u}</loc><lastmod>{LASTMOD.get(u, SITE_DATE)}</lastmod></url>\n' for u in urls) + '</urlset>\n')

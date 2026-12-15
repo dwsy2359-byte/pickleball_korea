@@ -51,6 +51,17 @@ claude.ai 채팅에서 하던 사이트 작업을 Claude Code로 넘기면서 �
 4. 애드센스 신청 전 준비 (2026-12-12): 개인정보처리방침(privacy.html, en/privacy.html), 소개(about.html, en/about.html), 영어 강남/서초 가이드(en/guide/gangnam.html)를 build.py에 추가했고, 모든 페이지 바닥글 rights 줄에 두 페이지 링크가 있다. 소유자 결정 (2026-12-12): 소개 페이지에는 운영자를 브랜드 이름(pickle_lab)만 적는다. 제보와 문의 메시지는 처리 뒤 최대 1년까지 보관할 수 있다고 적었다 (2026-12-12 소유자 변경, 처음에는 바로 삭제였음). 애드센스 광고 쿠키 안내는 '넣을 예정' 형태로 미리 넣었다. 영어 지역 가이드는 강남/서초만 (잠실/송파는 코트 2곳뿐이라 보류, 코트가 늘면 추가). 개인정보처리방침 내용(쓰는 도구, 저장 항목)을 바꾸면 build.py의 PRIVACY_DATE도 바꾼다. 2026-12-12: 애드센스 소유권 확인용 head 코드(ca-pub-2866912670360412)를 build.py shell과 template.html head에 넣었고, build.py가 ads.txt를 만든다. 남은 것: 애드센스 화면에서 확인과 검토 요청 (소유자가 직접).
 5. 애드센스 승인 뒤: head 코드는 이미 있음 (2026-12-12). 광고 단위 코드는 아래 광고 자리에 넣는다. 광고 자리 (2026-12-11 소유자 결정, 지금은 '미래의 광고주님을 기다려요' 자체 안내 칸): 지도 목록 5번째 카드 다음(800px 이하와 801~1000px), 모바일은 15번째 다음에도 하나 더(장소가 16곳 넘을 때만, template.html render의 adCard), PC는 왼쪽 필터 칸 아래(.pslot), 코트 페이지는 '참여 방법'과 '찾아오는 길' 사이(build.py court_body의 a.hbox, 'AD SLOT (코트 페이지)' 주석, 모든 폭). 하단 탭, 필터 버튼과 시트, 코트 페이지 아래 고정 버튼 줄 근처에는 광고를 두지 않는다 (잘못 누르기 쉬움). 지도 페이지(index.html, en/index.html)는 _build/template.html의 head 주석과 AD SLOT 주석 자리에 따로 넣는다. 쿠팡 파트너스: guide/paddle.html의 숨긴 section(aff)에 링크 넣고 hidden 제거. 대가성 문구는 이미 있음. 광고 칸 클래스 이름(pslot, pwrap, pcard, hbox)에 ad로 시작하는 이름을 쓰지 않는다: 2026-12-11 광고 차단기(EasyList)가 .adslot, .adwrap, .adcard를 숨겨 PC 왼쪽 칸과 목록 안 안내 칸이 사라졌었다.
 
+## 오픈플레이 모집판 1단계 (2026-12-15, PR 대기)
+- 설계서: claude.ai Claude Doc "오픈플레이 모집판 설계서". 지시서(12월 15일 소유자 기준)가 설계서보다 우선.
+- 설정은 _build/openplay.json 한 곳: supabase_url, publishable_key(지금은 빈 자리표시자), courts(모집판 코트). 비어 있으면 신청 화면은 "지금 신청을 받을 수 없어요"와 참여 방법만 보여 준다. secret 키는 넣지 않는다 (빌드가 막음).
+- 예시 화면 (2026-12-15 소유자 요청, 코트 주인에게 보여 드리기용): openplay/picklezone.html, openplay/p316.html (영어판도). openplay.json의 sample 값으로 브라우저 안에서만 신청/취소를 흉내 내고 Supabase에 연결하지 않으며 아무것도 저장하지 않는다. 피클존 칸은 오픈채팅 12/5~6 공지(토/일 18~20 초중급, 20~22 중상급, 정원 7, 2만원), 316 칸은 12/12~14 카톡 투표(정원 12와 참가비는 확인 필요라 예시 값). 인원 수는 예시. 허락을 받으면 sample을 지우고 Supabase에 코트를 등록한다.
+- 대기 중인 신청은 시작 3시간 안에 취소해도 무료 (2026-12-15 소유자 결정). 늦은 취소는 확정된 신청만.
+- 지금은 예시 코트(optest, demo: true)만 실제 모집판(Supabase) 대상. demo: true면 신청/관리 화면 위에 "예시 화면" 표시. 피클존, 316 피클볼(p316)은 회장님 허락 뒤 소유자가 말할 때 courts에 넣는다 (box: true면 코트 페이지와 guide/solo.html에 '이번 주 오픈플레이' 칸).
+- 데이터베이스: supabase/schema.sql (소유자가 SQL Editor에서 실행, 파일 끝 주석이 SY 키 만들기). 브라우저는 함수로만 쓰고, op_signups, op_admins, op_audit, op_site_keys, op_court_pay는 anon 정책 없음.
+- 화면: openplay/<id>.html, en/openplay/<id>.html (신청, noindex, robots Disallow, sitemap 제외), openplay/admin.html#관리키 (코트 관리, 한국어), openplay/site-admin.html#SY키 (SY 전용). 관리 화면에는 GA4, 광고, 외부 글꼴 없음.
+- 스크립트: _build/op.js(신청), _build/op-admin.js(관리 두 곳), site.js의 data-op-box 부분(코트 페이지 칸). .github/workflows/openplay-ping.yml이 매일 04:17(한국 시간) op_ping 호출.
+- 실제 Supabase로는 아직 시험 못 함 (로컬 Postgres 16 + PostgREST로만 시험). 키를 받은 뒤 확인할 것: publishable 키를 apikey 헤더만으로 보내는 방식, pgcrypto가 extensions 스키마에 있는지, 기본 권한, view 경고.
+
 ## 지도 페이지 구조 (2026-12-09 새 디자인)
 - 2026-12-11 화면 개편 (소유자 요청: 플랩 피클볼 앱처럼, 모바일은 대회를 줄이고 오픈플레이 중심으로):
   - 날짜 띠(#dates): '전체' + 오늘부터 31일 (한국 날짜, 2026-12-14 소유자 요청으로 14일에서 늘림). 날짜를 고르면 장소는 그 요일(days)로, 대회는 시작일~종료일로 거른다 (st.date, onDate). 칸 아래 숫자는 다른 필터를 적용한 장소 수, 보라 점은 그날 대회. 예전 '요일' 선택 상자는 없앴다.

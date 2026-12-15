@@ -12,4 +12,5 @@ Read HANDOFF.md first: current status, pending tasks and unconfirmed assumptions
 - Every place needs "checked" (YYYY-MM-DD). When you change a place, update "checked" and add an entry to `_build/changes.json` (date, ids, ko, en); a new place also gets "added". Schedules go in `_build/events.json` only with a source.
 - Writing rules: never use the middle dot character (the build fails on it). Do not invent facts; unknown values are "확인 필요" / "Not confirmed". No AI or Claude marks visible to readers.
 - Owner: Instagram @pickle.lab.korea (https://www.instagram.com/pickle.lab.korea/); "pickle_lab" stays as the site brand name. Commit as `-c user.name="pickle_lab" -c user.email="dwsy2359-byte@users.noreply.github.com"`.
+- Open play board: settings in `_build/openplay.json` (Supabase URL, publishable key, board courts; never a secret key), database in `supabase/schema.sql`, scripts `_build/op.js` and `_build/op-admin.js`. Never put nicknames or bank accounts in static pages, data.json or GA4.
 - After pushing, check the Pages deploy: `gh api repos/dwsy2359-byte/pickleball_korea/actions/runs --jq '.workflow_runs[0] | .status+" "+.conclusion'`.
