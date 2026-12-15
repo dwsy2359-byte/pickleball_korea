@@ -404,7 +404,7 @@ begin
   return jsonb_build_object('results', out, 'pay', op__pay_for(court, h), 'mine', op__mine(court, h));
 end $$;
 
--- 내 신청 취소. 시작까지 cancel_hours보다 적게 남았으면 늦은 취소로 기록. 대기 1번 자동 확정
+-- 내 신청 취소. 확정된 신청이 시작까지 cancel_hours보다 적게 남기고 취소하면 늦은 취소로 기록 (대기자는 무료). 대기 1번 자동 확정
 create or replace function op_cancel(p_signup bigint, p_device text) returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
 declare g op_signups; s op_sessions; c op_courts; late boolean; h text;
@@ -417,7 +417,8 @@ begin
   if g.status not in ('confirmed','waiting') then perform op__err('not_active'); end if;
   if now() >= op__starts(s.play_date, s.start_time) then perform op__err('started'); end if;
   select * into c from op_courts where court_id = s.court_id;
-  late := now() > op__starts(s.play_date, s.start_time) - make_interval(hours => c.cancel_hours);
+  -- 늦은 취소는 확정된 신청만 (대기자는 언제 취소해도 무료, 2026-12-15 소유자 결정)
+  late := g.status = 'confirmed' and now() > op__starts(s.play_date, s.start_time) - make_interval(hours => c.cancel_hours);
   update op_signups set status = case when late then 'late_cancel' else 'cancelled' end,
          cancelled_at = now(), cancel_by = 'self', updated_at = now() where id = g.id;
   perform op__rebalance(s.id);

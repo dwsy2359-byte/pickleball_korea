@@ -54,7 +54,9 @@ claude.ai 채팅에서 하던 사이트 작업을 Claude Code로 넘기면서 �
 ## 오픈플레이 모집판 1단계 (2026-12-15, PR 대기)
 - 설계서: claude.ai Claude Doc "오픈플레이 모집판 설계서". 지시서(12월 15일 소유자 기준)가 설계서보다 우선.
 - 설정은 _build/openplay.json 한 곳: supabase_url, publishable_key(지금은 빈 자리표시자), courts(모집판 코트). 비어 있으면 신청 화면은 "지금 신청을 받을 수 없어요"와 참여 방법만 보여 준다. secret 키는 넣지 않는다 (빌드가 막음).
-- 지금은 예시 코트(optest, demo: true)만. demo: true면 신청/관리 화면 위에 "예시 화면" 표시. 피클존, 316 피클볼(p316)은 회장님 허락 뒤 소유자가 말할 때 courts에 넣는다 (box: true면 코트 페이지와 guide/solo.html에 '이번 주 오픈플레이' 칸).
+- 예시 화면 (2026-12-15 소유자 요청, 코트 주인에게 보여 드리기용): openplay/picklezone.html, openplay/p316.html (영어판도). openplay.json의 sample 값으로 브라우저 안에서만 신청/취소를 흉내 내고 Supabase에 연결하지 않으며 아무것도 저장하지 않는다. 피클존 칸은 오픈채팅 12/5~6 공지(토/일 18~20 초중급, 20~22 중상급, 정원 7, 2만원), 316 칸은 12/12~14 카톡 투표(정원 12와 참가비는 확인 필요라 예시 값). 인원 수는 예시. 허락을 받으면 sample을 지우고 Supabase에 코트를 등록한다.
+- 대기 중인 신청은 시작 3시간 안에 취소해도 무료 (2026-12-15 소유자 결정). 늦은 취소는 확정된 신청만.
+- 지금은 예시 코트(optest, demo: true)만 실제 모집판(Supabase) 대상. demo: true면 신청/관리 화면 위에 "예시 화면" 표시. 피클존, 316 피클볼(p316)은 회장님 허락 뒤 소유자가 말할 때 courts에 넣는다 (box: true면 코트 페이지와 guide/solo.html에 '이번 주 오픈플레이' 칸).
 - 데이터베이스: supabase/schema.sql (소유자가 SQL Editor에서 실행, 파일 끝 주석이 SY 키 만들기). 브라우저는 함수로만 쓰고, op_signups, op_admins, op_audit, op_site_keys, op_court_pay는 anon 정책 없음.
 - 화면: openplay/<id>.html, en/openplay/<id>.html (신청, noindex, robots Disallow, sitemap 제외), openplay/admin.html#관리키 (코트 관리, 한국어), openplay/site-admin.html#SY키 (SY 전용). 관리 화면에는 GA4, 광고, 외부 글꼴 없음.
 - 스크립트: _build/op.js(신청), _build/op-admin.js(관리 두 곳), site.js의 data-op-box 부분(코트 페이지 칸). .github/workflows/openplay-ping.yml이 매일 04:17(한국 시간) op_ping 호출.

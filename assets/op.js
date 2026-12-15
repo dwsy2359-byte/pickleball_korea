@@ -11,7 +11,7 @@
     confirmed: '확정', order: function (n) { return n + '번째'; }, waitNo: function (n) { return '대기 ' + n + '번'; },
     late: function (w) { return '늦은 취소 (늦은 취소비 ' + w + ')'; }, courtCancel: '코트 사정으로 취소된 칸이에요',
     cancel: '취소', mine: '내 신청', names: function (n) { return '신청자 ' + n + '명 보기'; },
-    rule: function (h, w) { return '시작 ' + h + '시간 전까지 무료 취소, 그 뒤 취소는 늦은 취소비 ' + w + '이에요.'; },
+    rule: function (h, w) { return '시작 ' + h + '시간 전까지 무료 취소, 그 뒤 취소는 늦은 취소비 ' + w + '이에요. 대기 중일 때는 언제 취소해도 무료예요.'; },
     ruleFree: function (h) { return '시작 ' + h + '시간 전까지 무료 취소예요.'; },
     won: function (n) { return n.toLocaleString('ko-KR') + '원'; },
     pick: '칸을 골라 주세요', apply: function (n) { return '신청하기 (' + n + '칸)'; }, update: '내 정보 고치기',
@@ -31,7 +31,7 @@
     confirmed: 'Confirmed', order: function (n) { return 'No. ' + n; }, waitNo: function (n) { return 'Waitlist ' + n; },
     late: function (w) { return 'Late cancellation (fee ' + w + ')'; }, courtCancel: 'This slot was cancelled by the court',
     cancel: 'Cancel', mine: 'My sign-ups', names: function (n) { return 'See ' + n + ' signed up'; },
-    rule: function (h, w) { return 'Free cancellation until ' + h + ' hours before the start. Later cancellations carry a ' + w + ' late fee.'; },
+    rule: function (h, w) { return 'Free cancellation until ' + h + ' hours before the start. Later cancellations carry a ' + w + ' late fee. Leaving the waitlist is always free.'; },
     ruleFree: function (h) { return 'Free cancellation until ' + h + ' hours before the start.'; },
     won: function (n) { return n.toLocaleString('en-US') + ' won'; },
     pick: 'Pick a time slot', apply: function (n) { return 'Sign up (' + n + ')'; }, update: 'Update my details',
@@ -66,6 +66,86 @@
     return fetch(C.url + '/rest/v1/rpc/' + fn, { method: 'POST', headers: h, body: JSON.stringify(body), signal: ctl && ctl.signal })
       .then(function (r) { if (tm) clearTimeout(tm); return r.json().catch(function () { return null; }).then(function (j) {
         if (!r.ok) { var e = new Error((j && j.message) || 'net'); e.code = (j && j.message) || 'net'; e.http = r.status; throw e; } return j; }); });
+  }
+
+  // ---------- 예시 화면 (sample): 서버에 아무것도 보내지 않고 이 탭 안에서만 신청/취소를 흉내 낸다 ----------
+  var DM = null;
+  function demoState() {
+    if (DM) return DM;
+    var smp = C.sample, today = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
+    var t0 = new Date(today + 'T00:00:00Z'), dow = (t0.getUTCDay() + 6) % 7, sess = [], base = {}, id = 1000;
+    for (var k = 0; k <= 13 - dow; k++) {
+      var d = new Date(t0.getTime() + k * 86400000), wd = (d.getUTCDay() + 6) % 7 + 1, ds = d.toISOString().slice(0, 10);
+      smp.slots.forEach(function (x) {
+        if (x.wd !== wd) return;
+        var s = { session_id: ++id, play_date: ds, start_time: x.start + ':00', end_time: x.end + ':00', level: x.level, capacity: x.cap, fee_won: x.fee, status: 'open',
+          wait_max: Math.ceil(x.cap / 2), starts_at: ds + 'T' + x.start + ':00+09:00' };
+        var n = k + dow < 7 ? x.n : Math.floor(x.n / 2);
+        base[s.session_id] = []; for (var j = 0; j < n; j++) base[s.session_id].push({ nickname: (ko ? '예시회원' : 'Sample') + (j + 1), gender: j < (x.f || 0) * n / Math.max(x.n, 1) ? 'F' : 'M', seq: j });
+        sess.push(s);
+      });
+    }
+    var saved = []; try { saved = JSON.parse(sessionStorage.getItem('op_demo_' + C.court) || '[]'); } catch (e) {}
+    DM = { today: today, sess: sess, base: base, mine: saved.filter(function (m) { return base[m.session_id]; }), seq: 100 };
+    DM.mine.forEach(function (m) { DM.seq = Math.max(DM.seq, m.seq + 1); });
+    return DM;
+  }
+  function demoSave() { try { sessionStorage.setItem('op_demo_' + C.court, JSON.stringify(DM.mine)); } catch (e) {} }
+  function demoLive(st) { return /^(confirmed|waiting)$/.test(st); }
+  function demoList(sid) {   // 확정과 대기를 이어서 센 순서
+    var L = DM.base[sid].map(function (x) { return { nickname: x.nickname, gender: x.gender, seq: x.seq }; })
+      .concat(DM.mine.filter(function (m) { return m.session_id === sid && demoLive(m.status); }));
+    return L.sort(function (a, b) { return a.seq - b.seq; });
+  }
+  function demoWeek() {
+    var st = demoState(), names = [], mine = [], conf = [], late = [];
+    var sessions = st.sess.map(function (s) {
+      var L = demoList(s.session_id), cap = s.capacity, c = L.slice(0, cap), m = c.filter(function (x) { return x.gender === 'M'; }).length;
+      L.forEach(function (x, k) { names.push({ session_id: s.session_id, ord: k + 1, nickname: x.nickname, gender: x.gender, waiting: k >= cap });
+        if (x.signup_id) { x.status = k < cap ? 'confirmed' : 'waiting'; } });
+      return Object.assign({}, s, { confirmed: c.length, waiting: Math.max(0, L.length - cap), male: m, female: c.length - m });
+    });
+    st.mine.forEach(function (x) {
+      var s = st.sess.filter(function (y) { return y.session_id === x.session_id; })[0], L = demoList(x.session_id), o = L.indexOf(x) + 1;
+      mine.push({ signup_id: x.signup_id, session_id: x.session_id, status: x.status, session_status: 'open', cancel_by: null, order: o || null, wait_no: x.status === 'waiting' ? o - s.capacity : null });
+      if (x.status === 'confirmed') conf.push(x.session_id); if (x.status === 'late_cancel') late.push(x.session_id);
+    });
+    demoSave();
+    var p = C.sample.pay;
+    return { court: { court_id: C.court, name: C.name, notice: C.sample.notice || '', paused: false, cancel_hours: 3, late_fee_won: 5000, show_names: true,
+        levels: ['초급', '초중급', '중급', '중상급', '상급'], pay_set: true },
+      today: st.today, sessions: sessions, names: names, mine: mine,
+      pay: conf.length || late.length ? { bank: p.bank, account: p.account, holder: p.holder, fee_won: p.fee_won, note: '입금자명은 닉네임으로 해 주세요', late_fee_won: 5000, confirmed_sessions: conf, late_sessions: late } : null };
+  }
+  function demo(fn, b) {
+    var st = demoState();
+    if (fn === 'op_week') return demoWeek();
+    if (fn === 'op_signup') {
+      if (!/^\S.{0,10}\S$/.test(b.p_nickname) || /https?:|www\.|\d{7}/.test(b.p_nickname)) { var e = new Error('nickname'); e.code = 'nickname'; throw e; }
+      var res = b.p_sessions.map(function (sid) {
+        var s = st.sess.filter(function (y) { return y.session_id === sid; })[0];
+        var cur = st.mine.filter(function (m) { return m.session_id === sid && demoLive(m.status); })[0];
+        if (cur) { cur.nickname = b.p_nickname; cur.gender = b.p_gender; return { session_id: sid, result: 'updated' }; }
+        if (Date.now() >= new Date(s.starts_at).getTime()) return { session_id: sid, result: 'started' };
+        var L = demoList(sid);
+        if (L.length >= s.capacity + s.wait_max) return { session_id: sid, result: 'full' };
+        var x = { signup_id: st.seq + 5000, session_id: sid, seq: st.seq++, nickname: b.p_nickname, gender: b.p_gender, status: L.length < s.capacity ? 'confirmed' : 'waiting' };
+        st.mine.push(x);
+        return { session_id: sid, result: x.status, signup_id: x.signup_id, order: L.length + 1, wait_no: x.status === 'waiting' ? L.length + 1 - s.capacity : null };
+      });
+      var w = demoWeek(); return { results: res, pay: w.pay, mine: w.mine };
+    }
+    if (fn === 'op_cancel') {
+      var x = st.mine.filter(function (m) { return m.signup_id === b.p_signup; })[0];
+      var s2 = st.sess.filter(function (y) { return y.session_id === x.session_id; })[0];
+      var lt = x.status === 'confirmed' && Date.now() > new Date(s2.starts_at).getTime() - 3 * 3600000;
+      x.status = lt ? 'late_cancel' : 'cancelled';
+      var w2 = demoWeek(); return { status: x.status, late_fee_won: lt ? 5000 : null, pay: w2.pay, mine: w2.mine };
+    }
+  }
+  function api(fn, body) {
+    if (C.sample) { try { return Promise.resolve(demo(fn, body)); } catch (e) { return Promise.reject(e); } }
+    return rpc(fn, body);
   }
   function ga(name, p) { try { if (window.gtag) window.gtag('event', name, p); } catch (e) {} }
 
@@ -165,12 +245,12 @@
   }
   function msg(t, bad) { var m = $('op-msg'); m.textContent = t; m.className = 'op-msg' + (bad ? ' bad' : ''); }
   function load() {
-    return rpc('op_week', { p_court: C.court, p_device: dev }).then(function (j) { D = j; $('op-loading').hidden = true; render(); });
+    return api('op_week', { p_court: C.court, p_device: dev }).then(function (j) { D = j; $('op-loading').hidden = true; render(); });
   }
   function down() { $('op-loading').hidden = true; $('op-down').hidden = false; }
 
   function init() {
-    if (!C.url || !/^https?:\/\//.test(C.url) || !C.key) { down(); return; }
+    if (!C.sample && (!C.url || !/^https?:\/\//.test(C.url) || !C.key)) { down(); return; }
     try { dev = device(); } catch (e) { dev = null; }
     var p = prof();
     if (p.nickname) $('op-nick').value = p.nickname;
@@ -208,7 +288,7 @@
     myLive().forEach(function (x) { if (ids.indexOf(x) < 0) ids.push(x); });   // 내 신청 칸도 같이 보내 닉네임/레벨만 고침 (순서 유지)
     if (!ids.length) return;
     $('op-submit').disabled = true; msg('...');
-    rpc('op_signup', { p_sessions: ids, p_nickname: nick, p_gender: gender, p_level: level, p_dupr: du ? Number(du) : null, p_device: dev, p_consent: true }).then(function (j) {
+    api('op_signup', { p_sessions: ids, p_nickname: nick, p_gender: gender, p_level: level, p_dupr: du ? Number(du) : null, p_device: dev, p_consent: true }).then(function (j) {
       ls('op_profile', JSON.stringify({ nickname: nick, gender: gender, level: level, dupr: du }));
       var byId = {}; D.sessions.forEach(function (s) { byId[s.session_id] = s; });
       var lines = [], okNames = [];
@@ -220,7 +300,7 @@
         if (r.result === 'waiting') { t = T.waitNo(r.wait_no) + ' (' + T.order(r.order) + ')'; okNames.push(nm); }
         lines.push(nm + ': ' + t);
       });
-      if (n) ga('openplay_signup', { court_id: C.court, slots: n, confirmed: j.results.filter(function (r) { return r.result === 'confirmed'; }).length, waiting: j.results.filter(function (r) { return r.result === 'waiting'; }).length });
+      if (n && !C.sample) ga('openplay_signup', { court_id: C.court, slots: n, confirmed: j.results.filter(function (r) { return r.result === 'confirmed'; }).length, waiting: j.results.filter(function (r) { return r.result === 'waiting'; }).length });
       sel = {};
       var m = $('op-msg'); m.className = 'op-msg';
       m.innerHTML = '<b>' + T.done + '</b><br>' + (lines.length ? lines.map(esc).join('<br>') : esc(T.r.updated)) +
@@ -231,10 +311,10 @@
   function cancel(id) {
     var m = (D.mine || []).filter(function (x) { return x.signup_id === id; })[0]; if (!m) return;
     var s = D.sessions.filter(function (x) { return x.session_id === m.session_id; })[0];
-    var late = s && Date.now() > startOf(s) - D.court.cancel_hours * 3600000 && D.court.late_fee_won > 0;
+    var late = s && m.status === 'confirmed' && Date.now() > startOf(s) - D.court.cancel_hours * 3600000 && D.court.late_fee_won > 0;   // 대기자는 무료
     if (!window.confirm(late ? T.askLate(D.court.cancel_hours, T.won(D.court.late_fee_won)) : T.askCancel)) return;
-    rpc('op_cancel', { p_signup: id, p_device: dev }).then(function (j) {
-      ga('openplay_cancel', { court_id: C.court, late: j.status === 'late_cancel' });
+    api('op_cancel', { p_signup: id, p_device: dev }).then(function (j) {
+      if (!C.sample) ga('openplay_cancel', { court_id: C.court, late: j.status === 'late_cancel' });
       msg(j.status === 'late_cancel' ? T.late(T.won(j.late_fee_won)) : (ko ? '취소했어요.' : 'Cancelled.'));
       return load();
     }).catch(function (e) { msg(T.err[e.code] || T.err.net, 1); });

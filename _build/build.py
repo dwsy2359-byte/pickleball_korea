@@ -386,7 +386,7 @@ def station_line(d, lang):
 
 def op_box(lang, i):
     # '이번 주 오픈플레이' 칸: 다음 3개 일정, 인원과 남/여 수, 신청 버튼 (닉네임과 계좌는 넣지 않음). site.js가 공개 view에서 채운다
-    if not (OP_COURTS.get(i, {}).get('box') and OP_URL and OP_KEY): return ''
+    if not (OP_COURTS.get(i, {}).get('box') and not OP_COURTS[i].get('sample') and OP_URL and OP_KEY): return ''
     ko = lang == 'ko'
     return (f'<section class="opbox" data-op-box="{i}" data-op-url="{e(OP_URL)}" data-op-key="{e(OP_KEY)}" data-lang="{lang}" hidden>'
             f'<h2>{"이번 주 오픈플레이" if ko else "Open play this week"}</h2><ul class="opbox-l"></ul>'
@@ -1959,7 +1959,7 @@ OP_LEVEL_EN = ['Beginner (초급) 2.0~2.5', 'Advanced beginner (초중급) 2.5~3
 OP_TXT = {
     'ko': dict(
         level_note='레벨은 셀프 평가이며, DUPR이 있는 분은 DUPR 기준을 권장합니다.',   # 소유자가 정한 문구, 바꾸지 말 것
-        rule='시작 3시간 전까지 무료 취소, 그 뒤 취소는 늦은 취소비 5,000원이에요.',
+        rule='시작 3시간 전까지 무료 취소, 그 뒤 취소는 늦은 취소비 5,000원이에요. 대기 중일 때는 언제 취소해도 무료예요.',
         rental='코트 대관이 잡히면 오픈플레이가 취소될 수 있어요. 이때는 취소비가 없어요.',
         names='닉네임과 성별이 신청 목록에 공개돼요. 실명 말고 닉네임을 쓰세요.',
         consent='닉네임, 성별, 레벨, DUPR은 이 코트 운영자에게 명단으로 전달되고, 모임 30일 뒤 지워져요. 만 14세 미만은 신청하지 말아 주세요.',
@@ -1969,7 +1969,7 @@ OP_TXT = {
         crumb='오픈플레이', privacy='개인정보처리방침', fee='1인 요금'),
     'en': dict(
         level_note='Levels are self-rated. If you have a DUPR rating, we recommend going by DUPR.',   # 번역 초안, SY 확인 필요
-        rule='Free cancellation until 3 hours before the start. Later cancellations carry a 5,000 won late fee.',
+        rule='Free cancellation until 3 hours before the start. Later cancellations carry a 5,000 won late fee. Leaving the waitlist is always free.',
         rental='If the court gets booked for a rental, open play may be cancelled. There is no cancellation fee in that case.',
         names='Your nickname and gender appear in the sign-up list. Use a nickname, not your real name.',
         consent="Your nickname, gender, level and DUPR go to this court's organizer as a sign-up list and are deleted 30 days after the session. Please do not sign up if you are under 14.",
@@ -1991,7 +1991,7 @@ def op_info(i, lang):
     return name, fee, no_phone(join), url
 
 def op_page(i, lang):
-    t = OP_TXT[lang]; ko = lang == 'ko'
+    t = OP_TXT[lang]; ko = lang == 'ko'; smp = OP_COURTS[i].get('sample')
     name, fee, join, url = op_info(i, lang)
     path = f'openplay/{i}.html' if ko else f'en/openplay/{i}.html'
     alt = f'en/openplay/{i}.html' if ko else f'openplay/{i}.html'
@@ -2001,8 +2001,11 @@ def op_page(i, lang):
              + (f' / <a href="{court_link}">{e(name)}</a>' if court_link else '') + '</p>')
     fallback = (f'<div class="op-down" id="op-down" hidden><p><b>{t["down"]}</b> {t["down2"]}</p><p>{e(join)}</p>'
                 + (f'<p><a class="btn sm" href="{e(url)}" target="_blank" rel="noopener">{"오픈채팅에서 신청하기" if ko else "Sign up on KakaoTalk"}</a></p>' if url else '') + '</div>')
-    cfg = json.dumps({'url': OP_URL, 'key': OP_KEY, 'court': i, 'lang': lang, 'name': name}, ensure_ascii=False).replace('<', '\\u003c')
-    demo = (f'<p class="op-demo"><b>{"예시 화면" if ko else "Sample screen"}</b> {"모집판이 어떻게 보이는지 보여 주는 화면이에요. 아직 실제 코트의 신청을 받지 않아요." if ko else "This page shows how the open play board will look. It does not take real sign-ups yet."}</p>'
+    cfg = json.dumps({'url': OP_URL, 'key': OP_KEY, 'court': i, 'lang': lang, 'name': name, 'sample': {k: v for k, v in smp.items() if not k.startswith('_')} if smp else None}, ensure_ascii=False).replace('<', '\\u003c')
+    demo = (f'<p class="op-demo"><b>{"예시 화면" if ko else "Sample screen"}</b> ' + (
+              ("모집판이 어떻게 보이는지 보여 드리는 화면이에요. 일정과 인원은 예시이고, 신청하거나 취소해도 이 화면 안에서만 바뀌고 어디에도 저장되지 않아요." if ko else
+               "This page shows how the open play board would look. Times and head counts are examples. Signing up or cancelling here only changes this screen and is not saved anywhere.") if smp else
+              ("모집판이 어떻게 보이는지 보여 주는 화면이에요. 아직 실제 코트의 신청을 받지 않아요." if ko else "This page shows how the open play board will look. It does not take real sign-ups yet.")) + '</p>'
             if OP_COURTS[i].get('demo') else '')
     body = f'''{crumb}
 <article class="op" id="op">
