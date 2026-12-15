@@ -1,0 +1,15 @@
+{
+  "_설명": "오픈플레이 모집판 설정. supabase_url과 publishable_key는 Supabase 프로젝트를 만든 뒤 이 두 값만 채우고 build.py를 다시 돌리면 된다 (secret 키는 절대 넣지 말 것). 비어 있으면 신청 화면은 '지금 신청을 받을 수 없어요'와 참여 방법만 보여 준다. courts: 모집판 신청 화면을 만드는 코트. data.json에 없는 id(테스트 코트)는 name_ko, name_en, join_ko, join_en을 여기에 적는다. box: true면 그 코트 페이지와 오픈플레이 안내(guide/solo.html)에 '이번 주 오픈플레이' 칸을 넣는다 (data.json에 있는 코트만). demo: true면 신청 화면과 관리 화면 맨 위에 '예시 화면' 표시를 넣는다 (코트 주인 허락 전까지 켜 둠).",
+  "supabase_url": "",
+  "publishable_key": "",
+  "courts": {
+    "optest": {
+      "name_ko": "예시 코트",
+      "name_en": "Sample court",
+      "join_ko": "모집판 예시 화면이에요. 실제 코트가 아니에요.",
+      "join_en": "Sample screen for the open play board. Not a real court.",
+      "box": false,
+      "demo": true
+    }
+  }
+}

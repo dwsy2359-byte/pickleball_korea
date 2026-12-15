@@ -1,0 +1,29 @@
+# 오픈플레이 모집판: 하루 한 번 Supabase 함수 op_ping()을 부른다.
+# 무료 프로젝트가 활동이 적어 멈추는 것을 막고, 30일 지난 신청 정리와 이번 주/다음 주 칸 만들기를 한다.
+# publishable 키(공개돼도 되는 키)만 쓴다. _build/openplay.json의 supabase_url과 publishable_key를 읽는다.
+# 두 값이 비어 있으면 아무것도 하지 않고 끝난다.
+name: openplay-ping
+on:
+  schedule:
+    - cron: '17 19 * * *'   # 매일 04:17 (한국 시간), 정각을 피함
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: _build/openplay.json
+          sparse-checkout-cone-mode: false
+      - name: op_ping
+        run: |
+          URL=$(jq -r '.supabase_url // ""' _build/openplay.json | sed 's#/*$##')
+          KEY=$(jq -r '.publishable_key // ""' _build/openplay.json)
+          if [ -z "$URL" ] || [ -z "$KEY" ]; then echo "Supabase 설정이 비어 있어 건너뜀"; exit 0; fi
+          AUTH=()
+          case "$KEY" in eyJ*) AUTH=(-H "Authorization: Bearer $KEY");; esac
+          curl -fsS --retry 3 --retry-delay 10 -X POST "$URL/rest/v1/rpc/op_ping" \
+            -H "apikey: $KEY" "${AUTH[@]}" -H "Content-Type: application/json" -d '{}'

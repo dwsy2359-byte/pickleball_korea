@@ -68,6 +68,20 @@ document.addEventListener('copy',function(e){
   e.preventDefault();
 });
 
+/* open play board box on court pages and the open play guide: next 3 sessions, counts only (no nicknames, no account) */
+document.querySelectorAll('[data-op-box]').forEach(function(b){
+  var en=b.dataset.lang==='en',k=b.dataset.opKey,h={apikey:k};if(/^eyJ/.test(k))h.Authorization='Bearer '+k;
+  var t=new Date(Date.now()+9*3600000).toISOString().slice(0,10);
+  fetch(b.dataset.opUrl+'/rest/v1/op_session_counts?court_id=eq.'+encodeURIComponent(b.dataset.opBox)+'&play_date=gte.'+t+'&status=neq.cancelled&order=play_date,start_time&limit=12',{headers:h})
+  .then(function(r){return r.ok?r.json():[]}).then(function(a){
+    var wd=en?['Mon','Tue','Wed','Thu','Fri','Sat','Sun']:['월','화','수','목','금','토','일'],now=Date.now();
+    a=a.filter(function(s){return new Date(s.play_date+'T'+s.start_time+'+09:00').getTime()>now}).slice(0,3);
+    if(!a.length)return;
+    b.querySelector('ul').innerHTML=a.map(function(s){var d=new Date(s.play_date+'T00:00:00'),full=s.confirmed>=s.capacity;
+      return '<li><b>'+wd[(d.getDay()+6)%7]+' '+(d.getMonth()+1)+'/'+d.getDate()+' '+s.start_time.slice(0,5)+'</b> '+String(s.level).replace(/[<>&]/g,'')+' <span>'+s.confirmed+'/'+s.capacity+(en?'':'명')+' ('+(en?'M ':'남 ')+s.male+(en?', F ':', 여 ')+s.female+')'+(full?(en?', waitlist':', 대기만'):'')+'</span></li>'}).join('');
+    b.hidden=false}).catch(function(){});
+});
+
 if('serviceWorker' in navigator&&location.protocol==='https:'){
   var me=document.currentScript&&document.currentScript.src;
   if(me)addEventListener('load',function(){navigator.serviceWorker.register(new URL('../sw.js',me).href).catch(function(){})});

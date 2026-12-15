@@ -14,5 +14,7 @@ Disallow: /
 
 User-agent: *
 Allow: /
+Disallow: /openplay/
+Disallow: /en/openplay/
 
 Sitemap: https://playpickleballkorea.com/sitemap.xml
