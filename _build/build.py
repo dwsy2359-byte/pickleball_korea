@@ -1975,7 +1975,7 @@ OP_TXT = {
         consent='개인정보 수집, 이용에 동의해요. 만 14세 미만은 보호자가 코트에 직접 신청해 주세요.', more='자세히',
         consent_more='받는 정보: 이름, 성별, 레벨, DUPR, 전화번호. 쓰는 곳: 신청 명단, 일정 변경 연락, 노쇼 확인. 보관: 모임 30일 뒤 삭제 (노쇼 기록은 1년). 동의하지 않으면 코트에 직접 신청해 주세요.',
         down='지금 신청을 받을 수 없어요.', down2='아래 방법으로 신청해 주세요.', loading='일정을 불러오는 중이에요...',
-        this_week='이번 주 오픈플레이', next_week='다음 주 오픈플레이', nick='이름 (실명)', nick_ph='예: 홍길동', gender='성별', male='남', female='여',
+        this_week='이번 주 오픈플레이', next_week='다음 주 오픈플레이', week2='다다음 주 오픈플레이', nick='이름 (실명)', nick_ph='예: 홍길동', gender='성별', male='남', female='여',
         level='레벨', dupr='DUPR (선택)', dupr_ph='예: 3.25', agree='위 내용에 동의해요', submit='칸을 골라 주세요', pay_title='참가비 입금 안내',
         crumb='오픈플레이', privacy='개인정보처리방침', fee='1인 요금'),
     'en': dict(
@@ -1988,7 +1988,7 @@ OP_TXT = {
         consent="I agree to the privacy terms. Under 14? A guardian signs up at the court.", more='Details',
         consent_more="We collect name, gender, level, DUPR and phone. Used for the list, contact about changes and no-show checks. Deleted 30 days after the session (no-show records: 1 year). If you don't agree, sign up at the court.",
         down='Sign-ups are not available right now.', down2='Please sign up this way instead:', loading='Loading the schedule...',
-        this_week='Open play this week', next_week='Open play next week', nick='Name (real name)', nick_ph='e.g. Minsu Kim', gender='Gender', male='Male', female='Female',
+        this_week='Open play this week', next_week='Open play next week', week2='Open play the week after', nick='Name (real name)', nick_ph='e.g. Minsu Kim', gender='Gender', male='Male', female='Female',
         level='Level', dupr='DUPR (optional)', dupr_ph='e.g. 3.25', agree='I agree', submit='Pick a time slot', pay_title='Paying the fee',
         crumb='Open play', privacy='Privacy policy', fee='Per person'),
 }
@@ -2031,6 +2031,7 @@ def op_page(i, lang):
 <div class="op-pay" id="op-pay" hidden></div>
 <section id="op-week" hidden><h2>{t["this_week"]}</h2><div class="op-slots" id="op-slots0"></div></section>
 <section id="op-next" hidden><h2>{t["next_week"]}</h2><div class="op-slots" id="op-slots1"></div></section>
+<section id="op-next2" hidden><h2>{t["week2"]}</h2><div class="op-slots" id="op-slots2"></div></section>
 <form class="op-form" id="op-form" hidden novalidate>
 <label class="op-f"><b>{t["nick"]}</b><input id="op-nick" name="nickname" maxlength="12" minlength="2" autocomplete="name" placeholder="{e(t["nick_ph"])}" required></label>
 <p class="small op-names-note" id="op-names-note">{t["names"]}</p>
