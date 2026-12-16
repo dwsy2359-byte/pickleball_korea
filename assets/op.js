@@ -26,7 +26,7 @@
     copy: '복사', copied: '복사됨', payWait: '확정되면 입금 계좌가 보여요.', done: '신청 결과', share: '신청 내용 복사',
     shareTxt: function (s) { return s + ' 신청했어요'; }, empty: '아직 올라온 일정이 없어요.', mineEmpty: '',
     hold: '결제 대기', holdN: function (n) { return '결제 대기 ' + n; }, holdUntil: function (t) { return t + '까지 결제 후 "결제했어요"를 눌러 주세요.'; }, holdUntilAcct: function (t) { return t + '까지 입금 후 "입금했어요"를 눌러 주세요.'; },
-    payGo: '결제하러 가기', report: '결제했어요', reportAcct: '입금했어요', noAcct: '계좌 안내가 아직 없어요. 코트에 문의해 주세요.', paidOk: '운영자 결제 확인됨', paidWait: '운영자 확인 전',
+    payGo: '결제하러 가기', payGoNaver: '네이버 예약에서 결제하기', report: '결제했어요', reportAcct: '입금했어요', noAcct: '계좌 안내가 아직 없어요. 코트에 문의해 주세요.', paidOk: '운영자 결제 확인됨', paidWait: '운영자 확인 전',
     askReport: '결제를 마쳤나요? 누른 순서대로 순번이 정해져요.', askReportAcct: '입금을 마쳤나요? 누른 순서대로 순번이 정해져요.',
     reported: function (o) { return '확정됐어요 (' + o + '번째). 운영자가 결제를 확인해요.'; },
     ruleDay: '전날 23:59까지 무료 취소, 당일은 취소 불가.', ruleDayLink: ' 네이버 예약도 따로 취소해 주세요.',
@@ -56,7 +56,7 @@
     copy: 'Copy', copied: 'Copied', payWait: 'The account for the fee appears once you are confirmed.', done: 'Result', share: 'Copy my sign-up (to paste in KakaoTalk)',
     shareTxt: function (s) { return 'Signed up: ' + s; }, empty: 'No sessions posted yet.', mineEmpty: '',
     hold: 'Awaiting payment', holdN: function (n) { return 'awaiting payment ' + n; }, holdUntil: function (t) { return 'Pay by ' + t + ', then tap "I paid".'; }, holdUntilAcct: function (t) { return 'Transfer by ' + t + ', then tap "I transferred".'; },
-    payGo: 'Go to payment', report: 'I paid', reportAcct: 'I transferred', noAcct: 'No account details yet. Please ask the court.', paidOk: 'payment checked by the organizer', paidWait: 'organizer has not checked yet',
+    payGo: 'Go to payment', payGoNaver: 'Pay on Naver Booking', report: 'I paid', reportAcct: 'I transferred', noAcct: 'No account details yet. Please ask the court.', paidOk: 'payment checked by the organizer', paidWait: 'organizer has not checked yet',
     askReport: 'Have you paid? Places go in the order people tap "I paid".', askReportAcct: 'Have you transferred? Places go in the order people tap "I transferred".',
     reported: function (o) { return 'Confirmed (No. ' + o + '). The organizer will check your payment.'; },
     ruleDay: 'Free cancellation until 23:59 the day before; none on the day.', ruleDayLink: ' Cancel your Naver booking separately too.',
@@ -270,7 +270,7 @@
         (p.fee_won != null ? ' (' + esc(T.won(p.fee_won)) + ')' : '') + ' <button type="button" class="cpy" data-copy="' + esc(p.account) + '" data-done="' + T.copied + '">' + T.copy + '</button></p>' +
         (p.note ? '<p class="small">' + esc(p.note) + '</p>' : '') : ac ? '<p class="small">' + T.noAcct + '</p>' : '';
       return '<div class="op-me hold"><p>' + T.mine + ': <b>' + T.hold + '</b> (' + esc(T.order(m.order)) + ')' + cx + '</p><p class="small">' + esc((ac ? T.holdUntilAcct : T.holdUntil)(hm(m.hold_until))) + '</p>' + acct +
-        '<p class="op-paybtns">' + (ac ? '' : '<a class="op-paylink" href="' + esc(D.court.pay_link) + '" target="_blank" rel="noopener noreferrer">' + T.payGo + '</a>') +
+        '<p class="op-paybtns">' + (ac ? '' : '<a class="op-paylink" href="' + esc(D.court.pay_link) + '" target="_blank" rel="noopener noreferrer">' + (/^https:\/\/([a-z0-9-]+\.)*naver\.(me|com)\//i.test(D.court.pay_link || '') ? T.payGoNaver : T.payGo) + '</a>') +
         '<button type="button" class="op-report" data-report="' + m.signup_id + '">' + (ac ? T.reportAcct : T.report) + '</button></p></div>';
     }
     var lab = m.status === 'waiting' ? T.waitNo(m.wait_no) + ' (' + T.order(m.order) + ')' : T.confirmed + ' ' + T.order(m.order);
