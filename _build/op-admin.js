@@ -137,7 +137,15 @@
       '<button class="btn sm">저장</button></form></details>' +
       '<div class="opa-wk"><button type="button" data-wk="-7">지난 주</button><b>' + md(week) + '(월) ~ ' + md(addDays(week, 6)) + '(일)</b><button type="button" data-wk="7">다음 주</button></div>' +
       (SESS.length ? SESS.map(sessionCard).join('') : '<p class="small">이 주에는 칸이 없어요. 반복 일정을 등록하거나 아래에서 칸을 추가하세요.</p>') +
-      '<details class="opa-add"><summary>이 주에 칸 하나 추가</summary><form class="opa-f" data-newsession>' + sessionFields({ play_date: week < ME.today ? ME.today : week }) + '<button class="btn sm">칸 추가</button></form></details>';
+      '<details class="opa-add"><summary>이 주에 칸 하나 추가</summary><form class="opa-f" data-newsession>' + sessionFields({ play_date: week < ME.today ? ME.today : week }) + '<button class="btn sm">칸 추가</button></form></details>' +
+      '<details class="opa-add opa-help"><summary>노쇼 기록은 어떻게 세나요?</summary>' +
+      '<p class="small">명단의 "노쇼 n회"는 이름이 아니라 신청한 기기(휴대폰 브라우저)를 기준으로, 이 코트에서 노쇼 체크된 횟수예요.</p><ul class="small">' +
+      '<li>같은 폰, 같은 브라우저에서 이름이나 DUPR만 바꿔 신청: 기록이 이어져요.</li>' +
+      '<li>브라우저 기록이나 사이트 데이터를 지움: 기록이 끊겨요.</li>' +
+      '<li>다른 폰이나 다른 브라우저로 신청: 기록이 끊겨요.</li>' +
+      '<li>카톡 안에서 열기와 사파리/크롬으로 열기를 번갈아 씀: 끊길 수 있어요 (앱마다 저장 공간이 따로예요).</li>' +
+      '<li>직접 추가한 사람: 기록이 쌓이지 않아요 (추가할 때마다 새 사람으로 처리돼요).</li></ul>' +
+      '<p class="small">그래서 "노쇼 0회"라도 처음 온 사람이라는 뜻은 아니에요. 노쇼가 잦은 사람은 이름과 얼굴로 함께 기억해 주세요.</p></details>';
     b.querySelector('#f-note').onsubmit = function (ev) { ev.preventDefault(); var f = ev.target;
       rpc('op_admin_notice', { p_key: KEY, p_notice: val(f, 'notice'), p_paused: val(f, 'paused') })
         .then(function (r) { ME.court.notice = r.notice; ME.court.paused = r.paused; renderWeek(); alert('저장했어요.'); }).catch(fail); };
