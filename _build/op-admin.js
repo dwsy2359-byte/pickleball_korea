@@ -48,8 +48,9 @@
 
   // ================= 코트 관리 화면 =================
   var ME, week, tab = 'week', SESS = [], cancelNote = {};
-  var ST = { confirmed: '확정', attended: '참석', noshow: '노쇼', late_cancel: '늦은 취소', cancelled: '취소' };
-  var CB = { self: '본인', admin: '관리자', court: '코트 사정' };
+  var ST = { hold: '결제 대기', confirmed: '확정', attended: '참석', noshow: '노쇼', late_cancel: '늦은 취소', cancelled: '취소' };
+  var CB = { self: '본인', admin: '관리자', court: '코트 사정', expired: '결제 시간 지남' };
+  function isLink() { return ME && ME.court && ME.court.pay_mode === 'link'; }
   var SS = { open: '열림', closed: '닫힘(신청 막음)', cancelled: '취소(코트 사정)' };
 
   function adminInit() {
@@ -74,25 +75,28 @@
     rpc('op_admin_sessions', { p_key: KEY, p_from: week, p_days: 7 }).then(function (a) { SESS = a; renderWeek(); }).catch(fail);
   }
   function rosterText(s, cancelled) {
-    var L = s.signups.filter(function (x) { return cancelled ? (x.status === 'cancelled' && x.cancel_by === 'court') : /^(confirmed|attended|noshow|waiting)$/.test(x.status); });
+    var L = s.signups.filter(function (x) { return cancelled ? (x.status === 'cancelled' && x.cancel_by === 'court') : /^(hold|confirmed|attended|noshow|waiting)$/.test(x.status); });
     if (cancelled) return slot(s) + ' 코트 사정으로 취소 (' + L.length + '명): ' + L.map(function (x, k) { return (k + 1) + '. ' + x.nickname + '(' + g(x.gender) + ')'; }).join(', ');
     var c = L.filter(function (x) { return x.status !== 'waiting'; }), w = L.filter(function (x) { return x.status === 'waiting'; });
     var m = c.filter(function (x) { return x.gender === 'M'; }).length;
-    return slot(s) + ' 확정 ' + c.length + '명(남 ' + m + ', 여 ' + (c.length - m) + '): ' + c.map(function (x) { return x.order + '. ' + x.nickname + '(' + g(x.gender) + ')'; }).join(', ') +
+    return slot(s) + ' 확정 ' + c.length + '명(남 ' + m + ', 여 ' + (c.length - m) + '): ' + c.map(function (x) { return x.order + '. ' + x.nickname + '(' + g(x.gender) + ')' + (x.status === 'hold' ? '[결제 대기]' : ''); }).join(', ') +
       (w.length ? ' / 대기 ' + w.length + '명: ' + w.map(function (x) { return x.order + '. ' + x.nickname + '(' + g(x.gender) + ')'; }).join(', ') : '');
   }
   function stLabel(x, s) {
-    if (x.status === 'waiting') return '대기 ' + (x.order - s.capacity) + '번';
+    if (x.status === 'waiting') return '대기 ' + (x.order - s.confirmed) + '번';
     if (x.status === 'cancelled') return '취소(' + (CB[x.cancel_by] || '') + ')';
+    if (x.status === 'hold') return '결제 대기 (' + kst(x.hold_until) + '까지)';
+    if (x.status === 'confirmed' && isLink() && x.reported_at) return '확정 (결제했어요 ' + kst(x.reported_at) + ')';
     return ST[x.status] || x.status;
   }
   function sessionCard(s) {
     var rows = s.signups.map(function (x) {
-      var liveC = /^(confirmed|attended|noshow)$/.test(x.status), live = liveC || x.status === 'waiting';
-      var badges = (x.reapply ? '<span class="tg">다시 신청</span>' : '') + (x.direct ? '<span class="tg">직접 추가</span>' : '') + (x.noshows ? '<span class="tg warn">노쇼 ' + x.noshows + '회</span>' : '') + (x.status === 'late_cancel' ? '<span class="tg late">늦은 취소</span>' : '');
+      var liveC = /^(confirmed|attended|noshow)$/.test(x.status), live = liveC || x.status === 'waiting' || x.status === 'hold';
+      var badges = (x.reapply ? '<span class="tg">다시 신청</span>' : '') + (x.direct ? '<span class="tg">직접 추가</span>' : '') + (x.noshows ? '<span class="tg warn">노쇼 ' + x.noshows + '회</span>' : '') + (x.status === 'late_cancel' ? '<span class="tg late">늦은 취소</span>' : '') +
+        (isLink() && liveC && !x.paid ? '<span class="tg warn">결제 확인 필요</span>' : '');
       var chk = function (f, label, on, dis) { return '<label class="ck"><input type="checkbox" data-mark="' + f + '" data-id="' + x.id + '"' + (on ? ' checked' : '') + (dis ? ' disabled' : '') + '> ' + label + '</label>'; };
       var checks = (liveC ? chk('attended', '참석', x.status === 'attended') + chk('noshow', '노쇼', x.status === 'noshow') : '') +
-        (live || x.status === 'late_cancel' ? chk('paid', '입금', x.paid) : '') + (x.status === 'late_cancel' ? chk('late_fee_paid', '취소비 받음', x.late_fee_paid) : '') +
+        (isLink() ? (liveC ? chk('paid', '결제 확인', x.paid) : '') : (live || x.status === 'late_cancel' ? chk('paid', '입금', x.paid) : '')) + (x.status === 'late_cancel' ? chk('late_fee_paid', '취소비 받음', x.late_fee_paid) : '') +
         (live ? ' <button type="button" class="lnk" data-remove="' + x.id + '">지우기</button>' : '');
       return '<tr class="' + (live ? '' : 'off') + '"><td>' + (x.order || '') + '</td><td>' + esc(x.nickname) + ' ' + badges + '</td><td>' + g(x.gender) + '</td><td>' + esc(x.level) + '</td><td>' + (x.dupr == null ? '' : esc(x.dupr)) +
         '</td><td>' + kst(x.created_at) + '</td><td>' + esc(stLabel(x, s)) + (x.cancelled_at ? '<br><small>' + kst(x.cancelled_at) + '</small>' : '') + '</td><td class="cks">' + checks + '</td></tr>';
@@ -101,7 +105,9 @@
     var note = cx ? '<div class="warn"><b>신청자에게 직접 알려 주세요.</b> 사이트는 연락처를 받지 않아서 알림을 보내지 못해요. 아래 명단을 복사해 오픈채팅에 올려 주세요.<br>' +
       '<button type="button" class="btn sm" data-copytext="' + esc(rosterText(s, true)) + '">취소된 칸 명단 복사</button></div>' : '';
     return '<section class="opa-s ' + s.status + '" data-sid="' + s.session_id + '"><h3>' + esc(slot(s)) + ' <span class="st">' + SS[s.status] + '</span>' + (s.edited ? ' <span class="tg">한 주 수정</span>' : '') + '</h3>' +
-      '<p>확정 <b>' + s.confirmed + '/' + s.capacity + '</b> (남 ' + s.male + ' 여 ' + s.female + '), 대기 ' + s.waiting + '/' + s.wait_max + (s.fee_won != null ? ', 참가비 ' + won(s.fee_won) : '') +
+      (isLink() ? '<p class="small">결제 대기 ' + s.holding + '명, 결제 확인 필요 ' + s.signups.filter(function (x) { return /^(confirmed|attended|noshow)$/.test(x.status) && !x.paid; }).length + '명' +
+        (s.signups.some(function (x) { return /^(confirmed|attended|noshow)$/.test(x.status) && !x.paid; }) ? ' (예약 페이지 결제 내역과 이름을 맞춰 보고 "결제 확인"을 체크해 주세요)' : '') + '</p>' : '') +
+      '<p>' + (isLink() ? '자리' : '확정') + ' <b>' + s.confirmed + '/' + s.capacity + '</b> (남 ' + s.male + ' 여 ' + s.female + '), 대기 ' + s.waiting + '/' + s.wait_max + (s.fee_won != null ? ', 참가비 ' + won(s.fee_won) : '') +
         (ME.court.min_players && s.status !== 'cancelled' && s.confirmed < ME.court.min_players ? ' <span class="tg warn">최소 ' + ME.court.min_players + '명 미달 (' + (ME.court.min_players - s.confirmed) + '명 부족)</span>' : '') + '</p>' + note +
       '<p class="opa-btns"><button type="button" data-edit="' + s.session_id + '">시간, 레벨, 정원 바꾸기</button>' +
       (s.status === 'open' ? '<button type="button" data-status="closed">신청 막기</button>' : '<button type="button" data-status="open">다시 열기</button>') +
@@ -201,8 +207,17 @@
   function drawSet() {
     var c = ME.court, p = ME.pay || {};
     body().innerHTML = '<h3>모집 설정</h3><form class="opa-f col" id="f-set">' +
-      '<label>무료 취소 마감 (시작 몇 시간 전까지) <input type="number" name="hours" min="0" max="72" value="' + c.cancel_hours + '"></label>' +
-      '<label>늦은 취소비(원) <input type="number" name="late" min="0" max="100000" step="1000" value="' + c.late_fee_won + '"></label>' +
+      '<fieldset class="opa-fs"><legend>결제 방식</legend>' +
+      '<label class="ck"><input type="radio" name="pmode" value="account"' + (c.pay_mode !== 'link' ? ' checked' : '') + '> 계좌 안내 (확정된 사람에게 아래 계좌를 보여 줌)</label>' +
+      '<label class="ck"><input type="radio" name="pmode" value="link"' + (c.pay_mode === 'link' ? ' checked' : '') + '> 결제 링크 (네이버 예약 등). 신청하면 결제 대기로 자리를 잡아 두고, 신청자가 결제 뒤 "결제했어요"를 누른 순서로 확정. 운영자가 결제 내역을 보고 "결제 확인" 체크</label>' +
+      '<label>결제 링크 (https://로 시작) <input name="plink" maxlength="300" inputmode="url" value="' + esc(c.pay_link) + '"></label>' +
+      '<label>결제 대기 시간(분), 신청 직후 <input type="number" name="hold" min="5" max="1440" value="' + c.hold_minutes + '"></label>' +
+      '<label>결제 대기 시간(분), 대기에서 올라온 사람 (알림이 없어서 길게) <input type="number" name="promote" min="5" max="1440" value="' + c.promote_minutes + '"></label></fieldset>' +
+      '<fieldset class="opa-fs"><legend>취소 규칙</legend>' +
+      '<label class="ck"><input type="radio" name="cmode" value="day_before"' + (c.cancel_mode === 'day_before' ? ' checked' : '') + '> 이용 전날 23:59까지 무료, 이용 당일 취소 불가</label>' +
+      '<label class="ck"><input type="radio" name="cmode" value="hours"' + (c.cancel_mode !== 'day_before' ? ' checked' : '') + '> 시작 몇 시간 전까지 무료, 그 뒤는 늦은 취소비</label>' +
+      '<label>무료 취소 마감 (시작 몇 시간 전까지, 위에서 두 번째를 골랐을 때) <input type="number" name="hours" min="0" max="72" value="' + c.cancel_hours + '"></label>' +
+      '<label>늦은 취소비(원) <input type="number" name="late" min="0" max="100000" step="1000" value="' + c.late_fee_won + '"></label></fieldset>' +
       '<label>새 칸 기본 정원 <input type="number" name="cap" min="1" max="100" value="' + c.default_capacity + '"></label>' +
       '<label>최소 인원 (확정 인원이 이보다 적으면 신청 화면에 "N명 더 모이면 진행" 표시, 자동 취소는 없음, 0이면 표시 안 함) <input type="number" name="min" min="0" max="100" value="' + c.min_players + '"></label>' +
       '<label class="ck"><input type="checkbox" name="names"' + (c.show_names ? ' checked' : '') + '> 이름 공개 (신청 화면에 신청 순서대로 가운데 가린 이름과 성별 표시, 예: 홍*동. 끄면 인원 수와 남/여 수만)</label>' +
@@ -215,7 +230,9 @@
       '<label>안내 한 줄 <input name="note" maxlength="100" value="' + esc(p.note || '입금자명은 신청한 이름으로 해 주세요') + '"></label>' +
       '<button class="btn sm">계좌 저장</button></form>';
     document.getElementById('f-set').onsubmit = function (ev) { ev.preventDefault(); var f = ev.target;
-      rpc('op_admin_settings', { p_key: KEY, p_cancel_hours: num(val(f, 'hours')), p_late_fee: num(val(f, 'late')), p_default_capacity: num(val(f, 'cap')), p_min_players: num(val(f, 'min')), p_show_names: val(f, 'names') })
+      rpc('op_admin_settings', { p_key: KEY, p_cancel_hours: num(val(f, 'hours')), p_late_fee: num(val(f, 'late')), p_default_capacity: num(val(f, 'cap')), p_min_players: num(val(f, 'min')), p_show_names: val(f, 'names'),
+        p_cancel_mode: (f.querySelector('[name=cmode]:checked') || {}).value, p_pay_mode: (f.querySelector('[name=pmode]:checked') || {}).value, p_pay_link: val(f, 'plink'),
+        p_hold_minutes: num(val(f, 'hold')), p_promote_minutes: num(val(f, 'promote')) })
         .then(function () { return rpc('op_admin_me', { p_key: KEY }); }).then(function (j) { ME = j; drawSet(); alert('저장했어요.'); }).catch(fail); };
     document.getElementById('f-pay').onsubmit = function (ev) { ev.preventDefault(); var f = ev.target;
       rpc('op_admin_pay_save', { p_key: KEY, p_bank: val(f, 'bank'), p_account: val(f, 'acct'), p_holder: val(f, 'holder'), p_fee: num(val(f, 'fee')), p_note: val(f, 'note') })

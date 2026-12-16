@@ -61,6 +61,10 @@ claude.ai 채팅에서 하던 사이트 작업을 Claude Code로 넘기면서 �
 - 만 14세 미만 안내 문구(신청 동의, 개인정보 처리방침)는 소유자 요청이 아니라 1단계 때 넣은 것. 개인정보 보호법 제22조의2(14세 미만 법정대리인 동의) 때문에 넣었고 나이 확인 기능은 없음. 2026-12-15 소유자 결정: 지금처럼 유지. 법적 확인은 여전히 필요.
 - 공지 한 줄과 신청 잠시 막기는 대표와 관리자(방장) 모두 바꿀 수 있음 (2026-12-15 소유자 결정). 관리 화면 '칸과 명단' 탭 맨 위, 함수 op_admin_notice, 수정 기록 이름 '공지와 신청 막기'. 나머지 설정(취소 마감, 취소비, 기본 정원, 최소 인원, 이름 공개)과 계좌는 대표만.
 - 최소 인원 4명 (2026-12-15 소유자 결정). op_courts.min_players 기본 4, 대표가 설정 탭에서 바꿈 (0이면 표시 안 함). 확정 인원이 모자라면 신청 화면 칸에 "최소 4명, N명 더 모이면 진행", 다 차면 "최소 4명 모임", 관리 화면 칸에 "최소 4명 미달 (N명 부족)". 안내만 하고 자동 취소나 알림은 없음. 코트 페이지 칸(data-op-box)에는 안 넣음.
+- 결제 링크 방식 (2026-12-16 소유자 결정, 피클존처럼 네이버 예약으로만 결제받는 코트용). op_courts.pay_mode = 'link', pay_link(https만). 신청하면 status 'hold'(결제 대기)로 자리를 hold_minutes(기본 30분) 잡아 두고, 신청자가 결제 뒤 "결제했어요"(op_pay_report)를 누르면 confirmed. 확정 순번은 "결제했어요"를 누른 순서(reported_at, 트리거 op__sort가 sort_grp/sort_at을 채움). 시간이 지나면 op__expire가 취소(cancel_by 'expired')하고 대기 1번을 결제 대기로 올림(promote_minutes, 기본 120분, 알림 없음). 운영자(대표, 관리자)는 관리 명단에서 "결제 확인"(paid) 체크, 안 한 사람은 "결제 확인 필요". 사이트는 결제 정보를 받지 않음. 계좌 방식 코트는 예전과 같음.
+- 취소 규칙 cancel_mode 'day_before' (2026-12-16 소유자 결정): 이용 전날 23:59(한국 시간)까지 무료, 당일에는 확정된 신청 취소 불가(결제 대기와 대기는 언제든). 환불은 네이버 쪽 규칙이라 사이트는 "결제한 곳에서도 취소해 주세요"만 안내.
+- 결제 대기 정리는 화면을 열거나 신청, 취소할 때와 op_ping(하루 한 번)에 돈다. 아무도 화면을 안 열면 공개 view(코트 페이지 칸) 숫자에 지난 결제 대기가 잠깐 남을 수 있음.
+- 피클존 예시 화면(openplay.json sample)은 결제 링크 방식(https://naver.me/x9VhFjYa, 12/5 공지의 주소, 지금도 열리는지 확인 필요)과 day_before로 바꿈. 316 예시는 그대로(계좌 방식).
 - 지금은 예시 코트(optest, demo: true)만 실제 모집판(Supabase) 대상. demo: true면 신청/관리 화면 위에 "예시 화면" 표시. 피클존, 316 피클볼(p316)은 회장님 허락 뒤 소유자가 말할 때 courts에 넣는다 (box: true면 코트 페이지와 guide/solo.html에 '이번 주 오픈플레이' 칸).
 - 데이터베이스: supabase/schema.sql (소유자가 SQL Editor에서 실행, 파일 끝 주석이 SY 키 만들기). 브라우저는 함수로만 쓰고, op_signups, op_admins, op_audit, op_site_keys, op_court_pay는 anon 정책 없음.
 - 화면: openplay/<id>.html, en/openplay/<id>.html (신청, noindex, sitemap 제외. robots.txt로는 막지 않음: 2026-12-15 소유자 결정, noindex만 씀), openplay/admin.html#관리키 (코트 관리, 한국어), openplay/site-admin.html#SY키 (SY 전용). 관리 화면에는 GA4, 광고, 외부 글꼴 없음.
