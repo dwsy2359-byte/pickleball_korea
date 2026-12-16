@@ -23,7 +23,7 @@ create table if not exists op_courts (
   late_fee_won integer not null default 5000 check (late_fee_won between 0 and 100000),
   default_capacity integer not null default 12 check (default_capacity between 1 and 100),
   min_players integer not null default 4 check (min_players between 0 and 100),   -- 최소 인원 (안내만, 0이면 없음)
-  pay_mode text not null default 'account' check (pay_mode in ('account','link')),  -- account 계좌 안내, link 코트 결제 링크(네이버 예약 등)
+  pay_mode text not null default 'account' check (pay_mode in ('account','link','account_hold')),  -- account 계좌 안내(바로 확정), link 결제 링크(네이버 예약 등) + 결제 대기, account_hold 계좌 + 결제 대기
   pay_link text not null default '' check (char_length(pay_link) <= 300),
   hold_minutes integer not null default 30 check (hold_minutes between 5 and 1440),        -- 신청 뒤 결제 대기 시간 (link)
   promote_minutes integer not null default 120 check (promote_minutes between 5 and 1440), -- 대기에서 올라온 사람의 결제 대기 시간 (link)
@@ -156,7 +156,10 @@ create table if not exists op_meta (
 -- ---------- 접근 막기 (RLS) ----------
 -- 1단계 첫 버전에서 만든 표에 나중에 더한 열 (다시 실행해도 됨)
 alter table op_courts add column if not exists min_players integer not null default 4 check (min_players between 0 and 100);
-alter table op_courts add column if not exists pay_mode text not null default 'account' check (pay_mode in ('account','link'));
+alter table op_courts add column if not exists pay_mode text not null default 'account' check (pay_mode in ('account','link','account_hold'));
+-- account_hold(계좌 + 결제 대기, 2026-12-16 소유자 결정) 추가
+alter table op_courts drop constraint if exists op_courts_pay_mode_check;
+alter table op_courts add constraint op_courts_pay_mode_check check (pay_mode in ('account','link','account_hold'));
 alter table op_courts add column if not exists pay_link text not null default '' check (char_length(pay_link) <= 300);
 alter table op_courts add column if not exists hold_minutes integer not null default 30 check (hold_minutes between 5 and 1440);
 alter table op_courts add column if not exists promote_minutes integer not null default 120 check (promote_minutes between 5 and 1440);
@@ -171,13 +174,13 @@ alter table op_signups add constraint op_signups_status_check check (status in (
 alter table op_signups drop constraint if exists op_signups_cancel_by_check;
 alter table op_signups add constraint op_signups_cancel_by_check check (cancel_by in ('self','admin','court','expired'));
 
--- 순서 기준: 계좌 코트는 신청 시각. 결제 링크 코트는 확정(결제했어요 누른 시각) > 결제 대기 > 대기(신청 시각)
+-- 순서 기준: 계좌 코트는 신청 시각. 결제 대기를 쓰는 코트(link, account_hold)는 확정(결제했어요/입금했어요 누른 시각) > 결제 대기 > 대기(신청 시각)
 create or replace function op__sort() returns trigger language plpgsql as $$
 declare m text;
 begin
   select pay_mode into m from op_courts where court_id = new.court_id;
   if new.status not in ('hold','confirmed','waiting','attended','noshow') then new.sort_grp := 9; new.sort_at := new.created_at;
-  elsif m = 'link' then
+  elsif m in ('link','account_hold') then
     new.sort_grp := case when new.status = 'hold' then 1 when new.status = 'waiting' then 2 else 0 end;
     new.sort_at := case when new.status in ('confirmed','attended','noshow') then coalesce(new.reported_at, new.created_at) else new.created_at end;
   else new.sort_grp := 0; new.sort_at := new.created_at; end if;
@@ -294,7 +297,7 @@ begin
   select * into s from op_sessions where id = p_session;
   select * into c from op_courts where court_id = s.court_id;
   cap := s.capacity;
-  if c.pay_mode <> 'link' then
+  if c.pay_mode not in ('link','account_hold') then
     with q as (
       select id, status, row_number() over (order by sort_grp, sort_at, id) rn from op_signups
       where session_id = p_session and status in ('hold','confirmed','waiting','attended','noshow'))
@@ -369,22 +372,25 @@ end $$;
 -- 이 기기가 계좌를 볼 수 있으면 계좌와 금액 (확정 또는 늦은 취소 신청이 있을 때만)
 create or replace function op__pay_for(p_court text, p_hash text) returns jsonb language plpgsql stable
 set search_path = public, extensions as $$
-declare p op_court_pay; c op_courts; conf bigint[]; late bigint[];
+declare p op_court_pay; c op_courts; conf bigint[]; late bigint[]; hold bigint[];
 begin
   select * into p from op_court_pay where court_id = p_court;
   if p.court_id is null or p.account = '' then return null; end if;
   select * into c from op_courts where court_id = p_court;
-  if c.pay_mode <> 'account' then return null; end if;   -- 결제 링크 코트는 계좌를 안 보임
+  if c.pay_mode = 'link' then return null; end if;   -- 결제 링크 코트는 계좌를 안 보임
+  -- account_hold 코트는 결제 대기 중인 기기에도 계좌를 보임 (2026-12-16 소유자 결정)
   select array_agg(g.session_id) filter (where g.status in ('confirmed','attended','noshow')),
-         array_agg(g.session_id) filter (where g.status = 'late_cancel')
-    into conf, late
+         array_agg(g.session_id) filter (where g.status = 'late_cancel'),
+         array_agg(g.session_id) filter (where g.status = 'hold')
+    into conf, late, hold
   from op_signups g join op_sessions s on s.id = g.session_id
   where g.court_id = p_court and g.device_hash = p_hash and s.status <> 'cancelled' and s.play_date >= op__today()
-    and g.status in ('confirmed','attended','noshow','late_cancel');
-  if conf is null and late is null then return null; end if;
+    and (g.status in ('confirmed','attended','noshow','late_cancel') or (g.status = 'hold' and c.pay_mode = 'account_hold'));
+  if conf is null and late is null and hold is null then return null; end if;
   return jsonb_build_object('bank', p.bank, 'account', p.account, 'holder', p.holder, 'fee_won', p.fee_won,
     'note', p.note, 'late_fee_won', c.late_fee_won,
-    'confirmed_sessions', coalesce(to_jsonb(conf), '[]'::jsonb), 'late_sessions', coalesce(to_jsonb(late), '[]'::jsonb));
+    'confirmed_sessions', coalesce(to_jsonb(conf), '[]'::jsonb), 'late_sessions', coalesce(to_jsonb(late), '[]'::jsonb),
+    'hold_sessions', coalesce(to_jsonb(hold), '[]'::jsonb));
 end $$;
 
 -- 이 기기의 신청 (오늘 이후 칸): 순서, 대기 번호, 칸 상태 포함
@@ -463,7 +469,7 @@ begin
        'cancel_hours', c.cancel_hours, 'late_fee_won', c.late_fee_won, 'min_players', c.min_players, 'show_names', c.show_names, 'levels', to_jsonb(c.levels),
        'pay_mode', c.pay_mode, 'pay_link', case when c.pay_mode = 'link' then c.pay_link else '' end,
        'hold_minutes', c.hold_minutes, 'promote_minutes', c.promote_minutes, 'cancel_mode', c.cancel_mode,
-       'pay_set', exists (select 1 from op_court_pay p where p.court_id = c.court_id and p.account <> '')),   -- 계좌가 있는지만 (대기 기기 안내용)
+       'pay_set', c.pay_mode <> 'link' and exists (select 1 from op_court_pay p where p.court_id = c.court_id and p.account <> '')),   -- 계좌가 있는지만 (대기 기기 안내용)
     'today', op__today(), 'now', now(),
     'sessions', (select coalesce(jsonb_agg(to_jsonb(v) || jsonb_build_object('starts_at', op__starts(v.play_date, v.start_time))
                  order by v.play_date, v.start_time), '[]'::jsonb)
@@ -532,7 +538,7 @@ begin
     wmax := (s.capacity + 1) / 2;
     if act >= s.capacity + wmax then out := out || jsonb_build_object('session_id', s.id, 'result', 'full'); continue; end if;
     -- 결제 링크 코트는 자리가 있으면 결제 대기(hold_minutes 동안 자리 잡아 둠), 계좌 코트는 바로 확정
-    st := case when act >= s.capacity then 'waiting' when c.pay_mode = 'link' then 'hold' else 'confirmed' end;
+    st := case when act >= s.capacity then 'waiting' when c.pay_mode in ('link','account_hold') then 'hold' else 'confirmed' end;
     insert into op_signups (session_id, court_id, nickname, gender, level, dupr, phone, device_hash, status, hold_until)
     values (s.id, s.court_id, nick, p_gender, p_level, p_dupr, ph, h, st,
             case when st = 'hold' then least(now() + make_interval(mins => c.hold_minutes), op__starts(s.play_date, s.start_time)) end)
@@ -788,7 +794,7 @@ begin
   -- 결제 링크 코트에서 관리자가 넣은 사람은 결제 대기 없이 확정 (네이버 등에서 이미 예약한 사람)
   insert into op_signups (session_id, court_id, nickname, gender, level, dupr, phone, device_hash, status, added_by, reported_at)
   values (s.id, s.court_id, nick, p_gender, p_level, p_dupr, op__phone(p_phone), 'admin:' || op__newkey(), st, a.id,
-          case when c.pay_mode = 'link' then clock_timestamp() end) returning id into new_id;
+          case when c.pay_mode in ('link','account_hold') then clock_timestamp() end) returning id into new_id;
   perform op__log(a.court_id, a, '직접 추가', op__signup_target(new_id), null, jsonb_build_object('status', st));
   return jsonb_build_object('signup_id', new_id, 'status', st, 'order', act + 1);
 end $$;
@@ -821,7 +827,7 @@ begin
   a := op__auth(p_key, true);
   if p_cancel_hours not between 0 and 72 or p_late_fee not between 0 and 100000
      or p_default_capacity not between 1 and 100 or p_min_players is null or p_min_players not between 0 and 100 or p_show_names is null
-     or p_cancel_mode is null or p_cancel_mode not in ('hours','day_before') or p_pay_mode is null or p_pay_mode not in ('account','link')
+     or p_cancel_mode is null or p_cancel_mode not in ('hours','day_before') or p_pay_mode is null or p_pay_mode not in ('account','link','account_hold')
      or p_hold_minutes is null or p_hold_minutes not between 5 and 1440 or p_promote_minutes is null or p_promote_minutes not between 5 and 1440
      or char_length(lnk) > 300 or (lnk <> '' and lnk !~ '^https://[^\s<>"'']+$') or (p_pay_mode = 'link' and lnk = '') then perform op__err('invalid'); end if;
   select * into c from op_courts where court_id = a.court_id for update;

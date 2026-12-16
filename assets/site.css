@@ -183,6 +183,7 @@ button.btn.ghost{border:2px solid var(--court)}
 .op-me{margin:8px 0 0;font-size:15px;font-weight:700}
 .op-me.w{color:light-dark(#8a5a00,#f0c060)}
 .op-me.late,.op-me.cx{color:light-dark(#9a3b00,#ffb37a)}
+.op-holdacct{font-weight:600;margin:6px 0}
 .op-me.hold{font-weight:400;border:1px solid light-dark(#e0b84a,#8a6a20);background:light-dark(#fff8e1,#2a2410);border-radius:10px;padding:8px 10px}.op-me.hold p{margin:2px 0}.op-me.hold b{color:light-dark(#8a5a00,#f0c060)}.op-paybtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px!important}.op-paylink{background:#03c75a;color:#fff!important;font-weight:700;border-radius:8px;padding:8px 12px;text-decoration:none}.op-report{font-weight:700;border-radius:8px;padding:8px 12px;border:1px solid var(--court);background:var(--court);color:#fff;cursor:pointer}
 .op-cx{margin-left:8px;font:inherit;font-size:14px;padding:4px 12px;border-radius:999px;border:1.5px solid var(--line);background:none;color:var(--ink);cursor:pointer}
 .op-nl{margin-top:6px;font-size:15px}

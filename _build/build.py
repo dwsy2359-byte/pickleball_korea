@@ -2011,8 +2011,8 @@ def op_page(i, lang):
                 + (f'<p><a class="btn sm" href="{e(url)}" target="_blank" rel="noopener">{"오픈채팅에서 신청하기" if ko else "Sign up on KakaoTalk"}</a></p>' if url else '') + '</div>')
     cfg = json.dumps({'url': OP_URL, 'key': OP_KEY, 'court': i, 'lang': lang, 'name': name, 'sample': {k: v for k, v in smp.items() if not k.startswith('_')} if smp else None}, ensure_ascii=False).replace('<', '\\u003c')
     demo = (f'<p class="op-demo"><b>{"예시 화면" if ko else "Sample screen"}</b> ' + (
-              ("예시 화면이에요. 신청해도 저장되지 않아요." if ko else "Sample screen. Sign-ups here are not saved.") if smp else
-              ("예시 화면이에요. 아직 실제 신청을 받지 않아요." if ko else "Sample screen. Not taking real sign-ups yet.")) + '</p>'
+              ("신청해도 저장되지 않아요." if ko else "Sign-ups here are not saved.") if smp else
+              ("아직 실제 신청을 받지 않아요." if ko else "Not taking real sign-ups yet.")) + '</p>'
             if OP_COURTS[i].get('demo') else '')
     body = f'''{crumb}
 <article class="op" id="op">
