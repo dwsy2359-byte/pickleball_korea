@@ -173,7 +173,9 @@ button.btn.ghost{border:2px solid var(--court)}
 .op-slot.mine{border-color:var(--acc)}
 .op-slot label{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:center;cursor:pointer}
 .op-slot label.dis{cursor:default;opacity:.75}
-.op-slot input[type=checkbox]{width:22px;height:22px;grid-row:span 3;accent-color:var(--court)}
+.op-slot input[type=checkbox]{width:22px;height:22px;grid-row:1/span 4;accent-color:var(--court)}
+.op-slot label>:not(input){grid-column:2;min-width:0;overflow-wrap:anywhere}
+.op-t .nw{white-space:nowrap}
 .op-t small,.op-c small{color:var(--muted);font-size:14px}
 .op-c em{font-style:normal;font-size:13px;font-weight:700;color:light-dark(#9a3b00,#ffb37a);margin-left:4px}
 .op-slot.cancelled .op-c em,.op-slot.closed .op-c em,.op-slot.started .op-c em{color:var(--muted)}
@@ -194,7 +196,8 @@ button.btn.ghost{border:2px solid var(--court)}
 .op-pay dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:6px 0}
 .op-pay dt{color:var(--muted)}
 .op-pay dd{margin:0;font-weight:700}
-.op-acct{font-size:18px;letter-spacing:.02em}
+.op-acct{font-size:18px;letter-spacing:.02em;white-space:nowrap}
+@media (max-width:340px){.op-acct{font-size:16px;letter-spacing:0}}
 .op-form{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px 0;margin:18px 0}
 .op-f{display:flex;flex-direction:column;gap:4px;margin:10px 0}
 .op-f input,.op-f select{font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);max-width:340px}

@@ -15,7 +15,7 @@
     rule: function (h, w) { return h + '시간 전까지 무료 취소, 이후 취소비 ' + w + '. 대기는 언제든 무료.'; },
     ruleFree: function (h) { return '시작 ' + h + '시간 전까지 무료 취소예요.'; },
     won: function (n) { return n.toLocaleString('ko-KR') + '원'; },
-    pick: '칸을 골라 주세요', apply: function (n) { return '신청하기 (' + n + '칸)'; }, update: '내 정보 고치기',
+    pick: '시간을 골라 주세요', apply: function (n) { return n > 1 ? n + '개 한 번에 신청하기' : '신청하기'; }, update: '내 정보 고치기',
     askCancel: '이 칸 신청을 취소할까요?',
     askLate: function (h, w) { return '시작 ' + h + '시간 안이라 늦은 취소로 기록돼요. 늦은 취소비 ' + w + '은 코트에 직접 내 주세요. 취소할까요?'; },
     r: { confirmed: '확정', waiting: '대기', hold: '결제 대기', updated: '정보 고침', full: '마감되어 신청 못 함', closed: '신청 받지 않는 칸', started: '이미 시작한 칸', limit: '하루 10칸까지만 신청할 수 있어요' },
@@ -42,7 +42,7 @@
     rule: function (h, w) { return 'Free cancellation until ' + h + ' hours before, then a ' + w + ' fee. Waitlist: always free.'; },
     ruleFree: function (h) { return 'Free cancellation until ' + h + ' hours before the start.'; },
     won: function (n) { return n.toLocaleString('en-US') + ' won'; },
-    pick: 'Pick a time slot', apply: function (n) { return 'Sign up (' + n + ')'; }, update: 'Update my details',
+    pick: 'Pick a time slot', apply: function (n) { return n > 1 ? 'Sign up for ' + n : 'Sign up'; }, update: 'Update my details',
     askCancel: 'Cancel this sign-up?',
     askLate: function (h, w) { return 'It is less than ' + h + ' hours before the start, so this counts as a late cancellation. Please pay the ' + w + ' late fee to the court directly. Cancel?'; },
     r: { confirmed: 'Confirmed', waiting: 'Waitlist', hold: 'Awaiting payment', updated: 'Details updated', full: 'Full, not signed up', closed: 'Not taking sign-ups', started: 'Already started', limit: 'You can sign up for up to 10 slots a day' },
@@ -213,6 +213,10 @@
     var d = new Date(s.play_date + 'T00:00:00'), wd = T.wd[(d.getDay() + 6) % 7];
     return wd + ' ' + (d.getMonth() + 1) + '/' + d.getDate() + ' ' + lv(s.level) + ' ' + s.start_time.slice(0, 5) + '-' + s.end_time.slice(0, 5);
   }
+  function slotTitle(s) {   // 카드 제목: 시간(09:00-11:00)은 줄바꿈 없이 한 덩어리로
+    var t = slotName(s), k = t.lastIndexOf(' ');
+    return esc(t.slice(0, k)) + ' <span class="nw">' + esc(t.slice(k + 1)) + '</span>';
+  }
   function mineFor(sid) {
     var out = null;
     (D.mine || []).forEach(function (m) {
@@ -273,7 +277,7 @@
       names.map(function (n) { return '<p' + (n.waiting ? ' class="w"' : '') + '>' + n.ord + '. ' + esc(m && live(m) && m.order === n.ord ? m.nickname + (ko ? ' (나)' : ' (me)') : n.nickname) + ' (' + (n.gender === 'F' ? T.f : T.m) + ')' + (n.waiting ? ' <small>' + T.wait + '</small>' : n.hold ? ' <small>' + T.hold + '</small>' : '') + '</p>'; }).join('') + '</div></details>' : '';
     return '<div class="op-slot ' + st + (sel[s.session_id] ? ' on' : '') + (mine ? ' mine' : '') + '">' +
       '<label' + (can ? '' : ' class="dis"') + '><input type="checkbox" data-sid="' + s.session_id + '"' + (sel[s.session_id] ? ' checked' : '') + (can ? '' : ' disabled') + '>' +
-      '<span class="op-t"><b>' + esc(slotName(s)) + '</b>' + (s.fee_won != null ? ' <small>' + esc(T.won(s.fee_won)) + '</small>' : '') + '</span>' +
+      '<span class="op-t"><b>' + slotTitle(s) + '</b>' + (s.fee_won != null ? ' <small>' + esc(T.won(s.fee_won)) + '</small>' : '') + '</span>' +
       '<span class="op-c"><b>' + s.confirmed + '/' + s.capacity + T.ppl + '</b> <small>' + T.male + ' ' + s.male + ' ' + T.female + ' ' + s.female + (s.holding ? ' (' + T.holdN(s.holding) + ')' : '') + '</small>' + (badge ? ' <em>' + esc(badge) + '</em>' : '') + '</span>' +
       '<span class="op-bar-g"><i style="width:' + pct + '%"></i></span>' + minLine(s, st) + '</label>' + mineLabel(m, s) + list + '</div>';
   }

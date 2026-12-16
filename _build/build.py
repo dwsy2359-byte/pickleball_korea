@@ -1985,7 +1985,7 @@ OP_TXT = {
         consent_more='받는 정보: 이름, 성별, 레벨, DUPR, 전화번호. 쓰는 곳: 신청 명단, 일정 변경 연락, 노쇼 확인. 보관: 모임 30일 뒤 삭제 (노쇼 기록은 1년). 동의하지 않으면 코트에 직접 신청해 주세요.',
         down='지금 신청을 받을 수 없어요.', down2='아래 방법으로 신청해 주세요.', loading='일정을 불러오는 중이에요...',
         this_week='이번 주 오픈플레이', next_week='다음 주 오픈플레이', week2='다다음 주 오픈플레이', nick='이름 (실명)', nick_ph='예: 홍길동', gender='성별', male='남', female='여',
-        level='레벨', dupr='DUPR (선택)', dupr_ph='예: 3.25', agree='위 내용에 동의해요', submit='칸을 골라 주세요', pay_title='참가비 입금 안내',
+        level='레벨', dupr='DUPR (선택)', dupr_ph='예: 3.25', agree='위 내용에 동의해요', submit='시간을 골라 주세요', pay_title='참가비 입금 안내',
         crumb='오픈플레이', privacy='개인정보처리방침', fee='1인 요금'),
     'en': dict(
         level_note='Levels are self-rated. If you have a DUPR rating, we recommend going by DUPR.',   # 번역 초안, SY 확인 필요
