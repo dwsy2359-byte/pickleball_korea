@@ -7,7 +7,7 @@
   var M = document.getElementById('opa');
   var WD = ['월', '화', '수', '목', '금', '토', '일'];
   var ERR = { bad_key: '링크가 맞지 않거나 회수된 링크예요. 대표 관리자(또는 SY)에게 새 링크를 받아 주세요.', forbidden: '대표 관리자만 할 수 있어요.',
-    invalid: '입력값을 확인해 주세요.', date_range: '오늘부터 6개월 안의 날짜만 넣을 수 있어요.', not_found: '찾을 수 없어요. 새로고침해 주세요.', full: '정원과 대기가 모두 찼어요.', closed: '취소된 칸이에요.',
+    invalid: '입력값을 확인해 주세요.', date_range: '오늘부터 6개월 안의 날짜만 넣을 수 있어요.', not_found: '찾을 수 없어요. 새로고침해 주세요.', full: '정원과 대기가 모두 찼어요.', closed: '취소된 모임이에요.',
     nickname: '이름은 1~12자로 써 주세요.', phone: '전화번호를 확인해 주세요 (예: 010-1234-5678). 모르면 비워 두세요.', gender: '성별을 골라 주세요.', level: '레벨을 골라 주세요.', dupr: 'DUPR은 비우거나 1~8 사이 숫자로 써 주세요.',
     contact_phone: '전화번호를 확인해 주세요 (예: 0507-1234-5678).', contact_kakao: '카카오톡 주소는 open.kakao.com/o/... 이나 pf.kakao.com/... 으로 써 주세요.', contact_insta: '인스타그램 아이디는 영문, 숫자, 밑줄(_), 점(.)만 써 주세요.',
     exists: '이미 등록된 코트예요.', net: '연결이 안 돼요. 잠시 뒤 다시 해 주세요.' };
@@ -69,17 +69,18 @@
   }
   function owner() { return ME.admin.role === 'owner'; }
   function draw() {
-    var tabs = [['week', '칸과 명단'], ['tpl', '반복 일정'], ['stats', '통계']];
+    var tabs = [['week', '모임과 명단'], ['tpl', '반복 일정'], ['stats', '통계']];
     if (owner()) tabs.push(['set', '설정'], ['admins', '관리자'], ['audit', '수정 기록']);
     M.innerHTML = ((C.demo || []).indexOf(ME.court.court_id) >= 0 ? '<p class="op-demo"><b>예시 화면</b> 코트 주인 허락 전 시험용이에요. 실제 신청을 받지 않아요.</p>' : '') + '<div class="opa-who"><b>' + esc(ME.court.name) + '</b> 관리 | 접속: <b>' + esc(ME.admin.name) + '</b> (' + (owner() ? '대표 관리자' : '관리자') + ')' +
       ' <a href="' + esc((ME.court.court_id ? './' + ME.court.court_id + '.html' : '#')) + '" target="_blank" rel="noopener">신청 화면 보기</a></div>' +
       '<nav class="opa-tabs">' + tabs.map(function (t) { return '<button type="button" data-tab="' + t[0] + '"' + (t[0] === tab ? ' aria-current="page"' : '') + '>' + t[1] + '</button>'; }).join('') + '</nav><div id="opa-body"></div>';
     M.querySelectorAll('[data-tab]').forEach(function (b) { b.onclick = function () { tab = b.dataset.tab; draw(); }; });
+    var cur = M.querySelector('.opa-tabs [aria-current]'), nav = M.querySelector('.opa-tabs'); if (cur && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = Math.max(0, cur.offsetLeft - nav.offsetLeft - 12);
     ({ week: drawWeek, tpl: drawTpl, stats: drawStats, set: drawSet, admins: drawAdmins, audit: drawAudit })[tab]();
   }
   function body() { return document.getElementById('opa-body'); }
 
-  // ----- 칸과 명단 -----
+  // ----- 모임과 명단 -----
   function drawWeek() {
     body().innerHTML = '<p class="small">불러오는 중...</p>';
     rpc('op_admin_sessions', { p_key: KEY, p_from: week, p_days: 7 }).then(function (a) { SESS = a; renderWeek(); }).catch(fail);
@@ -108,24 +109,24 @@
       var checks = (liveC ? chk('attended', '참석', x.status === 'attended') + chk('noshow', '노쇼', x.status === 'noshow') : '') +
         (isLink() ? (liveC ? chk('paid', PW() + ' 확인', x.paid) : '') : (live || x.status === 'late_cancel' ? chk('paid', '입금', x.paid) : '')) + (x.status === 'late_cancel' ? chk('late_fee_paid', '취소비 받음', x.late_fee_paid) : '') +
         (live ? ' <button type="button" class="lnk" data-remove="' + x.id + '">지우기</button>' : '');
-      return '<tr class="' + (live ? '' : 'off') + '"><td>' + (x.order || '') + '</td><td>' + esc(x.nickname) + ' ' + badges + '</td><td>' + g(x.gender) + '</td><td>' + esc(x.level) + '</td><td>' + (x.dupr == null ? '' : esc(x.dupr)) +
-        '</td><td class="ph">' + ph(x.phone) + '</td><td>' + kst(x.created_at) + '</td><td>' + esc(stLabel(x, s)) + (x.cancelled_at ? '<br><small>' + kst(x.cancelled_at) + '</small>' : '') + '</td><td class="cks">' + checks + '</td></tr>';
+      return '<tr class="' + (live ? '' : 'off') + '"><td class="o">' + (x.order || '') + '</td><td class="nm">' + esc(x.nickname) + ' ' + badges + '</td><td class="sub">' + g(x.gender) + '</td><td class="sub">' + esc(x.level) + '</td><td class="sub" data-l="DUPR">' + (x.dupr == null ? '' : esc(x.dupr)) +
+        '</td><td class="sub ph">' + ph(x.phone) + '</td><td class="sub" data-l="신청">' + kst(x.created_at) + '</td><td class="stc"><span class="sc sc-' + x.status + '">' + esc(stLabel(x, s)) + '</span>' + (x.cancelled_at ? '<br><small>' + kst(x.cancelled_at) + '</small>' : '') + '</td><td class="cks">' + checks + '</td></tr>';
     }).join('');
     var cx = s.status === 'cancelled';
     var note = cx ? '<div class="warn"><b>신청자에게 직접 알려 주세요.</b> 사이트는 알림을 보내지 못해요. 명단의 전화번호로 연락하거나, 아래 명단을 복사해 오픈채팅에 올려 주세요 (복사한 명단에는 전화번호가 들어가지 않아요).<br>' +
-      '<button type="button" class="btn sm" data-copytext="' + esc(rosterText(s, true)) + '">취소된 칸 명단 복사</button></div>' : '';
-    return '<section class="opa-s ' + s.status + '" data-sid="' + s.session_id + '"><h3>' + esc(slot(s)) + ' <span class="st">' + SS[s.status] + '</span>' + (s.edited ? ' <span class="tg">한 주 수정</span>' : '') + '</h3>' +
-      (isLink() ? '<p class="small">결제 대기 ' + s.holding + '명, ' + PW() + ' 확인 필요 ' + s.signups.filter(function (x) { return /^(confirmed|attended|noshow)$/.test(x.status) && !x.paid; }).length + '명' +
+      '<button type="button" class="btn sm" data-copytext="' + esc(rosterText(s, true)) + '">취소된 모임 명단 복사</button></div>' : '';
+    return '<section class="opa-s ' + s.status + '" data-sid="' + s.session_id + '"><h3>' + esc(slot(s)) + ' <span class="sst sst-' + s.status + '">' + SS[s.status] + '</span>' + (s.edited ? ' <span class="tg">한 주 수정</span>' : '') + '</h3>' +
+      (isLink() && !cx ? '<p class="small">결제 대기 ' + s.holding + '명, ' + PW() + ' 확인 필요 ' + s.signups.filter(function (x) { return /^(confirmed|attended|noshow)$/.test(x.status) && !x.paid; }).length + '명' +
         (s.signups.some(function (x) { return /^(confirmed|attended|noshow)$/.test(x.status) && !x.paid; }) ? ' (' + PW() + ' 내역과 이름을 맞춰 보고 "' + PW() + ' 확인"을 체크해 주세요)' : '') + '</p>' : '') +
       '<p>' + (isLink() ? '자리' : '확정') + ' <b>' + s.confirmed + '/' + s.capacity + '</b> (남 ' + s.male + ' 여 ' + s.female + '), 대기 ' + s.waiting + '/' + s.wait_max + (s.fee_won != null ? ', 참가비 ' + won(s.fee_won) : '') +
         (ME.court.min_players && s.status !== 'cancelled' && s.confirmed < ME.court.min_players ? ' <span class="tg warn">최소 ' + ME.court.min_players + '명 미달 (' + (ME.court.min_players - s.confirmed) + '명 부족)</span>' : '') + '</p>' + note +
       '<p class="opa-btns"><button type="button" data-edit="' + s.session_id + '">시간, 레벨, 정원 바꾸기</button>' +
       (s.status === 'open' ? '<button type="button" data-status="closed">신청 막기</button>' : '<button type="button" data-status="open">다시 열기</button>') +
-      (cx ? '' : '<button type="button" data-status="cancelled" class="danger">코트 사정으로 취소</button>') +
-      '<button type="button" data-copytext="' + esc(rosterText(s)) + '">명단 복사</button></p>' +
+      '<button type="button" data-copytext="' + esc(rosterText(s)) + '">명단 복사</button>' +
+      (cx ? '' : '<button type="button" data-status="cancelled" class="danger">코트 사정으로 취소</button>') + '</p>' +
       '<form class="opa-f" data-editform hidden>' + sessionFields(s) + '<button class="btn sm">저장</button></form>' +
-      (rows ? '<div class="opa-tw"><table class="opa-t"><thead><tr><th>순서</th><th>이름</th><th>성별</th><th>레벨</th><th>DUPR</th><th>전화</th><th>신청 시각</th><th>상태</th><th>체크</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<p class="small">신청 없음</p>') +
-      (cx ? '' : '<details><summary>직접 추가 (네이버, 인스타, 카톡, 전화 등으로 받은 사람)</summary><form class="opa-f" data-addform><label>이름 <input name="nick" maxlength="12" required></label>' +
+      (rows ? '<div class="opa-tw"><table class="opa-t opa-r"><thead><tr><th>순서</th><th>이름</th><th>성별</th><th>레벨</th><th>DUPR</th><th>전화</th><th>신청 시각</th><th>상태</th><th>체크</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<p class="small">신청 없음</p>') +
+      (cx ? '' : '<details class="opa-dt"><summary>직접 추가 <small>(네이버, 인스타, 카톡, 전화 등으로 받은 사람)</small></summary><form class="opa-f" data-addform><label>이름 <input name="nick" maxlength="12" required></label>' +
       '<label>성별 <select name="g"><option value="M">남</option><option value="F">여</option></select></label><label>레벨 <select name="lv">' + ME.court.levels.map(function (l) { return '<option>' + esc(l) + '</option>'; }).join('') + '</select></label>' +
       '<label>DUPR <input name="dupr" inputmode="decimal" maxlength="5"></label><label>전화 (선택) <input name="phone" type="tel" inputmode="numeric" maxlength="13" placeholder="010-1234-5678"></label><button class="btn sm">추가</button>' +
       '<p class="small">전화번호를 넣으면 노쇼 기록이 이어져요. 14세 미만은 보호자 동의 후 추가.</p></form></details>') + '</section>';
@@ -135,7 +136,7 @@
     return '<label>날짜 <input type="date" name="date" value="' + esc(s.play_date || ME.today) + '"' + (s.session_id && s.play_date < ME.today ? '' : ' min="' + ME.today + '"') + ' max="' + plus6m(ME.today) + '" required></label>' +
       '<label>시작 <input type="time" name="start" value="' + esc(hm(s.start_time) || '09:00') + '" required></label>' +
       '<label>끝 <input type="time" name="end" value="' + esc(hm(s.end_time) || '11:00') + '" required></label>' +
-      '<label>칸 레벨 <input name="level" maxlength="20" value="' + esc(s.level || '올레벨') + '" required></label>' +
+      '<label>모임 레벨 <input name="level" maxlength="20" value="' + esc(s.level || '올레벨') + '" required></label>' +
       '<label>정원 <input type="number" name="cap" min="1" max="100" value="' + esc(s.capacity || ME.court.default_capacity) + '" required></label>' +
       '<label>참가비(원) <input type="number" name="fee" min="0" step="1000" value="' + esc(s.fee_won == null ? '' : s.fee_won) + '"></label>';
   }
@@ -143,23 +144,23 @@
   function ctVal(k, col) { var v = ME.court[col]; return v === null || v === undefined ? (((C.contacts || {})[ME.court.court_id] || {})[k] || '') : v; }
   function contactBox() {
     var dflt = ME.court.contact_phone == null && ME.court.contact_kakao == null && ME.court.contact_insta == null;
-    return '<details class="opa-note"><summary>코트 연락처 <small>(신청 화면과 코트 페이지의 문의 버튼)</small></summary><form class="opa-f col" id="f-ct">' +
+    return '<details class="opa-dt"><summary>코트 연락처 <small>(신청 화면과 코트 페이지의 문의 버튼)</small></summary><form class="opa-f col" id="f-ct">' +
       '<label>전화번호 <input name="phone" maxlength="14" inputmode="tel" placeholder="예: 0507-1234-5678" value="' + esc(ctVal('phone', 'contact_phone')) + '"></label>' +
       '<label>카카오톡 오픈채팅이나 채널 주소 <input name="kakao" maxlength="80" placeholder="예: https://open.kakao.com/o/abcd123" value="' + esc(ctVal('kakao', 'contact_kakao')) + '"></label>' +
       '<label>인스타그램 아이디 <input name="insta" maxlength="60" placeholder="예: pickle.lab.korea" value="' + esc(ctVal('instagram', 'contact_insta')) + '"></label>' +
-      '<p class="small">비워 둔 칸의 버튼은 숨겨요. 누구나 볼 수 있는 곳이니 공개해도 되는 연락처만 넣어 주세요.' + (dflt ? ' 지금은 사이트에 처음 적힌 연락처를 보여 주고 있어요.' : '') + '</p>' +
+      '<p class="small">비워 둔 항목은 버튼을 숨겨요. 누구나 볼 수 있는 곳이니 공개해도 되는 연락처만 넣어 주세요.' + (dflt ? ' 지금은 사이트에 처음 적힌 연락처를 보여 주고 있어요.' : '') + '</p>' +
       '<p><button class="btn sm">저장</button> <button type="button" class="btn sm ghost" id="ct-reset"' + (dflt ? ' hidden' : '') + '>처음 값으로 되돌리기</button></p></form></details>';
   }
   function renderWeek() {
     var b = body();
     var c = ME.court;
-    b.innerHTML = '<details class="opa-note"' + (c.paused ? ' open' : '') + '><summary>공지와 신청 잠시 막기' + (c.paused ? ' <span class="tg warn">신청 막힘</span>' : '') + (c.notice ? '' : ' <small>(공지 없음)</small>') + '</summary>' +
+    b.innerHTML = '<details class="opa-dt"' + (c.paused ? ' open' : '') + '><summary>공지와 신청 잠시 막기' + (c.paused ? ' <span class="tg warn">신청 막힘</span>' : '') + (c.notice ? '' : ' <small>(공지 없음)</small>') + '</summary>' +
       '<form class="opa-f col" id="f-note"><label>공지 한 줄 (신청 화면 위, 200자까지) <input name="notice" maxlength="200" value="' + esc(c.notice) + '"></label>' +
-      '<label class="ck"><input type="checkbox" name="paused"' + (c.paused ? ' checked' : '') + '> 신청 잠시 막기 (모든 칸에 새 신청을 받지 않음. 이미 한 신청과 취소는 그대로)</label>' +
+      '<label class="ck"><input type="checkbox" name="paused"' + (c.paused ? ' checked' : '') + '> 신청 잠시 막기 (모든 모임에 새 신청을 받지 않음. 이미 한 신청과 취소는 그대로)</label>' +
       '<button class="btn sm">저장</button></form></details>' + contactBox() +
       '<div class="opa-wk"><button type="button" data-wk="-7">지난 주</button><b>' + md(week) + '(월) ~ ' + md(addDays(week, 6)) + '(일)</b><button type="button" data-wk="7">다음 주</button></div>' +
-      (SESS.length ? SESS.map(sessionCard).join('') : '<p class="small">이 주에는 칸이 없어요. 반복 일정을 등록하거나 아래에서 칸을 추가하세요.</p>') +
-      '<details class="opa-add"><summary><span class="pl" aria-hidden="true">+</span>이 주에 칸 하나 추가</summary><form class="opa-f" data-newsession>' + sessionFields({ play_date: week < ME.today ? ME.today : week }) + '<button class="btn sm">칸 추가</button></form></details>' +
+      '<details class="opa-add" id="opa-new"><summary><span class="pl" aria-hidden="true">+</span>이 주에 모임 추가</summary><form class="opa-f" data-newsession>' + sessionFields({ play_date: week < ME.today ? ME.today : week }) + '<button class="btn sm">모임 추가</button></form></details>' +
+      (SESS.length ? SESS.map(sessionCard).join('') + '<button type="button" class="opa-addbtm" data-addtop><span aria-hidden="true">+</span> 이 주에 모임 추가</button>' : '<p class="small">이 주에는 모임이 없어요. 반복 일정을 등록하거나 위의 "이 주에 모임 추가"로 만들어 주세요.</p>') +
       '<details class="opa-help"><summary>노쇼 기록은 어떻게 세나요?</summary>' +
       '<p class="small">명단의 "노쇼 n회"는 이 코트에서 최근 1년 동안 노쇼로 체크된 횟수예요. 이름이 아니라 <b>전화번호</b>나 <b>신청한 기기</b>(휴대폰 브라우저)가 같으면 같은 사람으로 셉니다.</p><ul class="small">' +
       '<li>이름이나 DUPR을 바꿔 신청: 전화번호나 기기가 같으면 기록이 이어져요.</li>' +
@@ -178,6 +179,8 @@
         .then(function (r) { ME.court.contact_phone = r.contact_phone; ME.court.contact_kakao = r.contact_kakao; ME.court.contact_insta = r.contact_insta; renderWeek(); alert('저장했어요.'); }).catch(fail); };
     fct.onsubmit = function (ev) { ev.preventDefault(); ctSave(false); };
     b.querySelector('#ct-reset').onclick = function () { if (confirm('사이트에 처음 적힌 연락처로 되돌릴까요?')) ctSave(true); };
+    var at = b.querySelector('[data-addtop]');
+    if (at) at.onclick = function () { var d = document.getElementById('opa-new'); d.open = true; d.scrollIntoView({ block: 'start', behavior: 'smooth' }); };
     b.querySelectorAll('[data-wk]').forEach(function (x) { x.onclick = function () { week = addDays(week, +x.dataset.wk); drawWeek(); }; });
     b.querySelector('[data-newsession]').onsubmit = function (ev) { ev.preventDefault(); var f = ev.target;
       rpc('op_admin_session_save', { p_key: KEY, p_id: null, p_date: val(f, 'date'), p_start: val(f, 'start'), p_end: val(f, 'end'), p_level: val(f, 'level'), p_capacity: num(val(f, 'cap')), p_fee: num(val(f, 'fee')) }).then(function (r) { week = monday(r.play_date); drawWeek(); }).catch(fail); };
@@ -189,8 +192,8 @@
         rpc('op_admin_session_save', { p_key: KEY, p_id: sid, p_date: val(f, 'date'), p_start: val(f, 'start'), p_end: val(f, 'end'), p_level: val(f, 'level'), p_capacity: cap, p_fee: num(val(f, 'fee')) }).then(function (r) { week = monday(r.play_date); drawWeek(); }).catch(fail); };
       card.querySelectorAll('[data-status]').forEach(function (x) { x.onclick = function () {
         var to = x.dataset.status, n = s.confirmed + s.waiting;
-        if (to === 'cancelled' && !confirm('이 칸을 취소할까요? (신청 ' + n + '명) 신청자에게는 직접 알려 주세요.')) return;
-        if (to === 'closed' && !confirm('이 칸의 새 신청을 막을까요? (기존 신청은 그대로)')) return;
+        if (to === 'cancelled' && !confirm('이 모임을 취소할까요? (신청 ' + n + '명) 신청자에게는 직접 알려 주세요.')) return;
+        if (to === 'closed' && !confirm('이 모임의 새 신청을 막을까요? (기존 신청은 그대로)')) return;
         rpc('op_admin_session_status', { p_key: KEY, p_id: sid, p_status: to }).then(drawWeek).catch(fail); }; });
       card.querySelectorAll('[data-mark]').forEach(function (x) { x.onchange = function () {
         rpc('op_admin_signup_mark', { p_key: KEY, p_signup: +x.dataset.id, p_field: x.dataset.mark, p_value: x.checked }).then(drawWeek).catch(function (e) { fail(e); drawWeek(); }); }; });
@@ -208,14 +211,14 @@
     t = t || {};
     return '<label>요일 <select name="wd">' + WD.map(function (w, k) { return '<option value="' + (k + 1) + '"' + ((t.weekday || 6) === k + 1 ? ' selected' : '') + '>' + w + '</option>'; }).join('') + '</select></label>' +
       '<label>시작 <input type="time" name="start" value="' + esc(hm(t.start_time) || '09:00') + '" required></label><label>끝 <input type="time" name="end" value="' + esc(hm(t.end_time) || '11:00') + '" required></label>' +
-      '<label>칸 레벨 <input name="level" maxlength="20" value="' + esc(t.level || '올레벨') + '" required></label>' +
+      '<label>모임 레벨 <input name="level" maxlength="20" value="' + esc(t.level || '올레벨') + '" required></label>' +
       '<label>정원 <input type="number" name="cap" min="1" max="100" value="' + esc(t.capacity || ME.court.default_capacity) + '" required></label>' +
       '<label>참가비(원) <input type="number" name="fee" min="0" step="1000" value="' + esc(t.fee_won == null ? '' : t.fee_won) + '"></label>' +
       '<label class="ck"><input type="checkbox" name="active"' + (t.active === false ? '' : ' checked') + '> 사용</label>';
   }
   function drawTpl() {
     var T = ME.templates;
-    body().innerHTML = '<p class="small">매주 자동으로 칸이 생겨요. 한 주만 바꾸려면 "칸과 명단"에서 고치세요.</p>' +
+    body().innerHTML = '<p class="small">매주 자동으로 모임이 생겨요. 한 주만 바꾸려면 "모임과 명단"에서 고치세요.</p>' +
       (T.length ? T.map(function (t) { return '<form class="opa-f opa-tpl" data-tid="' + t.id + '"><b>' + WD[t.weekday - 1] + ' ' + hm(t.start_time) + '-' + hm(t.end_time) + ' ' + esc(t.level) + ' 정원 ' + t.capacity + (t.active ? '' : ' (안 씀)') + '</b>' + tplFields(t) + '<button class="btn sm">저장</button></form>'; }).join('') : '<p class="small">등록된 반복 일정이 없어요.</p>') +
       '<h3>반복 일정 추가</h3><form class="opa-f" data-tid="">' + tplFields() + '<button class="btn sm">추가</button></form>';
     body().querySelectorAll('form[data-tid]').forEach(function (f) { f.onsubmit = function (ev) { ev.preventDefault();
@@ -234,9 +237,9 @@
         o.n++; o.ppl += s.confirmed; o.cap += s.capacity; if (s.confirmed >= s.capacity) o.full++; if (!s.confirmed) o.empty++;
         tot.n++; tot.ppl += s.confirmed; if (s.confirmed >= s.capacity) tot.full++; if (!s.confirmed) tot.empty++;
       });
-      body().innerHTML = '<p>' + md(from) + ' ~ ' + md(addDays(from, 27)) + ': 칸 ' + tot.n + '개, 평균 ' + (tot.n ? (tot.ppl / tot.n).toFixed(1) : 0) + '명, 마감 ' + tot.full + '칸, 빈 칸 ' + tot.empty + '칸 (코트 사정 취소 칸 제외)</p>' +
-        '<div class="opa-tw"><table class="opa-t"><thead><tr><th>칸</th><th>횟수</th><th>평균 인원</th><th>평균 정원</th><th>마감</th><th>비어 있음</th></tr></thead><tbody>' +
-        Object.keys(G).sort().map(function (k) { var o = G[k]; return '<tr><td>' + esc(k) + '</td><td>' + o.n + '</td><td>' + (o.ppl / o.n).toFixed(1) + '</td><td>' + (o.cap / o.n).toFixed(0) + '</td><td>' + o.full + '</td><td>' + o.empty + '</td></tr>'; }).join('') + '</tbody></table></div>';
+      body().innerHTML = '<p>' + md(from) + ' ~ ' + md(addDays(from, 27)) + ': 모임 ' + tot.n + '개, 평균 ' + (tot.n ? (tot.ppl / tot.n).toFixed(1) : 0) + '명, 마감 ' + tot.full + '개, 신청 없던 모임 ' + tot.empty + '개 (코트 사정으로 취소한 모임 제외)</p>' +
+        '<div class="opa-tw"><table class="opa-t"><thead><tr><th>모임</th><th>횟수</th><th>평균 인원</th><th>평균 정원</th><th>마감</th><th>신청 없음</th></tr></thead><tbody>' +
+        Object.keys(G).sort().map(function (k) { var o = G[k]; return '<tr><td class="k">' + esc(k) + '</td><td data-l="횟수">' + o.n + '</td><td data-l="평균 인원">' + (o.ppl / o.n).toFixed(1) + '</td><td data-l="평균 정원">' + (o.cap / o.n).toFixed(0) + '</td><td data-l="마감">' + o.full + '</td><td data-l="신청 없음">' + o.empty + '</td></tr>'; }).join('') + '</tbody></table></div>';
     }).catch(fail);
   }
 
@@ -256,7 +259,7 @@
       '<label class="ck"><input type="radio" name="cmode" value="hours"' + (c.cancel_mode !== 'day_before' ? ' checked' : '') + '> 시작 몇 시간 전까지 무료, 그 뒤는 늦은 취소비</label>' +
       '<label>무료 취소 마감 (시작 몇 시간 전) <input type="number" name="hours" min="0" max="72" value="' + c.cancel_hours + '"></label>' +
       '<label>늦은 취소비(원) <input type="number" name="late" min="0" max="100000" step="1000" value="' + c.late_fee_won + '"></label></fieldset>' +
-      '<label>새 칸 기본 정원 <input type="number" name="cap" min="1" max="100" value="' + c.default_capacity + '"></label>' +
+      '<label>새 모임 기본 정원 <input type="number" name="cap" min="1" max="100" value="' + c.default_capacity + '"></label>' +
       '<label>최소 인원 (0이면 표시 안 함) <input type="number" name="min" min="0" max="100" value="' + c.min_players + '"></label>' +
       '<label class="ck"><input type="checkbox" name="names"' + (c.show_names ? ' checked' : '') + '> 이름 공개 (홍*동처럼 가려서)</label>' +
       '<button class="btn sm">저장</button></form>' +
@@ -280,9 +283,9 @@
   // ----- 관리자 (대표만) -----
   function drawAdmins(once) {
     rpc('op_admin_admins', { p_key: KEY }).then(function (a) {
-      body().innerHTML = (once || '') + '<p class="small">관리자는 칸과 명단만, 설정은 대표만 바꿀 수 있어요. 회수한 링크는 바로 막혀요.</p>' +
+      body().innerHTML = (once || '') + '<p class="small">관리자는 모임과 명단만, 설정은 대표만 바꿀 수 있어요. 회수한 링크는 바로 막혀요.</p>' +
         '<div class="opa-tw"><table class="opa-t"><thead><tr><th>이름</th><th>역할</th><th>만든 사람</th><th>만든 날</th><th>상태</th><th></th></tr></thead><tbody>' +
-        a.map(function (x) { return '<tr class="' + (x.revoked_at ? 'off' : '') + '"><td>' + esc(x.name) + (x.me ? ' (나)' : '') + '</td><td>' + (x.role === 'owner' ? '대표' : '관리자') + '</td><td>' + esc(x.created_by) + '</td><td>' + kst(x.created_at) + '</td><td>' + (x.revoked_at ? '회수 ' + kst(x.revoked_at) : '사용 중') + '</td><td>' +
+        a.map(function (x) { return '<tr class="' + (x.revoked_at ? 'off' : '') + '"><td class="k">' + esc(x.name) + (x.me ? ' (나)' : '') + '</td><td>' + (x.role === 'owner' ? '대표' : '관리자') + '</td><td data-l="만든 사람">' + esc(x.created_by) + '</td><td data-l="만든 날">' + kst(x.created_at) + '</td><td>' + (x.revoked_at ? '회수 ' + kst(x.revoked_at) : '사용 중') + '</td><td class="act">' +
           (!x.revoked_at && x.role === 'staff' ? '<button type="button" data-rv="' + x.id + '">회수</button> <button type="button" data-tf="' + x.id + '">대표 넘기기</button>' : '') + '</td></tr>'; }).join('') + '</tbody></table></div>' +
         '<h3>관리자 추가</h3><form class="opa-f" id="f-add"><label>이름 (예: 방장 민수) <input name="name" maxlength="30" required></label><button class="btn sm">추가하고 링크 만들기</button></form>';
       document.getElementById('f-add').onsubmit = function (ev) { ev.preventDefault();
@@ -317,14 +320,15 @@
     if (typeof v !== 'object') return esc(v);
     return Object.keys(v).filter(function (k) { return !AHIDE[k] && !/^final_/.test(k); }).map(function (k) { return esc(AK[k] || k) + ': ' + esc(fmtOne(k, v[k])); }).join(', ');
   }
+  function mo(t) { return String(t == null ? '' : t).replace(/칸/g, '모임'); }   // DB 기록 이름의 옛 말(칸)을 화면에서만 모임으로
   function auditTable(a, withCourt) {
     return '<div class="opa-tw"><table class="opa-t"><thead><tr><th>시각</th>' + (withCourt ? '<th>코트</th>' : '') + '<th>누가</th><th>무엇을</th><th>대상</th><th>이전 값</th><th>새 값</th></tr></thead><tbody>' +
-      a.map(function (x) { return '<tr><td>' + kst(x.at) + '</td>' + (withCourt ? '<td>' + esc(x.court_id) + '</td>' : '') + '<td>' + esc(x.actor) + '</td><td>' + esc(x.action) + '</td><td>' + esc(x.target) + '</td><td>' + fmtVal(x.old_value) + '</td><td>' + fmtVal(x.new_value) + '</td></tr>'; }).join('') +
+      a.map(function (x) { return '<tr><td class="k">' + kst(x.at) + '</td>' + (withCourt ? '<td>' + esc(x.court_id) + '</td>' : '') + '<td>' + esc(x.actor) + '</td><td>' + esc(mo(x.action)) + '</td><td>' + esc(mo(x.target)) + '</td><td data-l="이전">' + fmtVal(x.old_value) + '</td><td data-l="새 값">' + fmtVal(x.new_value) + '</td></tr>'; }).join('') +
       '</tbody></table></div>';
   }
   function drawAudit(filter) {
     Promise.all([rpc('op_admin_admins', { p_key: KEY }), rpc('op_admin_audit', { p_key: KEY, p_admin: filter || null, p_limit: 300 })]).then(function (r) {
-      body().innerHTML = '<p class="small">최근 것부터. 1년 지나면 지워져요. 명단 기록에는 신청자 이름 없이 칸과 순서 번호만 남아요.</p><label>관리자별 <select id="f-aud"><option value="">모두</option>' +
+      body().innerHTML = '<p class="small">최근 것부터. 1년 지나면 지워져요. 명단 기록에는 신청자 이름 없이 모임과 순서 번호만 남아요.</p><label>관리자별 <select id="f-aud"><option value="">모두</option>' +
         r[0].map(function (x) { return '<option value="' + x.id + '"' + (x.id === filter ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join('') + '</select></label>' + auditTable(r[1], false);
       document.getElementById('f-aud').onchange = function (ev) { drawAudit(ev.target.value ? +ev.target.value : null); };
     }).catch(fail);
