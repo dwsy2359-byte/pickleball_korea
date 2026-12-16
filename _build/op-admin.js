@@ -60,8 +60,8 @@
   var ME, week, tab = 'week', SESS = [], cancelNote = {};
   var ST = { hold: '결제 대기', confirmed: '확정', attended: '참석', noshow: '노쇼', late_cancel: '늦은 취소', cancelled: '취소' };
   var CB = { self: '본인', admin: '관리자', court: '코트 사정', expired: '결제 시간 지남' };
-  // 결제 대기를 쓰는 코트: link(결제 링크) 또는 account_hold(계좌 + 결제 대기). PW는 화면에 쓰는 말(결제/입금)
-  function isLink() { return ME && ME.court && (ME.court.pay_mode === 'link' || ME.court.pay_mode === 'account_hold'); }
+  // 결제 대기를 쓰는 코트: link(결제 링크), account_hold(계좌 + 결제 대기), link_account(결제 링크와 계좌 둘 다). PW는 화면에 쓰는 말(결제/입금)
+  function isLink() { return ME && ME.court && /^(link|account_hold|link_account)$/.test(ME.court.pay_mode); }
   function PW() { return ME && ME.court && ME.court.pay_mode === 'account_hold' ? '입금' : '결제'; }
   var SS = { open: '열림', closed: '닫힘(신청 막음)', cancelled: '취소(코트 사정)' };
 
@@ -247,15 +247,17 @@
 
   // ----- 설정 (대표만) -----
   function drawSet() {
-    var c = ME.court, p = ME.pay || {};
+    var c = ME.court, p = ME.pay || {}, hold = /^(link|account_hold|link_account)$/.test(c.pay_mode);
     body().innerHTML = '<h3>모집 설정</h3><form class="opa-f col" id="f-set">' +
       '<fieldset class="opa-fs"><legend>결제 방식</legend>' +
-      '<label class="ck"><input type="radio" name="pmode" value="account_hold"' + (c.pay_mode === 'account_hold' ? ' checked' : '') + '> 계좌 + 결제 대기: 입금 후 "입금했어요" 순으로 확정</label>' +
-      '<label class="ck"><input type="radio" name="pmode" value="link"' + (c.pay_mode === 'link' ? ' checked' : '') + '> 결제 링크 (네이버 예약 등): 결제 후 "결제했어요" 순으로 확정</label>' +
-      '<label class="ck"><input type="radio" name="pmode" value="account"' + (c.pay_mode === 'account' || !c.pay_mode ? ' checked' : '') + '> 계좌 안내: 신청하면 바로 확정</label>' +
+      '<label class="ck"><input type="radio" name="pconf" value="hold"' + (hold ? ' checked' : '') + '> 결제 대기: 신청하면 자리를 잡아 두고, 결제 후 "결제했어요" 누른 순으로 확정</label>' +
+      '<p class="small">결제 대기로 받을 방법 (여러 개 골라도 돼요. 둘 다 고르면 신청자 화면에 결제 링크 버튼이 먼저, 계좌가 그 아래 보여요)</p>' +
+      '<label class="ck"><input type="checkbox" name="pm_link"' + (/^link/.test(c.pay_mode) ? ' checked' : '') + '> 결제 링크 (네이버 예약 등)</label>' +
       '<label>결제 링크 (https://로 시작) <input name="plink" maxlength="300" inputmode="url" value="' + esc(c.pay_link) + '"></label>' +
+      '<label class="ck"><input type="checkbox" name="pm_acct"' + (/account_hold|link_account/.test(c.pay_mode) ? ' checked' : '') + '> 계좌 입금 (아래 참가비 계좌)</label>' +
       '<label>결제 대기 시간(분), 신청 직후 <input type="number" name="hold" min="5" max="1440" value="' + c.hold_minutes + '"></label>' +
-      '<label>결제 대기 시간(분), 대기에서 올라온 사람 <input type="number" name="promote" min="5" max="1440" value="' + c.promote_minutes + '"></label></fieldset>' +
+      '<label>결제 대기 시간(분), 대기에서 올라온 사람 <input type="number" name="promote" min="5" max="1440" value="' + c.promote_minutes + '"></label>' +
+      '<label class="ck"><input type="radio" name="pconf" value="now"' + (!hold ? ' checked' : '') + '> 계좌 안내만: 신청하면 바로 확정</label></fieldset>' +
       '<fieldset class="opa-fs"><legend>취소 규칙</legend>' +
       '<label class="ck"><input type="radio" name="cmode" value="day_before"' + (c.cancel_mode === 'day_before' ? ' checked' : '') + '> 이용 전날 23:59까지 무료, 이용 당일 취소 불가</label>' +
       '<label class="ck"><input type="radio" name="cmode" value="hours"' + (c.cancel_mode !== 'day_before' ? ' checked' : '') + '> 시작 몇 시간 전까지 무료, 그 뒤는 늦은 취소비</label>' +
@@ -265,7 +267,7 @@
       '<label>최소 인원 (0이면 표시 안 함) <input type="number" name="min" min="0" max="100" value="' + c.min_players + '"></label>' +
       '<label class="ck"><input type="checkbox" name="names"' + (c.show_names ? ' checked' : '') + '> 이름 공개 (홍*동처럼 가려서)</label>' +
       '<button class="btn sm">저장</button></form>' +
-      '<h3>참가비 계좌</h3><p class="small">확정된 사람(계좌 + 결제 대기면 결제 대기 중인 사람도)에게만 보여요. 비우고 저장하면 안내가 사라져요.</p>' +
+      '<h3>참가비 계좌</h3><p class="small">확정된 사람(결제 대기에서 계좌 입금을 받으면 결제 대기 중인 사람도)에게만 보여요. 결제 대기 방법이 결제 링크뿐이면 보이지 않아요. 비우고 저장하면 안내가 사라져요.</p>' +
       '<form class="opa-f col" id="f-pay"><label>은행 <input name="bank" maxlength="30" value="' + esc(p.bank) + '"></label>' +
       '<label>계좌번호 (숫자와 -) <input name="acct" maxlength="40" inputmode="numeric" value="' + esc(p.account) + '"></label>' +
       '<label>예금주 <input name="holder" maxlength="30" value="' + esc(p.holder) + '"></label>' +
@@ -273,8 +275,12 @@
       '<label>안내 한 줄 <input name="note" maxlength="100" value="' + esc(p.note || '입금자명은 신청한 이름으로 해 주세요') + '"></label>' +
       '<button class="btn sm">계좌 저장</button></form>';
     document.getElementById('f-set').onsubmit = function (ev) { ev.preventDefault(); var f = ev.target;
+      var ph = (f.querySelector('[name=pconf]:checked') || {}).value === 'hold', pl = val(f, 'pm_link'), pa = val(f, 'pm_acct');
+      if (ph && !pl && !pa) { alert('결제 대기로 받을 방법을 하나 이상 골라 주세요.'); return; }
+      if (ph && pl && !/^https:\/\/\S+$/.test(val(f, 'plink'))) { alert('결제 링크 주소를 https://로 시작하게 넣어 주세요.'); return; }
+      var pmode = !ph ? 'account' : pl && pa ? 'link_account' : pl ? 'link' : 'account_hold';
       rpc('op_admin_settings', { p_key: KEY, p_cancel_hours: num(val(f, 'hours')), p_late_fee: num(val(f, 'late')), p_default_capacity: num(val(f, 'cap')), p_min_players: num(val(f, 'min')), p_show_names: val(f, 'names'),
-        p_cancel_mode: (f.querySelector('[name=cmode]:checked') || {}).value, p_pay_mode: (f.querySelector('[name=pmode]:checked') || {}).value, p_pay_link: val(f, 'plink'),
+        p_cancel_mode: (f.querySelector('[name=cmode]:checked') || {}).value, p_pay_mode: pmode, p_pay_link: val(f, 'plink'),
         p_hold_minutes: num(val(f, 'hold')), p_promote_minutes: num(val(f, 'promote')) })
         .then(function () { return rpc('op_admin_me', { p_key: KEY }); }).then(function (j) { ME = j; drawSet(); alert('저장했어요.'); }).catch(fail); };
     document.getElementById('f-pay').onsubmit = function (ev) { ev.preventDefault(); var f = ev.target;
@@ -306,7 +312,7 @@
     name: '이름', role: '역할', owner: '대표', court_id: '코트', cancel_hours: '무료 취소 (시간 전)', late_fee_won: '늦은 취소비', default_capacity: '기본 정원', min_players: '최소 인원',
     show_names: '이름 공개', cancel_mode: '취소 규칙', pay_mode: '결제 방식', pay_link: '결제 링크', hold_minutes: '결제 대기(분)', promote_minutes: '대기자 결제 시간(분)', cleared_signups: '정리된 신청' };
   var AV = { status: { open: '열림', closed: '신청 막힘', cancelled: '취소', hold: '결제 대기', confirmed: '확정', waiting: '대기', attended: '참석', noshow: '노쇼', late_cancel: '늦은 취소' },
-    role: { owner: '대표', staff: '관리자' }, cancel_mode: { hours: '시간 기준', day_before: '전날 23:59까지' }, pay_mode: { account: '계좌 안내', link: '결제 링크', account_hold: '계좌 + 결제 대기' } };
+    role: { owner: '대표', staff: '관리자' }, cancel_mode: { hours: '시간 기준', day_before: '전날 23:59까지' }, pay_mode: { account: '계좌 안내', link: '결제 링크', account_hold: '계좌 + 결제 대기', link_account: '결제 링크 + 계좌' } };
   var AHIDE = { id: 1, created_at: 1, updated_at: 1, template_id: 1, purged: 1, edited: 1 };
   function fmtOne(k, x) {
     if (x == null || x === '') return '없음';
