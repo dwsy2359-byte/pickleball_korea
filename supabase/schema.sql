@@ -96,6 +96,31 @@ create index if not exists op_signups_device on op_signups (device_hash, created
 drop index if exists op_signups_one_live;
 create unique index op_signups_one_live on op_signups (session_id, device_hash)
   where status in ('hold','confirmed','waiting','attended','noshow');
+-- 다른 기기에서 불러오기용 4자리 비밀번호 (2026-12-16 소유자 결정). bcrypt 해시로만 저장, 신청 기록과 같이 지움
+alter table op_signups add column if not exists pin_hash text;
+
+-- 코트 연락처 (2026-12-16 소유자 결정): null이면 사이트 기본값(data.json의 contact 또는 참여 방법 글), ''이면 숨김, 값이 있으면 그 값.
+-- 운영자가 관리 화면에서 고침 (op_admin_contact). op_courts는 공개로 읽히므로 공개해도 되는 문의 창구만 넣는다
+alter table op_courts add column if not exists contact_phone text check (contact_phone ~ '^([0-9-]{9,14})?$');
+alter table op_courts add column if not exists contact_kakao text check (contact_kakao ~ '^(https://(open\.kakao\.com/o/|pf\.kakao\.com/)[A-Za-z0-9_]+)?$');
+alter table op_courts add column if not exists contact_insta text check (contact_insta ~ '^[A-Za-z0-9_.]{0,30}$');
+
+-- 다른 기기 연결: 전화번호와 비밀번호가 맞으면 그 신청을 이 기기에서도 보고 취소할 수 있음 (신청이 지워지면 같이 지움)
+create table if not exists op_links (
+  signup_id bigint not null references op_signups(id) on delete cascade,
+  device_hash text not null,
+  created_at timestamptz not null default now(),
+  primary key (signup_id, device_hash)
+);
+create index if not exists op_links_device on op_links (device_hash);
+
+-- 비밀번호 틀린 횟수: 코트+전화번호 해시별, 10번 틀리면 30분 막음 (2026-12-16 소유자 결정). 전화번호 원문은 넣지 않음
+create table if not exists op_pin_tries (
+  key_hash text primary key,
+  fails integer not null default 0,
+  locked_until timestamptz,
+  updated_at timestamptz not null default now()
+);
 
 create table if not exists op_admins (
   id bigint generated always as identity primary key,
@@ -214,6 +239,8 @@ create or replace function op__phone(p text) returns text language sql immutable
   select case when d ~ '^01[016789][0-9]{7,8}$' then d end from (select regexp_replace(coalesce(p, ''), '[^0-9]', '', 'g') d) x $$;
 
 alter table op_courts enable row level security;
+alter table op_links enable row level security;
+alter table op_pin_tries enable row level security;
 alter table op_templates enable row level security;
 alter table op_sessions enable row level security;
 alter table op_signups enable row level security;
@@ -233,7 +260,7 @@ drop policy if exists op_templates_read on op_templates;
 create policy op_templates_read on op_templates for select to anon, authenticated using (true);
 drop policy if exists op_sessions_read on op_sessions;
 create policy op_sessions_read on op_sessions for select to anon, authenticated using (true);
--- op_signups, op_admins, op_audit, op_site_keys, op_court_pay, op_meta: anon 정책 없음
+-- op_signups, op_admins, op_audit, op_site_keys, op_court_pay, op_meta, op_links, op_pin_tries: anon 정책 없음
 
 -- ---------- 공개 view: 칸별 인원 숫자만 (신청자 이름, 기기 값 없음) ----------
 -- 이 view는 만든 사람(postgres) 권한으로 op_signups를 세서 숫자만 내보낸다.
@@ -366,7 +393,12 @@ begin
   delete from op_signups g using op_sessions s where g.session_id = s.id and s.purged;
   delete from op_audit where at < now() - interval '1 year';
   delete from op_noshows where play_date < op__today() - 365;
+  delete from op_pin_tries where updated_at < now() - interval '1 day' and (locked_until is null or locked_until < now());
 end $$;
+
+-- 이 기기의 신청인지: 신청한 기기이거나, 전화번호와 비밀번호로 연결한 기기
+create or replace function op__owns(p_signup bigint, p_signup_hash text, p_hash text) returns boolean language sql stable as $$
+  select p_signup_hash = p_hash or exists (select 1 from op_links l where l.signup_id = p_signup and l.device_hash = p_hash) $$;
 
 -- 이 기기가 계좌를 볼 수 있으면 계좌와 금액 (확정 또는 늦은 취소 신청이 있을 때만)
 create or replace function op__pay_for(p_court text, p_hash text) returns jsonb language plpgsql stable
@@ -383,7 +415,7 @@ begin
          array_agg(g.session_id) filter (where g.status = 'hold')
     into conf, late, hold
   from op_signups g join op_sessions s on s.id = g.session_id
-  where g.court_id = p_court and g.device_hash = p_hash and s.status <> 'cancelled' and s.play_date >= op__today()
+  where g.court_id = p_court and op__owns(g.id, g.device_hash, p_hash) and s.status <> 'cancelled' and s.play_date >= op__today()
     and (g.status in ('confirmed','attended','noshow','late_cancel') or (g.status = 'hold' and c.pay_mode = 'account_hold'));
   if conf is null and late is null and hold is null then return null; end if;
   return jsonb_build_object('bank', p.bank, 'account', p.account, 'holder', p.holder, 'fee_won', p.fee_won,
@@ -403,7 +435,7 @@ create or replace function op__mine(p_court text, p_hash text) returns jsonb lan
   left join lateral (
     select x.rn from (select id, row_number() over (order by sort_grp, sort_at, id) rn from op_signups
       where session_id = g.session_id and status in ('hold','confirmed','waiting','attended','noshow')) x where x.id = g.id) o on true
-  where g.court_id = p_court and g.device_hash = p_hash and s.play_date >= op__today()
+  where g.court_id = p_court and op__owns(g.id, g.device_hash, p_hash) and s.play_date >= op__today()
     and (g.status in ('hold','confirmed','waiting','attended','noshow','late_cancel') or (g.cancel_by = 'court'))
 $$;
 
@@ -468,6 +500,7 @@ begin
        'cancel_hours', c.cancel_hours, 'late_fee_won', c.late_fee_won, 'min_players', c.min_players, 'show_names', c.show_names, 'levels', to_jsonb(c.levels),
        'pay_mode', c.pay_mode, 'pay_link', case when c.pay_mode = 'link' then c.pay_link else '' end,
        'hold_minutes', c.hold_minutes, 'promote_minutes', c.promote_minutes, 'cancel_mode', c.cancel_mode,
+       'contact_phone', c.contact_phone, 'contact_kakao', c.contact_kakao, 'contact_insta', c.contact_insta,
        'pay_set', c.pay_mode <> 'link' and exists (select 1 from op_court_pay p where p.court_id = c.court_id and p.account <> '')),   -- 계좌가 있는지만 (대기 기기 안내용)
     'today', op__today(), 'now', now(),
     'sessions', (select coalesce(jsonb_agg(to_jsonb(v) || jsonb_build_object('starts_at', op__starts(v.play_date, v.start_time))
@@ -493,16 +526,20 @@ $$;
 
 -- 여러 칸 한 번에 신청. 이미 살아 있는 신청이 있는 칸은 이름/성별/레벨/DUPR만 고침(순서 유지)
 -- 전화번호 필수(2026-12-16 소유자 결정)로 인자가 늘어서 옛 함수를 지움
+-- 4자리 비밀번호(p_pin, 2026-12-16)가 늘어서 옛 함수를 지움. 비밀번호 없이 온 신청(예전 화면)은 받되 다른 기기에서 불러올 수 없음
 drop function if exists op_signup(bigint[], text, text, text, numeric, text, boolean);
+drop function if exists op_signup(bigint[], text, text, text, numeric, text, boolean, text);
 create or replace function op_signup(p_sessions bigint[], p_nickname text, p_gender text, p_level text, p_dupr numeric,
-                                     p_device text, p_consent boolean, p_phone text default null) returns jsonb
+                                     p_device text, p_consent boolean, p_phone text default null, p_pin text default null) returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
 declare h text; nick text := btrim(coalesce(p_nickname, '')); s op_sessions; c op_courts; court text;
         out jsonb := '[]'::jsonb; cur op_signups; act int; wmax int; today_n int; new_n int := 0; new_id bigint; o int; st text;
-        ph text := op__phone(p_phone);
+        ph text := op__phone(p_phone); pin_h text;
 begin
   if p_consent is not true then perform op__err('consent'); end if;
   if ph is null then perform op__err('phone'); end if;
+  if p_pin is not null and p_pin !~ '^[0-9]{4}$' then perform op__err('pin'); end if;
+  if p_pin is not null then pin_h := extensions.crypt(p_pin, extensions.gen_salt('bf', 6)); end if;
   if p_device is null or not op__device_ok(p_device) then perform op__err('device'); end if;
   if not op__nick_ok(nick) then perform op__err('nickname'); end if;
   if p_gender is null or p_gender not in ('M','F') then perform op__err('gender'); end if;
@@ -522,9 +559,10 @@ begin
   -- 칸을 잠가서 동시에 눌러도 정원을 넘지 않게
   perform 1 from op_sessions where id = any(p_sessions) order by id for update;
   for s in select * from op_sessions where id = any(p_sessions) order by play_date, start_time, id loop
-    select * into cur from op_signups where session_id = s.id and device_hash = h and status in ('hold','confirmed','waiting','attended','noshow');
+    select * into cur from op_signups where session_id = s.id and op__owns(id, device_hash, h) and status in ('hold','confirmed','waiting','attended','noshow')
+      order by created_at limit 1;
     if cur.id is not null then
-      update op_signups set nickname = nick, gender = p_gender, level = p_level, dupr = p_dupr, phone = ph, updated_at = now() where id = cur.id;
+      update op_signups set nickname = nick, gender = p_gender, level = p_level, dupr = p_dupr, phone = ph, pin_hash = coalesce(pin_h, pin_hash), updated_at = now() where id = cur.id;
       o := op__order(cur.id);
       out := out || jsonb_build_object('session_id', s.id, 'result', 'updated', 'signup_id', cur.id, 'status', cur.status, 'hold_until', cur.hold_until,
                                        'order', o, 'wait_no', case when cur.status = 'waiting' then o - s.capacity end);
@@ -538,8 +576,8 @@ begin
     if act >= s.capacity + wmax then out := out || jsonb_build_object('session_id', s.id, 'result', 'full'); continue; end if;
     -- 결제 링크 코트는 자리가 있으면 결제 대기(hold_minutes 동안 자리 잡아 둠), 계좌 코트는 바로 확정
     st := case when act >= s.capacity then 'waiting' when c.pay_mode in ('link','account_hold') then 'hold' else 'confirmed' end;
-    insert into op_signups (session_id, court_id, nickname, gender, level, dupr, phone, device_hash, status, hold_until)
-    values (s.id, s.court_id, nick, p_gender, p_level, p_dupr, ph, h, st,
+    insert into op_signups (session_id, court_id, nickname, gender, level, dupr, phone, pin_hash, device_hash, status, hold_until)
+    values (s.id, s.court_id, nick, p_gender, p_level, p_dupr, ph, pin_h, h, st,
             case when st = 'hold' then least(now() + make_interval(mins => c.hold_minutes), op__starts(s.play_date, s.start_time)) end)
     returning id into new_id;
     new_n := new_n + 1;
@@ -560,7 +598,7 @@ begin
   if p_device is null or not op__device_ok(p_device) then perform op__err('device'); end if;
   h := op__h(p_device);
   select * into g from op_signups where id = p_signup;
-  if g.id is null or g.device_hash <> h then perform op__err('not_yours'); end if;
+  if g.id is null or not op__owns(g.id, g.device_hash, h) then perform op__err('not_yours'); end if;
   perform op__expire(g.court_id);
   select * into g from op_signups where id = p_signup;
   select * into s from op_sessions where id = g.session_id for update;
@@ -587,7 +625,7 @@ begin
   if p_device is null or not op__device_ok(p_device) then perform op__err('device'); end if;
   h := op__h(p_device);
   select * into g from op_signups where id = p_signup;
-  if g.id is null or g.device_hash <> h then perform op__err('not_yours'); end if;
+  if g.id is null or not op__owns(g.id, g.device_hash, h) then perform op__err('not_yours'); end if;
   perform op__expire(g.court_id);
   perform 1 from op_sessions where id = g.session_id for update;
   select * into g from op_signups where id = p_signup;
@@ -595,6 +633,42 @@ begin
   if g.status <> 'hold' then perform op__err('not_hold'); end if;
   update op_signups set status = 'confirmed', reported_at = clock_timestamp(), hold_until = null, updated_at = now() where id = g.id;
   return jsonb_build_object('status', 'confirmed', 'order', op__order(g.id), 'mine', op__mine(g.court_id, h));
+end $$;
+
+-- 다른 기기에서 불러오기: 이 코트에서 같은 전화번호와 비밀번호로 한 신청(오늘 이후 칸)을 이 기기에 연결
+-- 틀리면 오류 대신 결과로 돌려줌 (오류를 내면 틀린 횟수 기록까지 되돌려지므로). 10번 틀리면 30분 막음 (2026-12-16 소유자 결정)
+create or replace function op_link(p_court text, p_phone text, p_pin text, p_device text) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare h text; ph text := op__phone(p_phone); k text; t op_pin_tries; n int := 0;
+begin
+  if p_device is null or not op__device_ok(p_device) then perform op__err('device'); end if;
+  if ph is null then perform op__err('phone'); end if;
+  if p_pin is null or p_pin !~ '^[0-9]{4}$' then perform op__err('pin'); end if;
+  h := op__h(p_device);
+  k := op__h('pin:' || coalesce(p_court, '') || ':' || ph);
+  insert into op_pin_tries (key_hash) values (k) on conflict (key_hash) do nothing;
+  select * into t from op_pin_tries where key_hash = k for update;
+  if t.locked_until is not null and t.locked_until > now() then
+    return jsonb_build_object('linked', 0, 'error', 'locked', 'until', t.locked_until);
+  end if;
+  with m as (
+    select g.id from op_signups g join op_sessions s on s.id = g.session_id
+    where g.court_id = p_court and g.phone = ph and g.pin_hash is not null and g.pin_hash = extensions.crypt(p_pin, g.pin_hash)
+      and s.play_date >= op__today()
+  ), ins as (
+    insert into op_links (signup_id, device_hash) select m.id, h from m
+    on conflict (signup_id, device_hash) do nothing returning 1
+  ) select (select count(*) from m) into n;
+  if n = 0 then
+    if t.fails + 1 >= 10 then
+      update op_pin_tries set fails = 0, locked_until = now() + interval '30 minutes', updated_at = now() where key_hash = k;
+      return jsonb_build_object('linked', 0, 'error', 'locked', 'until', now() + interval '30 minutes');
+    end if;
+    update op_pin_tries set fails = t.fails + 1, locked_until = null, updated_at = now() where key_hash = k;
+    return jsonb_build_object('linked', 0, 'error', 'pin_wrong', 'left', 10 - (t.fails + 1));
+  end if;
+  delete from op_pin_tries where key_hash = k;
+  return jsonb_build_object('linked', n);
 end $$;
 
 -- 하루 한 번 GitHub Actions가 부름: 정리 작업과 칸 만들기 (Supabase 무료 프로젝트 멈춤 방지)
@@ -814,6 +888,30 @@ begin
   if c.paused is distinct from n.paused then o := o || jsonb_build_object('paused', c.paused); w := w || jsonb_build_object('paused', n.paused); end if;
   if w <> '{}'::jsonb then perform op__log(a.court_id, a, '공지와 신청 막기', null, o, w); end if;
   return jsonb_build_object('notice', n.notice, 'paused', n.paused);
+end $$;
+
+-- 코트 연락처 (관리자 누구나): 전화, 카카오톡 오픈채팅/채널 주소, 인스타그램 아이디. 빈 값은 숨김, p_reset이면 사이트 기본값으로
+create or replace function op_admin_contact(p_key text, p_phone text, p_kakao text, p_insta text, p_reset boolean default false) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare a op_admins; c op_courts; n op_courts;
+        ph text := btrim(coalesce(p_phone, '')); kk text := btrim(coalesce(p_kakao, '')); ig text := btrim(coalesce(p_insta, ''));
+begin
+  a := op__auth(p_key, false);
+  if p_reset is not true then
+    if ph <> '' and (ph !~ '^[0-9-]{9,14}$' or char_length(regexp_replace(ph, '\D', '', 'g')) not between 9 and 12) then perform op__err('contact_phone'); end if;
+    if kk <> '' and kk !~ '^https://(open\.kakao\.com/o/|pf\.kakao\.com/)[A-Za-z0-9_]+$' then perform op__err('contact_kakao'); end if;
+    if ig !~ '^[A-Za-z0-9_.]{0,30}$' then perform op__err('contact_insta'); end if;
+  end if;
+  select * into c from op_courts where court_id = a.court_id for update;
+  if p_reset is true then
+    update op_courts set contact_phone = null, contact_kakao = null, contact_insta = null where court_id = a.court_id returning * into n;
+  else
+    update op_courts set contact_phone = ph, contact_kakao = kk, contact_insta = ig where court_id = a.court_id returning * into n;
+  end if;
+  perform op__log(a.court_id, a, '코트 연락처', null,
+    jsonb_build_object('contact_phone', c.contact_phone, 'contact_kakao', c.contact_kakao, 'contact_insta', c.contact_insta),
+    jsonb_build_object('contact_phone', n.contact_phone, 'contact_kakao', n.contact_kakao, 'contact_insta', n.contact_insta));
+  return jsonb_build_object('contact_phone', n.contact_phone, 'contact_kakao', n.contact_kakao, 'contact_insta', n.contact_insta);
 end $$;
 
 -- 설정 (대표만): 취소 규칙, 늦은 취소비, 기본 정원, 최소 인원, 이름 공개, 결제 방식(계좌/결제 링크), 결제 대기 시간

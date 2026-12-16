@@ -1,6 +1,6 @@
 // 오픈플레이 모집판 신청 화면 (openplay/<id>.html, en/openplay/<id>.html)
-// Supabase 함수(op_week, op_signup, op_cancel)만 부른다. 신청자 목록(가운데 가린 이름)과 계좌는 함수 응답으로 받아 화면에서만 그린다.
-// localStorage에는 기기 토큰과 내가 쓴 이름/성별/레벨/DUPR만 둔다 (다음 신청 때 자동으로 채움) (계좌와 전화번호는 저장하지 않음).
+// Supabase 함수(op_week, op_signup, op_cancel, op_pay_report, op_link)만 부른다. 신청자 목록(가운데 가린 이름)과 계좌는 함수 응답으로 받아 화면에서만 그린다.
+// localStorage에는 기기 토큰과 내가 쓴 이름/성별/레벨/DUPR만 둔다 (다음 신청 때 자동으로 채움) (계좌, 전화번호, 비밀번호는 저장하지 않음).
 (function () {
   'use strict';
   var C = window.OPCFG || {}, ko = C.lang !== 'en';
@@ -20,7 +20,7 @@
     askLate: function (h, w) { return '시작 ' + h + '시간 안이라 늦은 취소로 기록돼요. 늦은 취소비 ' + w + '은 코트에 직접 내 주세요. 취소할까요?'; },
     r: { confirmed: '확정', waiting: '대기', hold: '결제 대기', updated: '정보 고침', full: '마감되어 신청 못 함', closed: '신청 받지 않는 칸', started: '이미 시작한 칸', limit: '하루 10칸까지만 신청할 수 있어요' },
     err: { nickname: '이름은 2~12자로, 링크나 전화번호 없이 써 주세요.', phone: '전화번호를 확인해 주세요 (예: 010-1234-5678).', gender: '성별을 골라 주세요.', level: '레벨을 골라 주세요.', dupr: 'DUPR은 비우거나 숫자(예: 3.25)로 써 주세요.',
-      consent: '안내에 동의해 주세요.', device: '이 브라우저에서는 신청할 수 없어요.', sessions: '칸을 다시 골라 주세요.', not_yours: '이 기기에서 한 신청만 취소할 수 있어요.',
+      pin: '비밀번호는 숫자 4자리로 써 주세요.', consent: '안내에 동의해 주세요.', device: '이 브라우저에서는 신청할 수 없어요.', sessions: '칸을 다시 골라 주세요.', not_yours: '이 기기에서 한 신청만 취소할 수 있어요.',
       not_active: '이미 취소된 신청이에요.', same_day: '이용 당일에는 취소할 수 없어요.', expired: '결제 대기 시간이 지나 자리가 다음 분께 넘어갔어요.', not_hold: '결제 대기 중인 신청이 아니에요.', started: '이미 시작한 칸은 취소할 수 없어요.', no_court: '지금 신청을 받지 않는 코트예요.', net: '연결이 안 돼요. 잠시 뒤 다시 해 주세요.' },
     payTitle: '참가비 입금 안내', confFor: '확정된 칸', lateFor: '늦은 취소한 칸', payLate: '늦은 취소비 입금 안내', bank: '은행', acct: '계좌번호', holder: '예금주', fee: '참가비', lateFee: '늦은 취소비',
     copy: '복사', copied: '복사됨', payWait: '확정되면 입금 계좌가 보여요.', done: '신청 결과', share: '신청 내용 복사',
@@ -30,7 +30,10 @@
     askReport: '결제를 마쳤나요? 누른 순서대로 순번이 정해져요.', askReportAcct: '입금을 마쳤나요? 누른 순서대로 순번이 정해져요.',
     reported: function (o) { return '확정됐어요 (' + o + '번째). 운영자가 결제를 확인해요.'; },
     ruleDay: '전날 23:59까지 무료 취소, 당일은 취소 불가.', ruleDayLink: ' 네이버 예약도 따로 취소해 주세요.',
-    noSameDay: '당일 취소는 안 돼요', payNote: '결제는 신청한 이름으로 해 주세요.'
+    noSameDay: '당일 취소는 안 돼요', payNote: '결제는 신청한 이름으로 해 주세요.',
+    linkOk: function (n) { return '신청 ' + n + '개를 불러왔어요. 이 기기에서도 보고 취소할 수 있어요.'; },
+    linkWrong: function (n) { return '이 전화번호와 비밀번호로 된 신청이 없어요. 남은 횟수 ' + n + '번.'; },
+    linkLocked: function (t) { return '10번 틀려서 잠시 막혔어요. ' + t + ' 이후에 다시 해 주세요.'; }
   } : {
     wd: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], ppl: '', male: 'M', female: 'F', f: 'F', m: 'M',
     full: 'Full', wait: 'Waitlist', closed: 'Not taking sign-ups', cancelled: 'Cancelled (court)', started: 'Started', paused: 'Sign-ups are paused for now.',
@@ -47,7 +50,7 @@
     askLate: function (h, w) { return 'It is less than ' + h + ' hours before the start, so this counts as a late cancellation. Please pay the ' + w + ' late fee to the court directly. Cancel?'; },
     r: { confirmed: 'Confirmed', waiting: 'Waitlist', hold: 'Awaiting payment', updated: 'Details updated', full: 'Full, not signed up', closed: 'Not taking sign-ups', started: 'Already started', limit: 'You can sign up for up to 10 slots a day' },
     err: { nickname: 'Enter a name of 2 to 12 characters, without links or phone numbers.', phone: 'Check your phone number (e.g. 010-1234-5678). A Korean mobile number is needed.', gender: 'Choose your gender.', level: 'Choose your level.', dupr: 'Leave DUPR empty or enter a number such as 3.25.',
-      consent: 'Please agree to the notice.', device: 'Sign-ups do not work in this browser.', sessions: 'Please pick the slots again.', not_yours: 'You can only cancel sign-ups made on this device.',
+      pin: 'Please enter a 4-digit PIN.', consent: 'Please agree to the notice.', device: 'Sign-ups do not work in this browser.', sessions: 'Please pick the slots again.', not_yours: 'You can only cancel sign-ups made on this device.',
       not_active: 'This sign-up is already cancelled.', same_day: 'Cancellations are not possible on the day.', expired: 'The payment time ran out and the spot went to the next person.', not_hold: 'This sign-up is not awaiting payment.', started: 'A slot that has started cannot be cancelled.', no_court: 'This court is not taking sign-ups.', net: 'Could not connect. Please try again shortly.' },
     payTitle: 'Paying the fee', confFor: 'Confirmed', lateFor: 'Late cancellation', payLate: 'Paying the late fee', bank: 'Bank', acct: 'Account', holder: 'Account holder', fee: 'Fee', lateFee: 'Late fee',
     copy: 'Copy', copied: 'Copied', payWait: 'The account for the fee appears once you are confirmed.', done: 'Result', share: 'Copy my sign-up (to paste in KakaoTalk)',
@@ -57,7 +60,10 @@
     askReport: 'Have you paid? Places go in the order people tap "I paid".', askReportAcct: 'Have you transferred? Places go in the order people tap "I transferred".',
     reported: function (o) { return 'Confirmed (No. ' + o + '). The organizer will check your payment.'; },
     ruleDay: 'Free cancellation until 23:59 the day before; none on the day.', ruleDayLink: ' Cancel your Naver booking separately too.',
-    noSameDay: 'No cancellations on the day', payNote: 'Please pay under your sign-up name.'
+    noSameDay: 'No cancellations on the day', payNote: 'Please pay under your sign-up name.',
+    linkOk: function (n) { return 'Loaded ' + n + ' sign-up' + (n > 1 ? 's' : '') + '. You can see and cancel ' + (n > 1 ? 'them' : 'it') + ' on this device too.'; },
+    linkWrong: function (n) { return 'No sign-ups match this phone number and PIN. ' + n + ' tr' + (n === 1 ? 'y' : 'ies') + ' left.'; },
+    linkLocked: function (t) { return 'Too many wrong tries. Please try again after ' + t + '.'; }
   };
   var LV_DUPR = { '초급': '2.0~2.5', '초중급': '2.5~3.0', '중급': '3.0~3.5', '중상급': '3.5~4.0', '상급': '4.0~' };
   function lvOpt(x) { return lv(x) + (LV_DUPR[x] ? ' (' + LV_DUPR[x] + ')' : ''); }
@@ -111,6 +117,7 @@
     DM.mine.forEach(function (m) { DM.seq = Math.max(DM.seq, m.seq + 1); });
     return DM;
   }
+  function dkey(ph, pin) { var t = String(phoneOk(ph)) + ':' + pin, h = 5381; for (var i = 0; i < t.length; i++) h = (h * 33 + t.charCodeAt(i)) >>> 0; return 'k' + h; }   // 예시 화면용 짧은 해시 (번호 원문은 저장 안 함)
   function demoSave() { try { sessionStorage.setItem('op_demo_' + C.court, JSON.stringify(DM.mine)); } catch (e) {} }
   // 예시 화면의 결제 방식: account 계좌(바로 확정), link 결제 링크 + 결제 대기, account_hold 계좌 + 결제 대기
   var DMODE = C.sample ? (C.sample.pay_mode || (C.sample.pay_link ? 'link' : 'account')) : 'account';
@@ -168,21 +175,31 @@
     if (fn === 'op_signup') {
       if (!/^\S.{0,10}\S$/.test(b.p_nickname) || /https?:|www\.|\d{7}/.test(b.p_nickname)) { var e = new Error('nickname'); e.code = 'nickname'; throw e; }
       if (!phoneOk(b.p_phone)) { var e2 = new Error('phone'); e2.code = 'phone'; throw e2; }
+      if (b.p_pin != null && !/^\d{4}$/.test(b.p_pin)) { var e5 = new Error('pin'); e5.code = 'pin'; throw e5; }
+      var key = b.p_pin ? dkey(b.p_phone, b.p_pin) : null;
       var res = b.p_sessions.map(function (sid) {
         var s = st.sess.filter(function (y) { return y.session_id === sid; })[0];
         var cur = st.mine.filter(function (m) { return m.session_id === sid && demoLive(m.status); })[0];
-        if (cur) { cur.nickname = b.p_nickname; cur.gender = b.p_gender; return { session_id: sid, result: 'updated' }; }
+        if (cur) { cur.nickname = b.p_nickname; cur.gender = b.p_gender; if (key) cur.k = key; return { session_id: sid, result: 'updated' }; }
         if (Date.now() >= new Date(s.starts_at).getTime()) return { session_id: sid, result: 'started' };
         var L = demoList(sid);
         if (L.length >= s.capacity + s.wait_max) return { session_id: sid, result: 'full' };
         var seats = LINKD ? L.filter(function (y) { return y.grp < 2; }).length : L.length;
-        var x = { signup_id: st.seq + 5000, session_id: sid, seq: st.seq++, nickname: b.p_nickname, gender: b.p_gender, status: seats < s.capacity ? (LINKD ? 'hold' : 'confirmed') : 'waiting' };
+        var x = { signup_id: st.seq + 5000, session_id: sid, seq: st.seq++, nickname: b.p_nickname, gender: b.p_gender, k: key, status: seats < s.capacity ? (LINKD ? 'hold' : 'confirmed') : 'waiting' };
         if (x.status === 'hold') x.hold_until = new Date(Math.min(Date.now() + 30 * 60000, new Date(s.starts_at).getTime())).toISOString();
         st.mine.push(x);
         var o = demoList(sid).indexOf(x) + 1;
         return { session_id: sid, result: x.status, signup_id: x.signup_id, order: o, hold_until: x.hold_until || null, wait_no: x.status === 'waiting' ? L.length + 1 - s.capacity : null };
       });
       var w = demoWeek(); return { results: res, pay: w.pay, mine: w.mine };
+    }
+    if (fn === 'op_link') {   // 예시 화면은 이 탭 안에만 있으니, 맞으면 이미 보이는 신청 수만 알려 줌
+      if (st.lockUntil && Date.now() < st.lockUntil) return { linked: 0, error: 'locked', until: new Date(st.lockUntil).toISOString() };
+      var kk = dkey(b.p_phone, b.p_pin), hit = st.mine.filter(function (m) { return m.k === kk; }).length;
+      if (hit) { st.fails = 0; return { linked: hit }; }
+      st.fails = (st.fails || 0) + 1;
+      if (st.fails >= 10) { st.fails = 0; st.lockUntil = Date.now() + 30 * 60000; return { linked: 0, error: 'locked', until: new Date(st.lockUntil).toISOString() }; }
+      return { linked: 0, error: 'pin_wrong', left: 10 - st.fails };
     }
     if (fn === 'op_pay_report') {
       demoWeek();
@@ -304,7 +321,8 @@
     var lvSel = $('op-level'), cur = lvSel.value || (prof().level || '');
     lvSel.innerHTML = '<option value="">' + (ko ? '골라 주세요' : 'Choose') + '</option>' + c.levels.map(function (x) { return '<option value="' + esc(x) + '">' + esc(lvOpt(x)) + '</option>'; }).join('');
     lvSel.value = c.levels.indexOf(cur) >= 0 ? cur : '';
-    renderPay(); $('op-form').hidden = false; button();
+    renderPay(); $('op-form').hidden = false; $('op-link').hidden = false; button();
+    var ct = document.querySelector('.ct[data-ct]'); if (ct && window.plCt && !C.sample) window.plCt(ct, D.court);   // 운영자가 고친 연락처 (site.js)
   }
   function renderPay() {
     var p = D.pay, box = $('op-pay');
@@ -360,6 +378,23 @@
       if (t.dataset && t.dataset.copy && t.closest('#op-pay, .op-me.hold')) { copy(t.dataset.copy, t); }
     });
     $('op-form').addEventListener('submit', submit);
+    $('op-l-go').addEventListener('click', linkDev);
+  }
+  function lmsg(t, bad) { var m = $('op-l-msg'); m.textContent = t; m.className = 'op-msg' + (bad ? ' bad' : ''); }
+  function linkDev() {   // 다른 기기에서 한 신청 불러오기 (전화번호 + 4자리 비밀번호, 10번 틀리면 30분 막힘)
+    var ph = phoneOk($('op-l-phone').value), pin = $('op-l-pin').value.trim();
+    if (!ph) { lmsg(T.err.phone, 1); $('op-l-phone').focus(); return; }
+    if (!/^\d{4}$/.test(pin)) { lmsg(T.err.pin, 1); $('op-l-pin').focus(); return; }
+    if (!dev) { lmsg(T.err.device, 1); return; }
+    $('op-l-go').disabled = true; lmsg('...');
+    api('op_link', { p_court: C.court, p_phone: ph, p_pin: pin, p_device: dev }).then(function (j) {
+      $('op-l-go').disabled = false;
+      if (j.error === 'locked') { lmsg(T.linkLocked(hm(j.until)), 1); return; }
+      if (j.error === 'pin_wrong' || !j.linked) { lmsg(T.linkWrong(j.left == null ? 0 : j.left), 1); return; }
+      $('op-l-pin').value = ''; lmsg(T.linkOk(j.linked));
+      if (!C.sample) ga('openplay_link', { court_id: C.court, n: j.linked });
+      return load();
+    }).catch(function (e) { $('op-l-go').disabled = false; lmsg(T.err[e.code] || T.err.net, 1); });
   }
   function setG(g) { gender = g; document.querySelectorAll('.op-g button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.g === g ? 'true' : 'false'); }); }
   function copy(text, btn) {
@@ -375,13 +410,16 @@
     if (du && !/^\d(\.\d{1,3})?$/.test(du)) { msg(T.err.dupr, 1); $('op-dupr').focus(); return; }
     var ph = phoneOk($('op-phone').value);
     if (!ph) { msg(T.err.phone, 1); $('op-phone').focus(); return; }
+    var pin = $('op-pin').value.trim();
+    if (!/^\d{4}$/.test(pin)) { msg(T.err.pin, 1); $('op-pin').focus(); return; }
     if (!$('op-agree').checked) { msg(T.err.consent, 1); $('op-agree').focus(); return; }
     if (!dev) { msg(T.err.device, 1); return; }
     var ids = Object.keys(sel).map(Number), n = ids.length;
     myLive().forEach(function (x) { if (ids.indexOf(x) < 0) ids.push(x); });   // 내 신청 칸도 같이 보내 이름/레벨만 고침 (순서 유지)
     if (!ids.length) return;
     $('op-submit').disabled = true; msg('...');
-    api('op_signup', { p_sessions: ids, p_nickname: nick, p_gender: gender, p_level: level, p_dupr: du ? Number(du) : null, p_device: dev, p_consent: true, p_phone: ph }).then(function (j) {
+    api('op_signup', { p_sessions: ids, p_nickname: nick, p_gender: gender, p_level: level, p_dupr: du ? Number(du) : null, p_device: dev, p_consent: true, p_phone: ph, p_pin: pin }).then(function (j) {
+      $('op-pin').value = '';
       ls('op_profile', JSON.stringify({ nickname: nick, gender: gender, level: level, dupr: du }));
       var byId = {}; D.sessions.forEach(function (s) { byId[s.session_id] = s; });
       var lines = [], okNames = [];
