@@ -252,6 +252,16 @@ button.btn.ghost{border:2px solid var(--court)}
 .opa-tpl{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
 .opa-tpl b{flex-basis:100%}
 .opa-wk{display:flex;gap:12px;align-items:center;margin:8px 0}
+.opa-add{border:2px dashed var(--acc);border-radius:12px;background:var(--court2);margin:14px 0}
+.opa-add>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:8px 14px;font-weight:700;font-size:16px;color:var(--acc)}
+.opa-add>summary::-webkit-details-marker{display:none}
+.opa-add>summary:hover{background:light-dark(#c9dcf0,#1d3b5f);border-radius:10px}
+.opa-add .pl{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--court);color:#fff;font-size:22px;line-height:1}
+.opa-add[open]{border-style:solid;background:var(--card)}
+.opa-add[open]>summary{justify-content:flex-start;border-bottom:1px solid var(--line);border-radius:10px 10px 0 0}
+.opa-add[open] .pl{transform:rotate(45deg)}
+.opa-add form{padding:4px 14px 12px}
+.opa-help{margin:14px 0}.opa-help>summary{cursor:pointer;font-size:14px;color:var(--muted)}
 .opa-once{background:light-dark(#e6f4ea,#173a24);border-radius:12px;padding:10px 14px;margin:10px 0}
 .opa-once code{word-break:break-all;font-size:13px}
 .opa [hidden],.op [hidden]{display:none!important}

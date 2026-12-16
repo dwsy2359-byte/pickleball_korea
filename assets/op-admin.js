@@ -159,8 +159,8 @@
       '<button class="btn sm">저장</button></form></details>' + contactBox() +
       '<div class="opa-wk"><button type="button" data-wk="-7">지난 주</button><b>' + md(week) + '(월) ~ ' + md(addDays(week, 6)) + '(일)</b><button type="button" data-wk="7">다음 주</button></div>' +
       (SESS.length ? SESS.map(sessionCard).join('') : '<p class="small">이 주에는 칸이 없어요. 반복 일정을 등록하거나 아래에서 칸을 추가하세요.</p>') +
-      '<details class="opa-add"><summary>이 주에 칸 하나 추가</summary><form class="opa-f" data-newsession>' + sessionFields({ play_date: week < ME.today ? ME.today : week }) + '<button class="btn sm">칸 추가</button></form></details>' +
-      '<details class="opa-add opa-help"><summary>노쇼 기록은 어떻게 세나요?</summary>' +
+      '<details class="opa-add"><summary><span class="pl" aria-hidden="true">+</span>이 주에 칸 하나 추가</summary><form class="opa-f" data-newsession>' + sessionFields({ play_date: week < ME.today ? ME.today : week }) + '<button class="btn sm">칸 추가</button></form></details>' +
+      '<details class="opa-help"><summary>노쇼 기록은 어떻게 세나요?</summary>' +
       '<p class="small">명단의 "노쇼 n회"는 이 코트에서 최근 1년 동안 노쇼로 체크된 횟수예요. 이름이 아니라 <b>전화번호</b>나 <b>신청한 기기</b>(휴대폰 브라우저)가 같으면 같은 사람으로 셉니다.</p><ul class="small">' +
       '<li>이름이나 DUPR을 바꿔 신청: 전화번호나 기기가 같으면 기록이 이어져요.</li>' +
       '<li>다른 폰이나 다른 브라우저, 카톡 안에서 열기와 사파리/크롬을 번갈아 씀: 전화번호가 같으면 이어져요.</li>' +
