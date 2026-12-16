@@ -19,7 +19,7 @@
 <main class="page">
 <p class="crumb"><a href="../">지도</a> / <a href="../guide/solo.html">오픈플레이</a> / <a href="../courts/picklezone.html">피클존 영등포</a></p>
 <article class="op" id="op">
-<p class="op-demo"><b>예시 화면</b> 모집판이 어떻게 보이는지 보여 드리는 화면이에요. 일정과 인원은 예시이고, 신청하거나 취소해도 이 화면 안에서만 바뀌고 어디에도 저장되지 않아요.</p><h1>피클존 영등포 오픈플레이 신청</h1>
+<p class="op-demo"><b>예시 화면</b> 신청해도 저장되지 않아요.</p><h1>피클존 영등포 오픈플레이 신청</h1>
 <p class="meta">1인 요금 오픈플레이 2시간 2만원</p>
 <p class="op-notice" id="op-notice" hidden></p>
 <p class="small" id="op-loading">일정을 불러오는 중이에요...</p>
@@ -30,23 +30,23 @@
 <section id="op-next" hidden><h2>다음 주 오픈플레이</h2><div class="op-slots" id="op-slots1"></div></section>
 <form class="op-form" id="op-form" hidden novalidate>
 <label class="op-f"><b>이름 (실명)</b><input id="op-nick" name="nickname" maxlength="12" minlength="2" autocomplete="name" placeholder="예: 홍길동" required></label>
-<p class="small op-names-note" id="op-names-note">신청 목록에는 이름 가운데 글자를 가려서 성별과 함께 보여 줘요 (예: 홍*동). 코트 운영자는 전체 이름을 봐요.</p>
+<p class="small op-names-note" id="op-names-note">목록에는 홍*동처럼 가려서 보여요.</p>
 <div class="op-f"><b id="op-g-l">성별</b><div class="op-g" role="group" aria-labelledby="op-g-l"><button type="button" data-g="M" aria-pressed="false">남</button><button type="button" data-g="F" aria-pressed="false">여</button></div></div>
 <label class="op-f"><b>레벨</b><select id="op-level" required></select></label>
 <div class="op-lv"><p>레벨은 셀프 평가이며, DUPR이 있는 분은 DUPR 기준을 권장합니다.</p><ul><li>초급 2.0~2.5</li><li>초중급 2.5~3.0</li><li>중급 3.0~3.5</li><li>중상급 3.5~4.0</li><li>상급 4.0~</li></ul></div>
 <label class="op-f"><b>DUPR (선택)</b><input id="op-dupr" inputmode="decimal" placeholder="예: 3.25" maxlength="5"></label>
 <label class="op-f"><b>연락받을 전화번호</b><input id="op-phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13" placeholder="예: 010-1234-5678" required></label>
 <p class="small">일정이 바뀌면 연락드려요.</p>
-<p class="op-rule" id="op-rule">시작 3시간 전까지 무료 취소, 그 뒤 취소는 늦은 취소비 5,000원이에요. 대기 중일 때는 언제 취소해도 무료예요.</p>
+<p class="op-rule" id="op-rule">3시간 전까지 무료 취소, 이후 취소비 5,000원. 대기는 언제든 무료.</p>
 <p class="small" id="op-paynote" hidden></p>
-<p class="op-rule">코트 대관이 잡히면 오픈플레이가 취소될 수 있어요. 이때는 취소비가 없어요.</p>
+<p class="op-rule">대관이 잡히면 취소될 수 있어요 (취소비 없음).</p>
 <label class="op-agree"><input type="checkbox" id="op-agree"> <span>개인정보 수집, 이용에 동의해요. 만 14세 미만은 보호자가 코트에 직접 신청해 주세요.</span></label>
 <details class="op-more"><summary>자세히</summary><p>받는 정보: 이름, 성별, 레벨, DUPR, 전화번호. 쓰는 곳: 신청 명단, 일정 변경 연락, 노쇼 확인. 보관: 모임 30일 뒤 삭제 (노쇼 기록은 1년). 동의하지 않으면 코트에 직접 신청해 주세요. <a href="../privacy.html">개인정보처리방침</a></p></details>
 <p class="op-msg" id="op-msg" role="status" aria-live="polite"></p>
 <div class="op-bar"><button type="submit" class="btn" id="op-submit" disabled>칸을 골라 주세요</button></div>
 </form>
 </article>
-<script>window.OPCFG={"url": "", "key": "", "court": "picklezone", "lang": "ko", "name": "피클존 영등포", "sample": {"notice": "2시간, 최소 4명 ~ 최대 7명. 기본적인 경기 규칙을 숙지하고 게임이 가능한 분부터 참여 가능합니다.", "slots": [{"wd": 6, "start": "18:00", "end": "20:00", "level": "초중급", "cap": 7, "fee": 20000, "n": 5, "f": 2}, {"wd": 6, "start": "20:00", "end": "22:00", "level": "중상급", "cap": 7, "fee": 20000, "n": 7, "f": 2}, {"wd": 7, "start": "18:00", "end": "20:00", "level": "초중급", "cap": 7, "fee": 20000, "n": 3, "f": 1}, {"wd": 7, "start": "20:00", "end": "22:00", "level": "중상급", "cap": 7, "fee": 20000, "n": 2, "f": 0}], "pay_link": "https://naver.me/x9VhFjYa", "cancel_mode": "day_before"}}</script>
+<script>window.OPCFG={"url": "", "key": "", "court": "picklezone", "lang": "ko", "name": "피클존 영등포", "sample": {"notice": "2시간, 최소 4명 ~ 최대 7명. 기본적인 경기 규칙을 숙지하고 게임이 가능한 분부터 참여 가능합니다.", "slots": [{"date": "2026-12-20", "wd": 7, "start": "18:00", "end": "20:00", "level": "초급&중급", "cap": 7, "fee": 20000, "n": 0, "f": 0}, {"date": "2026-12-20", "wd": 7, "start": "20:00", "end": "22:00", "level": "중급/상급", "cap": 7, "fee": 20000, "n": 0, "f": 0}], "cancel_mode": "day_before", "pay_mode": "account_hold", "pay": {"bank": "예시은행", "account": "000-000-000000", "holder": "예시", "fee_won": 20000}}}</script>
 <script src="../assets/op.js" defer></script>
 <!-- AD SLOT: 광고 단위 코드를 여기에 -->
 </main>

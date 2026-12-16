@@ -50,6 +50,12 @@ assert not re.search(r'secret|service_role', OPC.get('publishable_key', ''), re.
 assert OPC.get('publishable_key', '') == '' or OPC['publishable_key'].startswith('sb_publishable_') or OPC['publishable_key'].startswith('eyJ'), 'publishable 키 모양이 아님'
 OP_COURTS = OPC.get('courts', {})
 OP_URL, OP_KEY = OPC.get('supabase_url', '').rstrip('/'), OPC.get('publishable_key', '')
+# live: true인 코트는 Supabase 주소와 키가 채워지면 sample(예시 화면)과 demo 표시를 끄고 실제 모집판이 된다.
+# 비어 있는 동안은 sample 예시 화면을 그대로 보여 준다 (2026-12-16 피클존, 코치님 허락)
+if OP_URL and OP_KEY:
+    for _c in OP_COURTS.values():
+        if _c.get('live'):
+            _c.pop('sample', None); _c['demo'] = False
 KO_REGIONS = ['서울', '경기', '인천', '부산', '대구', '대전', '광주', '울산', '세종', '강원', '충북', '충남', '전북', '전남', '경북', '경남', '제주']
 EV_TYPES = {'tournament': ('대회', 'Tournaments'), 'openplay': ('오픈플레이', 'Open play'), 'class': ('레슨, 원데이 클래스', 'Lessons, one-day classes'), 'recruit': ('모집', 'Recruiting')}
 _EVT = re.compile(r'\d{4}-\d\d-\d\d(T\d\d:\d\d)?$')  # date only = all-day event
@@ -1961,9 +1967,9 @@ OP_LEVEL_EN = ['Beginner (초급) 2.0~2.5', 'Advanced beginner (초중급) 2.5~3
 OP_TXT = {
     'ko': dict(
         level_note='레벨은 셀프 평가이며, DUPR이 있는 분은 DUPR 기준을 권장합니다.',   # 소유자가 정한 문구, 바꾸지 말 것
-        rule='시작 3시간 전까지 무료 취소, 그 뒤 취소는 늦은 취소비 5,000원이에요. 대기 중일 때는 언제 취소해도 무료예요.',
-        rental='코트 대관이 잡히면 오픈플레이가 취소될 수 있어요. 이때는 취소비가 없어요.',
-        names='신청 목록에는 이름 가운데 글자를 가려서 성별과 함께 보여 줘요 (예: 홍*동). 코트 운영자는 전체 이름을 봐요.',
+        rule='3시간 전까지 무료 취소, 이후 취소비 5,000원. 대기는 언제든 무료.',
+        rental='대관이 잡히면 취소될 수 있어요 (취소비 없음).',
+        names='목록에는 홍*동처럼 가려서 보여요.',
         phone='연락받을 전화번호', phone_ph='예: 010-1234-5678',
         phone_note='일정이 바뀌면 연락드려요.',
         consent='개인정보 수집, 이용에 동의해요. 만 14세 미만은 보호자가 코트에 직접 신청해 주세요.', more='자세히',
@@ -1974,13 +1980,13 @@ OP_TXT = {
         crumb='오픈플레이', privacy='개인정보처리방침', fee='1인 요금'),
     'en': dict(
         level_note='Levels are self-rated. If you have a DUPR rating, we recommend going by DUPR.',   # 번역 초안, SY 확인 필요
-        rule='Free cancellation until 3 hours before the start. Later cancellations carry a 5,000 won late fee. Leaving the waitlist is always free.',
-        rental='If the court gets booked for a rental, open play may be cancelled. There is no cancellation fee in that case.',
-        names='The sign-up list shows your name with the middle letters hidden (for example J**n), with your gender. The court organizer sees your full name.',
+        rule='Free cancellation until 3 hours before, then a 5,000 won fee. Waitlist: always free.',
+        rental='A court rental may cancel a session (no fee).',
+        names='The list shows your name partly hidden, like J**n.',
         phone='Phone number for contact', phone_ph='e.g. 010-1234-5678',
         phone_note="We'll contact you if the schedule changes.",
-        consent="I agree to the collection and use of my personal information. Under 14? A parent or guardian should sign up with the court directly.", more='Details',
-        consent_more="What we collect: name, gender, level, DUPR, phone number. Used for: the sign-up list, contacting you about changes, no-show checks. Kept: deleted 30 days after the session (no-show records: 1 year). If you do not agree, sign up with the court directly.",
+        consent="I agree to the privacy terms. Under 14? A guardian signs up at the court.", more='Details',
+        consent_more="We collect name, gender, level, DUPR and phone. Used for the list, contact about changes and no-show checks. Deleted 30 days after the session (no-show records: 1 year). If you don't agree, sign up at the court.",
         down='Sign-ups are not available right now.', down2='Please sign up this way instead:', loading='Loading the schedule...',
         this_week='Open play this week', next_week='Open play next week', nick='Name (real name)', nick_ph='e.g. Minsu Kim', gender='Gender', male='Male', female='Female',
         level='Level', dupr='DUPR (optional)', dupr_ph='e.g. 3.25', agree='I agree', submit='Pick a time slot', pay_title='Paying the fee',
@@ -2011,9 +2017,8 @@ def op_page(i, lang):
                 + (f'<p><a class="btn sm" href="{e(url)}" target="_blank" rel="noopener">{"오픈채팅에서 신청하기" if ko else "Sign up on KakaoTalk"}</a></p>' if url else '') + '</div>')
     cfg = json.dumps({'url': OP_URL, 'key': OP_KEY, 'court': i, 'lang': lang, 'name': name, 'sample': {k: v for k, v in smp.items() if not k.startswith('_')} if smp else None}, ensure_ascii=False).replace('<', '\\u003c')
     demo = (f'<p class="op-demo"><b>{"예시 화면" if ko else "Sample screen"}</b> ' + (
-              ("모집판이 어떻게 보이는지 보여 드리는 화면이에요. 일정과 인원은 예시이고, 신청하거나 취소해도 이 화면 안에서만 바뀌고 어디에도 저장되지 않아요." if ko else
-               "This page shows how the open play board would look. Times and head counts are examples. Signing up or cancelling here only changes this screen and is not saved anywhere.") if smp else
-              ("모집판이 어떻게 보이는지 보여 주는 화면이에요. 아직 실제 코트의 신청을 받지 않아요." if ko else "This page shows how the open play board will look. It does not take real sign-ups yet.")) + '</p>'
+              ("신청해도 저장되지 않아요." if ko else "Sign-ups here are not saved.") if smp else
+              ("아직 실제 신청을 받지 않아요." if ko else "Not taking real sign-ups yet.")) + '</p>'
             if OP_COURTS[i].get('demo') else '')
     body = f'''{crumb}
 <article class="op" id="op">
