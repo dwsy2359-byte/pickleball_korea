@@ -1,6 +1,6 @@
 // 오픈플레이 모집판 신청 화면 (openplay/<id>.html, en/openplay/<id>.html)
 // Supabase 함수(op_week, op_signup, op_cancel)만 부른다. 신청자 목록(가운데 가린 이름)과 계좌는 함수 응답으로 받아 화면에서만 그린다.
-// localStorage에는 기기 토큰과 내가 쓴 이름/성별/레벨/DUPR만 둔다 (다음 신청 때 자동으로 채움) (계좌는 저장하지 않음).
+// localStorage에는 기기 토큰과 내가 쓴 이름/성별/레벨/DUPR만 둔다 (다음 신청 때 자동으로 채움) (계좌와 전화번호는 저장하지 않음).
 (function () {
   'use strict';
   var C = window.OPCFG || {}, ko = C.lang !== 'en';
@@ -19,7 +19,7 @@
     askCancel: '이 칸 신청을 취소할까요?',
     askLate: function (h, w) { return '시작 ' + h + '시간 안이라 늦은 취소로 기록돼요. 늦은 취소비 ' + w + '은 코트에 직접 내 주세요. 취소할까요?'; },
     r: { confirmed: '확정', waiting: '대기', hold: '결제 대기', updated: '정보 고침', full: '마감되어 신청 못 함', closed: '신청 받지 않는 칸', started: '이미 시작한 칸', limit: '하루 10칸까지만 신청할 수 있어요' },
-    err: { nickname: '이름은 2~12자로, 링크나 전화번호 없이 써 주세요.', gender: '성별을 골라 주세요.', level: '레벨을 골라 주세요.', dupr: 'DUPR은 비우거나 숫자(예: 3.25)로 써 주세요.',
+    err: { nickname: '이름은 2~12자로, 링크나 전화번호 없이 써 주세요.', phone: '전화번호를 확인해 주세요 (예: 010-1234-5678).', gender: '성별을 골라 주세요.', level: '레벨을 골라 주세요.', dupr: 'DUPR은 비우거나 숫자(예: 3.25)로 써 주세요.',
       consent: '안내에 동의해 주세요.', device: '이 브라우저에서는 신청할 수 없어요.', sessions: '칸을 다시 골라 주세요.', not_yours: '이 기기에서 한 신청만 취소할 수 있어요.',
       not_active: '이미 취소된 신청이에요.', same_day: '이용 당일에는 취소할 수 없어요.', expired: '결제 대기 시간이 지나 자리가 다음 분께 넘어갔어요.', not_hold: '결제 대기 중인 신청이 아니에요.', started: '이미 시작한 칸은 취소할 수 없어요.', no_court: '지금 신청을 받지 않는 코트예요.', net: '연결이 안 돼요. 잠시 뒤 다시 해 주세요.' },
     payTitle: '참가비 입금 안내', confFor: '확정된 칸', lateFor: '늦은 취소한 칸', payLate: '늦은 취소비 입금 안내', bank: '은행', acct: '계좌번호', holder: '예금주', fee: '참가비', lateFee: '늦은 취소비',
@@ -46,7 +46,7 @@
     askCancel: 'Cancel this sign-up?',
     askLate: function (h, w) { return 'It is less than ' + h + ' hours before the start, so this counts as a late cancellation. Please pay the ' + w + ' late fee to the court directly. Cancel?'; },
     r: { confirmed: 'Confirmed', waiting: 'Waitlist', hold: 'Awaiting payment', updated: 'Details updated', full: 'Full, not signed up', closed: 'Not taking sign-ups', started: 'Already started', limit: 'You can sign up for up to 10 slots a day' },
-    err: { nickname: 'Enter a name of 2 to 12 characters, without links or phone numbers.', gender: 'Choose your gender.', level: 'Choose your level.', dupr: 'Leave DUPR empty or enter a number such as 3.25.',
+    err: { nickname: 'Enter a name of 2 to 12 characters, without links or phone numbers.', phone: 'Check your phone number (e.g. 010-1234-5678). A Korean mobile number is needed.', gender: 'Choose your gender.', level: 'Choose your level.', dupr: 'Leave DUPR empty or enter a number such as 3.25.',
       consent: 'Please agree to the notice.', device: 'Sign-ups do not work in this browser.', sessions: 'Please pick the slots again.', not_yours: 'You can only cancel sign-ups made on this device.',
       not_active: 'This sign-up is already cancelled.', same_day: 'Cancellations are not possible on the day.', expired: 'The payment time ran out and the spot went to the next person.', not_hold: 'This sign-up is not awaiting payment.', started: 'A slot that has started cannot be cancelled.', no_court: 'This court is not taking sign-ups.', net: 'Could not connect. Please try again shortly.' },
     payTitle: 'Paying the fee', confFor: 'Confirmed', lateFor: 'Late cancellation', payLate: 'Paying the late fee', bank: 'Bank', acct: 'Account', holder: 'Account holder', fee: 'Fee', lateFee: 'Late fee',
@@ -65,6 +65,8 @@
   function lv(x) { return ko ? x : (LV_EN[x] ? LV_EN[x] + ' (' + x + ')' : x); }
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  // 휴대폰 번호: 숫자만 남겨 01X로 시작하는 10~11자리. 서버(op__phone)와 같은 기준. 기기에는 저장하지 않음
+  function phoneOk(v) { var d = String(v || '').replace(/\D/g, ''); return /^01[016789]\d{7,8}$/.test(d) ? d : null; }
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
   function device() {
     var t = ls('op_device');
@@ -163,6 +165,7 @@
     if (fn === 'op_week') return demoWeek();
     if (fn === 'op_signup') {
       if (!/^\S.{0,10}\S$/.test(b.p_nickname) || /https?:|www\.|\d{7}/.test(b.p_nickname)) { var e = new Error('nickname'); e.code = 'nickname'; throw e; }
+      if (!phoneOk(b.p_phone)) { var e2 = new Error('phone'); e2.code = 'phone'; throw e2; }
       var res = b.p_sessions.map(function (sid) {
         var s = st.sess.filter(function (y) { return y.session_id === sid; })[0];
         var cur = st.mine.filter(function (m) { return m.session_id === sid && demoLive(m.status); })[0];
@@ -356,13 +359,15 @@
     if (!gender) { msg(T.err.gender, 1); return; }
     if (!level) { msg(T.err.level, 1); $('op-level').focus(); return; }
     if (du && !/^\d(\.\d{1,3})?$/.test(du)) { msg(T.err.dupr, 1); $('op-dupr').focus(); return; }
+    var ph = phoneOk($('op-phone').value);
+    if (!ph) { msg(T.err.phone, 1); $('op-phone').focus(); return; }
     if (!$('op-agree').checked) { msg(T.err.consent, 1); $('op-agree').focus(); return; }
     if (!dev) { msg(T.err.device, 1); return; }
     var ids = Object.keys(sel).map(Number), n = ids.length;
     myLive().forEach(function (x) { if (ids.indexOf(x) < 0) ids.push(x); });   // 내 신청 칸도 같이 보내 이름/레벨만 고침 (순서 유지)
     if (!ids.length) return;
     $('op-submit').disabled = true; msg('...');
-    api('op_signup', { p_sessions: ids, p_nickname: nick, p_gender: gender, p_level: level, p_dupr: du ? Number(du) : null, p_device: dev, p_consent: true }).then(function (j) {
+    api('op_signup', { p_sessions: ids, p_nickname: nick, p_gender: gender, p_level: level, p_dupr: du ? Number(du) : null, p_device: dev, p_consent: true, p_phone: ph }).then(function (j) {
       ls('op_profile', JSON.stringify({ nickname: nick, gender: gender, level: level, dupr: du }));
       var byId = {}; D.sessions.forEach(function (s) { byId[s.session_id] = s; });
       var lines = [], okNames = [];

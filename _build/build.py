@@ -1204,13 +1204,13 @@ wfile('contact.html', contact('ko'))
 wfile('en/contact.html', contact('en'))
 
 # ---------- privacy policy and about pages (before applying for AdSense, 2026-12-12) ----------
-PRIVACY_DATE = '2026-12-15'  # 개인정보처리방침 시행일: 내용을 바꾸면 이 날짜도 바꾼다
+PRIVACY_DATE = '2026-12-16'  # 개인정보처리방침 시행일: 내용을 바꾸면 이 날짜도 바꾼다
 GA_OPT = '<a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener">'
 def privacy(lang):
     if lang == 'ko':
         body = f'''<p class="crumb"><a href="./">지도</a> / 개인정보처리방침</p>
 <h1>개인정보처리방침</h1>
-<p class="lede">pickle_lab(이하 '이 사이트')은 방문자의 개인정보를 소중히 다뤄요. 회원가입은 없고, 오픈플레이 모집판에서만 이름, 성별, 레벨, DUPR(선택)을 받아요. 전화번호와 이메일은 받지 않아요. 아래는 이 사이트가 쓰는 오픈플레이 모집판, 방문 통계, 브라우저 저장 기능, 광고, 문의 처리에 관한 안내예요.</p>
+<p class="lede">pickle_lab(이하 '이 사이트')은 방문자의 개인정보를 소중히 다뤄요. 회원가입은 없고, 오픈플레이 모집판에서만 이름, 성별, 레벨, 연락받을 전화번호, DUPR(선택)을 받아요. 이메일은 받지 않아요. 아래는 이 사이트가 쓰는 오픈플레이 모집판, 방문 통계, 브라우저 저장 기능, 광고, 문의 처리에 관한 안내예요.</p>
 <h2>1. 직접 받는 정보</h2>
 <ul>
 <li>회원가입, 로그인, 댓글이 없어요. 입력 양식은 오픈플레이 모집판 신청 화면에만 있어요 (아래 2번).</li>
@@ -1219,17 +1219,18 @@ def privacy(lang):
 <h2>2. 오픈플레이 모집판</h2>
 <p>코트별 오픈플레이 신청 화면(openplay/)에서 신청할 때만 아래 정보를 받아요.</p>
 <ul>
-<li><b>받는 항목</b>: 이름(실명, 필수), 성별(남/여, 필수), 레벨(셀프 평가, 필수), DUPR 점수(선택), 이 브라우저에서 만든 무작위 기기 값, 신청 시각과 신청 상태(결제 대기, 확정, 대기, 취소, 늦은 취소), "결제했어요"를 누른 시각. 전화번호, 이메일, 계좌, 카드 정보는 받지 않아요.</li>
-<li><b>이용 목적</b>: 코트 운영자의 명단 확인, 정원과 대기 관리, 레벨별, 남녀별 칸 맞추기, 내 신청 취소와 중복 신청 막기.</li>
+<li><b>받는 항목</b>: 이름(실명, 필수), 성별(남/여, 필수), 레벨(셀프 평가, 필수), 휴대폰 번호(필수), DUPR 점수(선택), 이 브라우저에서 만든 무작위 기기 값, 신청 시각과 신청 상태(결제 대기, 확정, 대기, 취소, 늦은 취소), "결제했어요"를 누른 시각. 이메일, 계좌, 카드 정보는 받지 않아요. 휴대폰 번호는 문자 인증을 하지 않고, 이 사이트가 문자를 보내지도 않아요.</li>
+<li><b>이용 목적</b>: 코트 운영자의 명단 확인, 정원과 대기 관리, 레벨별, 남녀별 칸 맞추기, 내 신청 취소와 중복 신청 막기. 휴대폰 번호는 코트 사정으로 인한 취소나 일정 변경처럼 문제가 생겼을 때 코트 운영자가 연락하는 데, 그리고 노쇼 기록을 확인하는 데만 써요.</li>
 <li><b>공개되는 정보</b>: 이름 가운데 글자를 가린 것(예: 홍*동), 성별, 신청 순서가 그 칸의 신청 목록에 공개돼요 (예: "1. 홍*동 (남)"). 전체 이름은 공개하지 않아요. 코트가 이름 공개를 끄면 인원 수와 남/여 인원 수만 보여요. 신청 화면은 검색 결과에 나오지 않게 설정했어요.</li>
 <li><b>기기 값</b>: 서버에는 기기 값을 바꿔 만든 해시만 저장하고, 내 신청을 확인하고 취소하는 데만 써요.</li>
-<li><b>보관 기간</b>: 모임 날짜로부터 30일이 지나면 신청 기록을 지우고, 통계용으로 칸별 인원 숫자만 남겨요.</li>
+<li><b>보관 기간</b>: 모임 날짜로부터 30일이 지나면 신청 기록(휴대폰 번호 포함)을 지우고, 통계용으로 칸별 인원 숫자만 남겨요. 코트 운영자가 노쇼로 체크한 신청만 노쇼 기록(휴대폰 번호, 기기 해시, 모임 날짜)으로 1년 보관한 뒤 지워요. 운영자가 노쇼 체크를 풀면 바로 지워요.</li>
+<li><b>동의를 거부할 권리</b>: 위 정보의 수집과 이용에 동의하지 않을 수 있어요. 다만 동의하지 않으면 신청 화면으로는 신청할 수 없고, 코트에 직접 문의해야 해요.</li>
 <li>만 14세 미만은 신청하지 말아 주세요.</li>
 </ul>
 <h2>3. 코트 운영자에게 주는 정보</h2>
 <ul>
-<li>신청한 코트의 운영자(대표 관리자와 그가 추가한 관리자)에게 이름(전체), 성별, 레벨, DUPR, 신청 순서와 시각, 참석/노쇼, 참가비 입금 여부, 늦은 취소 여부와 취소비 받음 여부를 명단으로 보여 줘요.</li>
-<li>운영자는 이 명단을 오픈채팅 공지 등에 복사해 쓸 수 있어요.</li>
+<li>신청한 코트의 운영자(대표 관리자와 그가 추가한 관리자)에게 이름(전체), 성별, 레벨, DUPR, 휴대폰 번호, 그 코트의 노쇼 횟수, 신청 순서와 시각, 참석/노쇼, 참가비 입금 여부, 늦은 취소 여부와 취소비 받음 여부를 명단으로 보여 줘요.</li>
+<li>운영자는 이 명단을 오픈채팅 공지 등에 복사해 쓸 수 있어요. 복사 기능으로 만든 명단에는 휴대폰 번호가 들어가지 않아요.</li>
 </ul>
 <h2>4. 코트 관리자 정보와 수정 기록</h2>
 <ul>
@@ -1277,7 +1278,7 @@ def privacy(lang):
 <ul>
 <li>글꼴은 구글 폰트(fonts.googleapis.com)에서, 지도는 카카오맵(dapi.kakao.com)에서 불러와요. 카카오맵을 쓸 수 없을 때는 예비 지도 프로그램(Leaflet)을 cdnjs(Cloudflare)에서 불러와요. 이때 방문자의 IP 주소 같은 접속 정보가 그 서비스에 전달돼요.</li>
 <li>사이트는 GitHub Pages로 운영해요. GitHub는 보안과 운영을 위해 접속 기록을 남길 수 있어요.</li>
-<li><b>처리를 맡기는 곳</b>: 오픈플레이 모집판의 신청, 관리자, 수정 기록, 계좌 정보는 Supabase(데이터베이스, 서울 리전)에 저장해요. Supabase는 운영을 위해 IP 주소 같은 접속 기록을 남길 수 있어요.</li>
+<li><b>처리를 맡기는 곳</b>: 오픈플레이 모집판의 신청(휴대폰 번호 포함), 노쇼 기록, 관리자, 수정 기록, 계좌 정보는 Supabase(데이터베이스, 서울 리전)에 저장해요. Supabase는 운영을 위해 IP 주소 같은 접속 기록을 남길 수 있어요.</li>
 <li>코트 페이지의 네이버 지도, 구글 지도, 예약 페이지 같은 바깥 링크로 이동하면 그 사이트의 개인정보처리방침이 적용돼요.</li>
 </ul>
 <h2>11. 쿠키를 거부하는 방법</h2>
@@ -1298,7 +1299,7 @@ def privacy(lang):
                      'pickle_lab 피클볼 지도의 개인정보처리방침이에요. 오픈플레이 모집판, 방문 통계, 쿠키, 광고, 제보와 문의로 받은 정보를 어떻게 다루는지 안내해요.', body, lastmod=PRIVACY_DATE)
     body = f'''<p class="crumb"><a href="./">Map</a> / Privacy policy</p>
 <h1>Privacy policy</h1>
-<p class="lede">pickle_lab ("this site") has no accounts. Only the open play sign-up board asks for your name, gender, level and, optionally, a DUPR rating. We do not ask for your phone number or email. This page explains the open play board, visitor statistics, browser storage, advertising and message handling this site uses.</p>
+<p class="lede">pickle_lab ("this site") has no accounts. Only the open play sign-up board asks for your name, gender, level, a phone number for contact and, optionally, a DUPR rating. We do not ask for your email. This page explains the open play board, visitor statistics, browser storage, advertising and message handling this site uses.</p>
 <h2>1. Information we collect directly</h2>
 <ul>
 <li>There are no accounts, logins or comments. The only form is the open play sign-up page (section 2).</li>
@@ -1307,17 +1308,18 @@ def privacy(lang):
 <h2>2. Open play sign-up board</h2>
 <p>We collect the following only when you sign up on a court's open play page (openplay/).</p>
 <ul>
-<li><b>What we collect</b>: your real name (required), gender (male/female, required), level (self-rated, required), DUPR rating (optional), a random device value created in your browser, and the sign-up time and status (confirmed, waitlist, cancelled, late cancellation). We do not collect phone numbers, email addresses or bank details.</li>
-<li><b>Why</b>: so the court organizer can check the list, to manage capacity and the waitlist, to balance sessions by level and by gender, and to let you cancel your own sign-up and prevent duplicates.</li>
+<li><b>What we collect</b>: your real name (required), gender (male/female, required), level (self-rated, required), mobile phone number (required), DUPR rating (optional), a random device value created in your browser, the sign-up time and status (payment pending, confirmed, waitlist, cancelled, late cancellation) and when you tapped "I paid". We do not collect email addresses, bank details or card details. Phone numbers are not verified by text message, and this site does not send texts.</li>
+<li><b>Why</b>: so the court organizer can check the list, to manage capacity and the waitlist, to balance sessions by level and by gender, and to let you cancel your own sign-up and prevent duplicates. Your phone number is used only by the court organizer to contact you if something comes up, such as a court cancellation or time change, and to check no-show records.</li>
 <li><b>What is public</b>: your name with the middle letters hidden (for example J**n), your gender and place in line appear in that session's sign-up list (for example "1. J**n (M)"). Your full name is not made public. If the court turns this off, only the head count and the number of men and women are shown. Sign-up pages are set to stay out of search results.</li>
 <li><b>Device value</b>: the server stores only a hash of it, used only to find and cancel your own sign-ups.</li>
-<li><b>How long</b>: sign-up records are deleted 30 days after the session date. Only the head count per session is kept for statistics.</li>
+<li><b>How long</b>: sign-up records (including phone numbers) are deleted 30 days after the session date. Only the head count per session is kept for statistics. Only sign-ups the organizer marks as no-shows are kept as no-show records (phone number, device hash, session date) for 1 year and then deleted; they are deleted at once if the organizer removes the no-show mark.</li>
+<li><b>Your right to decline</b>: you may decline to give this information. If you do, you cannot sign up on the sign-up page and need to contact the court directly.</li>
 <li>Please do not sign up if you are under 14.</li>
 </ul>
 <h2>3. Information shared with the court organizer</h2>
 <ul>
-<li>The organizers of the court you sign up for (its lead admin and the admins they add) see a list with your full name, gender, level, DUPR, place in line and sign-up time, attendance or no-show, whether the fee was paid, and whether a late cancellation fee applies and was paid.</li>
-<li>Organizers may copy this list, for example into their KakaoTalk open chat.</li>
+<li>The organizers of the court you sign up for (its lead admin and the admins they add) see a list with your full name, gender, level, DUPR, phone number, your no-show count at that court, place in line and sign-up time, attendance or no-show, whether the fee was paid, and whether a late cancellation fee applies and was paid.</li>
+<li>Organizers may copy this list, for example into their KakaoTalk open chat. Lists made with the copy button never include phone numbers.</li>
 </ul>
 <h2>4. Court admins and the change log</h2>
 <ul>
@@ -1365,7 +1367,7 @@ def privacy(lang):
 <ul>
 <li>Fonts load from Google Fonts (fonts.googleapis.com) and the map loads from Kakao Maps (dapi.kakao.com). If Kakao Maps cannot load, a backup map library (Leaflet) loads from cdnjs (Cloudflare). These services receive connection details such as your IP address.</li>
 <li>The site is hosted on GitHub Pages. GitHub may log access for security and operation.</li>
-<li><b>Processor</b>: open play sign-ups, admins, the change log and organizers' account details are stored with Supabase (database, Seoul region). Supabase may log connection details such as IP addresses for operation.</li>
+<li><b>Processor</b>: open play sign-ups (including phone numbers), no-show records, admins, the change log and organizers' account details are stored with Supabase (database, Seoul region). Supabase may log connection details such as IP addresses for operation.</li>
 <li>Links to Naver Map, Google Maps, booking pages and other sites take you to services with their own privacy policies.</li>
 </ul>
 <h2>11. Refusing cookies</h2>
@@ -1962,7 +1964,9 @@ OP_TXT = {
         rule='시작 3시간 전까지 무료 취소, 그 뒤 취소는 늦은 취소비 5,000원이에요. 대기 중일 때는 언제 취소해도 무료예요.',
         rental='코트 대관이 잡히면 오픈플레이가 취소될 수 있어요. 이때는 취소비가 없어요.',
         names='신청 목록에는 이름 가운데 글자를 가려서 성별과 함께 보여 줘요 (예: 홍*동). 코트 운영자는 전체 이름을 봐요.',
-        consent='이름, 성별, 레벨, DUPR은 이 코트 운영자에게 명단으로 전달되고, 모임 30일 뒤 지워져요. 만 14세 미만은 신청하지 말아 주세요.',
+        phone='연락받을 전화번호', phone_ph='예: 010-1234-5678',
+        phone_note='코트 사정으로 취소되거나 일정이 바뀌는 등 문제가 생겼을 때만 연락드려요. 코트 운영자만 보고, 신청 목록에는 보이지 않아요.',
+        consent='이름, 성별, 레벨, DUPR, 전화번호는 이 코트 운영자(대표와 관리자)만 보는 명단에 쓰여요. 전화번호는 문제가 생겼을 때 연락하고 노쇼 기록을 확인하는 데만 써요. 신청 기록은 모임 30일 뒤 지우고, 노쇼로 체크된 경우에만 노쇼 기록(전화번호 포함)을 1년 보관한 뒤 지워요. 동의하지 않으셔도 되지만, 그러면 이 화면으로는 신청할 수 없어요 (코트에 직접 문의해 주세요). 만 14세 미만은 신청하지 말아 주세요.',
         down='지금 신청을 받을 수 없어요.', down2='아래 방법으로 신청해 주세요.', loading='일정을 불러오는 중이에요...',
         this_week='이번 주 오픈플레이', next_week='다음 주 오픈플레이', nick='이름 (실명)', nick_ph='예: 홍길동', gender='성별', male='남', female='여',
         level='레벨', dupr='DUPR (선택)', dupr_ph='예: 3.25', agree='위 내용에 동의해요', submit='칸을 골라 주세요', pay_title='참가비 입금 안내',
@@ -1972,7 +1976,9 @@ OP_TXT = {
         rule='Free cancellation until 3 hours before the start. Later cancellations carry a 5,000 won late fee. Leaving the waitlist is always free.',
         rental='If the court gets booked for a rental, open play may be cancelled. There is no cancellation fee in that case.',
         names='The sign-up list shows your name with the middle letters hidden (for example J**n), with your gender. The court organizer sees your full name.',
-        consent="Your name, gender, level and DUPR go to this court's organizer as a sign-up list and are deleted 30 days after the session. Please do not sign up if you are under 14.",
+        phone='Phone number for contact', phone_ph='e.g. 010-1234-5678',
+        phone_note="We only call or text if something comes up, such as the court cancelling or a time change. Only the court organizer sees it; it is not shown on the sign-up list.",
+        consent="Your name, gender, level, DUPR and phone number go into a list that only this court's organizers (owner and staff) see. Your phone number is used only to contact you if something comes up and to check no-show records. Sign-up records are deleted 30 days after the session; only if you are marked as a no-show is that record (with your phone number) kept for 1 year and then deleted. You may decline, but then you cannot sign up on this page (please contact the court directly). Please do not sign up if you are under 14.",
         down='Sign-ups are not available right now.', down2='Please sign up this way instead:', loading='Loading the schedule...',
         this_week='Open play this week', next_week='Open play next week', nick='Name (real name)', nick_ph='e.g. Minsu Kim', gender='Gender', male='Male', female='Female',
         level='Level', dupr='DUPR (optional)', dupr_ph='e.g. 3.25', agree='I agree', submit='Pick a time slot', pay_title='Paying the fee',
@@ -2025,6 +2031,8 @@ def op_page(i, lang):
 <label class="op-f"><b>{t["level"]}</b><select id="op-level" required></select></label>
 <div class="op-lv"><p>{t["level_note"]}</p><ul>{levels}</ul></div>
 <label class="op-f"><b>{t["dupr"]}</b><input id="op-dupr" inputmode="decimal" placeholder="{t["dupr_ph"]}" maxlength="5"></label>
+<label class="op-f"><b>{t["phone"]}</b><input id="op-phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13" placeholder="{t["phone_ph"]}" required></label>
+<p class="small">{t["phone_note"]}</p>
 <p class="op-rule" id="op-rule">{t["rule"]}</p>
 <p class="small" id="op-paynote" hidden></p>
 <p class="op-rule">{t["rental"]}</p>

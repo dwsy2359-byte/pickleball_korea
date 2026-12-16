@@ -75,6 +75,7 @@ create table if not exists op_signups (
   gender text not null check (gender in ('M','F')),
   level text not null,
   dupr numeric(4,3),
+  phone text,                                          -- 연락받을 휴대폰 번호(숫자만, 신청 화면 필수, 2026-12-16 소유자 결정). 대표와 관리자만 봄. 신청 기록과 함께 모임 30일 뒤 지움
   device_hash text not null,
   status text not null check (status in ('hold','confirmed','waiting','cancelled','late_cancel','attended','noshow')),
   paid boolean not null default false,
@@ -135,6 +136,18 @@ create table if not exists op_court_pay (
   updated_at timestamptz not null default now()
 );
 
+-- 노쇼 기록: 노쇼로 체크된 신청만 남김. 신청 기록(30일 뒤 삭제)과 따로, 모임 날짜로부터 1년 뒤 지움 (2026-12-16 소유자 결정)
+-- 같은 코트에서 같은 기기 또는 같은 전화번호면 "노쇼 n회"로 셈
+create table if not exists op_noshows (
+  signup_id bigint primary key,                        -- 신청 행은 30일 뒤 지워지므로 외래키 없음
+  court_id text not null references op_courts(court_id) on delete cascade,
+  device_hash text not null,
+  phone text,
+  play_date date not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists op_noshows_court on op_noshows (court_id, phone);
+
 create table if not exists op_meta (
   key text primary key,
   value timestamptz
@@ -152,6 +165,7 @@ alter table op_signups add column if not exists hold_until timestamptz;
 alter table op_signups add column if not exists reported_at timestamptz;
 alter table op_signups add column if not exists sort_grp smallint not null default 0;
 alter table op_signups add column if not exists sort_at timestamptz;
+alter table op_signups add column if not exists phone text;
 alter table op_signups drop constraint if exists op_signups_status_check;
 alter table op_signups add constraint op_signups_status_check check (status in ('hold','confirmed','waiting','cancelled','late_cancel','attended','noshow'));
 alter table op_signups drop constraint if exists op_signups_cancel_by_check;
@@ -173,6 +187,29 @@ drop trigger if exists op_signups_sort on op_signups;
 create trigger op_signups_sort before insert or update on op_signups for each row execute function op__sort();
 update op_signups set sort_at = sort_at where sort_at is null;
 
+-- 노쇼 체크하면 노쇼 기록에 남기고, 체크를 풀면 지움
+create or replace function op__noshow_log() returns trigger language plpgsql as $$
+begin
+  if new.status = 'noshow' and (tg_op = 'INSERT' or old.status is distinct from 'noshow') then
+    insert into op_noshows (signup_id, court_id, device_hash, phone, play_date)
+    select new.id, new.court_id, new.device_hash, new.phone, s.play_date from op_sessions s where s.id = new.session_id
+    on conflict (signup_id) do nothing;
+  elsif tg_op = 'UPDATE' and old.status = 'noshow' and new.status <> 'noshow' then
+    delete from op_noshows where signup_id = new.id;
+  end if;
+  return null;
+end $$;
+drop trigger if exists op_signups_noshow on op_signups;
+create trigger op_signups_noshow after insert or update of status on op_signups for each row execute function op__noshow_log();
+-- 이미 체크된 노쇼 옮기기 (다시 실행해도 됨)
+insert into op_noshows (signup_id, court_id, device_hash, phone, play_date)
+select g.id, g.court_id, g.device_hash, g.phone, s.play_date from op_signups g join op_sessions s on s.id = g.session_id
+where g.status = 'noshow' on conflict (signup_id) do nothing;
+
+-- 휴대폰 번호: 숫자만 남겨 010/011/016/017/018/019로 시작하는 10~11자리면 그 값, 아니면 null
+create or replace function op__phone(p text) returns text language sql immutable as $$
+  select case when d ~ '^01[016789][0-9]{7,8}$' then d end from (select regexp_replace(coalesce(p, ''), '[^0-9]', '', 'g') d) x $$;
+
 alter table op_courts enable row level security;
 alter table op_templates enable row level security;
 alter table op_sessions enable row level security;
@@ -182,6 +219,7 @@ alter table op_audit enable row level security;
 alter table op_site_keys enable row level security;
 alter table op_court_pay enable row level security;
 alter table op_meta enable row level security;
+alter table op_noshows enable row level security;
 
 revoke all on op_courts, op_templates, op_sessions, op_signups, op_admins, op_audit, op_site_keys, op_court_pay, op_meta from anon, authenticated;
 grant select on op_courts, op_templates, op_sessions to anon, authenticated;
@@ -325,6 +363,7 @@ begin
   where c.session_id = s.id and not s.purged and s.play_date < op__today() - 30;
   delete from op_signups g using op_sessions s where g.session_id = s.id and s.purged;
   delete from op_audit where at < now() - interval '1 year';
+  delete from op_noshows where play_date < op__today() - 365;
 end $$;
 
 -- 이 기기가 계좌를 볼 수 있으면 계좌와 금액 (확정 또는 늦은 취소 신청이 있을 때만)
@@ -448,13 +487,17 @@ language sql stable security definer set search_path = public, extensions as $$
 $$;
 
 -- 여러 칸 한 번에 신청. 이미 살아 있는 신청이 있는 칸은 이름/성별/레벨/DUPR만 고침(순서 유지)
+-- 전화번호 필수(2026-12-16 소유자 결정)로 인자가 늘어서 옛 함수를 지움
+drop function if exists op_signup(bigint[], text, text, text, numeric, text, boolean);
 create or replace function op_signup(p_sessions bigint[], p_nickname text, p_gender text, p_level text, p_dupr numeric,
-                                     p_device text, p_consent boolean) returns jsonb
+                                     p_device text, p_consent boolean, p_phone text default null) returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
 declare h text; nick text := btrim(coalesce(p_nickname, '')); s op_sessions; c op_courts; court text;
         out jsonb := '[]'::jsonb; cur op_signups; act int; wmax int; today_n int; new_n int := 0; new_id bigint; o int; st text;
+        ph text := op__phone(p_phone);
 begin
   if p_consent is not true then perform op__err('consent'); end if;
+  if ph is null then perform op__err('phone'); end if;
   if p_device is null or not op__device_ok(p_device) then perform op__err('device'); end if;
   if not op__nick_ok(nick) then perform op__err('nickname'); end if;
   if p_gender is null or p_gender not in ('M','F') then perform op__err('gender'); end if;
@@ -476,7 +519,7 @@ begin
   for s in select * from op_sessions where id = any(p_sessions) order by play_date, start_time, id loop
     select * into cur from op_signups where session_id = s.id and device_hash = h and status in ('hold','confirmed','waiting','attended','noshow');
     if cur.id is not null then
-      update op_signups set nickname = nick, gender = p_gender, level = p_level, dupr = p_dupr, updated_at = now() where id = cur.id;
+      update op_signups set nickname = nick, gender = p_gender, level = p_level, dupr = p_dupr, phone = ph, updated_at = now() where id = cur.id;
       o := op__order(cur.id);
       out := out || jsonb_build_object('session_id', s.id, 'result', 'updated', 'signup_id', cur.id, 'status', cur.status, 'hold_until', cur.hold_until,
                                        'order', o, 'wait_no', case when cur.status = 'waiting' then o - s.capacity end);
@@ -490,8 +533,8 @@ begin
     if act >= s.capacity + wmax then out := out || jsonb_build_object('session_id', s.id, 'result', 'full'); continue; end if;
     -- 결제 링크 코트는 자리가 있으면 결제 대기(hold_minutes 동안 자리 잡아 둠), 계좌 코트는 바로 확정
     st := case when act >= s.capacity then 'waiting' when c.pay_mode = 'link' then 'hold' else 'confirmed' end;
-    insert into op_signups (session_id, court_id, nickname, gender, level, dupr, device_hash, status, hold_until)
-    values (s.id, s.court_id, nick, p_gender, p_level, p_dupr, h, st,
+    insert into op_signups (session_id, court_id, nickname, gender, level, dupr, phone, device_hash, status, hold_until)
+    values (s.id, s.court_id, nick, p_gender, p_level, p_dupr, ph, h, st,
             case when st = 'hold' then least(now() + make_interval(mins => c.hold_minutes), op__starts(s.play_date, s.start_time)) end)
     returning id into new_id;
     new_n := new_n + 1;
@@ -586,10 +629,11 @@ begin
   return (select coalesce(jsonb_agg(to_jsonb(v) || jsonb_build_object('purged', s.purged, 'edited', s.edited, 'template_id', s.template_id,
       'signups', (select coalesce(jsonb_agg(jsonb_build_object(
           'id', g.id, 'order', o.rn, 'created_at', g.created_at, 'nickname', g.nickname, 'gender', g.gender, 'level', g.level,
-          'dupr', g.dupr, 'status', g.status, 'paid', g.paid, 'late_fee_paid', g.late_fee_paid, 'cancel_by', g.cancel_by,
+          'dupr', g.dupr, 'phone', g.phone, 'status', g.status, 'paid', g.paid, 'late_fee_paid', g.late_fee_paid, 'cancel_by', g.cancel_by,
           'cancelled_at', g.cancelled_at, 'direct', g.added_by is not null, 'hold_until', g.hold_until, 'reported_at', g.reported_at,
           'reapply', exists (select 1 from op_signups e where e.session_id = g.session_id and e.device_hash = g.device_hash and e.created_at < g.created_at),
-          'noshows', (select count(*) from op_signups n where n.court_id = g.court_id and n.device_hash = g.device_hash and n.status = 'noshow'))
+          'noshows', (select count(*) from op_noshows n where n.court_id = g.court_id
+                        and (n.device_hash = g.device_hash or (g.phone is not null and n.phone = g.phone))))
           order by o.rn nulls last, g.created_at), '[]'::jsonb)
         from op_signups g
         left join lateral (select x.rn from (select id, row_number() over (order by sort_grp, sort_at, id) rn from op_signups
@@ -720,7 +764,9 @@ begin
 end $$;
 
 -- 직접 추가: 카톡이나 전화로 받은 사람을 관리자가 대신 넣음 (정원과 대기 규칙은 같음)
-create or replace function op_admin_signup_add(p_key text, p_session bigint, p_nickname text, p_gender text, p_level text, p_dupr numeric) returns jsonb
+drop function if exists op_admin_signup_add(text, bigint, text, text, text, numeric);
+create or replace function op_admin_signup_add(p_key text, p_session bigint, p_nickname text, p_gender text, p_level text, p_dupr numeric,
+                                               p_phone text default null) returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
 declare a op_admins; s op_sessions; c op_courts; act int; nick text := btrim(coalesce(p_nickname, '')); new_id bigint; st text;
 begin
@@ -733,13 +779,15 @@ begin
   if p_gender is null or p_gender not in ('M','F') then perform op__err('gender'); end if;
   if not (p_level = any(c.levels)) then perform op__err('level'); end if;
   if p_dupr is not null and (p_dupr < 1 or p_dupr > 8) then perform op__err('dupr'); end if;
+  -- 직접 추가는 전화번호 선택 (받았으면 넣어 두면 노쇼 기록이 이어짐)
+  if btrim(coalesce(p_phone, '')) <> '' and op__phone(p_phone) is null then perform op__err('phone'); end if;
   perform op__expire(a.court_id);
   select count(*) into act from op_signups where session_id = s.id and status in ('hold','confirmed','waiting','attended','noshow');
   if act >= s.capacity + (s.capacity + 1) / 2 then perform op__err('full'); end if;
   st := case when act < s.capacity then 'confirmed' else 'waiting' end;
   -- 결제 링크 코트에서 관리자가 넣은 사람은 결제 대기 없이 확정 (네이버 등에서 이미 예약한 사람)
-  insert into op_signups (session_id, court_id, nickname, gender, level, dupr, device_hash, status, added_by, reported_at)
-  values (s.id, s.court_id, nick, p_gender, p_level, p_dupr, 'admin:' || op__newkey(), st, a.id,
+  insert into op_signups (session_id, court_id, nickname, gender, level, dupr, phone, device_hash, status, added_by, reported_at)
+  values (s.id, s.court_id, nick, p_gender, p_level, p_dupr, op__phone(p_phone), 'admin:' || op__newkey(), st, a.id,
           case when c.pay_mode = 'link' then clock_timestamp() end) returning id into new_id;
   perform op__log(a.court_id, a, '직접 추가', op__signup_target(new_id), null, jsonb_build_object('status', st));
   return jsonb_build_object('signup_id', new_id, 'status', st, 'order', act + 1);
@@ -970,6 +1018,9 @@ begin
     end if;
   end loop;
 end $$;
+
+-- PostgREST가 바뀐 함수 목록을 바로 다시 읽게 함
+notify pgrst, 'reload schema';
 
 -- ---------- 처음 한 번: SY 키 만들기 ----------
 -- 아래 주석을 풀어 SQL Editor에서 한 번 실행하면 SY 키가 한 번만 화면에 나오고, 데이터베이스에는 해시만 남는다.

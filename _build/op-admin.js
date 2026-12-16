@@ -8,7 +8,7 @@
   var WD = ['월', '화', '수', '목', '금', '토', '일'];
   var ERR = { bad_key: '링크가 맞지 않거나 회수된 링크예요. 대표 관리자(또는 SY)에게 새 링크를 받아 주세요.', forbidden: '대표 관리자만 할 수 있어요.',
     invalid: '입력값을 확인해 주세요.', not_found: '찾을 수 없어요. 새로고침해 주세요.', full: '정원과 대기가 모두 찼어요.', closed: '취소된 칸이에요.',
-    nickname: '이름은 1~12자로 써 주세요.', gender: '성별을 골라 주세요.', level: '레벨을 골라 주세요.', dupr: 'DUPR은 비우거나 1~8 사이 숫자로 써 주세요.',
+    nickname: '이름은 1~12자로 써 주세요.', phone: '전화번호를 확인해 주세요 (예: 010-1234-5678). 모르면 비워 두세요.', gender: '성별을 골라 주세요.', level: '레벨을 골라 주세요.', dupr: 'DUPR은 비우거나 1~8 사이 숫자로 써 주세요.',
     exists: '이미 등록된 코트예요.', net: '연결이 안 돼요. 잠시 뒤 다시 해 주세요.' };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function rpc(fn, body) {
@@ -19,6 +19,8 @@
         if (!r.ok) { var e = new Error((j && j.message) || 'net'); e.code = (j && j.message) || 'net'; throw e; } return j; }); });
   }
   function fail(e) { alert(ERR[e && e.code] || ('오류: ' + (e && e.code || e))); }
+  // 전화번호 표시 (01012345678 -> 010-1234-5678). 명단 복사 글에는 넣지 않음 (오픈채팅에 올라갈 수 있어서)
+  function ph(d) { if (!d) return ''; var m = String(d).match(/^(\d{3})(\d{3,4})(\d{4})$/); var t = m ? m[1] + '-' + m[2] + '-' + m[3] : d; return '<a href="tel:' + esc(d) + '">' + esc(t) + '</a>'; }
   function won(n) { return n == null ? '' : Number(n).toLocaleString('ko-KR') + '원'; }
   function kst(ts) { return ts ? new Date(ts).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }) : ''; }
   function addDays(d, n) { var x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); }
@@ -99,10 +101,10 @@
         (isLink() ? (liveC ? chk('paid', '결제 확인', x.paid) : '') : (live || x.status === 'late_cancel' ? chk('paid', '입금', x.paid) : '')) + (x.status === 'late_cancel' ? chk('late_fee_paid', '취소비 받음', x.late_fee_paid) : '') +
         (live ? ' <button type="button" class="lnk" data-remove="' + x.id + '">지우기</button>' : '');
       return '<tr class="' + (live ? '' : 'off') + '"><td>' + (x.order || '') + '</td><td>' + esc(x.nickname) + ' ' + badges + '</td><td>' + g(x.gender) + '</td><td>' + esc(x.level) + '</td><td>' + (x.dupr == null ? '' : esc(x.dupr)) +
-        '</td><td>' + kst(x.created_at) + '</td><td>' + esc(stLabel(x, s)) + (x.cancelled_at ? '<br><small>' + kst(x.cancelled_at) + '</small>' : '') + '</td><td class="cks">' + checks + '</td></tr>';
+        '</td><td class="ph">' + ph(x.phone) + '</td><td>' + kst(x.created_at) + '</td><td>' + esc(stLabel(x, s)) + (x.cancelled_at ? '<br><small>' + kst(x.cancelled_at) + '</small>' : '') + '</td><td class="cks">' + checks + '</td></tr>';
     }).join('');
     var cx = s.status === 'cancelled';
-    var note = cx ? '<div class="warn"><b>신청자에게 직접 알려 주세요.</b> 사이트는 연락처를 받지 않아서 알림을 보내지 못해요. 아래 명단을 복사해 오픈채팅에 올려 주세요.<br>' +
+    var note = cx ? '<div class="warn"><b>신청자에게 직접 알려 주세요.</b> 사이트는 알림을 보내지 못해요. 명단의 전화번호로 연락하거나, 아래 명단을 복사해 오픈채팅에 올려 주세요 (복사한 명단에는 전화번호가 들어가지 않아요).<br>' +
       '<button type="button" class="btn sm" data-copytext="' + esc(rosterText(s, true)) + '">취소된 칸 명단 복사</button></div>' : '';
     return '<section class="opa-s ' + s.status + '" data-sid="' + s.session_id + '"><h3>' + esc(slot(s)) + ' <span class="st">' + SS[s.status] + '</span>' + (s.edited ? ' <span class="tg">한 주 수정</span>' : '') + '</h3>' +
       (isLink() ? '<p class="small">결제 대기 ' + s.holding + '명, 결제 확인 필요 ' + s.signups.filter(function (x) { return /^(confirmed|attended|noshow)$/.test(x.status) && !x.paid; }).length + '명' +
@@ -114,10 +116,11 @@
       (cx ? '' : '<button type="button" data-status="cancelled" class="danger">코트 사정으로 취소</button>') +
       '<button type="button" data-copytext="' + esc(rosterText(s)) + '">명단 복사</button></p>' +
       '<form class="opa-f" data-editform hidden>' + sessionFields(s) + '<button class="btn sm">저장</button></form>' +
-      (rows ? '<div class="opa-tw"><table class="opa-t"><thead><tr><th>순서</th><th>이름</th><th>성별</th><th>레벨</th><th>DUPR</th><th>신청 시각</th><th>상태</th><th>체크</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<p class="small">신청 없음</p>') +
+      (rows ? '<div class="opa-tw"><table class="opa-t"><thead><tr><th>순서</th><th>이름</th><th>성별</th><th>레벨</th><th>DUPR</th><th>전화</th><th>신청 시각</th><th>상태</th><th>체크</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<p class="small">신청 없음</p>') +
       (cx ? '' : '<details><summary>직접 추가 (카톡, 전화로 받은 사람)</summary><form class="opa-f" data-addform><label>이름 <input name="nick" maxlength="12" required></label>' +
       '<label>성별 <select name="g"><option value="M">남</option><option value="F">여</option></select></label><label>레벨 <select name="lv">' + ME.court.levels.map(function (l) { return '<option>' + esc(l) + '</option>'; }).join('') + '</select></label>' +
-      '<label>DUPR <input name="dupr" inputmode="decimal" maxlength="5"></label><button class="btn sm">추가</button></form></details>') + '</section>';
+      '<label>DUPR <input name="dupr" inputmode="decimal" maxlength="5"></label><label>전화 (선택) <input name="phone" type="tel" inputmode="numeric" maxlength="13" placeholder="010-1234-5678"></label><button class="btn sm">추가</button>' +
+      '<p class="small">전화번호를 받았으면 넣어 두세요. 같은 번호의 노쇼 기록이 이어져요.</p></form></details>') + '</section>';
   }
   function sessionFields(s) {
     s = s || {};
@@ -139,13 +142,13 @@
       (SESS.length ? SESS.map(sessionCard).join('') : '<p class="small">이 주에는 칸이 없어요. 반복 일정을 등록하거나 아래에서 칸을 추가하세요.</p>') +
       '<details class="opa-add"><summary>이 주에 칸 하나 추가</summary><form class="opa-f" data-newsession>' + sessionFields({ play_date: week < ME.today ? ME.today : week }) + '<button class="btn sm">칸 추가</button></form></details>' +
       '<details class="opa-add opa-help"><summary>노쇼 기록은 어떻게 세나요?</summary>' +
-      '<p class="small">명단의 "노쇼 n회"는 이름이 아니라 신청한 기기(휴대폰 브라우저)를 기준으로, 이 코트에서 노쇼 체크된 횟수예요.</p><ul class="small">' +
-      '<li>같은 폰, 같은 브라우저에서 이름이나 DUPR만 바꿔 신청: 기록이 이어져요.</li>' +
-      '<li>브라우저 기록이나 사이트 데이터를 지움: 기록이 끊겨요.</li>' +
-      '<li>다른 폰이나 다른 브라우저로 신청: 기록이 끊겨요.</li>' +
-      '<li>카톡 안에서 열기와 사파리/크롬으로 열기를 번갈아 씀: 끊길 수 있어요 (앱마다 저장 공간이 따로예요).</li>' +
-      '<li>직접 추가한 사람: 기록이 쌓이지 않아요 (추가할 때마다 새 사람으로 처리돼요).</li></ul>' +
-      '<p class="small">그래서 "노쇼 0회"라도 처음 온 사람이라는 뜻은 아니에요. 노쇼가 잦은 사람은 이름과 얼굴로 함께 기억해 주세요.</p></details>';
+      '<p class="small">명단의 "노쇼 n회"는 이 코트에서 최근 1년 동안 노쇼로 체크된 횟수예요. 이름이 아니라 <b>전화번호</b>나 <b>신청한 기기</b>(휴대폰 브라우저)가 같으면 같은 사람으로 셉니다.</p><ul class="small">' +
+      '<li>이름이나 DUPR을 바꿔 신청: 전화번호나 기기가 같으면 기록이 이어져요.</li>' +
+      '<li>다른 폰이나 다른 브라우저, 카톡 안에서 열기와 사파리/크롬을 번갈아 씀: 전화번호가 같으면 이어져요.</li>' +
+      '<li>전화번호를 다르게(가족 번호 등) 넣고 다른 기기로 신청: 끊겨요.</li>' +
+      '<li>직접 추가한 사람: 전화번호를 넣었을 때만 이어져요.</li>' +
+      '<li>전화번호를 받기 전(2026-12-16 전)의 신청: 기기로만 셉니다.</li></ul>' +
+      '<p class="small">노쇼 기록은 노쇼로 체크된 신청만 남고, 모임 날짜로부터 1년이 지나면 지워져요. 노쇼 체크를 풀면 기록에서도 빠져요. 전화번호는 문자 인증을 하지 않아서 틀린 번호일 수도 있어요.</p></details>';
     b.querySelector('#f-note').onsubmit = function (ev) { ev.preventDefault(); var f = ev.target;
       rpc('op_admin_notice', { p_key: KEY, p_notice: val(f, 'notice'), p_paused: val(f, 'paused') })
         .then(function (r) { ME.court.notice = r.notice; ME.court.paused = r.paused; renderWeek(); alert('저장했어요.'); }).catch(fail); };
@@ -170,7 +173,7 @@
         rpc('op_admin_signup_mark', { p_key: KEY, p_signup: +x.dataset.remove, p_field: 'remove', p_value: true }).then(drawWeek).catch(fail); }; });
       var af = card.querySelector('[data-addform]');
       if (af) af.onsubmit = function (ev) { ev.preventDefault(); var f = ev.target;
-        rpc('op_admin_signup_add', { p_key: KEY, p_session: sid, p_nickname: val(f, 'nick'), p_gender: val(f, 'g'), p_level: val(f, 'lv'), p_dupr: num(val(f, 'dupr')) }).then(drawWeek).catch(fail); };
+        rpc('op_admin_signup_add', { p_key: KEY, p_session: sid, p_nickname: val(f, 'nick'), p_gender: val(f, 'g'), p_level: val(f, 'lv'), p_dupr: num(val(f, 'dupr')), p_phone: val(f, 'phone') || null }).then(drawWeek).catch(fail); };
     });
   }
 
