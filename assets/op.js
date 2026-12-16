@@ -98,7 +98,7 @@
     for (var k = 0; k <= 13 - dow; k++) {
       var d = new Date(t0.getTime() + k * 86400000), wd = (d.getUTCDay() + 6) % 7 + 1, ds = d.toISOString().slice(0, 10);
       smp.slots.forEach(function (x) {
-        if (x.wd !== wd) return;
+        if (x.date ? x.date !== ds : x.wd !== wd) return;   // date가 있으면 그 날짜에만
         var s = { session_id: ++id, play_date: ds, start_time: x.start + ':00', end_time: x.end + ':00', level: x.level, capacity: x.cap, fee_won: x.fee, status: 'open',
           wait_max: Math.ceil(x.cap / 2), starts_at: ds + 'T' + x.start + ':00+09:00' };
         var n = k + dow < 7 ? x.n : Math.floor(x.n / 2);

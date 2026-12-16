@@ -50,6 +50,12 @@ assert not re.search(r'secret|service_role', OPC.get('publishable_key', ''), re.
 assert OPC.get('publishable_key', '') == '' or OPC['publishable_key'].startswith('sb_publishable_') or OPC['publishable_key'].startswith('eyJ'), 'publishable 키 모양이 아님'
 OP_COURTS = OPC.get('courts', {})
 OP_URL, OP_KEY = OPC.get('supabase_url', '').rstrip('/'), OPC.get('publishable_key', '')
+# live: true인 코트는 Supabase 주소와 키가 채워지면 sample(예시 화면)과 demo 표시를 끄고 실제 모집판이 된다.
+# 비어 있는 동안은 sample 예시 화면을 그대로 보여 준다 (2026-12-16 피클존, 코치님 허락)
+if OP_URL and OP_KEY:
+    for _c in OP_COURTS.values():
+        if _c.get('live'):
+            _c.pop('sample', None); _c['demo'] = False
 KO_REGIONS = ['서울', '경기', '인천', '부산', '대구', '대전', '광주', '울산', '세종', '강원', '충북', '충남', '전북', '전남', '경북', '경남', '제주']
 EV_TYPES = {'tournament': ('대회', 'Tournaments'), 'openplay': ('오픈플레이', 'Open play'), 'class': ('레슨, 원데이 클래스', 'Lessons, one-day classes'), 'recruit': ('모집', 'Recruiting')}
 _EVT = re.compile(r'\d{4}-\d\d-\d\d(T\d\d:\d\d)?$')  # date only = all-day event
