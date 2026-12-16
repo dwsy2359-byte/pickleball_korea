@@ -117,7 +117,8 @@ button,select,input{font:inherit}
 .kb.public{background:var(--pub)}
 .kb.club{background:var(--club)}
 .kb.event{background:var(--ev)}
-.kb.event.cls,.pin.event.cls{background:#0b7676}
+.kb.event.cls,.mp.event.cls{background:#0b7676}
+.kb.adt{background:#e9edf2;color:#4f5b6b}
 .leaflet-container .leaflet-control-attribution{font-size:9.5px;line-height:1.3;padding:0 4px;opacity:.75}
 .evst{font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--court2);white-space:nowrap}
 .evst.open{background:var(--court2);color:var(--acc)}.evst.closed{color:var(--muted)}
@@ -146,16 +147,23 @@ dl{margin:0}dd{margin:0}
 .empty button{margin-top:10px;border:0;background:var(--court);color:#fff;border-radius:999px;padding:0 18px;min-height:40px;cursor:pointer}
 
 /* map bits */
-.pin{width:16px;height:16px;border-radius:50%;border:2.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45);transition:transform .12s}
-.pin.court{background:var(--court);outline:2px solid var(--ball)}
-.pin.public{background:var(--pub)}
-.pin.club{background:var(--club);border-radius:4px;transform:rotate(45deg) scale(.85)}
-.pin.event{background:var(--ev);border:0;width:20px;height:20px;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);box-shadow:none;filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 1px 2px rgba(0,0,0,.5))}
-.pin.event.hl{transform:scale(1.4)}
-.legend .pin.event{width:14px;height:14px}
-.pin.hl{transform:scale(1.5)}
-.pin.club.hl{transform:rotate(45deg) scale(1.3)}
-.pc{position:absolute;top:-9px;left:9px;min-width:15px;height:15px;padding:0 3px;box-sizing:border-box;border-radius:8px;background:#1d2733;color:#fff;border:1.5px solid #fff;font:700 10px/12px system-ui,sans-serif;text-align:center;pointer-events:none}
+/* map pins (2026-12-16): a rounded square in the kind's color with a white icon and a small tail (the tip is the spot), name under it from zoom 13 where it does not cover another */
+.mp{position:relative;box-sizing:border-box;width:28px;height:28px;border-radius:9px;background:var(--court);color:#fff;border:2px solid #fff;display:grid;place-items:center;box-shadow:0 2px 5px rgba(0,0,0,.42);transition:scale .12s;transform-origin:50% 34px}
+.mp::after{content:"";position:absolute;z-index:-1;left:50%;bottom:-5px;width:7px;height:7px;margin-left:-5.5px;background:inherit;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg);box-shadow:2px 2px 3px rgba(0,0,0,.25)}
+.mp svg{width:16px;height:16px;display:block}
+.mp.public{background:var(--pub)}
+.mp.club{background:var(--club)}
+.mp.event{background:var(--ev)}
+.mp.hl{scale:1.22}
+/* promoted place (data.json "promo", until its last day): bigger, gold ring, label always on with a small 'ad' tag */
+.mp.sp{width:34px;height:34px;border-radius:11px;border:2.5px solid #ffc531;box-shadow:0 0 0 2px #fff,0 3px 8px rgba(0,0,0,.45);transform-origin:50% 41px}
+.mp.sp::after{border-color:#ffc531;bottom:-6px;width:8px;height:8px;margin-left:-6.5px}
+.mp.sp svg{width:19px;height:19px}
+.pl{position:absolute;left:50%;top:calc(100% + 2px);transform:translateX(-50%);width:max-content;max-width:8.5em;font:700 12px/1.2 "Noto Sans KR",system-ui,sans-serif;letter-spacing:-.2px;text-align:center;word-break:keep-all;color:var(--ink);text-shadow:0 0 2px var(--card),0 0 2px var(--card),0 0 3px var(--card),0 0 3px var(--card);pointer-events:none;visibility:hidden}
+.pl.on{visibility:visible}
+.pl em{font-style:normal;font-weight:700;font-size:10px;color:#6b5000;background:#ffe9a8;border-radius:3px;padding:0 3px;margin-right:3px;text-shadow:none;vertical-align:1px}
+.pin-sm .mp:not(.sp){transform:scale(.78)}
+.pc{position:absolute;z-index:1;top:-7px;left:19px;min-width:15px;height:15px;padding:0 3px;box-sizing:border-box;border-radius:8px;background:#1d2733;color:#fff;border:1.5px solid #fff;font:700 10px/12px system-ui,sans-serif;text-align:center;pointer-events:none}
 .pop .mem{margin-top:8px;border-top:1px solid var(--line,#ddd);padding-top:6px}
 .pop .mem ul{list-style:none;margin:4px 0 0;padding:0;max-height:180px;overflow:auto}
 .pop .mem li{margin:3px 0}
@@ -169,16 +177,17 @@ dl{margin:0}dd{margin:0}
 .pop .plinks{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-weight:700}
 .legend{background:var(--card);color:var(--ink);padding:8px 10px;border-radius:10px;font-size:12.5px;line-height:1.8;box-shadow:0 1px 5px rgba(0,0,0,.25)}
 .legend span{display:flex;align-items:center;gap:7px}
-.legend .pin{width:12px;height:12px;border-width:2px;display:inline-block}
+.legend .mp{width:19px;height:19px;border-radius:6px;border-width:1.5px;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.legend .mp::after{display:none}
+.legend .mp svg{width:12px;height:12px}
 .zoombar{position:absolute;z-index:500;top:10px;left:56px;display:flex;gap:6px;flex-wrap:wrap}
 .zoombar button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:0 11px;min-height:36px;cursor:pointer;font-size:13.5px;box-shadow:0 1px 4px rgba(0,0,0,.2)}
 /* Kakao Maps (2026-12-12): our pins, popup, zoom buttons and legend over Kakao's map images; Kakao's logo stays bottom left */
-.kpin{position:relative;width:16px;height:16px;cursor:pointer}
-/* Kakao's roads are orange and yellow: a dark ring and a slightly bigger pin keep ours apart from them (club diamonds most of all) */
-.kpin>.pin{scale:1.12;box-shadow:0 0 0 1.5px rgba(16,34,58,.7),0 2px 5px rgba(0,0,0,.45)}
-.kpin>.pin.club{background:#d9531c;box-shadow:0 0 0 1.5px #5a1f06,0 2px 5px rgba(0,0,0,.5)}
-.kpin>.pin.event{filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1px #10223a) drop-shadow(0 1px 2px rgba(0,0,0,.5))}
-.kpin:focus-visible{outline:3px solid var(--acc);outline-offset:3px;border-radius:50%}
+.kpin{position:relative;width:28px;height:34px;cursor:pointer}
+.kpin.sp{width:34px;height:41px}
+/* Kakao's map images are always light, so the names stay dark on a white halo */
+.kpin .pl{color:#1c2633;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff,0 0 3px #fff}
+.kpin:focus-visible{outline:none}.kpin:focus-visible .mp{outline:3px solid var(--acc);outline-offset:2px}
 .kpop{position:relative;background:var(--card);color:var(--ink);border-radius:12px;box-shadow:0 3px 14px rgba(0,0,0,.3);padding:12px 32px 12px 14px;font:14px/1.45 "Noto Sans KR",system-ui,sans-serif;min-width:220px;max-width:300px;white-space:normal;word-break:keep-all;cursor:auto}
 .kpop::after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top-color:var(--card)}
 .kpop .kx{position:absolute;top:4px;right:4px;width:30px;height:30px;border:0;border-radius:50%;background:none;color:var(--muted);font-size:20px;line-height:1;cursor:pointer}
@@ -689,7 +698,7 @@ const kmText=x=>x<10?x.toFixed(1)+' km':Math.round(x)+' km';
 
 /* ---------- map ---------- */
 const dark=()=>matchMedia('(prefers-color-scheme: dark)').matches&&document.documentElement.dataset.theme!=='light'||document.documentElement.dataset.theme==='dark';
-const legendHtml=()=>KINDS.map(k=>`<span><i class="pin ${k}"></i>${esc(T.kind1[k])}</span>`).join('')+(DATA.some(d=>d.cl)?`<span><i class="pin event cls"></i>${esc(T.kind1.cls)}</span>`:'');
+const legendHtml=()=>KINDS.map(k=>`<span><i class="mp ${k}">${ICO[k]}</i>${esc(T.kind1[k])}</span>`).join('')+(DATA.some(d=>d.cl)?`<span><i class="mp event cls">${ICO.cls}</i>${esc(T.kind1.cls)}</span>`:'');
 /* the page talks to the map only through this small set of calls (fit, view, zoom, pin ...), so Kakao and the old map are interchangeable.
    Until a map is ready the stand-in below keeps the last view asked for and the listeners. Zoom numbers are the old map's (Kakao level = 20 - zoom). */
 let map={ready:false,q:[],last:null,fit(b,o){this.last=['fit',b,o]},view(ll,z,a){this.last=['view',ll,z,a]},zoom:()=>7,fix(){},on(e,f){this.q.push([e,f])},
@@ -735,10 +744,11 @@ function leafletMap(){
     restyle(){prov.setStyle(landStyle);gu.setStyle(guStyle);han.setStyle(hanStyle);stDots.eachLayer(l=>l.setStyle(stDot()))},
     init(){railZoom()},
     pin(d,html,o){
-      const m=L.marker([d.lat,d.lng],{icon:L.divIcon({className:'',html,iconSize:[16,16],iconAnchor:[8-o[0],8-o[1]],popupAnchor:[o[0],o[1]]}),title:d.name,keyboard:true});
+      const sz=isSp(d)?[34,41]:[28,34];
+      const m=L.marker([d.lat,d.lng],{icon:L.divIcon({className:'',html,iconSize:sz,iconAnchor:[sz[0]/2-o[0],sz[1]-o[1]],popupAnchor:[o[0],o[1]-sz[1]]}),title:d.name,keyboard:true,zIndexOffset:isSp(d)?500:0});
       m.bindPopup(()=>popHtml(d));
       m.off('click',m._openPopup,m); /* Leaflet 1.9: the click that opens a bound popup */
-      const p={ll:[d.lat,d.lng],show(on){on?m.addTo(lm):m.remove()},el:()=>m.getElement(),front(on){m.setZIndexOffset(on?1000:0)},
+      const p={ll:[d.lat,d.lng],show(on){on?m.addTo(lm):m.remove()},el:()=>m.getElement(),front(on){m.setZIndexOffset(on?1000:isSp(d)?500:0)},
         open(){m.openPopup()},close(){m.closePopup()},isOpen:()=>m.isPopupOpen()};
       m.on('click',()=>p.onclick&&p.onclick());
       return p}};
@@ -765,7 +775,7 @@ function kakaoMap(){
     if(r.left<m.left+pad)dx=r.left-m.left-pad;else if(r.right>m.right-pad)dx=r.right-m.right+pad;
     if(dx||dy)km.panBy(dx,dy)};
   const popOpen=(p,d,o)=>{pd.innerHTML=`<button class="kx" type="button" aria-label="${esc(T.popX)}" title="${esc(T.popX)}">&times;</button>`+popHtml(d);
-    pd.style.transform=`translate(${o[0]}px,${o[1]-14}px)`;pov.setPosition(LL(p.ll));pov.setMap(km);popOf=p;requestAnimationFrame(autopan)};
+    pd.style.transform=`translate(${o[0]}px,${o[1]-(isSp(d)?46:39)}px)`;pov.setPosition(LL(p.ll));pov.setMap(km);popOf=p;requestAnimationFrame(autopan)};
   K.event.addListener(km,'click',popClose);
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&popOf){const p=popOf;popClose();const w=p.el();if(w)w.focus()}});
   /* English page: English station names under Kakao's Korean ones, only for stations in view from zoom 14 */
@@ -789,11 +799,11 @@ function kakaoMap(){
       meO.setPosition(LL(ll));meO.setMap(km)},
     restyle(){},init(){},
     pin(d,html,o){
-      const w=document.createElement('div');w.className='kpin';w.innerHTML=html;w.style.transform=`translate(${o[0]}px,${o[1]}px)`;
+      const w=document.createElement('div');w.className=isSp(d)?'kpin sp':'kpin';w.innerHTML=html;w.style.transform=`translate(${o[0]}px,${o[1]}px)`;
       w.tabIndex=0;w.setAttribute('role','button');w.title=d.name;w.setAttribute('aria-label',d.name);
-      const ov=new K.CustomOverlay({position:LL([d.lat,d.lng]),content:w,xAnchor:.5,yAnchor:.5,clickable:true,zIndex:2});
+      const ov=new K.CustomOverlay({position:LL([d.lat,d.lng]),content:w,xAnchor:.5,yAnchor:1,clickable:true,zIndex:isSp(d)?3:2});
       const p={ll:[d.lat,d.lng],on:false,show(on){if(on!==p.on){p.on=on;ov.setMap(on?km:null)}if(!on&&popOf===p)popClose()},
-        el:()=>p.on?w:null,front(on){ov.setZIndex(on?10:2)},open(){popOpen(p,d,o)},close(){if(popOf===p)popClose()},isOpen:()=>popOf===p};
+        el:()=>p.on?w:null,front(on){ov.setZIndex(on?10:isSp(d)?3:2)},open(){popOpen(p,d,o)},close(){if(popOf===p)popClose()},isOpen:()=>popOf===p};
       w.addEventListener('click',e=>{e.stopPropagation();p.onclick&&p.onclick()});
       w.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();p.onclick&&p.onclick()}});
       return p}};
@@ -831,12 +841,30 @@ const isM=()=>mq.matches&&document.body.dataset.view==='map';
 const MEM={};DATA.forEach(d=>(d.g||[]).forEach(h=>(MEM[h]=MEM[h]||[]).push(d)));
 const pinOf=id=>{const d=DATA.find(x=>x.id===id);return markers[id]||(d&&d.g?markers[d.g[0]]:null)};
 const memHtml=d=>{const m=MEM[d.id];if(!m)return'';return `<div class="mem"><div class="sub">${esc(d.k==='club'?T.memClub:T.memCourt)} ${m.length}</div><ul>${m.map(c=>`<li><button type="button" data-pick="${esc(c.id)}">${esc(c.name)}</button>${c.prog?`<small>${esc(c.prog.length>70?c.prog.slice(0,70)+'...':c.prog)}</small>`:''}</li>`).join('')}</ul></div>`};
-const OFF=[[0,0],[18,0],[-18,0],[0,18],[0,-18]];
-const pinHtml=d=>`<div class="pin ${d.k}${d.cl?' cls':''}"></div>${MEM[d.id]?`<b class="pc">${MEM[d.id].length}</b>`:''}`;
-const popHtml=d=>d.k==='event'?`<div class="pop"><span class="kb event${d.cl?' cls':''}">${esc(d.et||T.kind1.event)}</span><b>${esc(d.name)}</b><div class="when">${esc(d.dt)}</div><div class="sub">${esc(d.where)}</div><div>${esc(T.evReg)}: <span class="evst ${evSt(d)[0]}">${esc(evSt(d)[1])}</span></div><div class="plinks">${links(d,true)}</div></div>`:`<div class="pop"><span class="kb ${d.k}">${esc(T.kind1[d.k])}</span><b>${esc(d.name)}</b>${d.ko?`<div lang="ko">${esc(d.ko)}</div>`:''}<div class="sub">${esc(d.iot)}${d.cts?' | '+esc(d.cts):''}</div>${d.pr.length?`<div>${esc(d.pr[0][0])}: ${esc(d.pr[0][1])}</div>`:''}${d.k==='club'&&d.join?`<div class="sub">${esc(T.join)}: ${esc(d.join)}</div>`:''}<div class="plinks">${links(d,true)}</div>${memHtml(d)}</div>`;
+const OFF=[[0,0],[30,0],[-30,0],[60,0],[-60,0]];
+const SPD=new Date(Date.now()+324e5).toISOString().slice(0,10),isSp=d=>!!d.sp&&d.sp>=SPD;
+const ICO={court:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><g transform="rotate(35 12 12)"><rect x="6" y="1" width="11.5" height="13.5" rx="4.2"/><rect x="10" y="13.5" width="3.5" height="8.5" rx="1.5"/></g><circle cx="5" cy="5.5" r="2.6"/></svg>',
+ public:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 5 11h3.4L4.5 17h15l-3.9-6H19z" fill="currentColor"/><path d="M12 16v6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>',
+ club:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="9" cy="7.5" r="3.6"/><path d="M2 20.5c0-4.3 3-7 7-7s7 2.7 7 7z"/><circle cx="17.3" cy="8.6" r="2.8"/><path d="M17.5 13.2c2.9.2 4.7 2.7 4.7 6.3h-4.6c0-2.4-.7-4.5-2.2-5.8.6-.3 1.3-.5 2.1-.5z"/></svg>',
+ event:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v6.5a5 5 0 0 1-10 0z" fill="currentColor"/><path d="M7 5.5H4.2v1.2A3.6 3.6 0 0 0 7.8 10.3M17 5.5h2.8v1.2a3.6 3.6 0 0 1-3.6 3.6M12 14.5v4M8 21h8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
+ cls:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 1.5 8.8 12 14l10.5-5.2z" fill="currentColor"/><path d="M6 11.5v4.6c3.6 2.6 8.4 2.6 12 0v-4.6M21.3 9.3v5.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>'};
+const pinHtml=d=>{const sp=isSp(d)?' sp':'';return `<div class="mp ${d.k}${d.cl?' cls':''}${sp}">${ICO[d.cl?'cls':d.k]}</div>${MEM[d.id]?`<b class="pc">${MEM[d.id].length}</b>`:''}<span class="pl${sp}">${sp?`<em>${esc(T.adTag)}</em>`:''}${esc(d.name.replace(/\s*\(.*?\)/g,''))}</span>`};
+/* names under the pins: from zoom 13, promoted and highlighted ones first, then courts, tournaments, public courts and clubs; a name that would cover another name or pin stays hidden */
+const RANK={court:0,event:1,public:2,club:3};let dcq=0;
+const declutter=()=>{cancelAnimationFrame(dcq);dcq=requestAnimationFrame(()=>{if(!map.ready)return;
+  const el=map.el(),z=map.zoom(),mb=el.getBoundingClientRect();el.classList.toggle('pin-sm',z<10);
+  const on=DATA.filter(d=>markers[d.id]&&markers[d.id].el()).map(d=>{const w=markers[d.id].el();return{d,w,l:w.querySelector('.pl'),p:w.firstChild.getBoundingClientRect()}})
+    .filter(o=>o.l&&o.p.right>mb.left&&o.p.left<mb.right&&o.p.bottom>mb.top&&o.p.top<mb.bottom);
+  const pri=o=>isSp(o.d)?-2:o.d.id===st.sel?-1:RANK[o.d.k];
+  on.sort((a,b)=>pri(a)-pri(b)||b.p.top-a.p.top);
+  const hit=(a,b)=>a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom,taken=[];
+  for(const o of on){let show=z>=13||isSp(o.d);
+    if(show){const r=o.l.getBoundingClientRect();show=!taken.some(t=>hit(t,r))&&!on.some(x=>x!==o&&hit(x.p,r));if(show)taken.push(r)}
+    o.l.classList.toggle('on',show)}})};
+const popHtml=d=>d.k==='event'?`<div class="pop"><span class="kb event${d.cl?' cls':''}">${esc(d.et||T.kind1.event)}</span><b>${esc(d.name)}</b><div class="when">${esc(d.dt)}</div><div class="sub">${esc(d.where)}</div><div>${esc(T.evReg)}: <span class="evst ${evSt(d)[0]}">${esc(evSt(d)[1])}</span></div><div class="plinks">${links(d,true)}</div></div>`:`<div class="pop"><span class="kb ${d.k}">${esc(T.kind1[d.k])}</span>${isSp(d)?` <span class="kb adt">${esc(T.adTag)}</span>`:''}<b>${esc(d.name)}</b>${d.ko?`<div lang="ko">${esc(d.ko)}</div>`:''}<div class="sub">${esc(d.iot)}${d.cts?' | '+esc(d.cts):''}</div>${d.pr.length?`<div>${esc(d.pr[0][0])}: ${esc(d.pr[0][1])}</div>`:''}${d.k==='club'&&d.join?`<div class="sub">${esc(T.join)}: ${esc(d.join)}</div>`:''}<div class="plinks">${links(d,true)}</div>${memHtml(d)}</div>`;
 /* pins follow the filters: render() keeps the ids that pass in pinsOn */
 let pinsOn=new Set();
-const syncPins=()=>DATA.forEach(d=>{const mk=markers[d.id];if(mk)mk.show(pinsOn.has(d.id))});
+const syncPins=()=>{DATA.forEach(d=>{const mk=markers[d.id];if(mk)mk.show(pinsOn.has(d.id))});declutter()};
 function useMap(m){
   const old=map;map=m;
   old.q.forEach(([e,f])=>m.on(e,f));
@@ -845,7 +873,7 @@ function useMap(m){
     const mk=m.pin(d,pinHtml(d),OFF[d.off%OFF.length]);
     mk.onclick=()=>{select(d.id,false);if(isM())focusCar(d.id);else mk.isOpen()?mk.close():mk.open()};
     markers[d.id]=mk});
-  syncPins();m.init();
+  m.on('moveend',declutter);syncPins();m.init();
   const v=old.last||['fit',VIEWS[T.start]];m[v[0]](...v.slice(1));
   if(st.me)m.me(st.me);
   if(isM())rebuildCar();
@@ -987,7 +1015,7 @@ function select(id,fly){
   if(fly){const mk=pinOf(id);if(mk)map.view(mk.ll,Math.max(map.zoom(),d.rg===T.regions[0]?13:11),!mq.matches);if(mq.matches){rebuildCar(id)}else if(mk)mk.open()}
   else if(!mq.matches){const el=document.querySelector(`.card[data-id="${CSS.escape(id)}"]`);if(el)el.scrollIntoView({block:'nearest',behavior:'smooth'})}
 }
-function hl(id,on){const mk=pinOf(id),el=mk&&mk.el();if(!el)return;el.firstChild.classList.toggle('hl',on);mk.front(on)}
+function hl(id,on){const mk=pinOf(id),el=mk&&mk.el();if(!el)return;el.firstChild.classList.toggle('hl',on);mk.front(on);if(on){const l=el.querySelector('.pl');if(l)l.classList.add('on')}else declutter()}
 /* a club name inside a venue's popup opens that club's card */
 function onPick(e){const b=e.target.closest('[data-pick]');if(!b)return;const id=b.dataset.pick,d=DATA.find(x=>x.id===id);if(!match(d))doReset();if(mq.matches)setView('list');select(id,false);const el=document.querySelector(`.card[data-id="${CSS.escape(id)}"]`);if(el){el.scrollIntoView({block:'nearest',behavior:'smooth'});el.focus({preventScroll:true})}}
 
