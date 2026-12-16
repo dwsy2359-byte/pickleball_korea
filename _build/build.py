@@ -416,6 +416,11 @@ CT_PHONE = re.compile(r'\b0\d{1,3}-\d{3,4}-\d{4}\b')
 for _d in L:
     if 'contact' in _d:
         assert isinstance(_d['contact'], dict) and set(_d['contact']) <= CT_KEYS, ('contact', _d['id'])
+# 광고(제휴) 핀: data.json 장소에 "promo": "YYYY-MM-DD" (광고 마지막 날, 한국 시간)를 넣으면 그날까지 지도 핀이 크고 금색 테두리가 되고,
+# 이름표와 팝업에 '광고' 표시가 붙는다. 날짜가 지나면 페이지가 알아서 보통 핀으로 돌린다. 계약한 곳만 넣을 것.
+for _d in L:
+    if 'promo' in _d:
+        assert isinstance(_d['promo'], str) and re.fullmatch(r'\d{4}-\d{2}-\d{2}', _d['promo']), ('promo', _d['id'])
 def contact_of(i):
     d = BYID.get(i) or OP_COURTS.get(i) or {}
     if d.get('kind') == 'club': return {}   # 클럽 페이지는 공개 채널만, 전화번호 없음 (2026-12-11)
@@ -1797,7 +1802,7 @@ def map_rows(lang):
         r = dict(id=d['id'], k=d['kind'], lat=d['lat'], lng=d['lng'], io=d['inout'], pad=d['paddle'], op=open_play(d),
                  ap=bool(d.get('approx')), stale=bool(d.get('stale')), nv=nv, gm=gmap(d),
                  days=d.get('days', ''), ls=bool(d.get('lesson')), gs=bool(d.get('guest')), bg=bool(d.get('beginner')), kp=bool(d.get('kphone')), um=bool(d.get('unmanned')),
-                 ad=d.get('added', ''))
+                 ad=d.get('added', ''), sp=d.get('promo', ''))
         if lang == 'ko':
             solo, court = split_price(d['price'])
             if d['kind'] == 'court' and solo: pr = [['1인', solo], ['대관', court]]
@@ -1862,7 +1867,7 @@ def map_rows(lang):
     return rows
 
 TX = {
- 'ko': dict(kinds={'court': '피클볼장', 'public': '공공 코트', 'club': '클럽', 'event': '대회'}, kind1={'court': '피클볼장', 'public': '공공 코트', 'club': '클럽', 'event': '대회', 'cls': '레슨, 원데이 클래스'}, regions=KO_ORDER,
+ 'ko': dict(kinds={'court': '피클볼장', 'public': '공공 코트', 'club': '클럽', 'event': '대회'}, kind1={'court': '피클볼장', 'public': '공공 코트', 'club': '클럽', 'event': '대회', 'cls': '레슨, 원데이 클래스'}, adTag='광고', regions=KO_ORDER,
             region='지역', allRegions='전체 지역', adSlot='이 자리에 소개해 보세요', adSub='피클볼 플레이어에게 코트, 용품, 레슨, 대회를 알려요', adCta='광고 문의 →', adHref='contact.html#partner', sudo='수도권', sudoRegions=['서울', '경기', '인천'], rClear='선택 해제', rDone='닫기', indoor='실내', outdoor='실외', free='무료 패들', open='오픈플레이', chat='오픈채팅',
             tagFree='패들 무료대여', tagPaid='패들 유료대여', tagRent='패들 대여', tagOpen='오픈플레이', tagChat='오픈채팅/모임',
             tagApprox='대략 위치', tagStale='정보 오래됨', paddle='패들', program='운영', join='참여', parking='주차', src='출처',
@@ -1876,7 +1881,7 @@ TX = {
             tagLesson='레슨', tagGuest='게스트 참여', tagBeg='초보 환영', tagKphone='한국 번호 필요', tagUnmanned='무인 운영',
             fav='자주 가는 곳', favAdd='자주 가는 곳에 저장', favDel='자주 가는 곳에서 빼기', favEmpty='아직 저장한 곳이 없어요. 카드의 별(☆)을 누르면 이 브라우저에 저장돼요.',
             zIn='확대', zOut='축소', popX='닫기', locate='내 위치', guideL='사용 방법', gPrev='이전', gNext='다음', gDone='시작하기', gSkip='건너뛰기', gClose='닫기',
-            guide=[['피클볼 칠 곳을 한눈에', 'PC는 가운데 목록과 오른쪽 지도, 휴대폰은 아래 목록/지도 탭으로 봐요. 핀 색은 종류예요: 피클볼장, 공공 코트, 클럽, 대회(별). 핀은 대략 위치일 수 있어요.'],
+            guide=[['피클볼 칠 곳을 한눈에', 'PC는 가운데 목록과 오른쪽 지도, 휴대폰은 아래 목록/지도 탭으로 봐요. 핀 색과 그림은 종류예요: 피클볼장(패들), 공공 코트(나무), 클럽(사람), 대회(트로피). 핀은 대략 위치일 수 있어요.'],
                    ['찾고 거르기', '이름이나 동네로 검색하고, 지역과 필터(오픈플레이, 게스트 가능, 무료 패들, 레슨, 실내/실외)로 좁혀요. 휴대폰은 필터 버튼에 모두 있어요.'],
                    ['날짜로 보기', '날짜 칸에서 날짜를 누르면 그 요일에 운영하는 곳만 남아요. 숫자는 그날 갈 수 있는 곳 수, 보라 점은 그날 대회가 있다는 표시예요.'],
                    ['다가오는 대회', '대회 칸에서 D-day와 접수 상태를 보고, 누르면 지도에서 위치를 보여 줘요. 전체 일정은 대회 일정 페이지 달력에 있고, 캘린더로 구독할 수도 있어요.'],
@@ -1885,7 +1890,7 @@ TX = {
             tagNew='새로 추가', more='{n}곳 더 보기 (남은 {r}곳)', newWeek='이번 주 새로 추가된 곳', newRecent='최근 추가된 곳', newMore='새 소식 전체 보기', updates='updates.html', memCourt='이 구장을 쓰는 클럽', memClub='같은 곳의 다른 모임',
             guest='게스트 가능', anyDate='전체', anyDateL='날짜 전체', unit='곳', dateL='날짜', dPrev='이전 날짜', dNext='다음 날짜', evPrev='이전 대회', evNext='다음 대회', newPrev='앞으로', newNext='더 보기', splitL='목록과 지도 폭 조절 (더블클릭하면 원래대로)', evUp='다가오는 대회', evOn='{d} 대회', evMore='대회 {n}개 모두 보기', evMoreS='{n}개 ›',
             noDays='운영 요일을 확인하지 못한 곳 {n}곳', noDaysP='출처에 운영 요일이나 모임 요일이 없어서 위 목록과 지도에서 뺐어요. 가기 전에 운영 여부를 확인해 주세요.', countDay='{d}에 칠 수 있는 곳 {n}개', fKind='종류', fHow='참여 방법', fIO='실내/실외', fArea='지역', fSort='정렬', sortRec='추천 순', unkPrice='요금 확인 필요', filters='필터', fShow='{n}개 보기', onMap='지도에서 보기', daysL='운영 요일', daysC='모임 요일', daysUnk='요일 확인 필요', close='닫기'),
- 'en': dict(kinds={'court': 'Private courts', 'public': 'Public courts', 'club': 'Clubs', 'event': 'Tournaments'}, kind1={'court': 'Private court', 'public': 'Public court', 'club': 'Club', 'event': 'Tournament', 'cls': 'One-day class'}, regions=[EN_REGION[r] for r in KO_ORDER if r in EN_REGION],
+ 'en': dict(kinds={'court': 'Private courts', 'public': 'Public courts', 'club': 'Clubs', 'event': 'Tournaments'}, kind1={'court': 'Private court', 'public': 'Public court', 'club': 'Club', 'event': 'Tournament', 'cls': 'One-day class'}, adTag='Ad', regions=[EN_REGION[r] for r in KO_ORDER if r in EN_REGION],
             region='Area', allRegions='All areas', adSlot='Your ad here', adSub='For courts, gear, coaching and tournaments', adCta='Contact us →', adHref='contact.html#partner', sudo='Seoul area', sudoRegions=['Seoul', 'Gyeonggi', 'Incheon'], rClear='Clear', rDone='Done', indoor='Indoor', outdoor='Outdoor', free='Free paddles', open='Open play', chat='Open chat',
             tagFree='Free paddles', tagPaid='Paid paddle rental', tagRent='Paddle rental', tagOpen='Open play', tagChat='Open chat',
             tagApprox='Approx. location', tagStale='May be outdated', paddle='Paddles', program='Program', join='Book', parking='Parking', src='',
@@ -1899,7 +1904,7 @@ TX = {
             tagLesson='Lessons', tagGuest='Guests OK', tagBeg='Beginners welcome', tagKphone='Korean phone needed', tagUnmanned='Self-service (no staff)',
             fav='My courts', favAdd='Save to my courts', favDel='Remove from my courts', favEmpty='Nothing saved yet. Tap the star (☆) on a card to save it in this browser.',
             zIn='Zoom in', zOut='Zoom out', popX='Close', locate='My location', attribK='Station names: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> contributors', guideL='How to use', gPrev='Back', gNext='Next', gDone='Start', gSkip='Skip', gClose='Close',
-            guide=[['Places to play, at a glance', 'On a computer the list is in the middle and the map on the right; on a phone, switch with the List and Map tabs at the bottom. Pin colors show the type: private courts, public courts, clubs and tournaments (stars). Pins can be approximate.'],
+            guide=[['Places to play, at a glance', 'On a computer the list is in the middle and the map on the right; on a phone, switch with the List and Map tabs at the bottom. Pin colors and icons show the type: private courts (paddle), public courts (tree), clubs (people) and tournaments (trophy). Pins can be approximate.'],
                    ['Search and filter', 'Search by name or area, then narrow down by area and filters (open play, guests OK, free paddles, lessons, indoor or outdoor). On a phone they are all behind the Filters button.'],
                    ['Pick a day', 'Tap a date in the date strip to keep only places that run on that weekday. The number is how many places you can go that day; a purple dot means a tournament that day.'],
                    ['Upcoming tournaments', 'The tournament strip shows the D-day and sign-up state; tap one to see it on the map. The full list and a calendar are on the Tournaments page, and you can subscribe in your calendar app.'],
