@@ -1211,7 +1211,7 @@ def contact(lang):
 <p>대회, 코트, 레슨, 용품 관련 제휴 문의는 이메일 {MAIL}, {KAKAO["ko"]}, 인스타그램 DM {IG}로 받아요.</p>
 <h3 id="ads">광고 안내</h3>
 <ul>
-<li><b>광고 자리</b>: PC 지도 페이지 왼쪽 아래 (180x150), 한 곳이에요.</li>
+<li><b>광고 자리</b>: 지도 페이지(PC, 휴대폰)와 코트 페이지에 실려요. 정확한 자리는 문의 주시면 안내해 드려요.</li>
 <li><b>이런 홍보에 맞아요</b>: 피클볼 코트, 용품, 레슨, 대회</li>
 <li><b>누가 보나요</b>: 전국 피클볼 코트와 모임을 찾는 분들이 보는 페이지예요. 영어 지도도 있어서 한국에 사는 외국인도 봐요.</li>
 <li><b>문의할 때 알려 주세요</b>: 업체(또는 대회) 이름, 홍보하고 싶은 내용, 원하는 기간</li>
@@ -1252,7 +1252,7 @@ def contact(lang):
 <p>For partnership inquiries about tournaments, courts, coaching or equipment, contact us by email at {MAIL}, {KAKAO["en"]} (in Korean) or Instagram DM {IG}.</p>
 <h3 id="ads">Advertising</h3>
 <ul>
-<li><b>Spot</b>: bottom left of the map page on desktop (180x150), one spot only.</li>
+<li><b>Spot</b>: on the map page (desktop and mobile) and on court pages. Ask us for the exact spot.</li>
 <li><b>Good for</b>: pickleball courts, gear, coaching and tournaments</li>
 <li><b>Who sees it</b>: people looking for pickleball courts and clubs across Korea, in Korean and English.</li>
 <li><b>When you contact us, tell us</b>: your business or event name, what you want to promote, and for how long</li>
