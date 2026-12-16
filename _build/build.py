@@ -727,7 +727,7 @@ wfile('guide/paddle.html', shell('ko', 1, 'guide/paddle.html', 'en/guide/visitor
 body = f'''<p class="crumb"><a href="../">Map</a> / Visitor guide</p>
 <h1>Playing pickleball in Korea as a visitor</h1>
 <p class="lede">Visiting Seoul and want to play? You don't need a partner or your own paddle. Here is where to drop in, where to rent a paddle, and how booking works.</p>
-{op_cal('en')}
+<span id="open-play"></span>{op_cal('en')}
 <h2>Drop in alone: open play courts</h2>
 <p>Open play means you pay a per-person fee and the venue matches you into games by level. This is the easiest way in if you are traveling solo. The buttons open each venue's own sign-up page, where you can check open spots by time slot.</p>
 {solo_items('en')}
@@ -1935,7 +1935,7 @@ def map_page(lang):
                  h1='어디서 피클볼 치지? 전국 코트와 모임 지도',
                  lede='피클볼장, 공공 코트, 클럽과 오픈채팅을 한 지도에 모았어요. 요일, 실내/실외, 패들 대여, 오픈플레이, 레슨으로 거르고, 내 위치에서 가까운 순으로도 볼 수 있어요.',
                  search_ph='이름, 동네 검색', search_label='검색', view_label='보기 전환', list='목록', map='지도',
-                 filter_label='필터', panel_label='장소 목록', map_label='피클볼 장소 지도', about='이 지도 안내와 제보 방법', tabs_label='화면 이동', saved='저장', sched='대회 일정', menu='메뉴')
+                 filter_label='필터', panel_label='장소 목록', map_label='피클볼 장소 지도', about='이 지도 안내와 제보 방법', tabs_label='화면 이동', saved='저장', sched='대회 일정', op='오픈플레이', op_url='guide/solo.html', menu='메뉴')
     else:
         path, alt, depth = 'en/', '', 1
         f = dict(title='Where to play pickleball in Korea: courts, open play, tournaments and paddle rental',
@@ -1943,20 +1943,22 @@ def map_page(lang):
                  h1='Where to play pickleball in Korea',
                  lede='Private and public pickleball courts, plus local clubs that take guests, on one map with drop-in prices and paddle rental. Filter by area, day, indoor or outdoor, open play, lessons and free paddles, or sort by distance from you.',
                  search_ph='Search name or area', search_label='Search', view_label='Switch view', list='List', map='Map',
-                 filter_label='Filters', panel_label='Places', map_label='Pickleball map', about='About this map and how to report changes', tabs_label='Go to', saved='Saved', sched='Tournaments', menu='Menu')
+                 filter_label='Filters', panel_label='Places', map_label='Pickleball map', about='About this map and how to report changes', tabs_label='Go to', saved='Saved', sched='Events', op='Open play', op_url='guide/visitors.html#open-play', menu='Menu')
     f = {k: e(v) for k, v in f.items()}
     ic = lambda p: f'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{p}</svg>'
     tab_sched = (f'<a class="tab" href="schedule.html">' + ic('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>') + f'{f["sched"]}</a>') if SCHED else ''
     tabbar = (f'<nav class="tabbar" aria-label="{f["tabs_label"]}">'
               f'<button class="tab" type="button" data-view="list" aria-current="true">' + ic('<rect x="3" y="4" width="7" height="7" rx="2"/><rect x="14" y="4" width="7" height="7" rx="2"/><rect x="3" y="13" width="7" height="7" rx="2"/><rect x="14" y="13" width="7" height="7" rx="2"/>') + f'{f["list"]}</button>'
               f'<button class="tab" type="button" data-view="map">' + ic('<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2ZM9 4v14M15 6v14"/>') + f'{f["map"]}</button>'
+              # open play tab (owner 2026-12-16): the open play guide with its calendar (KO guide/solo.html, EN visitor guide)
+              + f'<a class="tab" href="{f["op_url"]}">' + ic('<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5M15 14.3c2.6-.4 4.8 1.2 5.5 4.2"/>') + f'{f["op"]}</a>'
               + tab_sched +
               f'<button class="tab" type="button" data-saved aria-pressed="false">' + ic('<path d="m12 3 2.7 5.6 6.1.8-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1-4.4-4.3 6.1-.8Z"/>') + f'{f["saved"]}</button>'
               '</nav>'
               # phones: the page menu is its own floating button at the bottom right, opening upward (owner 2026-12-12)
               f'<button class="mfab mnav" type="button" aria-expanded="false" aria-controls="mnav" aria-label="{f["menu"]}" title="{f["menu"]}">' + ic('<path d="M4 7h16M4 12h16M4 17h16"/>') + '</button>')
     mbtn = ''
-    for k in ('tabs_label', 'saved', 'sched', 'menu'): del f[k]
+    for k in ('tabs_label', 'saved', 'sched', 'op', 'op_url', 'menu'): del f[k]
     # every court page as a plain link under the map (the list above is drawn by script)
     ko = lang == 'ko'
     dirs = ''.join(f'<section><h3>{e(r if ko else EN_REGION[r])} ({sum(1 for x in PLACES if x["region"] == r)})</h3><ul>'
