@@ -173,7 +173,9 @@ button.btn.ghost{border:2px solid var(--court)}
 .op-slot.mine{border-color:var(--acc)}
 .op-slot label{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:center;cursor:pointer}
 .op-slot label.dis{cursor:default;opacity:.75}
-.op-slot input[type=checkbox]{width:22px;height:22px;grid-row:span 3;accent-color:var(--court)}
+.op-slot input[type=checkbox]{width:22px;height:22px;grid-row:1/span 4;accent-color:var(--court)}
+.op-slot label>:not(input){grid-column:2;min-width:0;overflow-wrap:anywhere}
+.op-t .nw{white-space:nowrap}
 .op-t small,.op-c small{color:var(--muted);font-size:14px}
 .op-c em{font-style:normal;font-size:13px;font-weight:700;color:light-dark(#9a3b00,#ffb37a);margin-left:4px}
 .op-slot.cancelled .op-c em,.op-slot.closed .op-c em,.op-slot.started .op-c em{color:var(--muted)}
@@ -194,7 +196,8 @@ button.btn.ghost{border:2px solid var(--court)}
 .op-pay dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:6px 0}
 .op-pay dt{color:var(--muted)}
 .op-pay dd{margin:0;font-weight:700}
-.op-acct{font-size:18px;letter-spacing:.02em}
+.op-acct{font-size:18px;letter-spacing:.02em;white-space:nowrap}
+@media (max-width:340px){.op-acct{font-size:16px;letter-spacing:0}}
 .op-form{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px 0;margin:18px 0}
 .op-f{display:flex;flex-direction:column;gap:4px;margin:10px 0}
 .op-f input,.op-f select{font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);max-width:340px}
@@ -210,6 +213,7 @@ button.btn.ghost{border:2px solid var(--court)}
 .op-more{font-size:13.5px;color:var(--muted);margin:-6px 0 12px 28px}.op-more summary{cursor:pointer}.op-more p{margin:6px 0 0}
 .op-msg{font-size:15px;margin:8px 0}
 .op-msg.bad{color:light-dark(#b00020,#ff8a8a)}
+.op-link{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 16px;margin:18px 0 0}.op-link summary{cursor:pointer;font-weight:700}.op-link[open] summary{margin-bottom:6px}.op-link .btn{margin-top:4px}
 .op-share{font:inherit;font-size:14px;margin-top:6px;padding:4px 12px;border-radius:999px;border:1.5px solid var(--line);background:none;color:var(--ink);cursor:pointer}
 .op-bar{position:sticky;bottom:0;background:var(--card);padding:10px 0 14px;border-top:1px solid var(--line)}
 .op-bar .btn{width:100%;justify-content:center}
@@ -253,3 +257,20 @@ button.btn.ghost{border:2px solid var(--court)}
 .opa [hidden],.op [hidden]{display:none!important}
 @media (max-width:640px){.opa-t thead{display:none}.opa-t tr{display:flex;flex-wrap:wrap;gap:2px 10px;border-bottom:1px solid var(--line);padding:6px 0}.opa-t td{border:0;padding:0;white-space:normal}.opa-t td.cks{flex-basis:100%}.opa-t td:first-child:not(:empty)::after{content:"."}}
 .opa-fs{border:1px solid light-dark(#d6dde6,#3a4a5e);border-radius:10px;padding:8px 12px;margin:6px 0;display:flex;flex-direction:column;gap:8px}.opa-fs legend{font-weight:700;padding:0 4px}
+.ct{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:10px 0}.ct>b{font-size:15px;margin-right:2px}.ct-b{display:flex;flex-wrap:wrap;gap:6px}.ct .btn{white-space:nowrap}
+.opcal{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px 8px;margin:22px 0 8px;max-width:760px}
+.opcal-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px}.opcal-h h2{margin:0;font-size:20px}
+.opcal-nav{display:flex;align-items:center;gap:8px}.opcal-w{font-weight:700;font-size:15px;min-width:92px;text-align:center}
+.opcal-nav button{font:inherit;font-size:22px;line-height:1;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.opcal-nav button:disabled{opacity:.35;cursor:default}
+.opcal-d{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:12px 0 6px}
+.opcal-d button{font:inherit;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 0 4px;border-radius:10px;border:1.5px solid transparent;background:none;color:var(--ink);cursor:pointer;min-width:0}
+.opcal-d button span{font-size:12px;color:var(--muted)}.opcal-d button b{font-size:17px}.opcal-d button i{font-style:normal;font-size:11.5px;font-weight:700;color:var(--court);min-height:16px}
+.opcal-d button.td b{text-decoration:underline;text-underline-offset:3px}
+.opcal-d button.has{background:var(--court2)}
+.opcal-d button.on{border-color:var(--court);background:var(--court);color:#fff}.opcal-d button.on span,.opcal-d button.on i{color:#fff}
+.opcal-d button:disabled{opacity:.35;cursor:default;background:none}
+.opcal-l h3{font-size:16px;margin:8px 0 4px}.opcal-l ul{list-style:none;margin:0;padding:0}
+.opcal-l li{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line)}
+.opcal-l li a{font-weight:600}.opcal-l li span{color:var(--muted);font-size:14px}.opcal-l li em{font-style:normal;font-size:14px;font-weight:700;color:var(--court)}
+.opcal-l li.dim em{color:var(--muted)}.opcal-note{margin:8px 0 4px}

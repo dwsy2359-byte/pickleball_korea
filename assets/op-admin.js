@@ -9,6 +9,7 @@
   var ERR = { bad_key: '링크가 맞지 않거나 회수된 링크예요. 대표 관리자(또는 SY)에게 새 링크를 받아 주세요.', forbidden: '대표 관리자만 할 수 있어요.',
     invalid: '입력값을 확인해 주세요.', date_range: '오늘부터 6개월 안의 날짜만 넣을 수 있어요.', not_found: '찾을 수 없어요. 새로고침해 주세요.', full: '정원과 대기가 모두 찼어요.', closed: '취소된 칸이에요.',
     nickname: '이름은 1~12자로 써 주세요.', phone: '전화번호를 확인해 주세요 (예: 010-1234-5678). 모르면 비워 두세요.', gender: '성별을 골라 주세요.', level: '레벨을 골라 주세요.', dupr: 'DUPR은 비우거나 1~8 사이 숫자로 써 주세요.',
+    contact_phone: '전화번호를 확인해 주세요 (예: 0507-1234-5678).', contact_kakao: '카카오톡 주소는 open.kakao.com/o/... 이나 pf.kakao.com/... 으로 써 주세요.', contact_insta: '인스타그램 아이디는 영문, 숫자, 밑줄(_), 점(.)만 써 주세요.',
     exists: '이미 등록된 코트예요.', net: '연결이 안 돼요. 잠시 뒤 다시 해 주세요.' };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function rpc(fn, body) {
@@ -138,13 +139,24 @@
       '<label>정원 <input type="number" name="cap" min="1" max="100" value="' + esc(s.capacity || ME.court.default_capacity) + '" required></label>' +
       '<label>참가비(원) <input type="number" name="fee" min="0" step="1000" value="' + esc(s.fee_won == null ? '' : s.fee_won) + '"></label>';
   }
+  // 코트 연락처: 운영자가 고친 값(null이 아니면), 아니면 사이트 기본값(data.json)
+  function ctVal(k, col) { var v = ME.court[col]; return v === null || v === undefined ? (((C.contacts || {})[ME.court.court_id] || {})[k] || '') : v; }
+  function contactBox() {
+    var dflt = ME.court.contact_phone == null && ME.court.contact_kakao == null && ME.court.contact_insta == null;
+    return '<details class="opa-note"><summary>코트 연락처 <small>(신청 화면과 코트 페이지의 문의 버튼)</small></summary><form class="opa-f col" id="f-ct">' +
+      '<label>전화번호 <input name="phone" maxlength="14" inputmode="tel" placeholder="예: 0507-1234-5678" value="' + esc(ctVal('phone', 'contact_phone')) + '"></label>' +
+      '<label>카카오톡 오픈채팅이나 채널 주소 <input name="kakao" maxlength="80" placeholder="예: https://open.kakao.com/o/abcd123" value="' + esc(ctVal('kakao', 'contact_kakao')) + '"></label>' +
+      '<label>인스타그램 아이디 <input name="insta" maxlength="60" placeholder="예: pickle.lab.korea" value="' + esc(ctVal('instagram', 'contact_insta')) + '"></label>' +
+      '<p class="small">비워 둔 칸의 버튼은 숨겨요. 누구나 볼 수 있는 곳이니 공개해도 되는 연락처만 넣어 주세요.' + (dflt ? ' 지금은 사이트에 처음 적힌 연락처를 보여 주고 있어요.' : '') + '</p>' +
+      '<p><button class="btn sm">저장</button> <button type="button" class="btn sm ghost" id="ct-reset"' + (dflt ? ' hidden' : '') + '>처음 값으로 되돌리기</button></p></form></details>';
+  }
   function renderWeek() {
     var b = body();
     var c = ME.court;
     b.innerHTML = '<details class="opa-note"' + (c.paused ? ' open' : '') + '><summary>공지와 신청 잠시 막기' + (c.paused ? ' <span class="tg warn">신청 막힘</span>' : '') + (c.notice ? '' : ' <small>(공지 없음)</small>') + '</summary>' +
       '<form class="opa-f col" id="f-note"><label>공지 한 줄 (신청 화면 위, 200자까지) <input name="notice" maxlength="200" value="' + esc(c.notice) + '"></label>' +
       '<label class="ck"><input type="checkbox" name="paused"' + (c.paused ? ' checked' : '') + '> 신청 잠시 막기 (모든 칸에 새 신청을 받지 않음. 이미 한 신청과 취소는 그대로)</label>' +
-      '<button class="btn sm">저장</button></form></details>' +
+      '<button class="btn sm">저장</button></form></details>' + contactBox() +
       '<div class="opa-wk"><button type="button" data-wk="-7">지난 주</button><b>' + md(week) + '(월) ~ ' + md(addDays(week, 6)) + '(일)</b><button type="button" data-wk="7">다음 주</button></div>' +
       (SESS.length ? SESS.map(sessionCard).join('') : '<p class="small">이 주에는 칸이 없어요. 반복 일정을 등록하거나 아래에서 칸을 추가하세요.</p>') +
       '<details class="opa-add"><summary>이 주에 칸 하나 추가</summary><form class="opa-f" data-newsession>' + sessionFields({ play_date: week < ME.today ? ME.today : week }) + '<button class="btn sm">칸 추가</button></form></details>' +
@@ -159,6 +171,13 @@
     b.querySelector('#f-note').onsubmit = function (ev) { ev.preventDefault(); var f = ev.target;
       rpc('op_admin_notice', { p_key: KEY, p_notice: val(f, 'notice'), p_paused: val(f, 'paused') })
         .then(function (r) { ME.court.notice = r.notice; ME.court.paused = r.paused; renderWeek(); alert('저장했어요.'); }).catch(fail); };
+    var fct = b.querySelector('#f-ct'), ctSave = function (reset) {
+      var f = fct, kk = val(f, 'kakao').replace(/\/+$/, ''), ig = val(f, 'insta').replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/[/?#].*$/, '').replace(/^@/, '');
+      if (kk && /^(open|pf)\.kakao\.com\//i.test(kk)) kk = 'https://' + kk;
+      rpc('op_admin_contact', { p_key: KEY, p_phone: val(f, 'phone'), p_kakao: kk, p_insta: ig, p_reset: !!reset })
+        .then(function (r) { ME.court.contact_phone = r.contact_phone; ME.court.contact_kakao = r.contact_kakao; ME.court.contact_insta = r.contact_insta; renderWeek(); alert('저장했어요.'); }).catch(fail); };
+    fct.onsubmit = function (ev) { ev.preventDefault(); ctSave(false); };
+    b.querySelector('#ct-reset').onclick = function () { if (confirm('사이트에 처음 적힌 연락처로 되돌릴까요?')) ctSave(true); };
     b.querySelectorAll('[data-wk]').forEach(function (x) { x.onclick = function () { week = addDays(week, +x.dataset.wk); drawWeek(); }; });
     b.querySelector('[data-newsession]').onsubmit = function (ev) { ev.preventDefault(); var f = ev.target;
       rpc('op_admin_session_save', { p_key: KEY, p_id: null, p_date: val(f, 'date'), p_start: val(f, 'start'), p_end: val(f, 'end'), p_level: val(f, 'level'), p_capacity: num(val(f, 'cap')), p_fee: num(val(f, 'fee')) }).then(function (r) { week = monday(r.play_date); drawWeek(); }).catch(fail); };
@@ -277,7 +296,7 @@
 
   // ----- 수정 기록 -----
   // 수정 기록의 이전 값/새 값을 한국어로 (내부 이름 대신)
-  var AK = { date: '날짜', play_date: '날짜', weekday: '요일', start: '시작', start_time: '시작', end: '끝', end_time: '끝', level: '레벨', capacity: '정원', fee_won: '참가비',
+  var AK = { contact_phone: '연락처 전화', contact_kakao: '연락처 카카오톡', contact_insta: '연락처 인스타그램', date: '날짜', play_date: '날짜', weekday: '요일', start: '시작', start_time: '시작', end: '끝', end_time: '끝', level: '레벨', capacity: '정원', fee_won: '참가비',
     active: '사용', status: '상태', paid: '입금/결제 확인', late_fee_paid: '취소비 받음', bank: '은행', account: '계좌', holder: '예금주', note: '안내', notice: '공지', paused: '신청 막기',
     name: '이름', role: '역할', owner: '대표', court_id: '코트', cancel_hours: '무료 취소 (시간 전)', late_fee_won: '늦은 취소비', default_capacity: '기본 정원', min_players: '최소 인원',
     show_names: '이름 공개', cancel_mode: '취소 규칙', pay_mode: '결제 방식', pay_link: '결제 링크', hold_minutes: '결제 대기(분)', promote_minutes: '대기자 결제 시간(분)', cleared_signups: '정리된 신청' };

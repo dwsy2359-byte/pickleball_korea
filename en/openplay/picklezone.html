@@ -21,6 +21,7 @@
 <article class="op" id="op">
 <h1>PickleZone Yeongdeungpo open play sign-up</h1>
 <p class="meta">Per person Open play ₩20,000 / 2 hrs</p>
+<div class="ct" data-ct="picklezone" data-lang="en" data-ct-phone="0507-1341-3465" data-ct-kakao="https://open.kakao.com/o/pwpvygEi" data-ct-instagram=""><b>Contact</b><span class="ct-b"><a class="btn sm ghost" href="tel:050713413465">Call 0507-1341-3465</a><a class="btn sm ghost" href="https://open.kakao.com/o/pwpvygEi" target="_blank" rel="noopener">KakaoTalk open chat</a></span></div>
 <p class="op-notice" id="op-notice" hidden></p>
 <p class="small" id="op-loading">Loading the schedule...</p>
 <div class="op-down" id="op-down" hidden><p><b>Sign-ups are not available right now.</b> Please sign up this way instead:</p><p>Naver Booking</p></div>
@@ -29,6 +30,13 @@
 <section id="op-week" hidden><h2>Open play this week</h2><div class="op-slots" id="op-slots0"></div></section>
 <section id="op-next" hidden><h2>Open play next week</h2><div class="op-slots" id="op-slots1"></div></section>
 <section id="op-next2" hidden><h2>Open play the week after</h2><div class="op-slots" id="op-slots2"></div></section>
+<details class="op-link" id="op-link" hidden><summary>Signed up on another device? Load my sign-ups</summary>
+<p class="small">Enter the phone number and PIN you used, and you can see and cancel those sign-ups on this device too.</p>
+<label class="op-f"><b>Phone number you signed up with</b><input id="op-l-phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13" placeholder="e.g. 010-1234-5678"></label>
+<label class="op-f"><b>4-digit PIN</b><input id="op-l-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="current-password"></label>
+<button type="button" class="btn sm" id="op-l-go">Load</button>
+<p class="op-msg" id="op-l-msg" role="status" aria-live="polite"></p>
+</details>
 <form class="op-form" id="op-form" hidden novalidate>
 <label class="op-f"><b>Name (real name)</b><input id="op-nick" name="nickname" maxlength="12" minlength="2" autocomplete="name" placeholder="e.g. Minsu Kim" required></label>
 <p class="small op-names-note" id="op-names-note">The list shows your name partly hidden, like J**n.</p>
@@ -38,12 +46,14 @@
 <label class="op-f"><b>DUPR (optional)</b><input id="op-dupr" inputmode="decimal" placeholder="e.g. 3.25" maxlength="5"></label>
 <label class="op-f"><b>Phone number for contact</b><input id="op-phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13" placeholder="e.g. 010-1234-5678" required></label>
 <p class="small">We'll contact you if the schedule changes.</p>
+<label class="op-f"><b>4-digit PIN</b><input id="op-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="new-password" required></label>
+<p class="small">Use it to open your sign-ups on another phone, computer or browser. Forgot it? Ask the court.</p>
 <p class="op-rule" id="op-rule">Free cancellation until 3 hours before, then a 5,000 won fee. Waitlist: always free.</p>
 <p class="op-rule">Booked via Naver, Instagram or phone? PickleZone will add you after checking.</p>
 <p class="small" id="op-paynote" hidden></p>
 <p class="op-rule">A court rental may cancel a session (no fee).</p>
 <label class="op-agree"><input type="checkbox" id="op-agree"> <span>I agree to the privacy terms. Under 14? A guardian signs up at the court.</span></label>
-<details class="op-more"><summary>Details</summary><p>We collect name, gender, level, DUPR and phone. Used for the list, contact about changes and no-show checks. Deleted 30 days after the session (no-show records: 1 year). If you don't agree, sign up at the court. <a href="../privacy.html">Privacy policy</a></p></details>
+<details class="op-more"><summary>Details</summary><p>We collect name, gender, level, DUPR, phone and a 4-digit PIN (stored encrypted). Used for the list, contact about changes, no-show checks and loading your sign-ups on another device. Deleted 30 days after the session (no-show records: 1 year). If you don't agree, sign up at the court. <a href="../privacy.html">Privacy policy</a></p></details>
 <p class="op-msg" id="op-msg" role="status" aria-live="polite"></p>
 <div class="op-bar"><button type="submit" class="btn" id="op-submit" disabled>Pick a time slot</button></div>
 </form>
@@ -52,6 +62,6 @@
 <script src="../../assets/op.js" defer></script>
 <!-- AD SLOT: 광고 단위 코드를 여기에 -->
 </main>
-<footer class="foot"><p>Information as of December 14, 2026. Prices and hours change often, so check the booking page before you go.</p><p class="contact">Reports and questions: Instagram <a href="https://www.instagram.com/pickle.lab.korea/" rel="noopener">@pickle.lab.korea</a> | <a href="https://open.kakao.com/o/sFnSYM0i" target="_blank" rel="noopener">KakaoTalk open chat</a> | <a href="../../en/contact.html#partner">Partnerships</a></p><p class="links">New to playing in Korea? <a href="../../en/guide/visitors.html">Visitor guide</a> | <a href="../../en/guide/lessons.html">Lessons</a> | <a href="../../en/guide/seoul.html">Seoul by neighborhood</a> | <a href="../../en/guide/outside-seoul.html">Busan, Jeju and other cities</a></p><p class="install" id="install" hidden><button type="button" hidden>Add to home screen</button><span class="ios" hidden>iPhone: tap the Share button in Safari, then "Add to Home Screen".</span></p><p class="rights">© 2026 pickle_lab. We research and compile this information ourselves. Short quotes with a link back are welcome. Copying the lists or map data in bulk, or collecting them automatically, is not allowed without permission.</p><p class="legal"><a href="../../en/contact.html#rights">Terms</a> <a href="../../en/privacy.html">Privacy</a> <a href="../../en/about.html">About</a></p></footer>
+<footer class="foot"><p>Information as of December 16, 2026. Prices and hours change often, so check the booking page before you go.</p><p class="contact">Reports and questions: Instagram <a href="https://www.instagram.com/pickle.lab.korea/" rel="noopener">@pickle.lab.korea</a> | <a href="https://open.kakao.com/o/sFnSYM0i" target="_blank" rel="noopener">KakaoTalk open chat</a> | <a href="../../en/contact.html#partner">Partnerships</a></p><p class="links">New to playing in Korea? <a href="../../en/guide/visitors.html">Visitor guide</a> | <a href="../../en/guide/lessons.html">Lessons</a> | <a href="../../en/guide/seoul.html">Seoul by neighborhood</a> | <a href="../../en/guide/outside-seoul.html">Busan, Jeju and other cities</a></p><p class="install" id="install" hidden><button type="button" hidden>Add to home screen</button><span class="ios" hidden>iPhone: tap the Share button in Safari, then "Add to Home Screen".</span></p><p class="rights">© 2026 pickle_lab. We research and compile this information ourselves. Short quotes with a link back are welcome. Copying the lists or map data in bulk, or collecting them automatically, is not allowed without permission.</p><p class="legal"><a href="../../en/contact.html#rights">Terms</a> <a href="../../en/privacy.html">Privacy</a> <a href="../../en/about.html">About</a></p></footer>
 </body>
 </html>

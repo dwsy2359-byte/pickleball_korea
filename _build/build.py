@@ -406,6 +406,43 @@ def op_box(lang, i):
             + (f'<p class="small">{e(nt)}</p>' if nt else '') +
             f'<a class="btn sm" href="../openplay/{i}.html">{"신청하기" if ko else "Sign up"}</a></section>')
 
+# 코트 연락처 버튼 (전화, 카카오톡 오픈채팅/채널, 인스타그램), 2026-12-16 소유자 요청.
+# 처음 값: data.json의 "contact" ({phone, kakao, instagram})가 있으면 그것, 없으면 참여 방법(join) 글에 적힌 값.
+# 모집판이 열린 코트는 운영자가 관리 화면에서 고친 값(op_courts.contact_*, null이면 이 기본값)이 있으면 site.js와 op.js가 그 값으로 바꿔 그린다.
+CT_KEYS = {'phone', 'kakao', 'instagram'}
+CT_PHONE = re.compile(r'\b0\d{1,3}-\d{3,4}-\d{4}\b')
+for _d in L:
+    if 'contact' in _d:
+        assert isinstance(_d['contact'], dict) and set(_d['contact']) <= CT_KEYS, ('contact', _d['id'])
+def contact_of(i):
+    d = BYID.get(i) or OP_COURTS.get(i) or {}
+    if d.get('kind') == 'club': return {}   # 클럽 페이지는 공개 채널만, 전화번호 없음 (2026-12-11)
+    if 'contact' in d: return {k: v for k, v in d['contact'].items() if v}
+    j, c = d.get('join') or '', {}
+    m = CT_PHONE.search(j)
+    if m: c['phone'] = m.group(0)
+    m = re.search(r'(?:open\.kakao\.com/o/|pf\.kakao\.com/)[A-Za-z0-9_]+', j)
+    if m: c['kakao'] = 'https://' + m.group(0)
+    m = re.search(r'@([A-Za-z0-9_.]{2,30})', j) if '인스타' in j else None
+    if m: c['instagram'] = m.group(1).rstrip('.')
+    return c
+def ct_btns(lang, c):   # site.js, op.js의 ctBtns와 같은 모양
+    ko = lang == 'ko'; out = []
+    if c.get('phone'): out.append(f'<a class="btn sm ghost" href="tel:{re.sub(r"[^0-9]", "", c["phone"])}">{"전화" if ko else "Call"} {e(c["phone"])}</a>')
+    if c.get('kakao'):
+        lb = ('카카오톡 오픈채팅' if ko else 'KakaoTalk open chat') if 'open.kakao' in c['kakao'] else ('카카오톡 채널' if ko else 'KakaoTalk channel')
+        out.append(f'<a class="btn sm ghost" href="{e(c["kakao"])}" target="_blank" rel="noopener">{lb}</a>')
+    if c.get('instagram'): out.append(f'<a class="btn sm ghost" href="https://www.instagram.com/{e(c["instagram"])}/" target="_blank" rel="noopener">{"인스타그램" if ko else "Instagram"} @{e(c["instagram"])}</a>')
+    return ''.join(out)
+def contact_box(lang, i, live=None, keep=False):   # keep: 기본값이 없어도 빈 칸을 숨겨 둠 (신청 화면은 op.js가 채움)
+    c = contact_of(i); b = ct_btns(lang, c)
+    live = op_live(i) if live is None else live
+    if not b and not live and not keep: return ''
+    ds = ''.join(f' data-ct-{k}="{e(c.get(k, ""))}"' for k in ('phone', 'kakao', 'instagram'))
+    src = f' data-op-url="{e(OP_URL)}" data-op-key="{e(OP_KEY)}"' if live else ''
+    return (f'<div class="ct" data-ct="{i}" data-lang="{lang}"{ds}{src}{"" if b else " hidden"}>'
+            f'<b>{"문의" if lang == "ko" else "Contact"}</b><span class="ct-b">{b}</span></div>')
+
 def court_body(lang, d):
     ko = lang == 'ko'; i = d['id']; x = EXTRA_EN.get(i, {}); n = EN[i]
     T = (lambda a, b: a) if ko else (lambda a, b: b)
@@ -451,7 +488,7 @@ def court_body(lang, d):
     # how to book
     prog, join = (d.get('program') or '', d['join']) if ko else (n[8], n[9])
     if op_live(i): join = T('오픈플레이: 아래 신청하기 버튼. 그 외: ', 'Open play: Sign up button below. Other bookings: ') + join   # 실제 모집판이 열리면 오픈플레이 신청은 이 사이트에서만 (2026-12-16 소유자). 대관, 레슨은 원래 예약처 그대로
-    joinbox = '<dl class="join">' + (f'<dt>{T("운영", "Program")}</dt><dd>{e(prog)}</dd>' if prog else '') + f'<dt>{T("예약, 참여", "How to book")}</dt><dd>{e(join)}</dd></dl>'
+    joinbox = '<dl class="join">' + (f'<dt>{T("운영", "Program")}</dt><dd>{e(prog)}</dd>' if prog else '') + f'<dt>{T("예약, 참여", "How to book")}</dt><dd>{e(join)}</dd></dl>' + contact_box(lang, i)
     # how to get there
     nv = f'<a class="btn ghost" href="{naver(d)}" target="_blank" rel="noopener">{T("네이버 지도", "Naver Map")}</a>'
     gm = f'<a class="btn ghost" href="{gmap(d)}" target="_blank" rel="noopener">{T("구글 지도", "Google Maps")}</a>'
@@ -599,6 +636,22 @@ SOLO_LINK = {
     'p316': ('https://open.kakao.com/o/gjo9nTNi', '오픈채팅에서 신청하기', 'Join via KakaoTalk open chat'),
 }
 
+def op_cal(lang):
+    # 오픈플레이 달력 (2026-12-16 소유자 요청): 모집판이 열린 코트의 오늘부터 15일치 칸을 주 단위로, 화살표로 넘김.
+    # 칸과 인원 숫자만 공개 view(op_session_counts)에서 받아 site.js가 그린다 (이름, 계좌 없음). 모집판 코트가 늘면 자동으로 같이 보임
+    ko = lang == 'ko'
+    courts = [{'id': i, 'name': re.sub(r'\s*\(.*?\)', '', BYID[i]['name']) if ko else EN[i][0], 'url': f'../openplay/{i}.html'}   # guide/와 en/guide/ 모두 ../openplay/
+              for i in OP_COURTS if i in BYID and op_live(i)]
+    if not courts: return ''
+    T = (lambda a, b: a) if ko else (lambda a, b: b)
+    data = e(json.dumps(courts, ensure_ascii=False))
+    return (f'<section class="opcal" data-opcal="{data}" data-op-url="{e(OP_URL)}" data-op-key="{e(OP_KEY)}" data-lang="{lang}">'
+            f'<div class="opcal-h"><h2>{T("오픈플레이 달력", "Open play calendar")}</h2>'
+            f'<div class="opcal-nav"><button type="button" class="opcal-p" aria-label="{T("이전 주", "Previous week")}" disabled>&lsaquo;</button>'
+            f'<span class="opcal-w"></span><button type="button" class="opcal-n" aria-label="{T("다음 주", "Next week")}" disabled>&rsaquo;</button></div></div>'
+            f'<div class="opcal-d" role="group" aria-label="{T("날짜", "Dates")}"></div><div class="opcal-l" aria-live="polite"><p class="small">{T("일정을 불러오는 중이에요...", "Loading the schedule...")}</p></div>'
+            f'<p class="small opcal-note">{T("이 사이트에서 신청을 받는 코트의 일정이에요. 오늘부터 2주 뒤까지 보여요.", "Sessions at courts that take sign-ups on this site, from today to two weeks ahead.")}</p></section>')
+
 def solo_items(lang):
     ids = ['plab_morerally', 'picklezone', 'spomotive', 'picklehere', 'picklist', 'p316']
     out = []
@@ -633,6 +686,7 @@ clubs_free = [d for d in L if d['kind'] == 'club' and d['paddle'] == '무료대�
 body = f'''<p class="crumb"><a href="../">지도</a> / 오픈플레이</p>
 <h1>피클볼 오픈플레이: 혼자 가도 게임 되는 코트</h1>
 <p class="lede">같이 칠 사람이 없어도 괜찮아요. 오픈플레이는 1인 요금만 내고 신청하면 코트에서 레벨 맞춰 게임을 붙여 주는 방식이에요.</p>
+{op_cal('ko')}
 <h2>오픈플레이 되는 코트</h2>
 <p>버튼을 누르면 각 구장의 신청 화면이 열려요. 시간대별 남은 자리는 그 화면에서 확인하세요.</p>
 {solo_items('ko')}
@@ -673,6 +727,7 @@ wfile('guide/paddle.html', shell('ko', 1, 'guide/paddle.html', 'en/guide/visitor
 body = f'''<p class="crumb"><a href="../">Map</a> / Visitor guide</p>
 <h1>Playing pickleball in Korea as a visitor</h1>
 <p class="lede">Visiting Seoul and want to play? You don't need a partner or your own paddle. Here is where to drop in, where to rent a paddle, and how booking works.</p>
+{op_cal('en')}
 <h2>Drop in alone: open play courts</h2>
 <p>Open play means you pay a per-person fee and the venue matches you into games by level. This is the easiest way in if you are traveling solo. The buttons open each venue's own sign-up page, where you can check open spots by time slot.</p>
 {solo_items('en')}
@@ -1225,7 +1280,7 @@ def privacy(lang):
     if lang == 'ko':
         body = f'''<p class="crumb"><a href="./">지도</a> / 개인정보처리방침</p>
 <h1>개인정보처리방침</h1>
-<p class="lede">pickle_lab(이하 '이 사이트')은 방문자의 개인정보를 소중히 다뤄요. 회원가입은 없고, 오픈플레이 모집판에서만 이름, 성별, 레벨, 연락받을 전화번호, DUPR(선택)을 받아요. 이메일은 받지 않아요. 아래는 이 사이트가 쓰는 오픈플레이 모집판, 방문 통계, 브라우저 저장 기능, 광고, 문의 처리에 관한 안내예요.</p>
+<p class="lede">pickle_lab(이하 '이 사이트')은 방문자의 개인정보를 소중히 다뤄요. 회원가입은 없고, 오픈플레이 모집판에서만 이름, 성별, 레벨, 연락받을 전화번호, 4자리 비밀번호, DUPR(선택)을 받아요. 이메일은 받지 않아요. 아래는 이 사이트가 쓰는 오픈플레이 모집판, 방문 통계, 브라우저 저장 기능, 광고, 문의 처리에 관한 안내예요.</p>
 <h2>1. 직접 받는 정보</h2>
 <ul>
 <li>회원가입, 로그인, 댓글이 없어요. 입력 양식은 오픈플레이 모집판 신청 화면에만 있어요 (아래 2번).</li>
@@ -1234,10 +1289,11 @@ def privacy(lang):
 <h2>2. 오픈플레이 모집판</h2>
 <p>코트별 오픈플레이 신청 화면(openplay/)에서 신청할 때만 아래 정보를 받아요.</p>
 <ul>
-<li><b>받는 항목</b>: 이름(실명, 필수), 성별(남/여, 필수), 레벨(셀프 평가, 필수), 휴대폰 번호(필수), DUPR 점수(선택), 이 브라우저에서 만든 무작위 기기 값, 신청 시각과 신청 상태(결제 대기, 확정, 대기, 취소, 늦은 취소), "결제했어요"를 누른 시각. 이메일, 계좌, 카드 정보는 받지 않아요. 휴대폰 번호는 문자 인증을 하지 않고, 이 사이트가 문자를 보내지도 않아요.</li>
+<li><b>받는 항목</b>: 이름(실명, 필수), 성별(남/여, 필수), 레벨(셀프 평가, 필수), 휴대폰 번호(필수), 4자리 비밀번호(필수), DUPR 점수(선택), 이 브라우저에서 만든 무작위 기기 값, 신청 시각과 신청 상태(결제 대기, 확정, 대기, 취소, 늦은 취소), "결제했어요"를 누른 시각. 이메일, 계좌, 카드 정보는 받지 않아요. 휴대폰 번호는 문자 인증을 하지 않고, 이 사이트가 문자를 보내지도 않아요.</li>
 <li><b>이용 목적</b>: 코트 운영자의 명단 확인, 정원과 대기 관리, 레벨별, 남녀별 칸 맞추기, 내 신청 취소와 중복 신청 막기. 휴대폰 번호는 코트 사정으로 인한 취소나 일정 변경처럼 문제가 생겼을 때 코트 운영자가 연락하는 데, 그리고 노쇼 기록을 확인하는 데만 써요.</li>
 <li><b>공개되는 정보</b>: 이름 가운데 글자를 가린 것(예: 홍*동), 성별, 신청 순서가 그 칸의 신청 목록에 공개돼요 (예: "1. 홍*동 (남)"). 전체 이름은 공개하지 않아요. 코트가 이름 공개를 끄면 인원 수와 남/여 인원 수만 보여요. 신청 화면은 검색 결과에 나오지 않게 설정했어요.</li>
 <li><b>기기 값</b>: 서버에는 기기 값을 바꿔 만든 해시만 저장하고, 내 신청을 확인하고 취소하는 데만 써요.</li>
+<li><b>4자리 비밀번호</b>: 다른 기기나 브라우저에서 휴대폰 번호와 함께 넣어 내 신청을 불러오는 데만 써요. 원래 숫자는 저장하지 않고 되돌릴 수 없게 암호화한 값만 신청 기록과 함께 저장했다가 같이 지워요. 불러온 기기는 그 신청을 보고 취소할 수 있어요. 비밀번호가 10번 틀리면 30분 동안 막히고, 틀린 횟수는 휴대폰 번호를 해시로 바꾼 값과 함께 하루 동안만 보관해요.</li>
 <li><b>보관 기간</b>: 모임 날짜로부터 30일이 지나면 신청 기록(휴대폰 번호 포함)을 지우고, 통계용으로 칸별 인원 숫자만 남겨요. 코트 운영자가 노쇼로 체크한 신청만 노쇼 기록(휴대폰 번호, 기기 해시, 모임 날짜)으로 1년 보관한 뒤 지워요. 운영자가 노쇼 체크를 풀면 바로 지워요.</li>
 <li><b>동의를 거부할 권리</b>: 위 정보의 수집과 이용에 동의하지 않을 수 있어요. 다만 동의하지 않으면 신청 화면으로는 신청할 수 없고, 코트에 직접 문의해야 해요.</li>
 <li>만 14세 미만은 신청 화면으로 신청할 수 없어요. 보호자가 코트에 직접 신청해 주세요.</li>
@@ -1303,7 +1359,7 @@ def privacy(lang):
 <h2>13. 방문자의 권리와 문의</h2>
 <ul>
 <li>보내신 제보나 문의 내용을 확인하거나 지워 달라고 요청할 수 있어요.</li>
-<li>오픈플레이 신청은 신청한 기기의 신청 화면에서 직접 취소할 수 있어요. 다른 기기에서 한 신청을 지워 달라는 요청은 코트 운영자나 아래 연락처로 해 주세요.</li>
+<li>오픈플레이 신청은 신청한 기기의 신청 화면에서 직접 취소할 수 있어요. 다른 기기에서는 휴대폰 번호와 4자리 비밀번호로 내 신청을 불러온 뒤 취소할 수 있어요. 비밀번호를 잊었다면 코트 운영자나 아래 연락처로 요청해 주세요.</li>
 <li>개인정보 보호 담당: pickle_lab, 이메일 {MAIL}</li>
 <li>개인정보 침해 신고와 상담은 <a href="https://privacy.kisa.or.kr" target="_blank" rel="noopener">개인정보침해신고센터</a>(국번 없이 118)에서도 받아요.</li>
 </ul>
@@ -1314,7 +1370,7 @@ def privacy(lang):
                      'pickle_lab 피클볼 지도의 개인정보처리방침이에요. 오픈플레이 모집판, 방문 통계, 쿠키, 광고, 제보와 문의로 받은 정보를 어떻게 다루는지 안내해요.', body, lastmod=PRIVACY_DATE)
     body = f'''<p class="crumb"><a href="./">Map</a> / Privacy policy</p>
 <h1>Privacy policy</h1>
-<p class="lede">pickle_lab ("this site") has no accounts. Only the open play sign-up board asks for your name, gender, level, a phone number for contact and, optionally, a DUPR rating. We do not ask for your email. This page explains the open play board, visitor statistics, browser storage, advertising and message handling this site uses.</p>
+<p class="lede">pickle_lab ("this site") has no accounts. Only the open play sign-up board asks for your name, gender, level, a phone number for contact, a 4-digit PIN and, optionally, a DUPR rating. We do not ask for your email. This page explains the open play board, visitor statistics, browser storage, advertising and message handling this site uses.</p>
 <h2>1. Information we collect directly</h2>
 <ul>
 <li>There are no accounts, logins or comments. The only form is the open play sign-up page (section 2).</li>
@@ -1323,10 +1379,11 @@ def privacy(lang):
 <h2>2. Open play sign-up board</h2>
 <p>We collect the following only when you sign up on a court's open play page (openplay/).</p>
 <ul>
-<li><b>What we collect</b>: your real name (required), gender (male/female, required), level (self-rated, required), mobile phone number (required), DUPR rating (optional), a random device value created in your browser, the sign-up time and status (payment pending, confirmed, waitlist, cancelled, late cancellation) and when you tapped "I paid". We do not collect email addresses, bank details or card details. Phone numbers are not verified by text message, and this site does not send texts.</li>
+<li><b>What we collect</b>: your real name (required), gender (male/female, required), level (self-rated, required), mobile phone number (required), a 4-digit PIN (required), DUPR rating (optional), a random device value created in your browser, the sign-up time and status (payment pending, confirmed, waitlist, cancelled, late cancellation) and when you tapped "I paid". We do not collect email addresses, bank details or card details. Phone numbers are not verified by text message, and this site does not send texts.</li>
 <li><b>Why</b>: so the court organizer can check the list, to manage capacity and the waitlist, to balance sessions by level and by gender, and to let you cancel your own sign-up and prevent duplicates. Your phone number is used only by the court organizer to contact you if something comes up, such as a court cancellation or time change, and to check no-show records.</li>
 <li><b>What is public</b>: your name with the middle letters hidden (for example J**n), your gender and place in line appear in that session's sign-up list (for example "1. J**n (M)"). Your full name is not made public. If the court turns this off, only the head count and the number of men and women are shown. Sign-up pages are set to stay out of search results.</li>
 <li><b>Device value</b>: the server stores only a hash of it, used only to find and cancel your own sign-ups.</li>
+<li><b>4-digit PIN</b>: used only to load your sign-ups on another device or browser together with your phone number. The digits themselves are not stored; only a one-way encrypted value is kept with the sign-up record and deleted with it. A device that loads your sign-ups can see and cancel them. After 10 wrong tries, loading is blocked for 30 minutes; the count of wrong tries is kept for one day with a hash of the phone number.</li>
 <li><b>How long</b>: sign-up records (including phone numbers) are deleted 30 days after the session date. Only the head count per session is kept for statistics. Only sign-ups the organizer marks as no-shows are kept as no-show records (phone number, device hash, session date) for 1 year and then deleted; they are deleted at once if the organizer removes the no-show mark.</li>
 <li><b>Your right to decline</b>: you may decline to give this information. If you do, you cannot sign up on the sign-up page and need to contact the court directly.</li>
 <li>Children under 14 cannot sign up on the sign-up page. A parent or guardian should sign up with the court directly.</li>
@@ -1392,7 +1449,7 @@ def privacy(lang):
 <h2>13. Your rights and contact</h2>
 <ul>
 <li>You can ask us to show or delete a message you sent.</li>
-<li>You can cancel an open play sign-up yourself on the sign-up page of the device you used. To remove a sign-up made on another device, contact the court organizer or us.</li>
+<li>You can cancel an open play sign-up yourself on the sign-up page of the device you used. On another device, load your sign-ups with your phone number and 4-digit PIN, then cancel. If you forgot the PIN, contact the court organizer or us.</li>
 <li>Privacy contact: pickle_lab, {MAIL}</li>
 </ul>
 <h2>14. Changes</h2>
@@ -1981,11 +2038,13 @@ OP_TXT = {
         names='목록에는 홍*동처럼 가려서 보여요.',
         phone='연락받을 전화번호', phone_ph='예: 010-1234-5678',
         phone_note='일정이 바뀌면 연락드려요.',
+        pin='비밀번호 (숫자 4자리)', pin_note='다른 기기나 브라우저에서 내 신청을 불러올 때 써요. 잊으면 코트에 문의해 주세요.',
+        link_sum='다른 기기에서 신청했나요? 내 신청 불러오기', link_note='신청할 때 쓴 전화번호와 비밀번호를 넣으면 이 기기에서도 내 신청을 보고 취소할 수 있어요.', link_btn='불러오기', link_phone='신청할 때 쓴 전화번호',
         consent='개인정보 수집, 이용에 동의해요. 만 14세 미만은 보호자가 코트에 직접 신청해 주세요.', more='자세히',
-        consent_more='받는 정보: 이름, 성별, 레벨, DUPR, 전화번호. 쓰는 곳: 신청 명단, 일정 변경 연락, 노쇼 확인. 보관: 모임 30일 뒤 삭제 (노쇼 기록은 1년). 동의하지 않으면 코트에 직접 신청해 주세요.',
+        consent_more='받는 정보: 이름, 성별, 레벨, DUPR, 전화번호, 4자리 비밀번호(암호화해서 저장). 쓰는 곳: 신청 명단, 일정 변경 연락, 노쇼 확인, 다른 기기에서 내 신청 불러오기. 보관: 모임 30일 뒤 삭제 (노쇼 기록은 1년). 동의하지 않으면 코트에 직접 신청해 주세요.',
         down='지금 신청을 받을 수 없어요.', down2='아래 방법으로 신청해 주세요.', loading='일정을 불러오는 중이에요...',
         this_week='이번 주 오픈플레이', next_week='다음 주 오픈플레이', week2='다다음 주 오픈플레이', nick='이름 (실명)', nick_ph='예: 홍길동', gender='성별', male='남', female='여',
-        level='레벨', dupr='DUPR (선택)', dupr_ph='예: 3.25', agree='위 내용에 동의해요', submit='칸을 골라 주세요', pay_title='참가비 입금 안내',
+        level='레벨', dupr='DUPR (선택)', dupr_ph='예: 3.25', agree='위 내용에 동의해요', submit='시간을 골라 주세요', pay_title='참가비 입금 안내',
         crumb='오픈플레이', privacy='개인정보처리방침', fee='1인 요금'),
     'en': dict(
         level_note='Levels are self-rated. If you have a DUPR rating, we recommend going by DUPR.',   # 번역 초안, SY 확인 필요
@@ -1994,8 +2053,10 @@ OP_TXT = {
         names='The list shows your name partly hidden, like J**n.',
         phone='Phone number for contact', phone_ph='e.g. 010-1234-5678',
         phone_note="We'll contact you if the schedule changes.",
+        pin='4-digit PIN', pin_note='Use it to open your sign-ups on another phone, computer or browser. Forgot it? Ask the court.',
+        link_sum='Signed up on another device? Load my sign-ups', link_note='Enter the phone number and PIN you used, and you can see and cancel those sign-ups on this device too.', link_btn='Load', link_phone='Phone number you signed up with',
         consent="I agree to the privacy terms. Under 14? A guardian signs up at the court.", more='Details',
-        consent_more="We collect name, gender, level, DUPR and phone. Used for the list, contact about changes and no-show checks. Deleted 30 days after the session (no-show records: 1 year). If you don't agree, sign up at the court.",
+        consent_more="We collect name, gender, level, DUPR, phone and a 4-digit PIN (stored encrypted). Used for the list, contact about changes, no-show checks and loading your sign-ups on another device. Deleted 30 days after the session (no-show records: 1 year). If you don't agree, sign up at the court.",
         down='Sign-ups are not available right now.', down2='Please sign up this way instead:', loading='Loading the schedule...',
         this_week='Open play this week', next_week='Open play next week', week2='Open play the week after', nick='Name (real name)', nick_ph='e.g. Minsu Kim', gender='Gender', male='Male', female='Female',
         level='Level', dupr='DUPR (optional)', dupr_ph='e.g. 3.25', agree='I agree', submit='Pick a time slot', pay_title='Paying the fee',
@@ -2033,6 +2094,7 @@ def op_page(i, lang):
 <article class="op" id="op">
 {demo}<h1>{e(name)} {"오픈플레이 신청" if ko else "open play sign-up"}</h1>
 {(f'<p class="meta">{t["fee"]} {e(fee)}</p>') if fee and not unk_v(fee) else ""}
+{contact_box(lang, i, live=False, keep=True)}
 <p class="op-notice" id="op-notice" hidden></p>
 <p class="small" id="op-loading">{t["loading"]}</p>
 {fallback}
@@ -2041,6 +2103,13 @@ def op_page(i, lang):
 <section id="op-week" hidden><h2>{t["this_week"]}</h2><div class="op-slots" id="op-slots0"></div></section>
 <section id="op-next" hidden><h2>{t["next_week"]}</h2><div class="op-slots" id="op-slots1"></div></section>
 <section id="op-next2" hidden><h2>{t["week2"]}</h2><div class="op-slots" id="op-slots2"></div></section>
+<details class="op-link" id="op-link" hidden><summary>{t["link_sum"]}</summary>
+<p class="small">{t["link_note"]}</p>
+<label class="op-f"><b>{t["link_phone"]}</b><input id="op-l-phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13" placeholder="{e(t["phone_ph"])}"></label>
+<label class="op-f"><b>{t["pin"]}</b><input id="op-l-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="current-password"></label>
+<button type="button" class="btn sm" id="op-l-go">{t["link_btn"]}</button>
+<p class="op-msg" id="op-l-msg" role="status" aria-live="polite"></p>
+</details>
 <form class="op-form" id="op-form" hidden novalidate>
 <label class="op-f"><b>{t["nick"]}</b><input id="op-nick" name="nickname" maxlength="12" minlength="2" autocomplete="name" placeholder="{e(t["nick_ph"])}" required></label>
 <p class="small op-names-note" id="op-names-note">{t["names"]}</p>
@@ -2050,6 +2119,8 @@ def op_page(i, lang):
 <label class="op-f"><b>{t["dupr"]}</b><input id="op-dupr" inputmode="decimal" placeholder="{t["dupr_ph"]}" maxlength="5"></label>
 <label class="op-f"><b>{t["phone"]}</b><input id="op-phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13" placeholder="{t["phone_ph"]}" required></label>
 <p class="small">{t["phone_note"]}</p>
+<label class="op-f"><b>{t["pin"]}</b><input id="op-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="new-password" required></label>
+<p class="small">{t["pin_note"]}</p>
 <p class="op-rule" id="op-rule">{t["rule"]}</p>
 {f'<p class="op-rule">{e(op_note(lang, i))}</p>' if op_note(lang, i) else ''}
 <p class="small" id="op-paynote" hidden></p>
@@ -2095,7 +2166,8 @@ def op_admin_page(path, title, kind, extra):
 
 _op_choices = [{'id': d['id'], 'name': re.sub(r'\s*\(.*?\)', '', d['name']), 'region': d['region'] + ' ' + d['gu']} for d in PLACES if d['kind'] == 'court']
 _op_choices += [{'id': i, 'name': c['name_ko'], 'region': '테스트'} for i, c in OP_COURTS.items() if i not in BYID]
-wfile('openplay/admin.html', op_admin_page('openplay/admin.html', '오픈플레이 관리', 'admin', {'demo': sorted(i for i, c in OP_COURTS.items() if c.get('demo'))}))
+wfile('openplay/admin.html', op_admin_page('openplay/admin.html', '오픈플레이 관리', 'admin', {'demo': sorted(i for i, c in OP_COURTS.items() if c.get('demo')),
+      'contacts': {i: contact_of(i) for i in OP_COURTS}}))   # 연락처 기본값 (운영자가 고치기 전)
 wfile('openplay/site-admin.html', op_admin_page('openplay/site-admin.html', '모집판 사이트 관리 (SY 전용)', 'site', {'choices': _op_choices}))
 for _pre in ('openplay', 'en/openplay'):   # 설정에서 빠진 코트의 옛 신청 화면 지우기
     for _f in os.listdir(os.path.join(OUT, _pre)):
