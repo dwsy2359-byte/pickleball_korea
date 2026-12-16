@@ -52,6 +52,8 @@ OP_COURTS = OPC.get('courts', {})
 OP_URL, OP_KEY = OPC.get('supabase_url', '').rstrip('/'), OPC.get('publishable_key', '')
 # live: true인 코트는 Supabase 주소와 키가 채워지면 sample(예시 화면)과 demo 표시를 끄고 실제 모집판이 된다.
 # 비어 있는 동안은 sample 예시 화면을 그대로 보여 준다 (2026-12-16 피클존, 코치님 허락)
+# 예시 관리 화면(openplay/admin-sample.html)은 live로 sample이 꺼진 코트도 예시 값을 쓰므로 미리 복사해 둔다
+OP_SAMPLES = {i: {k: v for k, v in c['sample'].items() if not k.startswith('_')} for i, c in OP_COURTS.items() if c.get('sample')}
 if OP_URL and OP_KEY:
     for _c in OP_COURTS.values():
         if _c.get('live'):
@@ -2145,7 +2147,7 @@ for i in OP_COURTS:
     wfile(f'openplay/{i}.html', op_page(i, 'ko'))
     wfile(f'en/openplay/{i}.html', op_page(i, 'en'))
 
-def op_admin_page(path, title, kind, extra):
+def op_admin_page(path, title, kind, extra, pre=''):
     # 관리 화면: GA4, GoatCounter, 광고, 구글 폰트 없음. 같은 사이트의 site.css와 op-admin.js만 쓴다
     cfg = json.dumps({'url': OP_URL, 'key': OP_KEY, 'kind': kind, **extra}, ensure_ascii=False).replace('<', '\\u003c')
     return f'''<!DOCTYPE html>
@@ -2162,7 +2164,7 @@ def op_admin_page(path, title, kind, extra):
 <header class="bar"><span class="brand">pickle_lab</span><span class="small">{e(title)}</span></header>
 <main class="page wide" id="opa"><p class="small" id="opa-msg">불러오는 중이에요...</p></main>
 <script>window.OPCFG={cfg}</script>
-<script src="../assets/op-admin.js" defer></script>
+{pre}<script src="../assets/op-admin.js" defer></script>
 </body>
 </html>'''
 
@@ -2170,12 +2172,17 @@ _op_choices = [{'id': d['id'], 'name': re.sub(r'\s*\(.*?\)', '', d['name']), 're
 _op_choices += [{'id': i, 'name': c['name_ko'], 'region': '테스트'} for i, c in OP_COURTS.items() if i not in BYID]
 wfile('openplay/admin.html', op_admin_page('openplay/admin.html', '오픈플레이 관리', 'admin', {'demo': sorted(i for i, c in OP_COURTS.items() if c.get('demo')),
       'contacts': {i: contact_of(i) for i in OP_COURTS}}))   # 연락처 기본값 (운영자가 고치기 전)
+# 예시 관리 화면 (2026-12-16 소유자 요청: 코트 운영자가 볼 관리 화면을 눌러 보기). 서버에 연결하지 않고 브라우저 안에서만 움직인다
+wfile('openplay/admin-sample.html', op_admin_page('openplay/admin-sample.html', '오픈플레이 관리 (예시)', 'sample',
+      {'samples': {i: {'name': op_info(i, 'ko')[0], **v} for i, v in OP_SAMPLES.items() if i in OP_COURTS}, 'contacts': {i: contact_of(i) for i in OP_COURTS}},
+      pre='<script src="../assets/op-admin-sample.js" defer></script>\n'))
 wfile('openplay/site-admin.html', op_admin_page('openplay/site-admin.html', '모집판 사이트 관리 (SY 전용)', 'site', {'choices': _op_choices}))
 for _pre in ('openplay', 'en/openplay'):   # 설정에서 빠진 코트의 옛 신청 화면 지우기
     for _f in os.listdir(os.path.join(OUT, _pre)):
-        if _f.endswith('.html') and _f[:-5] not in OP_COURTS and _f not in ('admin.html', 'site-admin.html'): os.remove(os.path.join(OUT, _pre, _f))
+        if _f.endswith('.html') and _f[:-5] not in OP_COURTS and _f not in ('admin.html', 'admin-sample.html', 'site-admin.html'): os.remove(os.path.join(OUT, _pre, _f))
 wfile('assets/op.js', open(os.path.join(ROOT, 'op.js')).read())
 wfile('assets/op-admin.js', open(os.path.join(ROOT, 'op-admin.js')).read())
+wfile('assets/op-admin-sample.js', open(os.path.join(ROOT, 'op-admin-sample.js')).read())
 
 # search engines and AI search tools may crawl; crawlers that collect pages to train AI models may not (robots.txt is voluntary)
 AI_TRAIN = ['GPTBot', 'ClaudeBot', 'anthropic-ai', 'CCBot', 'Google-Extended', 'Applebot-Extended', 'Bytespider', 'meta-externalagent', 'cohere-training-data-crawler', 'Diffbot', 'omgili', 'img2dataset']

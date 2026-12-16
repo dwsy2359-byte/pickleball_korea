@@ -13,6 +13,7 @@
     exists: '이미 등록된 코트예요.', net: '연결이 안 돼요. 잠시 뒤 다시 해 주세요.' };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function rpc(fn, body) {
+    if (C.kind === 'sample' && window.OPMOCK) return window.OPMOCK(fn, body);   // 예시 관리 화면: 서버 대신 브라우저 안의 예시 데이터
     var h = { 'Content-Type': 'application/json', apikey: C.key };
     if (/^eyJ/.test(C.key)) h.Authorization = 'Bearer ' + C.key;
     return fetch(C.url + '/rest/v1/rpc/' + fn, { method: 'POST', headers: h, body: JSON.stringify(body) })
@@ -43,7 +44,7 @@
   }
   function val(form, n) { var el = form.elements[n]; return el ? (el.type === 'checkbox' ? el.checked : el.value.trim()) : null; }
   function num(v) { return v === '' || v == null ? null : Number(v); }
-  function linkFor(key, page) { return location.origin + location.pathname.replace(/[^/]*$/, '') + page + '#' + key; }
+  function linkFor(key, page) { if (C.kind === 'sample') page = 'admin-sample.html'; return location.origin + location.pathname.replace(/[^/]*$/, '') + page + '#' + key; }
   function oneTimeLink(title, key, page) {
     var u = linkFor(key, page);
     return '<div class="opa-once"><b>' + esc(title) + '</b><p class="small">이 링크는 지금 한 번만 보여요. 복사해서 그 사람에게만 전해 주세요.</p>' +
@@ -51,7 +52,8 @@
   }
   document.addEventListener('click', function (ev) { var t = ev.target; if (t.dataset && t.dataset.copytext != null) copyText(t.dataset.copytext, t); });
 
-  if (!C.url || !/^https?:\/\//.test(C.url) || !C.key) { M.innerHTML = '<p class="warn">Supabase 설정(주소와 publishable 키)이 아직 없어요. _build/openplay.json을 채우고 다시 빌드해 주세요.</p>'; return; }
+  if (C.kind === 'sample') KEY = KEY || 'sample';
+  else if (!C.url || !/^https?:\/\//.test(C.url) || !C.key) { M.innerHTML = '<p class="warn">Supabase 설정(주소와 publishable 키)이 아직 없어요. _build/openplay.json을 채우고 다시 빌드해 주세요.</p>'; return; }
   if (!KEY) { M.innerHTML = '<p class="warn">관리 링크가 아니에요. 받은 링크 전체(# 뒤까지)로 들어와 주세요.</p>'; return; }
 
   // ================= 코트 관리 화면 =================
@@ -65,13 +67,13 @@
 
   function adminInit() {
     rpc('op_admin_me', { p_key: KEY }).then(function (j) { ME = j; week = monday(j.today); draw(); }).catch(function (e) {
-      M.innerHTML = '<p class="warn">' + esc(ERR[e.code] || ERR.net) + '</p>'; });
+      M.innerHTML = (C.kind === 'sample' && window.OPMOCK ? window.OPMOCK.bar() : '') + '<p class="warn">' + esc(ERR[e.code] || ERR.net) + '</p>'; });
   }
   function owner() { return ME.admin.role === 'owner'; }
   function draw() {
     var tabs = [['week', '모임과 명단'], ['tpl', '반복 일정'], ['stats', '통계']];
     if (owner()) tabs.push(['set', '설정'], ['admins', '관리자'], ['audit', '수정 기록']);
-    M.innerHTML = ((C.demo || []).indexOf(ME.court.court_id) >= 0 ? '<p class="op-demo"><b>예시 화면</b> 코트 주인 허락 전 시험용이에요. 실제 신청을 받지 않아요.</p>' : '') + '<div class="opa-who"><b>' + esc(ME.court.name) + '</b> 관리 | 접속: <b>' + esc(ME.admin.name) + '</b> (' + (owner() ? '대표 관리자' : '관리자') + ')' +
+    M.innerHTML = (C.kind === 'sample' && window.OPMOCK ? window.OPMOCK.bar() : '') + ((C.demo || []).indexOf(ME.court.court_id) >= 0 ? '<p class="op-demo"><b>예시 화면</b> 코트 주인 허락 전 시험용이에요. 실제 신청을 받지 않아요.</p>' : '') + '<div class="opa-who"><b>' + esc(ME.court.name) + '</b> 관리 | 접속: <b>' + esc(ME.admin.name) + '</b> (' + (owner() ? '대표 관리자' : '관리자') + ')' +
       ' <a href="' + esc((ME.court.court_id ? './' + ME.court.court_id + '.html' : '#')) + '" target="_blank" rel="noopener">신청 화면 보기</a></div>' +
       '<nav class="opa-tabs">' + tabs.map(function (t) { return '<button type="button" data-tab="' + t[0] + '"' + (t[0] === tab ? ' aria-current="page"' : '') + '>' + t[1] + '</button>'; }).join('') + '</nav><div id="opa-body"></div>';
     M.querySelectorAll('[data-tab]').forEach(function (b) { b.onclick = function () { tab = b.dataset.tab; draw(); }; });
