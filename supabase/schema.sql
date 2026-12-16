@@ -339,13 +339,12 @@ begin
   end loop;
 end $$;
 
--- 반복 일정에서 오늘부터 이번 주와 다음 주(일요일까지) 칸을 만든다 (있으면 그대로)
+-- 반복 일정에서 오늘부터 15일치(오늘 + 14일) 칸을 만든다 (있으면 그대로). 신청 화면도 15일치를 보여 준다 (2026-12-16 소유자 결정)
 create or replace function op__gen(p_court text) returns void language plpgsql as $$
-declare t0 date := op__today(); mon date; d date;
+declare t0 date := op__today(); d date;
 begin
   if not exists (select 1 from op_courts where court_id = p_court and active) then return; end if;
-  mon := t0 - (extract(isodow from t0)::int - 1);
-  for d in select generate_series(t0, mon + 13, interval '1 day')::date loop
+  for d in select generate_series(t0, t0 + 14, interval '1 day')::date loop
     insert into op_sessions (court_id, template_id, play_date, start_time, end_time, level, capacity, fee_won)
     select t.court_id, t.id, d, t.start_time, t.end_time, t.level, t.capacity, t.fee_won
     from op_templates t where t.court_id = p_court and t.active and t.weekday = extract(isodow from d)
@@ -473,7 +472,7 @@ begin
     'today', op__today(), 'now', now(),
     'sessions', (select coalesce(jsonb_agg(to_jsonb(v) || jsonb_build_object('starts_at', op__starts(v.play_date, v.start_time))
                  order by v.play_date, v.start_time), '[]'::jsonb)
-                 from op_session_counts v where v.court_id = p_court and v.play_date between op__today() and op__today() + 13),
+                 from op_session_counts v where v.court_id = p_court and v.play_date between op__today() and op__today() + 14),   -- 15일치
     'names', case when c.show_names then (select coalesce(jsonb_agg(to_jsonb(n) order by n.session_id, n.ord), '[]'::jsonb) from op_names(p_court) n) else '[]'::jsonb end,
     'mine', case when h is null then '[]'::jsonb else op__mine(p_court, h) end,
     'pay', case when h is null then null else op__pay_for(p_court, h) end);
@@ -695,6 +694,9 @@ begin
      or char_length(btrim(coalesce(p_level, ''))) not between 1 and 20
      or (p_capacity is not null and p_capacity not between 1 and 100)
      or (p_fee is not null and p_fee not between 0 and 1000000) then perform op__err('invalid'); end if;
+  -- 칸 날짜는 오늘부터 6개월 안 (2026-12-16 소유자 결정). 이미 지난 칸을 고칠 때만 지난 날짜를 그대로 둘 수 있다
+  if p_date > (op__today() + interval '6 months')::date then perform op__err('date_range'); end if;
+  if p_date < op__today() and (p_id is null or p_date <> (select play_date from op_sessions where id = p_id)) then perform op__err('date_range'); end if;
   if p_id is null then
     insert into op_sessions (court_id, play_date, start_time, end_time, level, capacity, fee_won, edited)
     values (a.court_id, p_date, p_start, p_end, btrim(p_level), coalesce(p_capacity, c.default_capacity), p_fee, true) returning * into s;

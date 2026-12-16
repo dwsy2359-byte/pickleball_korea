@@ -7,7 +7,7 @@
   var M = document.getElementById('opa');
   var WD = ['월', '화', '수', '목', '금', '토', '일'];
   var ERR = { bad_key: '링크가 맞지 않거나 회수된 링크예요. 대표 관리자(또는 SY)에게 새 링크를 받아 주세요.', forbidden: '대표 관리자만 할 수 있어요.',
-    invalid: '입력값을 확인해 주세요.', not_found: '찾을 수 없어요. 새로고침해 주세요.', full: '정원과 대기가 모두 찼어요.', closed: '취소된 칸이에요.',
+    invalid: '입력값을 확인해 주세요.', date_range: '오늘부터 6개월 안의 날짜만 넣을 수 있어요.', not_found: '찾을 수 없어요. 새로고침해 주세요.', full: '정원과 대기가 모두 찼어요.', closed: '취소된 칸이에요.',
     nickname: '이름은 1~12자로 써 주세요.', phone: '전화번호를 확인해 주세요 (예: 010-1234-5678). 모르면 비워 두세요.', gender: '성별을 골라 주세요.', level: '레벨을 골라 주세요.', dupr: 'DUPR은 비우거나 1~8 사이 숫자로 써 주세요.',
     exists: '이미 등록된 코트예요.', net: '연결이 안 돼요. 잠시 뒤 다시 해 주세요.' };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -24,6 +24,11 @@
   function won(n) { return n == null ? '' : Number(n).toLocaleString('ko-KR') + '원'; }
   function kst(ts) { return ts ? new Date(ts).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }) : ''; }
   function addDays(d, n) { var x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); }
+  function plus6m(d) {   // 오늘 + 6개월 (DB와 같이 달 끝은 그 달 마지막 날로)
+    var y = +d.slice(0, 4), m = +d.slice(5, 7) + 6, day = +d.slice(8, 10); if (m > 12) { m -= 12; y++; }
+    day = Math.min(day, new Date(Date.UTC(y, m, 0)).getUTCDate());
+    return y + '-' + (m < 10 ? '0' : '') + m + '-' + (day < 10 ? '0' : '') + day;
+  }
   function monday(d) { var x = new Date(d + 'T00:00:00Z'); return addDays(d, -((x.getUTCDay() + 6) % 7)); }
   function wd(d) { return WD[(new Date(d + 'T00:00:00Z').getUTCDay() + 6) % 7]; }
   function md(d) { return +d.slice(5, 7) + '/' + +d.slice(8, 10); }
@@ -119,14 +124,14 @@
       '<button type="button" data-copytext="' + esc(rosterText(s)) + '">명단 복사</button></p>' +
       '<form class="opa-f" data-editform hidden>' + sessionFields(s) + '<button class="btn sm">저장</button></form>' +
       (rows ? '<div class="opa-tw"><table class="opa-t"><thead><tr><th>순서</th><th>이름</th><th>성별</th><th>레벨</th><th>DUPR</th><th>전화</th><th>신청 시각</th><th>상태</th><th>체크</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<p class="small">신청 없음</p>') +
-      (cx ? '' : '<details><summary>직접 추가 (카톡, 전화로 받은 사람)</summary><form class="opa-f" data-addform><label>이름 <input name="nick" maxlength="12" required></label>' +
+      (cx ? '' : '<details><summary>직접 추가 (네이버, 인스타, 카톡, 전화 등으로 받은 사람)</summary><form class="opa-f" data-addform><label>이름 <input name="nick" maxlength="12" required></label>' +
       '<label>성별 <select name="g"><option value="M">남</option><option value="F">여</option></select></label><label>레벨 <select name="lv">' + ME.court.levels.map(function (l) { return '<option>' + esc(l) + '</option>'; }).join('') + '</select></label>' +
       '<label>DUPR <input name="dupr" inputmode="decimal" maxlength="5"></label><label>전화 (선택) <input name="phone" type="tel" inputmode="numeric" maxlength="13" placeholder="010-1234-5678"></label><button class="btn sm">추가</button>' +
       '<p class="small">전화번호를 넣으면 노쇼 기록이 이어져요. 14세 미만은 보호자 동의 후 추가.</p></form></details>') + '</section>';
   }
   function sessionFields(s) {
     s = s || {};
-    return '<label>날짜 <input type="date" name="date" value="' + esc(s.play_date || ME.today) + '" required></label>' +
+    return '<label>날짜 <input type="date" name="date" value="' + esc(s.play_date || ME.today) + '"' + (s.session_id && s.play_date < ME.today ? '' : ' min="' + ME.today + '"') + ' max="' + plus6m(ME.today) + '" required></label>' +
       '<label>시작 <input type="time" name="start" value="' + esc(hm(s.start_time) || '09:00') + '" required></label>' +
       '<label>끝 <input type="time" name="end" value="' + esc(hm(s.end_time) || '11:00') + '" required></label>' +
       '<label>칸 레벨 <input name="level" maxlength="20" value="' + esc(s.level || '올레벨') + '" required></label>' +
@@ -156,13 +161,13 @@
         .then(function (r) { ME.court.notice = r.notice; ME.court.paused = r.paused; renderWeek(); alert('저장했어요.'); }).catch(fail); };
     b.querySelectorAll('[data-wk]').forEach(function (x) { x.onclick = function () { week = addDays(week, +x.dataset.wk); drawWeek(); }; });
     b.querySelector('[data-newsession]').onsubmit = function (ev) { ev.preventDefault(); var f = ev.target;
-      rpc('op_admin_session_save', { p_key: KEY, p_id: null, p_date: val(f, 'date'), p_start: val(f, 'start'), p_end: val(f, 'end'), p_level: val(f, 'level'), p_capacity: num(val(f, 'cap')), p_fee: num(val(f, 'fee')) }).then(drawWeek).catch(fail); };
+      rpc('op_admin_session_save', { p_key: KEY, p_id: null, p_date: val(f, 'date'), p_start: val(f, 'start'), p_end: val(f, 'end'), p_level: val(f, 'level'), p_capacity: num(val(f, 'cap')), p_fee: num(val(f, 'fee')) }).then(function (r) { week = monday(r.play_date); drawWeek(); }).catch(fail); };
     b.querySelectorAll('.opa-s').forEach(function (card) {
       var sid = +card.dataset.sid, s = SESS.filter(function (x) { return x.session_id === sid; })[0];
       card.querySelector('[data-edit]').onclick = function () { var f = card.querySelector('[data-editform]'); f.hidden = !f.hidden; };
       card.querySelector('[data-editform]').onsubmit = function (ev) { ev.preventDefault(); var f = ev.target, cap = num(val(f, 'cap'));
         if (cap < s.confirmed && !confirm('정원을 ' + cap + '명으로 줄이면 뒤 순서 확정자 ' + (s.confirmed - cap) + '명이 대기로 내려가요. 계속할까요?')) return;
-        rpc('op_admin_session_save', { p_key: KEY, p_id: sid, p_date: val(f, 'date'), p_start: val(f, 'start'), p_end: val(f, 'end'), p_level: val(f, 'level'), p_capacity: cap, p_fee: num(val(f, 'fee')) }).then(drawWeek).catch(fail); };
+        rpc('op_admin_session_save', { p_key: KEY, p_id: sid, p_date: val(f, 'date'), p_start: val(f, 'start'), p_end: val(f, 'end'), p_level: val(f, 'level'), p_capacity: cap, p_fee: num(val(f, 'fee')) }).then(function (r) { week = monday(r.play_date); drawWeek(); }).catch(fail); };
       card.querySelectorAll('[data-status]').forEach(function (x) { x.onclick = function () {
         var to = x.dataset.status, n = s.confirmed + s.waiting;
         if (to === 'cancelled' && !confirm('이 칸을 취소할까요? (신청 ' + n + '명) 신청자에게는 직접 알려 주세요.')) return;

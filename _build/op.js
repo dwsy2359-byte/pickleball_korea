@@ -95,7 +95,7 @@
     if (DM) return DM;
     var smp = C.sample, today = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
     var t0 = new Date(today + 'T00:00:00Z'), dow = (t0.getUTCDay() + 6) % 7, sess = [], base = {}, id = 1000;
-    for (var k = 0; k <= 13 - dow; k++) {
+    for (var k = 0; k <= 14; k++) {   // 15일치 (오늘 + 14일)
       var d = new Date(t0.getTime() + k * 86400000), wd = (d.getUTCDay() + 6) % 7 + 1, ds = d.toISOString().slice(0, 10);
       smp.slots.forEach(function (x) {
         if (x.date ? x.date !== ds : x.wd !== wd) return;   // date가 있으면 그 날짜에만
@@ -277,9 +277,9 @@
       '<span class="op-c"><b>' + s.confirmed + '/' + s.capacity + T.ppl + '</b> <small>' + T.male + ' ' + s.male + ' ' + T.female + ' ' + s.female + (s.holding ? ' (' + T.holdN(s.holding) + ')' : '') + '</small>' + (badge ? ' <em>' + esc(badge) + '</em>' : '') + '</span>' +
       '<span class="op-bar-g"><i style="width:' + pct + '%"></i></span>' + minLine(s, st) + '</label>' + mineLabel(m, s) + list + '</div>';
   }
-  function weekIdx(s) {   // 0 이번 주, 1 다음 주 (월요일 시작, 한국 날짜 기준)
+  function weekIdx(s) {   // 0 이번 주, 1 다음 주, 2 다다음 주 (월요일 시작, 한국 날짜 기준. 15일치라 최대 2)
     var t = new Date(D.today + 'T00:00:00'), mon = new Date(t); mon.setDate(t.getDate() - ((t.getDay() + 6) % 7));
-    return (new Date(s.play_date + 'T00:00:00') - mon) / 86400000 >= 7 ? 1 : 0;
+    return Math.min(2, Math.floor(Math.round((new Date(s.play_date + 'T00:00:00') - mon) / 86400000) / 7));
   }
   function render() {
     var c = D.court;
@@ -291,11 +291,12 @@
     var due = (D.mine || []).filter(function (m) { return m.status === 'hold' && m.hold_until; }).map(function (m) { return new Date(m.hold_until).getTime(); });
     if (due.length) holdTimer = setTimeout(function () { load().catch(function () {}); }, Math.max(1000, Math.min.apply(null, due) - Date.now() + 1500));
     $('op-names-note').hidden = !c.show_names;
-    var w = [[], []];
+    var w = [[], [], []];
     D.sessions.forEach(function (s) { if (Date.now() < startOf(s) + 3 * 3600000) w[weekIdx(s)].push(s); });
     $('op-slots0').innerHTML = w[0].length ? w[0].map(slotHtml).join('') : '<p class="small">' + T.empty + '</p>';
     $('op-slots1').innerHTML = w[1].map(slotHtml).join('');
-    $('op-week').hidden = false; $('op-next').hidden = !w[1].length;
+    $('op-slots2').innerHTML = w[2].map(slotHtml).join('');
+    $('op-week').hidden = false; $('op-next').hidden = !w[1].length; $('op-next2').hidden = !w[2].length;
     var lvSel = $('op-level'), cur = lvSel.value || (prof().level || '');
     lvSel.innerHTML = '<option value="">' + (ko ? '골라 주세요' : 'Choose') + '</option>' + c.levels.map(function (x) { return '<option value="' + esc(x) + '">' + esc(lvOpt(x)) + '</option>'; }).join('');
     lvSel.value = c.levels.indexOf(cur) >= 0 ? cur : '';

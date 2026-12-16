@@ -390,12 +390,20 @@ def station_line(d, lang):
     bits = [name + (f' ({line})' if line else '')] + ([f'Exit {ex}'] if ex else []) + ([f'{wm} min walk'] if wm else [])
     return f'<p class="stn"><b>Nearest station</b> {e(", ".join(bits))}</p>'
 
+def op_live(i):   # 실제 모집판이 열린 코트 (box 켜짐, 예시 아님, Supabase 설정 있음)
+    return bool(OP_COURTS.get(i, {}).get('box') and not OP_COURTS[i].get('sample') and OP_URL and OP_KEY)
+
+def op_note(lang, i):   # 코트별 한 줄 안내 (피클존: 네이버 직접 예약은 바로 반영 안 됨)
+    n = OP_COURTS.get(i, {}).get('ext_note') or {}
+    return n.get(lang, '')
+
 def op_box(lang, i):
     # '이번 주 오픈플레이' 칸: 다음 3개 일정, 인원과 남/여 수, 신청 버튼 (닉네임과 계좌는 넣지 않음). site.js가 공개 view에서 채운다
-    if not (OP_COURTS.get(i, {}).get('box') and not OP_COURTS[i].get('sample') and OP_URL and OP_KEY): return ''
-    ko = lang == 'ko'
+    if not op_live(i): return ''
+    ko = lang == 'ko'; nt = op_note(lang, i)
     return (f'<section class="opbox" data-op-box="{i}" data-op-url="{e(OP_URL)}" data-op-key="{e(OP_KEY)}" data-lang="{lang}" hidden>'
             f'<h2>{"이번 주 오픈플레이" if ko else "Open play this week"}</h2><ul class="opbox-l"></ul>'
+            + (f'<p class="small">{e(nt)}</p>' if nt else '') +
             f'<a class="btn sm" href="../openplay/{i}.html">{"신청하기" if ko else "Sign up"}</a></section>')
 
 def court_body(lang, d):
@@ -442,6 +450,7 @@ def court_body(lang, d):
         for k, lbl, v in am) + '</div>'
     # how to book
     prog, join = (d.get('program') or '', d['join']) if ko else (n[8], n[9])
+    if op_live(i): join = T('오픈플레이: 아래 신청하기 버튼. 그 외: ', 'Open play: Sign up button below. Other bookings: ') + join   # 실제 모집판이 열리면 오픈플레이 신청은 이 사이트에서만 (2026-12-16 소유자). 대관, 레슨은 원래 예약처 그대로
     joinbox = '<dl class="join">' + (f'<dt>{T("운영", "Program")}</dt><dd>{e(prog)}</dd>' if prog else '') + f'<dt>{T("예약, 참여", "How to book")}</dt><dd>{e(join)}</dd></dl>'
     # how to get there
     nv = f'<a class="btn ghost" href="{naver(d)}" target="_blank" rel="noopener">{T("네이버 지도", "Naver Map")}</a>'
@@ -596,16 +605,16 @@ def solo_items(lang):
     for i in ids:
         d = next(x for x in PLACES if x['id'] == i)
         btn = ''
-        if i in SOLO_LINK:
+        if i in SOLO_LINK and not op_live(i):   # 실제 모집판이 열리면 바깥 예약 버튼 대신 아래 상자의 신청하기만
             url, ko, en = SOLO_LINK[i]
             btn = f'<span class="btns"><a class="btn sm" href="{e(url or naver(d))}" target="_blank" rel="noopener">{e(ko if lang == "ko" else en)}</a></span>'
         btn += op_box(lang, i)
         if lang == 'ko':
             solo, _ = split_price(d['price'])
-            out.append(f'<li><a href="../courts/{i}.html"><b>{e(d["name"])}</b></a><span>{e(d["region"] + " " + d["gu"])} | {e(solo)}</span><span>예약: {e(d["join"])}</span>{btn}</li>')
+            out.append(f'<li><a href="../courts/{i}.html"><b>{e(d["name"])}</b></a><span>{e(d["region"] + " " + d["gu"])} | {e(solo)}</span><span>예약: {e("아래 신청하기 버튼으로 신청" if op_live(i) else d["join"])}</span>{btn}</li>')
         else:
             n = EN[i]
-            out.append(f'<li><a href="../courts/{i}.html"><b>{e(n[0])}</b></a><span>{e(n[1])} | {e(n[5])}</span><span>Book: {e(n[9])}</span>{btn}</li>')
+            out.append(f'<li><a href="../courts/{i}.html"><b>{e(n[0])}</b></a><span>{e(n[1])} | {e(n[5])}</span><span>Book: {e("Use the Sign up button below" if op_live(i) else n[9])}</span>{btn}</li>')
     return '<ul class="list plain">' + ''.join(out) + '</ul>'
 
 def paddle_items(lang, code):
@@ -1975,7 +1984,7 @@ OP_TXT = {
         consent='개인정보 수집, 이용에 동의해요. 만 14세 미만은 보호자가 코트에 직접 신청해 주세요.', more='자세히',
         consent_more='받는 정보: 이름, 성별, 레벨, DUPR, 전화번호. 쓰는 곳: 신청 명단, 일정 변경 연락, 노쇼 확인. 보관: 모임 30일 뒤 삭제 (노쇼 기록은 1년). 동의하지 않으면 코트에 직접 신청해 주세요.',
         down='지금 신청을 받을 수 없어요.', down2='아래 방법으로 신청해 주세요.', loading='일정을 불러오는 중이에요...',
-        this_week='이번 주 오픈플레이', next_week='다음 주 오픈플레이', nick='이름 (실명)', nick_ph='예: 홍길동', gender='성별', male='남', female='여',
+        this_week='이번 주 오픈플레이', next_week='다음 주 오픈플레이', week2='다다음 주 오픈플레이', nick='이름 (실명)', nick_ph='예: 홍길동', gender='성별', male='남', female='여',
         level='레벨', dupr='DUPR (선택)', dupr_ph='예: 3.25', agree='위 내용에 동의해요', submit='칸을 골라 주세요', pay_title='참가비 입금 안내',
         crumb='오픈플레이', privacy='개인정보처리방침', fee='1인 요금'),
     'en': dict(
@@ -1988,7 +1997,7 @@ OP_TXT = {
         consent="I agree to the privacy terms. Under 14? A guardian signs up at the court.", more='Details',
         consent_more="We collect name, gender, level, DUPR and phone. Used for the list, contact about changes and no-show checks. Deleted 30 days after the session (no-show records: 1 year). If you don't agree, sign up at the court.",
         down='Sign-ups are not available right now.', down2='Please sign up this way instead:', loading='Loading the schedule...',
-        this_week='Open play this week', next_week='Open play next week', nick='Name (real name)', nick_ph='e.g. Minsu Kim', gender='Gender', male='Male', female='Female',
+        this_week='Open play this week', next_week='Open play next week', week2='Open play the week after', nick='Name (real name)', nick_ph='e.g. Minsu Kim', gender='Gender', male='Male', female='Female',
         level='Level', dupr='DUPR (optional)', dupr_ph='e.g. 3.25', agree='I agree', submit='Pick a time slot', pay_title='Paying the fee',
         crumb='Open play', privacy='Privacy policy', fee='Per person'),
 }
@@ -2031,6 +2040,7 @@ def op_page(i, lang):
 <div class="op-pay" id="op-pay" hidden></div>
 <section id="op-week" hidden><h2>{t["this_week"]}</h2><div class="op-slots" id="op-slots0"></div></section>
 <section id="op-next" hidden><h2>{t["next_week"]}</h2><div class="op-slots" id="op-slots1"></div></section>
+<section id="op-next2" hidden><h2>{t["week2"]}</h2><div class="op-slots" id="op-slots2"></div></section>
 <form class="op-form" id="op-form" hidden novalidate>
 <label class="op-f"><b>{t["nick"]}</b><input id="op-nick" name="nickname" maxlength="12" minlength="2" autocomplete="name" placeholder="{e(t["nick_ph"])}" required></label>
 <p class="small op-names-note" id="op-names-note">{t["names"]}</p>
@@ -2041,6 +2051,7 @@ def op_page(i, lang):
 <label class="op-f"><b>{t["phone"]}</b><input id="op-phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13" placeholder="{t["phone_ph"]}" required></label>
 <p class="small">{t["phone_note"]}</p>
 <p class="op-rule" id="op-rule">{t["rule"]}</p>
+{f'<p class="op-rule">{e(op_note(lang, i))}</p>' if op_note(lang, i) else ''}
 <p class="small" id="op-paynote" hidden></p>
 <p class="op-rule">{t["rental"]}</p>
 <label class="op-agree"><input type="checkbox" id="op-agree"> <span>{t["consent"]}</span></label>
