@@ -124,7 +124,7 @@
       '<button type="button" data-copytext="' + esc(rosterText(s)) + '">명단 복사</button></p>' +
       '<form class="opa-f" data-editform hidden>' + sessionFields(s) + '<button class="btn sm">저장</button></form>' +
       (rows ? '<div class="opa-tw"><table class="opa-t"><thead><tr><th>순서</th><th>이름</th><th>성별</th><th>레벨</th><th>DUPR</th><th>전화</th><th>신청 시각</th><th>상태</th><th>체크</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<p class="small">신청 없음</p>') +
-      (cx ? '' : '<details><summary>직접 추가 (카톡, 전화로 받은 사람)</summary><form class="opa-f" data-addform><label>이름 <input name="nick" maxlength="12" required></label>' +
+      (cx ? '' : '<details><summary>직접 추가 (네이버, 카톡, 전화로 받은 사람)</summary><form class="opa-f" data-addform><label>이름 <input name="nick" maxlength="12" required></label>' +
       '<label>성별 <select name="g"><option value="M">남</option><option value="F">여</option></select></label><label>레벨 <select name="lv">' + ME.court.levels.map(function (l) { return '<option>' + esc(l) + '</option>'; }).join('') + '</select></label>' +
       '<label>DUPR <input name="dupr" inputmode="decimal" maxlength="5"></label><label>전화 (선택) <input name="phone" type="tel" inputmode="numeric" maxlength="13" placeholder="010-1234-5678"></label><button class="btn sm">추가</button>' +
       '<p class="small">전화번호를 넣으면 노쇼 기록이 이어져요. 14세 미만은 보호자 동의 후 추가.</p></form></details>') + '</section>';

@@ -52,6 +52,7 @@
         }
       },
       "live": true,
+      "ext_note": {"ko": "네이버 직접 예약은 인원에 바로 반영되지 않아요.", "en": "Bookings made directly on Naver are not counted here right away.", "_출처": "2026-12-16 소유자 결정: 신청은 이 사이트 신청 페이지로 받고, 네이버로 직접 예약한 사람은 코치님이 관리 화면 직접 추가로 넣음"},
       "_live": "2026-12-16 소유자 요청: 코치님이 허락함. supabase_url과 publishable_key를 채우면 sample을 끄고 실제 모집판이 됨 (supabase/picklezone_setup.sql을 schema.sql 다음에 실행). box: true라 그때 코트 페이지에도 이번 주 칸이 보임"
     },
     "p316": {

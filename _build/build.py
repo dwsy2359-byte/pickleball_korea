@@ -390,12 +390,20 @@ def station_line(d, lang):
     bits = [name + (f' ({line})' if line else '')] + ([f'Exit {ex}'] if ex else []) + ([f'{wm} min walk'] if wm else [])
     return f'<p class="stn"><b>Nearest station</b> {e(", ".join(bits))}</p>'
 
+def op_live(i):   # 실제 모집판이 열린 코트 (box 켜짐, 예시 아님, Supabase 설정 있음)
+    return bool(OP_COURTS.get(i, {}).get('box') and not OP_COURTS[i].get('sample') and OP_URL and OP_KEY)
+
+def op_note(lang, i):   # 코트별 한 줄 안내 (피클존: 네이버 직접 예약은 바로 반영 안 됨)
+    n = OP_COURTS.get(i, {}).get('ext_note') or {}
+    return n.get(lang, '')
+
 def op_box(lang, i):
     # '이번 주 오픈플레이' 칸: 다음 3개 일정, 인원과 남/여 수, 신청 버튼 (닉네임과 계좌는 넣지 않음). site.js가 공개 view에서 채운다
-    if not (OP_COURTS.get(i, {}).get('box') and not OP_COURTS[i].get('sample') and OP_URL and OP_KEY): return ''
-    ko = lang == 'ko'
+    if not op_live(i): return ''
+    ko = lang == 'ko'; nt = op_note(lang, i)
     return (f'<section class="opbox" data-op-box="{i}" data-op-url="{e(OP_URL)}" data-op-key="{e(OP_KEY)}" data-lang="{lang}" hidden>'
             f'<h2>{"이번 주 오픈플레이" if ko else "Open play this week"}</h2><ul class="opbox-l"></ul>'
+            + (f'<p class="small">{e(nt)}</p>' if nt else '') +
             f'<a class="btn sm" href="../openplay/{i}.html">{"신청하기" if ko else "Sign up"}</a></section>')
 
 def court_body(lang, d):
@@ -442,6 +450,7 @@ def court_body(lang, d):
         for k, lbl, v in am) + '</div>'
     # how to book
     prog, join = (d.get('program') or '', d['join']) if ko else (n[8], n[9])
+    if op_live(i): join = T('오픈플레이: 아래 신청하기 버튼. 그 외: ', 'Open play: Sign up button below. Other bookings: ') + join   # 실제 모집판이 열리면 오픈플레이 신청은 이 사이트에서만 (2026-12-16 소유자). 대관, 레슨은 원래 예약처 그대로
     joinbox = '<dl class="join">' + (f'<dt>{T("운영", "Program")}</dt><dd>{e(prog)}</dd>' if prog else '') + f'<dt>{T("예약, 참여", "How to book")}</dt><dd>{e(join)}</dd></dl>'
     # how to get there
     nv = f'<a class="btn ghost" href="{naver(d)}" target="_blank" rel="noopener">{T("네이버 지도", "Naver Map")}</a>'
@@ -596,16 +605,16 @@ def solo_items(lang):
     for i in ids:
         d = next(x for x in PLACES if x['id'] == i)
         btn = ''
-        if i in SOLO_LINK:
+        if i in SOLO_LINK and not op_live(i):   # 실제 모집판이 열리면 바깥 예약 버튼 대신 아래 상자의 신청하기만
             url, ko, en = SOLO_LINK[i]
             btn = f'<span class="btns"><a class="btn sm" href="{e(url or naver(d))}" target="_blank" rel="noopener">{e(ko if lang == "ko" else en)}</a></span>'
         btn += op_box(lang, i)
         if lang == 'ko':
             solo, _ = split_price(d['price'])
-            out.append(f'<li><a href="../courts/{i}.html"><b>{e(d["name"])}</b></a><span>{e(d["region"] + " " + d["gu"])} | {e(solo)}</span><span>예약: {e(d["join"])}</span>{btn}</li>')
+            out.append(f'<li><a href="../courts/{i}.html"><b>{e(d["name"])}</b></a><span>{e(d["region"] + " " + d["gu"])} | {e(solo)}</span><span>예약: {e("아래 신청하기 버튼으로 신청" if op_live(i) else d["join"])}</span>{btn}</li>')
         else:
             n = EN[i]
-            out.append(f'<li><a href="../courts/{i}.html"><b>{e(n[0])}</b></a><span>{e(n[1])} | {e(n[5])}</span><span>Book: {e(n[9])}</span>{btn}</li>')
+            out.append(f'<li><a href="../courts/{i}.html"><b>{e(n[0])}</b></a><span>{e(n[1])} | {e(n[5])}</span><span>Book: {e("Use the Sign up button below" if op_live(i) else n[9])}</span>{btn}</li>')
     return '<ul class="list plain">' + ''.join(out) + '</ul>'
 
 def paddle_items(lang, code):
@@ -2042,6 +2051,7 @@ def op_page(i, lang):
 <label class="op-f"><b>{t["phone"]}</b><input id="op-phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13" placeholder="{t["phone_ph"]}" required></label>
 <p class="small">{t["phone_note"]}</p>
 <p class="op-rule" id="op-rule">{t["rule"]}</p>
+{f'<p class="op-rule">{e(op_note(lang, i))}</p>' if op_note(lang, i) else ''}
 <p class="small" id="op-paynote" hidden></p>
 <p class="op-rule">{t["rental"]}</p>
 <label class="op-agree"><input type="checkbox" id="op-agree"> <span>{t["consent"]}</span></label>

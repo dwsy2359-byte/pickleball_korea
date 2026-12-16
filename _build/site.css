@@ -215,7 +215,8 @@ button.btn.ghost{border:2px solid var(--court)}
 .op-bar .btn{width:100%;justify-content:center}
 .op-bar .btn:disabled{opacity:.5;cursor:default}
 .opbox{background:var(--card);border:1.5px solid var(--court);border-radius:12px;padding:6px 16px 14px;margin:14px 0}
-.opbox h2{font-size:18px}
+.opbox h2{font-size:18px;margin:10px 0 4px}
+.list.plain .opbox-l li{display:block;border:0;padding:0;background:none;border-radius:0}
 .opbox-l{list-style:none;padding:0;margin:6px 0 10px;display:grid;gap:4px;font-size:15px}
 .opbox-l span{color:var(--muted)}
 /* open play admin screens */
