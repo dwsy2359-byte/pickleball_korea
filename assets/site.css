@@ -206,6 +206,7 @@ button.btn.ghost{border:2px solid var(--court)}
 .op-rule{font-size:14.5px;margin:6px 0}
 .op-agree{display:flex;gap:8px;align-items:flex-start;font-size:14.5px;margin:12px 0}
 .op-agree input{width:20px;height:20px;flex:none;margin-top:3px}
+.op-more{font-size:13.5px;color:var(--muted);margin:-6px 0 12px 28px}.op-more summary{cursor:pointer}.op-more p{margin:6px 0 0}
 .op-msg{font-size:15px;margin:8px 0}
 .op-msg.bad{color:light-dark(#b00020,#ff8a8a)}
 .op-share{font:inherit;font-size:14px;margin-top:6px;padding:4px 12px;border-radius:999px;border:1.5px solid var(--line);background:none;color:var(--ink);cursor:pointer}

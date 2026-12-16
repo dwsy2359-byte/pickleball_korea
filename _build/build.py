@@ -1965,8 +1965,9 @@ OP_TXT = {
         rental='코트 대관이 잡히면 오픈플레이가 취소될 수 있어요. 이때는 취소비가 없어요.',
         names='신청 목록에는 이름 가운데 글자를 가려서 성별과 함께 보여 줘요 (예: 홍*동). 코트 운영자는 전체 이름을 봐요.',
         phone='연락받을 전화번호', phone_ph='예: 010-1234-5678',
-        phone_note='코트 사정으로 취소되거나 일정이 바뀌는 등 문제가 생겼을 때만 연락드려요. 코트 운영자만 보고, 신청 목록에는 보이지 않아요.',
-        consent='이름, 성별, 레벨, DUPR, 전화번호는 이 코트 운영자(대표와 관리자)만 보는 명단에 쓰여요. 전화번호는 문제가 생겼을 때 연락하고 노쇼 기록을 확인하는 데만 써요. 신청 기록은 모임 30일 뒤 지우고, 노쇼로 체크된 경우에만 노쇼 기록(전화번호 포함)을 1년 보관한 뒤 지워요. 동의하지 않으셔도 되지만, 그러면 이 화면으로는 신청할 수 없어요 (코트에 직접 문의해 주세요). 만 14세 미만은 신청하지 말아 주세요.',
+        phone_note='일정이 바뀌면 연락드려요.',
+        consent='개인정보 수집, 이용에 동의해요. 만 14세 미만은 신청하지 말아 주세요.', more='자세히',
+        consent_more='받는 정보: 이름, 성별, 레벨, DUPR, 전화번호. 쓰는 곳: 신청 명단, 일정 변경 연락, 노쇼 확인. 보관: 모임 30일 뒤 삭제 (노쇼 기록은 1년). 동의하지 않으면 코트에 직접 신청해 주세요.',
         down='지금 신청을 받을 수 없어요.', down2='아래 방법으로 신청해 주세요.', loading='일정을 불러오는 중이에요...',
         this_week='이번 주 오픈플레이', next_week='다음 주 오픈플레이', nick='이름 (실명)', nick_ph='예: 홍길동', gender='성별', male='남', female='여',
         level='레벨', dupr='DUPR (선택)', dupr_ph='예: 3.25', agree='위 내용에 동의해요', submit='칸을 골라 주세요', pay_title='참가비 입금 안내',
@@ -1977,8 +1978,9 @@ OP_TXT = {
         rental='If the court gets booked for a rental, open play may be cancelled. There is no cancellation fee in that case.',
         names='The sign-up list shows your name with the middle letters hidden (for example J**n), with your gender. The court organizer sees your full name.',
         phone='Phone number for contact', phone_ph='e.g. 010-1234-5678',
-        phone_note="We only call or text if something comes up, such as the court cancelling or a time change. Only the court organizer sees it; it is not shown on the sign-up list.",
-        consent="Your name, gender, level, DUPR and phone number go into a list that only this court's organizers (owner and staff) see. Your phone number is used only to contact you if something comes up and to check no-show records. Sign-up records are deleted 30 days after the session; only if you are marked as a no-show is that record (with your phone number) kept for 1 year and then deleted. You may decline, but then you cannot sign up on this page (please contact the court directly). Please do not sign up if you are under 14.",
+        phone_note="We'll contact you if the schedule changes.",
+        consent="I agree to the collection and use of my personal information. Please do not sign up if you are under 14.", more='Details',
+        consent_more="What we collect: name, gender, level, DUPR, phone number. Used for: the sign-up list, contacting you about changes, no-show checks. Kept: deleted 30 days after the session (no-show records: 1 year). If you do not agree, sign up with the court directly.",
         down='Sign-ups are not available right now.', down2='Please sign up this way instead:', loading='Loading the schedule...',
         this_week='Open play this week', next_week='Open play next week', nick='Name (real name)', nick_ph='e.g. Minsu Kim', gender='Gender', male='Male', female='Female',
         level='Level', dupr='DUPR (optional)', dupr_ph='e.g. 3.25', agree='I agree', submit='Pick a time slot', pay_title='Paying the fee',
@@ -2036,7 +2038,8 @@ def op_page(i, lang):
 <p class="op-rule" id="op-rule">{t["rule"]}</p>
 <p class="small" id="op-paynote" hidden></p>
 <p class="op-rule">{t["rental"]}</p>
-<label class="op-agree"><input type="checkbox" id="op-agree"> <span>{t["consent"]} <a href="../{"privacy.html" if ko else "privacy.html"}">{t["privacy"]}</a></span></label>
+<label class="op-agree"><input type="checkbox" id="op-agree"> <span>{t["consent"]}</span></label>
+<details class="op-more"><summary>{t["more"]}</summary><p>{t["consent_more"]} <a href="../privacy.html">{t["privacy"]}</a></p></details>
 <p class="op-msg" id="op-msg" role="status" aria-live="polite"></p>
 <div class="op-bar"><button type="submit" class="btn" id="op-submit" disabled>{t["submit"]}</button></div>
 </form>
