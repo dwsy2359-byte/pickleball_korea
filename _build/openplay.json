@@ -147,7 +147,8 @@
             "n": 0,
             "f": 0
           }
-        ]
+        ],
+        "cancel_mode": "day_before"
       }
     }
   }

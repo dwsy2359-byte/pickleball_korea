@@ -8,11 +8,11 @@
     wd: ['월', '화', '수', '목', '금', '토', '일'], ppl: '명', male: '남', female: '여', f: '여', m: '남',
     full: '마감', wait: '대기', closed: '신청 받지 않음', cancelled: '취소(코트 사정)', started: '시작함', paused: '지금은 신청을 잠시 받지 않아요.',
     waitOpen: function (n, m) { return '정원 마감, 대기 ' + n + '/' + m; },
-    minNeed: function (m, k) { return '최소 ' + m + '명, ' + k + '명 더 모이면 진행'; }, minOk: function (m) { return '최소 ' + m + '명 모임'; },
+    minNeed: function (m, k) { return '최소 ' + m + '명'; }, minOk: function (m) { return '최소 ' + m + '명'; },
     confirmed: '확정', order: function (n) { return n + '번째'; }, waitNo: function (n) { return '대기 ' + n + '번'; },
     late: function (w) { return '늦은 취소 (늦은 취소비 ' + w + ')'; }, courtCancel: '코트 사정으로 취소된 칸이에요',
     cancel: '취소', mine: '내 신청', names: function (n) { return '신청자 ' + n + '명 보기'; },
-    rule: function (h, w) { return '시작 ' + h + '시간 전까지 무료 취소, 그 뒤 취소는 늦은 취소비 ' + w + '이에요. 대기 중일 때는 언제 취소해도 무료예요.'; },
+    rule: function (h, w) { return h + '시간 전까지 무료 취소, 이후 취소비 ' + w + '. 대기는 언제든 무료.'; },
     ruleFree: function (h) { return '시작 ' + h + '시간 전까지 무료 취소예요.'; },
     won: function (n) { return n.toLocaleString('ko-KR') + '원'; },
     pick: '칸을 골라 주세요', apply: function (n) { return '신청하기 (' + n + '칸)'; }, update: '내 정보 고치기',
@@ -23,23 +23,23 @@
       consent: '안내에 동의해 주세요.', device: '이 브라우저에서는 신청할 수 없어요.', sessions: '칸을 다시 골라 주세요.', not_yours: '이 기기에서 한 신청만 취소할 수 있어요.',
       not_active: '이미 취소된 신청이에요.', same_day: '이용 당일에는 취소할 수 없어요.', expired: '결제 대기 시간이 지나 자리가 다음 분께 넘어갔어요.', not_hold: '결제 대기 중인 신청이 아니에요.', started: '이미 시작한 칸은 취소할 수 없어요.', no_court: '지금 신청을 받지 않는 코트예요.', net: '연결이 안 돼요. 잠시 뒤 다시 해 주세요.' },
     payTitle: '참가비 입금 안내', confFor: '확정된 칸', lateFor: '늦은 취소한 칸', payLate: '늦은 취소비 입금 안내', bank: '은행', acct: '계좌번호', holder: '예금주', fee: '참가비', lateFee: '늦은 취소비',
-    copy: '복사', copied: '복사됨', payWait: '확정되면 입금 계좌가 보여요.', done: '신청 결과', share: '신청 내용 복사 (카톡에 붙여넣기)',
+    copy: '복사', copied: '복사됨', payWait: '확정되면 입금 계좌가 보여요.', done: '신청 결과', share: '신청 내용 복사',
     shareTxt: function (s) { return s + ' 신청했어요'; }, empty: '아직 올라온 일정이 없어요.', mineEmpty: '',
-    hold: '결제 대기', holdN: function (n) { return '결제 대기 ' + n; }, holdUntil: function (t) { return t + '까지 결제하고 "결제했어요"를 눌러 주세요. 시간이 지나면 다음 분께 자리가 넘어가요.'; },
+    hold: '결제 대기', holdN: function (n) { return '결제 대기 ' + n; }, holdUntil: function (t) { return t + '까지 결제 후 "결제했어요"를 눌러 주세요.'; },
     payGo: '결제하러 가기', report: '결제했어요', paidOk: '운영자 결제 확인됨', paidWait: '운영자 확인 전',
-    askReport: '결제를 마쳤나요? "결제했어요"를 누른 순서로 순번이 정해지고, 운영자가 결제 내역과 이름을 확인해요.',
+    askReport: '결제를 마쳤나요? 누른 순서대로 순번이 정해져요.',
     reported: function (o) { return '확정됐어요 (' + o + '번째). 운영자가 결제를 확인해요.'; },
-    ruleDay: '이용 전날 23:59까지 무료로 취소할 수 있어요. 이용 당일에는 취소할 수 없어요. 결제한 예약은 결제한 곳(예: 네이버 예약)에서도 꼭 취소해 주세요.',
-    noSameDay: '당일 취소는 안 돼요', payNote: '결제는 코트의 예약 페이지에서 해요. 결제할 때 이름을 신청한 이름과 같게 해 주세요.'
+    ruleDay: '전날 23:59까지 무료 취소, 당일은 취소 불가.', ruleDayLink: ' 네이버 예약도 따로 취소해 주세요.',
+    noSameDay: '당일 취소는 안 돼요', payNote: '결제는 신청한 이름으로 해 주세요.'
   } : {
     wd: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], ppl: '', male: 'M', female: 'F', f: 'F', m: 'M',
     full: 'Full', wait: 'Waitlist', closed: 'Not taking sign-ups', cancelled: 'Cancelled (court)', started: 'Started', paused: 'Sign-ups are paused for now.',
     waitOpen: function (n, m) { return 'Full, waitlist ' + n + '/' + m; },
-    minNeed: function (m, k) { return 'Min ' + m + ' players, ' + k + ' more needed'; }, minOk: function (m) { return 'Min ' + m + ' players reached'; },
+    minNeed: function (m, k) { return 'Min ' + m; }, minOk: function (m) { return 'Min ' + m; },
     confirmed: 'Confirmed', order: function (n) { return 'No. ' + n; }, waitNo: function (n) { return 'Waitlist ' + n; },
     late: function (w) { return 'Late cancellation (fee ' + w + ')'; }, courtCancel: 'This slot was cancelled by the court',
     cancel: 'Cancel', mine: 'My sign-ups', names: function (n) { return 'See ' + n + ' signed up'; },
-    rule: function (h, w) { return 'Free cancellation until ' + h + ' hours before the start. Later cancellations carry a ' + w + ' late fee. Leaving the waitlist is always free.'; },
+    rule: function (h, w) { return 'Free cancellation until ' + h + ' hours before, then a ' + w + ' fee. Waitlist: always free.'; },
     ruleFree: function (h) { return 'Free cancellation until ' + h + ' hours before the start.'; },
     won: function (n) { return n.toLocaleString('en-US') + ' won'; },
     pick: 'Pick a time slot', apply: function (n) { return 'Sign up (' + n + ')'; }, update: 'Update my details',
@@ -52,12 +52,12 @@
     payTitle: 'Paying the fee', confFor: 'Confirmed', lateFor: 'Late cancellation', payLate: 'Paying the late fee', bank: 'Bank', acct: 'Account', holder: 'Account holder', fee: 'Fee', lateFee: 'Late fee',
     copy: 'Copy', copied: 'Copied', payWait: 'The account for the fee appears once you are confirmed.', done: 'Result', share: 'Copy my sign-up (to paste in KakaoTalk)',
     shareTxt: function (s) { return 'Signed up: ' + s; }, empty: 'No sessions posted yet.', mineEmpty: '',
-    hold: 'Awaiting payment', holdN: function (n) { return 'awaiting payment ' + n; }, holdUntil: function (t) { return 'Pay by ' + t + ' and tap "I paid". After that, the spot goes to the next person.'; },
+    hold: 'Awaiting payment', holdN: function (n) { return 'awaiting payment ' + n; }, holdUntil: function (t) { return 'Pay by ' + t + ', then tap "I paid".'; },
     payGo: 'Go to payment', report: 'I paid', paidOk: 'payment checked by the organizer', paidWait: 'organizer has not checked yet',
-    askReport: 'Have you paid? Your place is set by the order of "I paid" taps, and the organizer checks the payment and name.',
+    askReport: 'Have you paid? Places go in the order people tap "I paid".',
     reported: function (o) { return 'Confirmed (No. ' + o + '). The organizer will check your payment.'; },
-    ruleDay: 'Free cancellation until 23:59 the day before. No cancellations on the day. If you paid, cancel the booking where you paid too (for example Naver booking).',
-    noSameDay: 'No cancellations on the day', payNote: 'Pay on the court booking page. Please use the same name as your sign-up.'
+    ruleDay: 'Free cancellation until 23:59 the day before; none on the day.', ruleDayLink: ' Cancel your Naver booking separately too.',
+    noSameDay: 'No cancellations on the day', payNote: 'Please pay under your sign-up name.'
   };
   var LV_DUPR = { '초급': '2.0~2.5', '초중급': '2.5~3.0', '중급': '3.0~3.5', '중상급': '3.5~4.0', '상급': '4.0~' };
   function lvOpt(x) { return lv(x) + (LV_DUPR[x] ? ' (' + LV_DUPR[x] + ')' : ''); }
@@ -277,7 +277,7 @@
     var c = D.court;
     var nt = (c.paused ? T.paused + ' ' : '') + (c.notice || '');
     $('op-notice').textContent = nt.trim(); $('op-notice').hidden = !nt.trim();
-    $('op-rule').textContent = c.cancel_mode === 'day_before' ? T.ruleDay : c.late_fee_won > 0 ? T.rule(c.cancel_hours, T.won(c.late_fee_won)) : T.ruleFree(c.cancel_hours);
+    $('op-rule').textContent = c.cancel_mode === 'day_before' ? T.ruleDay + (link() ? T.ruleDayLink : '') : c.late_fee_won > 0 ? T.rule(c.cancel_hours, T.won(c.late_fee_won)) : T.ruleFree(c.cancel_hours);
     if ($('op-paynote')) { $('op-paynote').textContent = T.payNote; $('op-paynote').hidden = !link(); }
     clearTimeout(holdTimer);   // 결제 대기 시간이 끝나면 다시 불러옴
     var due = (D.mine || []).filter(function (m) { return m.status === 'hold' && m.hold_until; }).map(function (m) { return new Date(m.hold_until).getTime(); });
@@ -377,7 +377,7 @@
         var t = T.r[r.result] || r.result;
         if (r.result === 'confirmed') { t += ' (' + T.order(r.order) + ')'; okNames.push(nm); }
         if (r.result === 'waiting') { t = T.waitNo(r.wait_no) + ' (' + T.order(r.order) + ')'; okNames.push(nm); }
-        if (r.result === 'hold') { t += ' (' + T.holdUntil(hm(r.hold_until)) + ')'; okNames.push(nm); }
+        if (r.result === 'hold') okNames.push(nm);
         lines.push(nm + ': ' + t);
       });
       if (n && !C.sample) ga('openplay_signup', { court_id: C.court, slots: n, confirmed: j.results.filter(function (r) { return r.result === 'confirmed' || r.result === 'hold'; }).length, waiting: j.results.filter(function (r) { return r.result === 'waiting'; }).length });
