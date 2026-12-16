@@ -120,7 +120,7 @@
       (cx ? '' : '<details><summary>직접 추가 (카톡, 전화로 받은 사람)</summary><form class="opa-f" data-addform><label>이름 <input name="nick" maxlength="12" required></label>' +
       '<label>성별 <select name="g"><option value="M">남</option><option value="F">여</option></select></label><label>레벨 <select name="lv">' + ME.court.levels.map(function (l) { return '<option>' + esc(l) + '</option>'; }).join('') + '</select></label>' +
       '<label>DUPR <input name="dupr" inputmode="decimal" maxlength="5"></label><label>전화 (선택) <input name="phone" type="tel" inputmode="numeric" maxlength="13" placeholder="010-1234-5678"></label><button class="btn sm">추가</button>' +
-      '<p class="small">전화번호를 받았으면 넣어 두세요. 같은 번호의 노쇼 기록이 이어져요.</p></form></details>') + '</section>';
+      '<p class="small">전화번호를 받았으면 넣어 두세요. 같은 번호의 노쇼 기록이 이어져요. 만 14세 미만은 보호자 동의를 받은 뒤 추가해 주세요.</p></form></details>') + '</section>';
   }
   function sessionFields(s) {
     s = s || {};

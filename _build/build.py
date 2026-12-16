@@ -1225,7 +1225,7 @@ def privacy(lang):
 <li><b>기기 값</b>: 서버에는 기기 값을 바꿔 만든 해시만 저장하고, 내 신청을 확인하고 취소하는 데만 써요.</li>
 <li><b>보관 기간</b>: 모임 날짜로부터 30일이 지나면 신청 기록(휴대폰 번호 포함)을 지우고, 통계용으로 칸별 인원 숫자만 남겨요. 코트 운영자가 노쇼로 체크한 신청만 노쇼 기록(휴대폰 번호, 기기 해시, 모임 날짜)으로 1년 보관한 뒤 지워요. 운영자가 노쇼 체크를 풀면 바로 지워요.</li>
 <li><b>동의를 거부할 권리</b>: 위 정보의 수집과 이용에 동의하지 않을 수 있어요. 다만 동의하지 않으면 신청 화면으로는 신청할 수 없고, 코트에 직접 문의해야 해요.</li>
-<li>만 14세 미만은 신청하지 말아 주세요.</li>
+<li>만 14세 미만은 신청 화면으로 신청할 수 없어요. 보호자가 코트에 직접 신청해 주세요.</li>
 </ul>
 <h2>3. 코트 운영자에게 주는 정보</h2>
 <ul>
@@ -1284,7 +1284,7 @@ def privacy(lang):
 <h2>11. 쿠키를 거부하는 방법</h2>
 <p>브라우저 설정에서 쿠키를 막거나 지울 수 있어요. 쿠키를 막아도 지도와 코트 정보는 그대로 볼 수 있어요.</p>
 <h2>12. 아동의 개인정보</h2>
-<p>14세 미만 아동의 개인정보를 일부러 받지 않아요.</p>
+<p>신청 화면으로는 만 14세 미만 아동의 개인정보를 받지 않아요. 보호자가 코트에 직접 신청하면, 코트 운영자가 보호자 동의를 받은 뒤 명단에 추가해요.</p>
 <h2>13. 방문자의 권리와 문의</h2>
 <ul>
 <li>보내신 제보나 문의 내용을 확인하거나 지워 달라고 요청할 수 있어요.</li>
@@ -1314,7 +1314,7 @@ def privacy(lang):
 <li><b>Device value</b>: the server stores only a hash of it, used only to find and cancel your own sign-ups.</li>
 <li><b>How long</b>: sign-up records (including phone numbers) are deleted 30 days after the session date. Only the head count per session is kept for statistics. Only sign-ups the organizer marks as no-shows are kept as no-show records (phone number, device hash, session date) for 1 year and then deleted; they are deleted at once if the organizer removes the no-show mark.</li>
 <li><b>Your right to decline</b>: you may decline to give this information. If you do, you cannot sign up on the sign-up page and need to contact the court directly.</li>
-<li>Please do not sign up if you are under 14.</li>
+<li>Children under 14 cannot sign up on the sign-up page. A parent or guardian should sign up with the court directly.</li>
 </ul>
 <h2>3. Information shared with the court organizer</h2>
 <ul>
@@ -1373,7 +1373,7 @@ def privacy(lang):
 <h2>11. Refusing cookies</h2>
 <p>You can block or delete cookies in your browser settings. The map and court information still work without cookies.</p>
 <h2>12. Children</h2>
-<p>We do not knowingly collect information from children under 14.</p>
+<p>The sign-up page does not collect information from children under 14. If a parent or guardian signs up with the court directly, the court organizer adds the child to the list after getting the guardian's consent.</p>
 <h2>13. Your rights and contact</h2>
 <ul>
 <li>You can ask us to show or delete a message you sent.</li>
@@ -1966,7 +1966,7 @@ OP_TXT = {
         names='신청 목록에는 이름 가운데 글자를 가려서 성별과 함께 보여 줘요 (예: 홍*동). 코트 운영자는 전체 이름을 봐요.',
         phone='연락받을 전화번호', phone_ph='예: 010-1234-5678',
         phone_note='일정이 바뀌면 연락드려요.',
-        consent='개인정보 수집, 이용에 동의해요. 만 14세 미만은 신청하지 말아 주세요.', more='자세히',
+        consent='개인정보 수집, 이용에 동의해요. 만 14세 미만은 보호자가 코트에 직접 신청해 주세요.', more='자세히',
         consent_more='받는 정보: 이름, 성별, 레벨, DUPR, 전화번호. 쓰는 곳: 신청 명단, 일정 변경 연락, 노쇼 확인. 보관: 모임 30일 뒤 삭제 (노쇼 기록은 1년). 동의하지 않으면 코트에 직접 신청해 주세요.',
         down='지금 신청을 받을 수 없어요.', down2='아래 방법으로 신청해 주세요.', loading='일정을 불러오는 중이에요...',
         this_week='이번 주 오픈플레이', next_week='다음 주 오픈플레이', nick='이름 (실명)', nick_ph='예: 홍길동', gender='성별', male='남', female='여',
@@ -1979,7 +1979,7 @@ OP_TXT = {
         names='The sign-up list shows your name with the middle letters hidden (for example J**n), with your gender. The court organizer sees your full name.',
         phone='Phone number for contact', phone_ph='e.g. 010-1234-5678',
         phone_note="We'll contact you if the schedule changes.",
-        consent="I agree to the collection and use of my personal information. Please do not sign up if you are under 14.", more='Details',
+        consent="I agree to the collection and use of my personal information. Under 14? A parent or guardian should sign up with the court directly.", more='Details',
         consent_more="What we collect: name, gender, level, DUPR, phone number. Used for: the sign-up list, contacting you about changes, no-show checks. Kept: deleted 30 days after the session (no-show records: 1 year). If you do not agree, sign up with the court directly.",
         down='Sign-ups are not available right now.', down2='Please sign up this way instead:', loading='Loading the schedule...',
         this_week='Open play this week', next_week='Open play next week', nick='Name (real name)', nick_ph='e.g. Minsu Kim', gender='Gender', male='Male', female='Female',
