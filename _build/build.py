@@ -2048,8 +2048,8 @@ def og_stats():
     st = dict(home=n(ko, lambda r: r['k'] != 'event'), openplay=n(ko, lambda r: r.get('op')),
               events=sum(1 for v in SCHED if v['type'] == 'tournament'), courts=n(ko, lambda r: r['k'] in ('court', 'public')),
               clubs=n(ko, lambda r: r['k'] == 'club'), lessons=len(LESSONS), en=n(en, lambda r: r['k'] != 'event'))
-    # map dots: [lat, lng, kind, open play, lesson]; tournaments use their place's position
-    st['dots'] = [[round(r['lat'], 3), round(r['lng'], 3), r['k'], int(bool(r.get('op'))), int(r.get('ls', False))]
+    # map dots: [lat, lng, kind, open play, lesson, guest club (shown on the English map)]; tournaments use their place's position
+    st['dots'] = [[round(r['lat'], 3), round(r['lng'], 3), r['k'], int(bool(r.get('op'))), int(r.get('ls', False)), int(r.get('gs', False))]
                   for r in ko if r.get('lat') and (r['k'] != 'event' or not r.get('cl'))]
     text = json.dumps(st, ensure_ascii=False, separators=(',', ':')) + '\n'
     p = os.path.join(ROOT, 'og_stats.json')
