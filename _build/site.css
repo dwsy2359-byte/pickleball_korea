@@ -307,3 +307,5 @@ button.btn.ghost{border:2px solid var(--court)}
 .opcal-l li{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line)}
 .opcal-l li a{font-weight:600}.opcal-l li span{color:var(--muted);font-size:14px}.opcal-l li em{font-style:normal;font-size:14px;font-weight:700;color:var(--court)}
 .opcal-l li.dim em{color:var(--muted)}.opcal-note{margin:8px 0 4px}
+.opcal-wip{margin:8px 0 0;padding:6px 10px;border-radius:8px;background:#fff4d6;color:#7a5200;font-size:14px;font-weight:600}
+@media (prefers-color-scheme:dark){.opcal-wip{background:#3d3214;color:#f5d27a}}
