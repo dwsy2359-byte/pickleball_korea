@@ -178,7 +178,11 @@ def head_common(lang, depth):
 
 def topbar(lang, depth, path, alt):
     nav = KO_NAV if lang == 'ko' else EN_NAV
-    links = ''.join(f'<a href="{rel(depth, t)}"{" aria-current=page" if t == path else ""}>{e(n)}</a>' for t, n in nav)
+    # the first menu item opens the map screen (#map), not the first screen: the logo goes to the first screen.
+    # On the map page itself the script marks it current only while the map screen is shown (owner 2026-12-17)
+    home = nav[0][0]
+    links = ''.join(f'<a href="{rel(depth, t)}#map" data-mapnav>{e(n)}</a>' if t == home else
+                    f'<a href="{rel(depth, t)}"{" aria-current=page" if t == path else ""}>{e(n)}</a>' for t, n in nav)
     other = '<a class="lang" href="%s" hreflang="%s">%s</a>' % (rel(depth, alt), 'en' if lang == 'ko' else 'ko', 'English' if lang == 'ko' else '한국어')
     return f'<header class="bar"><a class="brand" href="{rel(depth, nav[0][0])}">pickle_lab</a><nav>{links}</nav>{other}</header>'
 
@@ -322,7 +326,7 @@ def jsonld(d, lang):
     if pr and len(pr) <= 100: j['priceRange'] = pr
     b = book_link(d, lang)
     if b[3]: j['potentialAction'] = {"@type": "ReserveAction", "target": {"@type": "EntryPoint", "urlTemplate": b[0]}}
-    crumbs = [('지도' if ko else 'Map', f"{SITE_URL}/{pre}"), ('코트 목록' if ko else 'Courts', f"{SITE_URL}/{pre}courts/"), (j['name'], url)]
+    crumbs = [('홈' if ko else 'Home', f"{SITE_URL}/{pre}"), ('코트 목록' if ko else 'Courts', f"{SITE_URL}/{pre}courts/"), (j['name'], url)]
     bc = {"@context": "https://schema.org", "@type": "BreadcrumbList",
           "itemListElement": [{"@type": "ListItem", "position": k + 1, "name": nm, "item": u} for k, (nm, u) in enumerate(crumbs)]}
     return [j, bc]
@@ -1095,7 +1099,7 @@ def club_ld(d, lang):
     if not ko: j['alternateName'] = d['name']
     same = [u for _, u in club_channels(no_phone(d['join'] if ko else CLUB_EN[d['id']][5]))]
     if same: j['sameAs'] = same
-    crumbs = [('지도' if ko else 'Map', f"{SITE_URL}/{pre}"), ('클럽 목록' if ko else 'Clubs', f"{SITE_URL}/{pre}clubs/"), (name, url)]
+    crumbs = [('홈' if ko else 'Home', f"{SITE_URL}/{pre}"), ('클럽 목록' if ko else 'Clubs', f"{SITE_URL}/{pre}clubs/"), (name, url)]
     return [j, {"@context": "https://schema.org", "@type": "BreadcrumbList",
                 "itemListElement": [{"@type": "ListItem", "position": k + 1, "name": n, "item": u} for k, (n, u) in enumerate(crumbs)]}]
 
@@ -1724,7 +1728,7 @@ def event_page(lang, v):
              e(ev_line(lang, v, 'host')), e(ev_line(lang, v, 'fee')),
              e(EV_LABEL['reg'][0 if ko else 1] + ': ' + ev_reg(lang, v)) + f' <i class="evst" data-rs="{v["reg_start"]}" data-re="{v["reg_end"]}"></i>', e(note)]
     sched = rel(depth, 'schedule.html' if ko else 'en/schedule.html')
-    body = (f'<p class="crumb"><a href="{rel(depth, "" if ko else "en/")}">{"지도" if ko else "Map"}</a> / <a href="{sched}">{"대회 일정" if ko else "Tournaments"}</a></p>'
+    body = (f'<p class="crumb"><a href="{rel(depth, "" if ko else "en/")}">{"홈" if ko else "Home"}</a> / <a href="{sched}">{"대회 일정" if ko else "Tournaments"}</a></p>'
             f'<h1>{e(v[lang])}</h1><ul class="list plain"><li>' + ''.join(f'<span>{x}</span>' for x in lines if x) + '</li></ul>'
             f'<p class="btns"><a class="btn" href="{e(v["url"])}" target="_blank" rel="noopener">{"주최 측 안내와 신청" if ko else "Organizer page and sign-up"}</a>'
             f'<a class="btn ghost" href="{sched}">{"다른 대회 보기" if ko else "More tournaments"}</a></p>'
@@ -1950,22 +1954,25 @@ def map_hero(lang, rows, h1):
     tour = sum(1 for v in SCHED if v['type'] == 'tournament')
     if ko:
         sub = f'피클볼장 {court}곳, 공공 코트 {public}곳, 클럽 {club}곳'
-        links = [('guide/solo.html', '오픈플레이', f'{opn}곳'), ('clubs/', '동호회/클럽 찾기', f'{club}곳'),
-                 ('schedule.html', '대회 일정', f'{tour}개'), ('courts/', '코트 대관', f'{court + public}곳')]
-        down = '목록과 지도로 내려가기'
+        links = [('guide/solo.html', '오픈플레이', f'{opn}곳'), ('#clubs', '동호회/클럽 찾기', f'{club}곳'),
+                 ('schedule.html', '대회 일정', f'{tour}개'), ('#courts', '코트 대관', f'{court + public}곳')]
+        mapb, listb = '지도 열기', '목록으로 보기'
     else:
         sub = f'{court} private courts, {public} public courts, {club} clubs'
-        links = [('guide/visitors.html#open-play', 'Open play', f'{opn} places'), ('clubs/', 'Find a club', f'{club} clubs'),
-                 ('schedule.html', 'Tournaments', f'{tour} events'), ('courts/', 'Court rental', f'{court + public} courts')]
-        down = 'Go down to the list and map'
+        links = [('guide/visitors.html#open-play', 'Open play', f'{opn} places'), ('#clubs', 'Find a club', f'{club} clubs'),
+                 ('schedule.html', 'Tournaments', f'{tour} events'), ('#courts', 'Court rental', f'{court + public} courts')]
+        mapb, listb = 'Open the map', 'See the list'
     if not SCHED: links = [x for x in links if x[0] != 'schedule.html']
     parts = h1.split('? ', 1)
     h = f'<span>{parts[0]}?</span> <span>{parts[1]}</span>' if len(parts) == 2 else h1
     arw = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
     rows_html = ''.join(f'<li><a href="{u}"><b>{e(t)}</b><small>{e(c)}</small>{arw}</a></li>' for u, t, c in links)
+    # #map, #list, #clubs, #courts open the map page without this first screen (template.html applyHash, owner 2026-12-17)
+    ico = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">'
+    acts = (f'<div class="hacts"><a class="hmap" href="#map">{ico}<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2ZM9 4v14M15 6v14"/></svg>{e(mapb)}</a>'
+            f'<a class="hlist" href="#list">{ico}<path d="M4 6h16M4 12h16M4 18h16"/></svg>{e(listb)}</a></div>')
     return (f'<section class="hero"><div class="hin"><div class="hl">{HERO_COURT_H}<h1>{h}</h1><p class="hs">{e(sub)}</p>'
-            f'<ul class="hrows">{rows_html}</ul>'
-            f'<a class="hdown" href="#places" aria-label="{e(down)}" title="{e(down)}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></a>'
+            f'{acts}<ul class="hrows">{rows_html}</ul>'
             f'</div>{HERO_COURT_V}</div></section>')
 
 def map_page(lang):
@@ -2129,7 +2136,7 @@ def op_page(i, lang):
     alt = f'en/openplay/{i}.html' if ko else f'openplay/{i}.html'
     levels = ''.join(f'<li>{e(x)}</li>' for x in (OP_LEVEL_KO if ko else OP_LEVEL_EN))
     court_link = (f'../courts/{i}.html' if i in BYID else '')
-    crumb = (f'<p class="crumb"><a href="../{"" if ko else ""}">{"지도" if ko else "Map"}</a> / <a href="../{"guide/solo.html" if ko else "guide/visitors.html"}">{t["crumb"]}</a>'
+    crumb = (f'<p class="crumb"><a href="../{"" if ko else ""}">{"홈" if ko else "Home"}</a> / <a href="../{"guide/solo.html" if ko else "guide/visitors.html"}">{t["crumb"]}</a>'
              + (f' / <a href="{court_link}">{e(name)}</a>' if court_link else '') + '</p>')
     fallback = (f'<div class="op-down" id="op-down" hidden><p><b>{t["down"]}</b> {t["down2"]}</p><p>{e(join)}</p>'
                 + (f'<p><a class="btn sm" href="{e(url)}" target="_blank" rel="noopener">{"오픈채팅에서 신청하기" if ko else "Sign up on KakaoTalk"}</a></p>' if url else '') + '</div>')

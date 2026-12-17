@@ -626,8 +626,12 @@ body{font-size:16px;line-height:1.6}
 .hrows li:first-child a:hover{background:#1c3a76}
 .hrows li:first-child a:hover b{color:#fff}
 .hrows li:first-child small{color:#d6e0f3}.hrows li:first-child svg{color:var(--ball)}
-.hdown{display:grid;place-items:center;width:48px;height:48px;margin-top:22px;border:1px solid var(--line);color:var(--muted)}
-.hdown:hover{border-color:var(--court);color:var(--court)}
+.hacts{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0 0}
+.hacts a{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:0 22px;font-size:18px;font-weight:700;text-decoration:none;border:2px solid var(--acc);color:var(--acc)}
+.hacts .hmap{background:var(--ball);border-color:#14213d;color:#14213d}
+.hacts .hmap:hover{background:#d6e22a}
+.hacts .hlist:hover{background:var(--court2)}
+body.nohero .hero{display:none}
 .hero .court{width:100%;height:auto;max-height:70svh;transform:rotate(-8deg)}
 .hero .courth{display:none}
 .hero .co{fill:var(--lime)}.hero .cp{fill:#2d56a8}.hero .ck{fill:#3c69c2}.hero .cl,.hero .cn{stroke:#fff}.hero .cb{fill:var(--ball);stroke:#14213d;stroke-width:1.5}
@@ -650,6 +654,7 @@ body[data-view=map] .hero{display:none}
  .hero .court{display:none}
  .hero .courth{display:block;width:100%;max-width:380px;height:auto;margin-bottom:24px}
  .hrows{margin-top:24px}.hrows a{min-height:58px}
+ .hacts{margin-top:20px}.hacts a{flex:1;padding:0 12px;font-size:17px}
  .chip,.rsel{min-height:44px}
  .dt{width:52px;min-height:58px}
  .dt .n{font-size:18px}
@@ -662,8 +667,8 @@ body[data-view=map] .hero{display:none}
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2866912670360412" crossorigin="anonymous"></script>
 </head>
 <body data-view="list">
-<header class="bar"><a class="brand" href="../en/">pickle_lab</a><nav id="mnav"><a href="../en/" aria-current=page>Map</a><a href="../en/courts/">Courts</a><a href="../en/schedule.html">Tournaments</a><a href="../en/guide/lessons.html">Lessons</a><a href="../en/guide/visitors.html">Visitor guide</a><a href="../en/updates.html">What&#x27;s new</a><a href="../en/contact.html">Contact</a></nav><a class="lang" href="../" hreflang="ko">한국어</a></header>
-<section class="hero"><div class="hin"><div class="hl"><svg class="courth" viewBox="0 0 440 136" aria-hidden="true"><rect class="co" width="440" height="136"/><rect class="cp" x="14" y="14" width="412" height="108"/><rect class="ck" x="150" y="14" width="140" height="108"/><g class="cl" fill="none" stroke-width="3"><rect x="14" y="14" width="412" height="108"/><path d="M150 14v108M290 14v108M14 68h136M290 68h136"/></g><path class="cn" d="M220 4v128" stroke-width="5"/><circle class="cb" cx="84" cy="42" r="9"/></svg><h1>Where to play pickleball in Korea</h1><p class="hs">26 private courts, 10 public courts, 63 clubs</p><ul class="hrows"><li><a href="guide/visitors.html#open-play"><b>Open play</b><small>11 places</small><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li><li><a href="clubs/"><b>Find a club</b><small>63 clubs</small><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li><li><a href="schedule.html"><b>Tournaments</b><small>8 events</small><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li><li><a href="courts/"><b>Court rental</b><small>36 courts</small><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li></ul><a class="hdown" href="#places" aria-label="Go down to the list and map" title="Go down to the list and map"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></a></div><svg class="court" viewBox="0 0 200 440" aria-hidden="true"><rect class="co" width="200" height="440"/><rect class="cp" x="16" y="16" width="168" height="408"/><rect class="ck" x="16" y="152" width="168" height="136"/><g class="cl" fill="none" stroke-width="3"><rect x="16" y="16" width="168" height="408"/><path d="M16 152h168M16 288h168M100 16v136M100 288v136"/></g><path class="cn" d="M6 220h188" stroke-width="5"/><circle class="cb" cx="140" cy="94" r="10"/></svg></div></section>
+<header class="bar"><a class="brand" href="../en/">pickle_lab</a><nav id="mnav"><a href="../en/#map" data-mapnav>Map</a><a href="../en/courts/">Courts</a><a href="../en/schedule.html">Tournaments</a><a href="../en/guide/lessons.html">Lessons</a><a href="../en/guide/visitors.html">Visitor guide</a><a href="../en/updates.html">What&#x27;s new</a><a href="../en/contact.html">Contact</a></nav><a class="lang" href="../" hreflang="ko">한국어</a></header>
+<section class="hero"><div class="hin"><div class="hl"><svg class="courth" viewBox="0 0 440 136" aria-hidden="true"><rect class="co" width="440" height="136"/><rect class="cp" x="14" y="14" width="412" height="108"/><rect class="ck" x="150" y="14" width="140" height="108"/><g class="cl" fill="none" stroke-width="3"><rect x="14" y="14" width="412" height="108"/><path d="M150 14v108M290 14v108M14 68h136M290 68h136"/></g><path class="cn" d="M220 4v128" stroke-width="5"/><circle class="cb" cx="84" cy="42" r="9"/></svg><h1>Where to play pickleball in Korea</h1><p class="hs">26 private courts, 10 public courts, 63 clubs</p><div class="hacts"><a class="hmap" href="#map"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2ZM9 4v14M15 6v14"/></svg>Open the map</a><a class="hlist" href="#list"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>See the list</a></div><ul class="hrows"><li><a href="guide/visitors.html#open-play"><b>Open play</b><small>11 places</small><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li><li><a href="#clubs"><b>Find a club</b><small>63 clubs</small><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li><li><a href="schedule.html"><b>Tournaments</b><small>8 events</small><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li><li><a href="#courts"><b>Court rental</b><small>36 courts</small><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li></ul></div><svg class="court" viewBox="0 0 200 440" aria-hidden="true"><rect class="co" width="200" height="440"/><rect class="cp" x="16" y="16" width="168" height="408"/><rect class="ck" x="16" y="152" width="168" height="136"/><g class="cl" fill="none" stroke-width="3"><rect x="16" y="16" width="168" height="408"/><path d="M16 152h168M16 288h168M100 16v136M100 288v136"/></g><path class="cn" d="M6 220h188" stroke-width="5"/><circle class="cb" cx="140" cy="94" r="10"/></svg></div></section>
 <main class="wrap" id="places">
   <aside class="fside" id="fside" aria-label="Filters"></aside>
   <aside class="side" aria-label="Places">
@@ -1365,17 +1370,36 @@ function setView(v){
   }else{if(carSel)hl(carSel,false);carSel=null;sizes();scrollTo({top:listY})}
 }
 const VK='pl_view';
+/* first screen (.hero) or the map screen (owner 2026-12-17): the address says which.
+   No hash: first screen. #map, #list, #places, #events, #clubs, #courts: map screen without the first screen
+   (#clubs and #courts also filter the kind, #events shows tournaments). Back returns to the first screen. */
+const AH=['#map','#list','#places','#events','#clubs','#courts'],mapNav=document.querySelector('.bar [data-mapnav]');
+const inApp=()=>document.body.classList.contains('nohero');
+function applyHash(){
+  const h=location.hash,off=AH.includes(h),was=inApp();
+  const ks=h==='#clubs'?['club']:h==='#courts'?['court','public']:h==='#events'&&DATA.some(d=>kof(d)==='event')?['event']:null;
+  if(ks){doReset();ks.forEach(k=>st.kinds.add(k));render()}
+  if(mq.matches)setView(off&&!['#list','#places','#events'].includes(h)?'map':'list');
+  document.body.classList.toggle('nohero',off);
+  if(mapNav)off?mapNav.setAttribute('aria-current','page'):mapNav.removeAttribute('aria-current');
+  document.querySelectorAll('.tabbar [data-view]').forEach(b=>b.setAttribute('aria-current',off&&b.dataset.view===document.body.dataset.view));
+  if(was!==off){sizes();if(document.body.dataset.view!=='map')scrollTo({top:0})}
+}
+/* tabs: leaving the first screen adds one history step (so Back shows it again), switching tabs after that does not */
+const go=h=>{if(location.hash!==h)history[inApp()?'replaceState':'pushState'](null,'',location.pathname+location.search+h);applyHash()};
 const onTab=e=>{
-  if(e.target.closest('[data-saved]')){st.fav=!st.fav;render();setView('list');scrollTo({top:$('.tools').offsetTop});return}
+  if(e.target.closest('[data-saved]')){st.fav=!st.fav;render();go('#list');scrollTo({top:$('.tools').offsetTop});return}
   const b=e.target.closest('[data-view]');if(!b)return;const v=b.dataset.view;
   try{localStorage.setItem(VK,v)}catch(e){}
-  if(v==='list'&&location.hash==='#map')history.replaceState(null,'',location.pathname+location.search);
-  setView(v)};
+  go(v==='map'?'#map':'#list')};
+/* the logo shows the first screen without reloading the page */
+{const br=document.querySelector('.bar .brand');if(br)br.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();
+  if(location.hash)history.pushState(null,'',location.pathname+location.search);applyHash();scrollTo({top:0})})}
 document.querySelector('.vtabs').addEventListener('click',onTab);
 const tb=document.querySelector('.tabbar');if(tb)tb.addEventListener('click',onTab);
 /* the long intro stays folded on phones */
 wideQ.addEventListener('change',()=>{sizes();render()});
-addEventListener('hashchange',()=>{if(location.hash==='#map'&&mq.matches)setView('map')});
+addEventListener('hashchange',applyHash);
 /* PC: drag the line between the list and the map to change their widths (kept in this browser, double-click resets) */
 const split=$('#split'),LWK='pl_listw',pcq=matchMedia('(min-width:1001px)'),wrapEl=$('.wrap');
 split.setAttribute('aria-label',T.splitL);split.title=T.splitL;
@@ -1403,12 +1427,14 @@ const restyle=()=>map.restyle();
 new MutationObserver(restyle).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',restyle);
 
-if(location.hash==='#events'&&DATA.some(d=>kof(d)==='event'))st.kinds.add('event');
 render();
 map.fit(VIEWS[T.start]);
 bootMap();
-/* open the map first on phones for #map links, or when the visitor last picked the map tab */
-if(mq.matches){let sv=null;try{sv=localStorage.getItem(VK)}catch(e){}if(location.hash==='#map'||sv==='map')setView('map')}
+/* phones: a visitor who last picked the map tab gets the map screen again */
+if(mq.matches&&!location.hash){let sv=null;try{sv=localStorage.getItem(VK)}catch(e){}if(sv==='map')history.replaceState(null,'',location.pathname+location.search+'#map')}
+applyHash();
+/* #map and #places are also element ids: the browser scrolls to them after loading, so go back to the top */
+if(location.hash){const f=()=>{if(inApp()&&scrollY&&document.body.dataset.view!=='map')scrollTo({top:0})};addEventListener('scroll',f,{once:true});addEventListener('load',()=>setTimeout(f,0))}
 }
 </script>
 </body>
