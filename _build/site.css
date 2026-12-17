@@ -71,6 +71,18 @@ button.btn.ghost{border:2px solid var(--court)}
 .cal-ms{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
 .cal-m{border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
 .cal-bar{display:flex;align-items:center;gap:4px;padding:0 2px 8px;flex-wrap:wrap}
+/* schedule page: short lede, calendar first, small buttons in one row, subscribe help folded */
+.sch-lede{margin:0 0 4px}
+.sch-lede+.cal{margin-top:12px}
+.sch-btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:-12px 0 6px}
+.sch-btns .btn{min-height:44px;padding:4px 8px;font-size:13.5px;line-height:1.25;justify-content:center;text-align:center;border-width:1.5px}
+@media(min-width:700px){.sch-btns{display:flex;flex-wrap:wrap}.sch-btns .btn{padding:4px 16px}}
+.sch-how{margin:0 0 24px}
+.sch-how>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:14.5px;font-weight:600;color:var(--acc)}
+.sch-how>summary::-webkit-details-marker{display:none}
+.sch-how>summary::before{content:"";width:7px;height:7px;border-right:2px solid var(--acc);border-bottom:2px solid var(--acc);transform:rotate(-45deg);transition:transform .15s}
+.sch-how[open]>summary::before{transform:rotate(45deg)}
+.sch-how p{margin:2px 0 0}
 @media(min-width:900px){.cal{--calw:min(1120px,calc(100vw - 64px));width:var(--calw);margin-left:calc((100% - var(--calw))/2)}.cal-ms{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .cal-key{margin-left:auto;display:flex;align-items:center;gap:4px;font-size:12.5px;color:var(--muted)}
 .cal-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#7b3fb5;margin-left:8px}
