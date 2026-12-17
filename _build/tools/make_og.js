@@ -29,11 +29,11 @@ const IMGS = {
   courts: { t: KO, label: '피클볼 코트', n: S.courts, u: '곳', icon: 'paddle', col: C.pub, hi: d => d[2] === 'court' || d[2] === 'public', kind: true },
   clubs: { t: KO, label: '클럽', n: S.clubs, u: '곳', icon: 'flag', col: C.club, hi: d => d[2] === 'club' },
   lessons: { t: KO, label: '레슨, 클래스', n: S.lessons, u: '곳', icon: 'cap', col: C.teal, hi: d => d[4] },
-  en: { t: ['Pickleball map of Korea', 'Play Pickleball Korea'], label: 'Courts and clubs', n: S.en, u: 'places', icon: 'pin', col: C.navy, lang: 'en',
+  en: { t: ['Pickleball map of Korea', 'Play Pickleball Korea'], label: 'Courts and clubs', n: S.en, u: '', icon: 'pin', col: C.navy, lang: 'en',
         hi: d => d[2] === 'court' || d[2] === 'public' || (d[2] === 'club' && d[5]), kind: true },
 };
 const svg = (name, size, color, sw = 2.3) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${ICON[name]}</svg>`;
-const x = g => 880 + (g - 127.7) * 86, y = a => 318 - (a - 35.9) * 106;
+const x = g => 925 + (g - 127.7) * 86, y = a => 318 - (a - 35.9) * 106;
 const land = GEO.features.map(f => (f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates)
   .map(poly => poly.map(r => 'M' + r.map(([g, a]) => x(g).toFixed(1) + ' ' + y(a).toFixed(1)).join('L') + 'Z').join('')).join('')).join('');
 
@@ -41,17 +41,17 @@ function page(p) {
   const dots = S.dots.map(d => [x(d[1]), y(d[0]), d]).filter(([, Y]) => Y > 10 && Y < 620);
   const lo = dots.filter(([, , d]) => !p.hi(d)).map(([X, Y]) => `<circle cx="${X}" cy="${Y}" r="7" fill="#c3cad8"/>`).join('');
   const hi = dots.filter(([, , d]) => p.hi(d)).map(([X, Y, d]) => `<circle cx="${X}" cy="${Y}" r="${p.kind ? 10 : 16}" fill="${p.kind ? KCOL[d[2]] : p.col}" stroke="${p.col === C.lime ? C.ink : '#fff'}" stroke-width="3"/>`).join('');
-  const nf = p.n < 100 ? 210 : 180, en = p.lang === 'en';
+  const nf = 116, en = p.lang === 'en';
   return `<!DOCTYPE html><html lang="${p.lang || 'ko'}"><head><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@700&family=Noto+Sans+KR:wght@700;900&display=block" rel="stylesheet">
 <style>*{margin:0;box-sizing:border-box}
 body{width:1200px;height:630px;overflow:hidden;position:relative;background:#f7f8f2;color:${C.ink};font-family:"IBM Plex Sans KR","Noto Sans KR",sans-serif;word-break:keep-all}
 .t{position:absolute;left:130px;top:50%;transform:translateY(-50%)}
 .l1{font-size:${en ? 50 : 68}px;line-height:1.1;white-space:nowrap}.l2{font-size:42px;line-height:1.2;color:${C.navy};margin-top:6px;white-space:nowrap}
-.card{display:inline-flex;flex-direction:column;margin-top:30px;background:${C.lime};color:${C.ink};padding:20px 34px 14px 30px}
-.lb{display:flex;align-items:center;gap:12px;font-size:42px;font-weight:700;line-height:1.2}
-.n{font-family:"Noto Sans KR",sans-serif;font-weight:900;letter-spacing:-.04em;font-size:${nf}px;line-height:.95;color:${C.ink}}
-.n small{font-size:${en ? 54 : 76}px;letter-spacing:0;margin-left:${en ? 16 : 6}px}
+.card{display:inline-flex;align-items:center;gap:20px;margin-top:34px;background:${C.lime};color:${C.ink};padding:16px 34px 16px 26px}
+.lb{display:flex;align-items:center;gap:12px;font-size:44px;font-weight:700;line-height:1.2}
+.n{font-family:"Noto Sans KR",sans-serif;font-weight:900;letter-spacing:-.04em;font-size:${nf}px;line-height:1;color:${C.ink}}
+.n small{font-size:${en ? 44 : 56}px;letter-spacing:0;margin-left:${en ? 10 : 4}px}
 .band{position:absolute;left:0;right:0;bottom:0;height:16px;background:${C.lime}}</style></head><body>
 <svg width="1200" height="630" style="position:absolute;inset:0"><path d="${land}" fill="#e6eadf" stroke="#d3d9cb" stroke-width="1.5"/>${lo}${hi}</svg>
 <div class="t"><div class="l1">${p.t[0]}</div><div class="l2">${p.t[1]}</div>
