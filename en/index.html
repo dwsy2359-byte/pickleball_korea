@@ -1379,6 +1379,8 @@ function applyHash(){
   const h=location.hash,off=AH.includes(h),was=inApp();
   const ks=h==='#clubs'?['club']:h==='#courts'?['court','public']:h==='#events'&&DATA.some(d=>kof(d)==='event')?['event']:null;
   if(ks){doReset();ks.forEach(k=>st.kinds.add(k));render()}
+  /* back to the first screen: start again with no filters and no open sheet (owner 2026-12-17) */
+  if(!off&&was){mHide('f');mHide('d');doReset()}
   if(mq.matches)setView(off&&!['#list','#places','#events'].includes(h)?'map':'list');
   document.body.classList.toggle('nohero',off);
   if(mapNav)off?mapNav.setAttribute('aria-current','page'):mapNav.removeAttribute('aria-current');
