@@ -626,8 +626,12 @@ body{font-size:16px;line-height:1.6}
 .hrows li:first-child a:hover{background:#1c3a76}
 .hrows li:first-child a:hover b{color:#fff}
 .hrows li:first-child small{color:#d6e0f3}.hrows li:first-child svg{color:var(--ball)}
-.hdown{display:grid;place-items:center;width:48px;height:48px;margin-top:22px;border:1px solid var(--line);color:var(--muted)}
-.hdown:hover{border-color:var(--court);color:var(--court)}
+.hacts{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0 0}
+.hacts a{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:0 22px;font-size:18px;font-weight:700;text-decoration:none;border:2px solid var(--acc);color:var(--acc)}
+.hacts .hmap{background:var(--ball);border-color:#14213d;color:#14213d}
+.hacts .hmap:hover{background:#d6e22a}
+.hacts .hlist:hover{background:var(--court2)}
+body.nohero .hero{display:none}
 .hero .court{width:100%;height:auto;max-height:70svh;transform:rotate(-8deg)}
 .hero .courth{display:none}
 .hero .co{fill:var(--lime)}.hero .cp{fill:#2d56a8}.hero .ck{fill:#3c69c2}.hero .cl,.hero .cn{stroke:#fff}.hero .cb{fill:var(--ball);stroke:#14213d;stroke-width:1.5}
@@ -650,6 +654,7 @@ body[data-view=map] .hero{display:none}
  .hero .court{display:none}
  .hero .courth{display:block;width:100%;max-width:380px;height:auto;margin-bottom:24px}
  .hrows{margin-top:24px}.hrows a{min-height:58px}
+ .hacts{margin-top:20px}.hacts a{flex:1;padding:0 12px;font-size:17px}
  .chip,.rsel{min-height:44px}
  .dt{width:52px;min-height:58px}
  .dt .n{font-size:18px}
@@ -1365,17 +1370,36 @@ function setView(v){
   }else{if(carSel)hl(carSel,false);carSel=null;sizes();scrollTo({top:listY})}
 }
 const VK='pl_view';
+/* first screen (.hero) or the map screen (owner 2026-12-17): the address says which.
+   No hash: first screen. #map, #list, #places, #events, #clubs, #courts: map screen without the first screen
+   (#clubs and #courts also filter the kind, #events shows tournaments). Back returns to the first screen. */
+const AH=['#map','#list','#places','#events','#clubs','#courts'],mapNav=document.querySelector('.bar [data-mapnav]');
+const inApp=()=>document.body.classList.contains('nohero');
+function applyHash(){
+  const h=location.hash,off=AH.includes(h),was=inApp();
+  const ks=h==='#clubs'?['club']:h==='#courts'?['court','public']:h==='#events'&&DATA.some(d=>kof(d)==='event')?['event']:null;
+  if(ks){doReset();ks.forEach(k=>st.kinds.add(k));render()}
+  if(mq.matches)setView(off&&!['#list','#places','#events'].includes(h)?'map':'list');
+  document.body.classList.toggle('nohero',off);
+  if(mapNav)off?mapNav.setAttribute('aria-current','page'):mapNav.removeAttribute('aria-current');
+  document.querySelectorAll('.tabbar [data-view]').forEach(b=>b.setAttribute('aria-current',off&&b.dataset.view===document.body.dataset.view));
+  if(was!==off){sizes();if(document.body.dataset.view!=='map')scrollTo({top:0})}
+}
+/* tabs: leaving the first screen adds one history step (so Back shows it again), switching tabs after that does not */
+const go=h=>{if(location.hash!==h)history[inApp()?'replaceState':'pushState'](null,'',location.pathname+location.search+h);applyHash()};
 const onTab=e=>{
-  if(e.target.closest('[data-saved]')){st.fav=!st.fav;render();setView('list');scrollTo({top:$('.tools').offsetTop});return}
+  if(e.target.closest('[data-saved]')){st.fav=!st.fav;render();go('#list');scrollTo({top:$('.tools').offsetTop});return}
   const b=e.target.closest('[data-view]');if(!b)return;const v=b.dataset.view;
   try{localStorage.setItem(VK,v)}catch(e){}
-  if(v==='list'&&location.hash==='#map')history.replaceState(null,'',location.pathname+location.search);
-  setView(v)};
+  go(v==='map'?'#map':'#list')};
+/* the logo shows the first screen without reloading the page */
+{const br=document.querySelector('.bar .brand');if(br)br.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();
+  if(location.hash)history.pushState(null,'',location.pathname+location.search);applyHash();scrollTo({top:0})})}
 document.querySelector('.vtabs').addEventListener('click',onTab);
 const tb=document.querySelector('.tabbar');if(tb)tb.addEventListener('click',onTab);
 /* the long intro stays folded on phones */
 wideQ.addEventListener('change',()=>{sizes();render()});
-addEventListener('hashchange',()=>{if(location.hash==='#map'&&mq.matches)setView('map')});
+addEventListener('hashchange',applyHash);
 /* PC: drag the line between the list and the map to change their widths (kept in this browser, double-click resets) */
 const split=$('#split'),LWK='pl_listw',pcq=matchMedia('(min-width:1001px)'),wrapEl=$('.wrap');
 split.setAttribute('aria-label',T.splitL);split.title=T.splitL;
@@ -1403,12 +1427,14 @@ const restyle=()=>map.restyle();
 new MutationObserver(restyle).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',restyle);
 
-if(location.hash==='#events'&&DATA.some(d=>kof(d)==='event'))st.kinds.add('event');
 render();
 map.fit(VIEWS[T.start]);
 bootMap();
-/* open the map first on phones for #map links, or when the visitor last picked the map tab */
-if(mq.matches){let sv=null;try{sv=localStorage.getItem(VK)}catch(e){}if(location.hash==='#map'||sv==='map')setView('map')}
+/* phones: a visitor who last picked the map tab gets the map screen again */
+if(mq.matches&&!location.hash){let sv=null;try{sv=localStorage.getItem(VK)}catch(e){}if(sv==='map')history.replaceState(null,'',location.pathname+location.search+'#map')}
+applyHash();
+/* #map and #places are also element ids: the browser scrolls to them after loading, so go back to the top */
+if(location.hash){const f=()=>{if(inApp()&&scrollY&&document.body.dataset.view!=='map')scrollTo({top:0})};addEventListener('scroll',f,{once:true});addEventListener('load',()=>setTimeout(f,0))}
 }
 </script>
 </body>
