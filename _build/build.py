@@ -650,9 +650,12 @@ SOLO_LINK = {
     'p316': ('https://open.kakao.com/o/gjo9nTNi', '오픈채팅에서 신청하기', 'Join via KakaoTalk open chat'),
 }
 
+OP_CAL_SHOW = False   # 2026-12-17 소유자 요청: 오픈플레이 달력을 당분간 숨김. 다시 보이려면 True
+
 def op_cal(lang):
     # 오픈플레이 달력 (2026-12-16 소유자 요청): 모집판이 열린 코트의 오늘부터 15일치 칸을 주 단위로, 화살표로 넘김.
     # 칸과 인원 숫자만 공개 view(op_session_counts)에서 받아 site.js가 그린다 (이름, 계좌 없음). 모집판 코트가 늘면 자동으로 같이 보임
+    if not OP_CAL_SHOW: return ''
     ko = lang == 'ko'
     courts = [{'id': i, 'name': re.sub(r'\s*\(.*?\)', '', BYID[i]['name']) if ko else EN[i][0], 'url': f'../openplay/{i}.html'}   # guide/와 en/guide/ 모두 ../openplay/
               for i in OP_COURTS if i in BYID and op_live(i)]
