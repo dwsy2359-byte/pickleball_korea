@@ -122,7 +122,7 @@ def wfile(rel, text):
 PAGES = []  # (rel path, alt rel path) for sitemap
 LASTMOD = {}  # rel path -> date for sitemap (court pages use their checked date)
 
-KO_NAV = [('', '지도'), ('courts/', '코트 목록'), ('guide/solo.html', '오픈플레이'), ('guide/paddle.html', '패들 대여'), ('updates.html', '새 소식'), ('contact.html', '제보/제휴')]
+KO_NAV = [('', '지도'), ('courts/', '코트 목록'), ('guide/solo.html', '오픈플레이'), ('updates.html', '새 소식'), ('contact.html', '제보/제휴')]
 EN_NAV = [('en/', 'Map'), ('en/courts/', 'Courts'), ('en/guide/lessons.html', 'Lessons'), ('en/guide/visitors.html', 'Visitor guide'), ('en/updates.html', "What's new"), ('en/contact.html', 'Contact')]
 if SCHED:
     KO_NAV.insert(2, ('schedule.html', '대회 일정')); EN_NAV.insert(2, ('en/schedule.html', 'Tournaments'))
@@ -169,7 +169,7 @@ def ga_tag():
 def head_common(lang, depth):
     # app manifest, icons and the shared script (favorites, install, offline cache)
     m = rel(depth, 'manifest.webmanifest' if lang == 'ko' else 'en/manifest.webmanifest')
-    return ga_tag() + f'<meta name="naver-site-verification" content="{NAVER_VERIFY}">' + (f'<link rel="manifest" href="{m}"><meta name="theme-color" content="#17457a">'
+    return ga_tag() + f'<meta name="naver-site-verification" content="{NAVER_VERIFY}">' + (f'<link rel="manifest" href="{m}"><meta name="theme-color" content="#24478f">'
             f'<link rel="icon" type="image/png" sizes="48x48" href="{rel(depth, "assets/icons/favicon-48.png")}">'
             f'<link rel="icon" type="image/png" sizes="192x192" href="{rel(depth, "assets/icons/icon-192.png")}">'
             f'<link rel="apple-touch-icon" href="{rel(depth, "assets/icons/apple-touch-icon.png")}">'
@@ -182,13 +182,28 @@ def topbar(lang, depth, path, alt):
     other = '<a class="lang" href="%s" hreflang="%s">%s</a>' % (rel(depth, alt), 'en' if lang == 'ko' else 'ko', 'English' if lang == 'ko' else '한국어')
     return f'<header class="bar"><a class="brand" href="{rel(depth, nav[0][0])}">pickle_lab</a><nav>{links}</nav>{other}</header>'
 
+# link preview picture (KakaoTalk and others, owner 2026-12-17): one 1200x630 image per page type, made by tools/make_og.js
+def og_image(path):
+    p = path
+    if p.startswith('en/'): k = 'en'
+    elif p == '': k = 'home'
+    elif p == 'guide/solo.html' or p.startswith('openplay/'): k = 'openplay'
+    elif p == 'schedule.html' or p.startswith('events/'): k = 'events'
+    elif p.startswith('clubs/'): k = 'clubs'
+    elif p == 'guide/lessons.html': k = 'lessons'
+    elif p.startswith(('courts/', 'region/')) or p == 'guide/paddle.html': k = 'courts'
+    else: k = 'home'
+    assert os.path.exists(os.path.join(ROOT, 'og', k + '.png')), k
+    return (f'<meta property="og:image" content="{SITE_URL}/assets/og/{k}.png">'
+            '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">')
+
 def head_links(lang, path, alt, pair=True):
     h = ''
     if SITE_URL:
         h += f'<link rel="canonical" href="{SITE_URL}/{path}">'
         ko_p, en_p = (path, alt) if lang == 'ko' else (alt, path)
         if pair: h += f'<link rel="alternate" hreflang="ko" href="{SITE_URL}/{ko_p}"><link rel="alternate" hreflang="en" href="{SITE_URL}/{en_p}"><link rel="alternate" hreflang="x-default" href="{SITE_URL}/{ko_p}">'
-        h += f'<meta property="og:url" content="{SITE_URL}/{path}">'
+        h += f'<meta property="og:url" content="{SITE_URL}/{path}">' + og_image(path)
     return h
 
 WARN = []  # printed at the end of the build: search result title/description limits (warnings, the build still runs)
@@ -615,10 +630,10 @@ def court_list(lang):
 
 wfile('courts/index.html', shell('ko', 1, 'courts/', 'en/courts/', '전국 피클볼 코트 목록: 요금, 패들 대여, 예약 방법 | 피클볼 지도',
       f'{REG_KO}의 피클볼 코트 {len(PLACES)}곳. 1인 오픈플레이 요금, 코트 대관료, 패들 대여 여부를 코트별로 정리했어요.',
-      f'<p class="crumb"><a href="../">지도</a> / 코트 목록</p><h1>전국 피클볼 코트 목록</h1><p class="lede">피클볼장과 공공 코트 {len(PLACES)}곳이에요. 이름을 누르면 요금, 패들, 예약 방법이 나와요. 레슨 되는 곳은 <a href="../guide/lessons.html">레슨, 원데이 클래스</a>에 모았어요. 클럽까지 지역별로 보려면 ' + ', '.join(f'<a href="../region/{v}.html">{k}</a>' for k, v in REGION_PAGES.items()) + '.</p>' + court_list('ko')))
+      f'<p class="crumb"><a href="../">지도</a> / 코트 목록</p><h1>전국 피클볼 코트 목록</h1><p class="lede">피클볼장과 공공 코트 {len(PLACES)}곳. 이름을 누르면 요금과 예약 방법이 나와요.</p><p class="lede-links"><a href="../guide/lessons.html">레슨, 원데이 클래스</a>' + ''.join(f'<a href="../region/{v}.html">{k}</a>' for k, v in REGION_PAGES.items()) + '</p>' + court_list('ko')))
 wfile('en/courts/index.html', shell('en', 2, 'en/courts/', 'courts/', 'Pickleball courts in Seoul and Korea: prices, paddle rental, booking',
       f'{len(PLACES)} pickleball courts in {REG_EN} with drop-in open play prices, court rental fees and paddle rental, in English.',
-      f'<p class="crumb"><a href="../">Map</a> / Courts</p><h1>Pickleball courts in Korea</h1><p class="lede">{len(PLACES)} private and public courts. Tap a name for prices, paddle rental and how to book. Also see <a href="../guide/lessons.html">lessons and classes</a>, <a href="../guide/seoul.html">Seoul by neighborhood</a> and <a href="../guide/outside-seoul.html">courts and clubs outside Seoul</a>.</p>' + court_list('en')))
+      f'<p class="crumb"><a href="../">Map</a> / Courts</p><h1>Pickleball courts in Korea</h1><p class="lede">{len(PLACES)} private and public courts. Tap a name for prices and booking.</p><p class="lede-links"><a href="../guide/lessons.html">Lessons and classes</a><a href="../guide/seoul.html">Seoul by neighborhood</a><a href="../guide/outside-seoul.html">Outside Seoul</a></p>' + court_list('en')))
 
 # ---------- guides ----------
 # 오픈플레이 신청 화면 바로가기. 주소는 data.json의 join/naver에 적힌 것만 쓴다. None이면 data.json의 naver(없으면 네이버 지도 검색).
@@ -681,7 +696,7 @@ clubs_free = [d for d in L if d['kind'] == 'club' and d['paddle'] == '무료대�
 
 body = f'''<p class="crumb"><a href="../">지도</a> / 오픈플레이</p>
 <h1>피클볼 오픈플레이: 혼자 가도 게임 되는 코트</h1>
-<p class="lede">같이 칠 사람이 없어도 괜찮아요. 오픈플레이는 1인 요금만 내고 신청하면 코트에서 레벨 맞춰 게임을 붙여 주는 방식이에요.</p>
+<p class="lede">혼자 가도 1인 요금으로 레벨 맞춰 게임을 붙여 줘요.</p>
 {op_cal('ko')}
 <h2>오픈플레이 되는 코트</h2>
 <p>버튼을 누르면 각 구장의 신청 화면이 열려요. 시간대별 남은 자리는 그 화면에서 확인하세요.</p>
@@ -700,7 +715,7 @@ wfile('guide/solo.html', shell('ko', 1, 'guide/solo.html', 'en/guide/visitors.ht
 
 body = f'''<p class="crumb"><a href="../">지도</a> / 패들 대여</p>
 <h1>패들 없이 피클볼 치기: 패들 대여 되는 곳</h1>
-<p class="lede">패들부터 사기엔 부담스럽죠. 몇 번 빌려서 쳐 보고 사도 늦지 않아요. 시설 안내나 예약 화면에 대여가 적혀 있는 곳만 모았어요.</p>
+<p class="lede">패들 없이 가도 돼요. 대여가 되는 곳만 모았어요.</p>
 <h2>패들 무료 대여 코트</h2>
 {paddle_items('ko', '무료대여')}
 <h2>패들 빌려주는 클럽</h2>
@@ -722,7 +737,7 @@ wfile('guide/paddle.html', shell('ko', 1, 'guide/paddle.html', 'en/guide/visitor
 
 body = f'''<p class="crumb"><a href="../">Map</a> / Visitor guide</p>
 <h1>Playing pickleball in Korea as a visitor</h1>
-<p class="lede">Visiting Seoul and want to play? You don't need a partner or your own paddle. Here is where to drop in, where to rent a paddle, and how booking works.</p>
+<p class="lede">No partner or paddle needed. Where to drop in, rent a paddle and book.</p>
 <span id="open-play"></span>{op_cal('en')}
 <h2>Drop in alone: open play courts</h2>
 <p>Open play means you pay a per-person fee and the venue matches you into games by level. This is the easiest way in if you are traveling solo. The buttons open each venue's own sign-up page, where you can check open spots by time slot.</p>
@@ -791,7 +806,7 @@ def names(ids): return ', '.join(f'<a href="../courts/{i}.html">{e(EN[i][0])}</a
 
 body = f'''<p class="crumb"><a href="../">Map</a> / <a href="visitors.html">Visitor guide</a> / Seoul by neighborhood</p>
 <h1>Where to play pickleball in Seoul, by neighborhood</h1>
-<p class="lede">{len(_seoul)} pickleball courts in Seoul grouped by area, so you can find one near your hotel. Each entry shows the drop-in (open play) price, the court rental fee and whether you can borrow a paddle.</p>
+<p class="lede">{len(_seoul)} courts in Seoul by area, with drop-in price, rental fee and paddle rental.</p>
 <h2>Quick picks</h2>
 <ul>
 <li><b>Traveling solo:</b> open play with a listed per-person price at {names(drop_in)}.</li>
@@ -826,7 +841,7 @@ assert sorted(sum((c for _, c in CITY), []) + ['c_songdo', 'c_seongnam']) == sor
 
 body = f'''<p class="crumb"><a href="../">Map</a> / <a href="visitors.html">Visitor guide</a> / Outside Seoul</p>
 <h1>Pickleball outside Seoul: Busan, Jeju, Incheon and more</h1>
-<p class="lede">Outside the Seoul area, pickleball in Korea mostly happens in local clubs rather than private courts. Here is what we found city by city, from courts near Incheon Airport to clubs in Busan and Jeju.</p>
+<p class="lede">Outside Seoul, most play happens in local clubs. City by city, from Incheon Airport to Busan and Jeju.</p>
 <h2>How local clubs work</h2>
 <ul>
 <li>Clubs often play in school or public gyms at set times. Several listed below charge a small guest fee.</li>
@@ -884,7 +899,7 @@ def lesson_list(lang):
 
 body = f"""<p class="crumb"><a href="../">Map</a> / <a href="visitors.html">Visitor guide</a> / Lessons</p>
 <h1>Pickleball lessons and classes in Seoul and Korea</h1>
-<p class="lede">{len(LESSONS)} places where a booking page, venue profile or club post mentions pickleball lessons, one-day classes or coaching: {_lc} courts and {_lk} clubs. Lesson prices and times are often not listed, so ask the venue before you book.</p>
+<p class="lede">{len(LESSONS)} places with lessons or one-day classes. Ask about prices before you book.</p>
 <ul>
 <li>Most booking pages and chats are in Korean. The <a href="visitors.html">visitor guide</a> explains how booking works.</li>
 <li>Tap a court name for prices, opening days, directions and the booking link. On the <a href="../">map</a>, the Lessons filter shows the same places.</li>
@@ -902,7 +917,7 @@ wfile('en/guide/lessons.html', shell('en', 2, 'en/guide/lessons.html', 'guide/le
 
 body = f"""<p class="crumb"><a href="../">지도</a> / 레슨</p>
 <h1>피클볼 레슨, 원데이 클래스 되는 곳</h1>
-<p class="lede">예약 페이지, 시설 소개, 클럽 공지에 레슨, 원데이 클래스, 코칭이 적혀 있는 곳 {len(LESSONS)}곳(코트 {_lc}곳, 클럽 {_lk}곳)을 모았어요. 레슨비와 시간은 안 적혀 있는 곳이 많으니 예약 전에 꼭 문의하세요.</p>
+<p class="lede">레슨, 원데이 클래스가 되는 곳 {len(LESSONS)}곳이에요. 레슨비는 예약 전에 문의하세요.</p>
 <ul>
 <li>이름을 누르면 요금, 운영 요일, 찾아오는 길, 예약 링크를 볼 수 있어요. <a href="../">지도</a>의 레슨 필터로도 같은 곳을 볼 수 있어요.</li>
 <li>레슨 없이 바로 게임에 들어가고 싶으면 <a href="solo.html">오픈플레이</a>, 패들이 없으면 <a href="paddle.html">패들 대여</a>를 보세요.</li>
@@ -973,7 +988,7 @@ for rg, slug in REGION_PAGES.items():
     others = ', '.join(f'<a href="{v}.html">{k}</a>' for k, v in REGION_PAGES.items() if v != slug)
     nc = sum(1 for d in items if d['kind'] != 'club'); nb = len(items) - nc
     body = (f'<p class="crumb"><a href="../">지도</a> / <a href="../courts/">코트 목록</a> / {rg}</p><h1>{rg} 피클볼 코트와 클럽</h1>'
-            f'<p class="lede">{rg}의 피클볼장, 공공 코트 {nc}곳과 클럽 {nb}곳을 {"구" if rg == "서울" else "시, 구"}별로 모았어요. 코트 이름을 누르면 요금과 예약 방법이 나와요.</p>'
+            f'<p class="lede">{rg}의 코트 {nc}곳과 클럽 {nb}곳을 {"구" if rg == "서울" else "시, 구"}별로 모았어요.</p>'
             + ''.join(secs) + f'<p>다른 지역: {others}. 전체 위치는 <a href="../">지도</a>에서 보세요.</p>')
     alt = 'en/guide/seoul.html' if rg == '서울' else 'en/guide/outside-seoul.html'
     wfile(f'region/{slug}.html', shell('ko', 1, f'region/{slug}.html', alt, f'{rg} 피클볼 코트와 클럽 {len(items)}곳: {"구" if rg == "서울" else "지역"}별 정리 | 피클볼 지도',
@@ -1131,10 +1146,10 @@ def club_list(lang):
 NG = len(GUEST_CLUBS)
 wfile('clubs/index.html', shell('ko', 1, 'clubs/', 'en/clubs/', f'전국 피클볼 클럽 {len(CLUBS)}곳: 모임 시간, 게스트 참가 | 피클볼 지도',
       f'전국 피클볼 클럽과 동호회 {len(CLUBS)}곳의 모임 요일, 활동 구장, 게스트 참가 방법을 지역별로 정리했어요. 게스트를 받는 곳은 {NG}곳이에요.',
-      f'<p class="crumb"><a href="../">지도</a> / 클럽 목록</p><h1>전국 피클볼 클럽 목록</h1><p class="lede">클럽과 동호회 {len(CLUBS)}곳이에요. 이름을 누르면 모임 시간, 활동 구장, 게스트 참가 방법이 나와요. 코트는 <a href="../courts/">코트 목록</a>에 있어요.</p>' + club_list('ko')))
+      f'<p class="crumb"><a href="../">지도</a> / 클럽 목록</p><h1>전국 피클볼 클럽 목록</h1><p class="lede">클럽과 동호회 {len(CLUBS)}곳. 이름을 누르면 모임 시간과 게스트 참가 방법이 나와요.</p><p class="lede-links"><a href="../courts/">코트 목록</a></p>' + club_list('ko')))
 wfile('en/clubs/index.html', shell('en', 2, 'en/clubs/', 'clubs/', 'Pickleball clubs in Korea that take guests',
       f'{NG} pickleball clubs across Korea that welcome guests, with meeting days, venues and how to join, in English.',
-      f'<p class="crumb"><a href="../">Map</a> / Clubs</p><h1>Pickleball clubs that take guests</h1><p class="lede">{NG} local clubs that our sources say welcome guests. Tap a name for session times, venues and how to join. Always message the club before you go. Courts are on the <a href="../courts/">court list</a>.</p>' + club_list('en')))
+      f'<p class="crumb"><a href="../">Map</a> / Clubs</p><h1>Pickleball clubs that take guests</h1><p class="lede">{NG} clubs that welcome guests. Message the club before you go.</p><p class="lede-links"><a href="../courts/">Court list</a></p>' + club_list('en')))
 for dd, keep in (('clubs', {c['id'] for c in CLUBS}), ('en/clubs', {c['id'] for c in GUEST_CLUBS})):  # drop pages of removed clubs
     for fn in os.listdir(os.path.join(OUT, dd)):
         if fn.endswith('.html') and fn != 'index.html' and fn[:-5] not in keep: os.remove(os.path.join(OUT, dd, fn))
@@ -1164,7 +1179,7 @@ def updates(lang):
     li_old = ''.join(f'<li>{plink(lang, d["id"], 0)} <span>{ldate(lang, d["checked"])}</span></li>' for d in old)
     if lang == 'ko':
         body = (f'<p class="crumb"><a href="./">지도</a> / 새 소식</p><h1>새 소식: 새로 추가된 곳과 바뀐 정보</h1>'
-                f'<p class="lede">새로 지도에 올린 곳과 제보나 재확인으로 고친 내용을 날짜순으로 적어 둬요. 제보해 주신 내용도 확인한 뒤 여기에 올라와요.</p>'
+                f'<p class="lede">새로 올린 곳과 고친 내용을 날짜순으로 적어 둬요.</p>'
                 f'<h2>최근 추가된 곳</h2><ul class="list plain">{li_add}</ul>'
                 f'<h2>바뀐 정보</h2><ul class="list plain">{li_ch}</ul>'
                 f'<h2>확인한 지 오래된 곳</h2><p>출처를 확인한 날이 오래된 코트예요. 최근에 다녀오셨다면 바뀐 점을 알려 주세요.</p><ul class="list plain">{li_old}</ul>'
@@ -1186,7 +1201,7 @@ def contact(lang):
     if lang == 'ko':
         body = f'''<p class="crumb"><a href="./">지도</a> / 제보와 제휴</p>
 <h1>제보와 제휴</h1>
-<p class="lede">빠진 코트, 바뀐 요금이나 운영 시간, 새 모임 소식을 알려 주세요. 직접 다녀온 분의 제보가 이 지도를 가장 정확하게 만들어요.</p>
+<p class="lede">빠진 코트, 바뀐 요금, 새 모임 소식을 알려 주세요.</p>
 <h2>보내는 곳</h2>
 <ul>
 <li>카카오톡 오픈채팅: {KAKAO["ko"]}</li>
@@ -1462,7 +1477,7 @@ def about(lang):
     if lang == 'ko':
         body = f'''<p class="crumb"><a href="./">지도</a> / 사이트 소개</p>
 <h1>pickle_lab 피클볼 지도 소개</h1>
-<p class="lede">pickle_lab은 전국 피클볼 코트와 클럽, 대회 일정을 한곳에 모은 지도예요. 어디서 칠 수 있는지, 얼마인지, 혼자 가도 되는지, 패들이 없어도 되는지를 한눈에 볼 수 있게 정리하고 있어요.</p>
+<p class="lede">pickle_lab은 전국 피클볼 코트와 클럽, 대회 일정을 한곳에 모은 지도예요.</p>
 <h2>무엇이 있나요</h2>
 <ul>
 <li>피클볼장 {N_COURT}곳과 공공 코트 {N_PUBLIC}곳: 요금, 오픈플레이, 패들 대여, 예약 방법 (<a href="courts/">코트 목록</a>)</li>
@@ -1656,14 +1671,14 @@ def schedule(lang):
     cal = ev_calendar(lang)
     if lang == 'ko':
         body = (f'<p class="crumb"><a href="./">지도</a> / 일정</p><h1>피클볼 대회 일정</h1>'
-                f'<p class="lede">{kdate(TODAY_KST)} 기준으로 1년 안에 열리는 피클볼 대회를 주최 측 공식 페이지에서 확인해 모았어요. <a href="./#events">지도에서 대회만 보기</a>. 접수 마감과 참가 자격은 바뀔 수 있으니 신청 전에 주최 측 안내를 꼭 확인하세요. 끝난 일정은 자동으로 빠져요.</p>'
+                f'<p class="lede">1년 안에 열리는 피클볼 대회예요. 신청 전에 주최 측 안내를 꼭 확인하세요.</p><p class="lede-links"><a href="./#events">지도에서 대회만 보기</a></p>'
                 f'<p class="btns"><a class="btn" href="{web}">캘린더에 구독하기</a><a class="btn ghost" href="schedule.ics">일정 파일 받기 (.ics)</a></p>'
                 f'<p class="small">구독하면 바뀐 일정도 따라 바뀌어요(구글 캘린더는 반영까지 시간이 걸릴 수 있어요). 아이폰은 위 버튼을 누르면 돼요. 갤럭시와 안드로이드는 컴퓨터에서 구글 캘린더(calendar.google.com)를 열고 다른 캘린더 추가 > URL로 추가에 {e(SITE_URL + "/" + ics)} 를 넣으세요. 그러면 휴대폰의 구글 캘린더와, 구글 계정이 연결된 삼성 캘린더에도 보여요.</p>'
                 + cal + secs + f'<p>빠진 대회나 바뀐 일정은 <a href="contact.html">제보</a>해 주세요.</p>')
         return shell('ko', 0, 'schedule.html', 'en/schedule.html', '피클볼 대회 일정: 전국 대회 (캘린더 구독) | 피클볼 지도',
                      '다가오는 피클볼 대회 일정을 날짜, 장소, 참가비, 접수 방법까지 모았어요. 캘린더로 구독하면 새 일정도 자동으로 들어와요.', body, lastmod=SITE_DATE)
     body = (f'<p class="crumb"><a href="./">Map</a> / Schedule</p><h1>Pickleball tournaments in Korea</h1>'
-            f'<p class="lede">Tournaments in the year from {edate(TODAY_KST)}, checked on the organizers\' own pages. <a href="./#events">See them on the map</a>. Deadlines and eligibility can change, so confirm with the organizer before you sign up. Finished events drop off automatically. Sign-up pages are in Korean.</p>'
+            f'<p class="lede">Tournaments in the next 12 months. Check with the organizer before you sign up. Sign-up pages are in Korean.</p><p class="lede-links"><a href="./#events">See them on the map</a></p>'
             f'<p class="btns"><a class="btn" href="{web}">Subscribe in your calendar</a><a class="btn ghost" href="schedule.ics">Download (.ics)</a></p>'
             f'<p class="small">Subscribing keeps these tournaments updated in your calendar (Google Calendar can take a while to refresh). On iPhone, tap the button above. On Galaxy and other Android phones, open Google Calendar (calendar.google.com) on a computer and use Other calendars > From URL with {e(SITE_URL + "/" + ics)}. It then shows in Google Calendar on your phone and in Samsung Calendar if your Google account is linked there.</p>'
             + cal + secs + f'<p>Know an upcoming event? <a href="contact.html">Tell us</a>.</p>')
@@ -1920,6 +1935,39 @@ def website_ld():
 
 LEAFLET = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min'
 
+# first screen of the map page (owner 2026-12-17): one line, four big links (open play, clubs, tournaments, court rental), list and map below
+HERO_COURT_V = ('<svg class="court" viewBox="0 0 200 440" aria-hidden="true"><rect class="co" width="200" height="440"/><rect class="cp" x="16" y="16" width="168" height="408"/>'
+                '<rect class="ck" x="16" y="152" width="168" height="136"/><g class="cl" fill="none" stroke-width="3"><rect x="16" y="16" width="168" height="408"/>'
+                '<path d="M16 152h168M16 288h168M100 16v136M100 288v136"/></g><path class="cn" d="M6 220h188" stroke-width="5"/><circle class="cb" cx="140" cy="94" r="10"/></svg>')
+HERO_COURT_H = ('<svg class="courth" viewBox="0 0 440 136" aria-hidden="true"><rect class="co" width="440" height="136"/><rect class="cp" x="14" y="14" width="412" height="108"/>'
+                '<rect class="ck" x="150" y="14" width="140" height="108"/><g class="cl" fill="none" stroke-width="3"><rect x="14" y="14" width="412" height="108"/>'
+                '<path d="M150 14v108M290 14v108M14 68h136M290 68h136"/></g><path class="cn" d="M220 4v128" stroke-width="5"/><circle class="cb" cx="84" cy="42" r="9"/></svg>')
+def map_hero(lang, rows, h1):
+    ko = lang == 'ko'
+    n = lambda f: sum(1 for r in rows if f(r))
+    court, public, club = (n(lambda r, k=k: r['k'] == k) for k in ('court', 'public', 'club'))
+    opn = n(lambda r: r.get('op'))
+    tour = sum(1 for v in SCHED if v['type'] == 'tournament')
+    if ko:
+        sub = f'피클볼장 {court}곳, 공공 코트 {public}곳, 클럽 {club}곳'
+        links = [('guide/solo.html', '오픈플레이', f'{opn}곳'), ('clubs/', '동호회/클럽 찾기', f'{club}곳'),
+                 ('schedule.html', '대회 일정', f'{tour}개'), ('courts/', '코트 대관', f'{court + public}곳')]
+        down = '목록과 지도로 내려가기'
+    else:
+        sub = f'{court} private courts, {public} public courts, {club} clubs'
+        links = [('guide/visitors.html#open-play', 'Open play', f'{opn} places'), ('clubs/', 'Find a club', f'{club} clubs'),
+                 ('schedule.html', 'Tournaments', f'{tour} events'), ('courts/', 'Court rental', f'{court + public} courts')]
+        down = 'Go down to the list and map'
+    if not SCHED: links = [x for x in links if x[0] != 'schedule.html']
+    parts = h1.split('? ', 1)
+    h = f'<span>{parts[0]}?</span> <span>{parts[1]}</span>' if len(parts) == 2 else h1
+    arw = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
+    rows_html = ''.join(f'<li><a href="{u}"><b>{e(t)}</b><small>{e(c)}</small>{arw}</a></li>' for u, t, c in links)
+    return (f'<section class="hero"><div class="hin"><div class="hl">{HERO_COURT_H}<h1>{h}</h1><p class="hs">{e(sub)}</p>'
+            f'<ul class="hrows">{rows_html}</ul>'
+            f'<a class="hdown" href="#places" aria-label="{e(down)}" title="{e(down)}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></a>'
+            f'</div>{HERO_COURT_V}</div></section>')
+
 def map_page(lang):
     rows = map_rows(lang)
     tx = TX[lang]
@@ -1965,7 +2013,8 @@ def map_page(lang):
     dirs = (f'<nav class="dir" aria-label="{"지역별 피클볼 코트" if ko else "Pickleball courts by region"}"><h2>{"지역별 피클볼 코트" if ko else "Pickleball courts by region"}</h2>'
             f'<p>{"코트 이름을 누르면 요금, 패들 대여, 예약 방법이 나와요." if ko else "Tap a court for prices, paddle rental and how to book."}{more}</p><div>{dirs}</div></nav>')
     ask = (f'빠진 곳, 바뀐 요금, 틀린 정보는 {KAKAO["ko"]}이나 인스타그램 {IG} DM으로 알려 주세요. 반영 내역은 <a href="updates.html">새 소식</a>에 올려요.') if lang == 'ko' else (f'Spotted a missing court or a price change? Send a DM on Instagram {IG}. Fixes are listed on <a href="updates.html">What\'s new</a>.')
-    f.update(lang=lang, ask=ask, foot=foot(lang, depth), vis=VIS[lang], note=NOTE[lang],
+    hero = map_hero(lang, rows, f.pop('h1'))
+    f.update(lang=lang, hero=hero, ask=ask, foot=foot(lang, depth), vis=VIS[lang], note=NOTE[lang],
              bar=topbar(lang, depth, path, alt).replace('<nav>', mbtn + '<nav id="mnav">', 1), head_extra=head_links(lang, path, alt) + head_common(lang, depth) + (website_ld() if lang == 'ko' else ''),
              zoom=''.join(f'<button type="button" data-v="{v}">{e(t)}</button>' for v, t in zoom), tabbar=tabbar, dirs=dirs)
     # the old map's boundary and subway data live in one file per language: loaded up front without Kakao, only as a fallback with it
@@ -1990,6 +2039,7 @@ os.makedirs(os.path.join(OUT, 'assets'), exist_ok=True)
 shutil.copy(os.path.join(ROOT, 'site.css'), os.path.join(OUT, 'assets/site.css'))
 wfile('assets/site.js', open(os.path.join(ROOT, 'site.js')).read())
 shutil.copytree(os.path.join(ROOT, 'icons'), os.path.join(OUT, 'assets/icons'), dirs_exist_ok=True)  # made by tools/make_icons.py
+shutil.copytree(os.path.join(ROOT, 'og'), os.path.join(OUT, 'assets/og'), dirs_exist_ok=True)  # made by tools/make_og.js
 shutil.copy(os.path.join(ROOT, 'icons', 'favicon.ico'), os.path.join(OUT, 'favicon.ico'))
 # .nojekyll은 만들지 않는다: Jekyll이 _build, _drafts와 _config.yml의 exclude를 사이트에서 뺀다
 
@@ -1997,7 +2047,7 @@ shutil.copy(os.path.join(ROOT, 'icons', 'favicon.ico'), os.path.join(OUT, 'favic
 for lang, start in (('ko', '/'), ('en', '/en/')):
     m = {'name': '피클볼 지도 pickle_lab' if lang == 'ko' else 'Pickleball in Korea (pickle_lab)', 'short_name': 'pickle_lab', 'lang': lang,
          'description': '전국 피클볼 코트와 모임 지도' if lang == 'ko' else 'Map of pickleball courts and clubs in Korea',
-         'start_url': start, 'scope': '/', 'display': 'standalone', 'background_color': '#f4f7fb', 'theme_color': '#17457a',
+         'start_url': start, 'scope': '/', 'display': 'standalone', 'background_color': '#f7f8f2', 'theme_color': '#24478f',
          'icons': [{'src': '/assets/icons/icon-192.png', 'sizes': '192x192', 'type': 'image/png'},
                    {'src': '/assets/icons/icon-512.png', 'sizes': '512x512', 'type': 'image/png'},
                    {'src': '/assets/icons/icon-maskable-512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'maskable'}]}
