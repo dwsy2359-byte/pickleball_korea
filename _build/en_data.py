@@ -228,7 +228,7 @@ EN.update({
  'gwangju_namgu_gym': ('Nam-gu Multipurpose Gym (Tuesday pickleball meetup)', 'Nam-gu, Gwangju', '110 Hwasan-ro, Nam-gu, Gwangju', 'Indoor', 'Not confirmed',
    'Not applicable', 'Day pass or rental at the facility (price not confirmed)', 'Not confirmed', 'Nam-gu multipurpose gym: Tuesday 19:30-21:30; facility open weekdays 06:00-22:00, Sat 06:00-18:00, closed Sunday', 'Nam-gu facility corporation day pass and rental 062-655-5200; meetup through the club'),
  'gwangju_donggu_center': ('Dong-gu National Sports Center (Tuesday and Thursday pickleball meetup)', 'Dong-gu, Gwangju', '17 Pilmun-daero 205beon-gil, Dong-gu, Gwangju', 'Indoor', 'Not confirmed',
-   'Not applicable', 'Day pass or rental at the facility (price not confirmed)', 'Not confirmed', 'Dong-gu National Sports Center gym, floor 4: Tue and Thu 19:00-21:30; facility open weekdays 06:00-22:00, Sat 06:00-18:00, Sun 09:00-18:00', 'Dong-gu National Sports Center 062-351-0076 for day pass and rental; meetup through the club'),
+   'Not applicable', 'Day pass or rental at the facility (price not confirmed)', 'Not confirmed', 'Dong-gu National Sports Center gym, floor 4: Tue and Thu 18:30-21:30; facility open weekdays 06:00-22:00, Sat 06:00-18:00, Sun 09:00-18:00', 'Dong-gu National Sports Center 062-351-0076 for day pass and rental; meetup through the club'),
 })
 CLUB_EN.update({
  'c_gangdong_assoc': ('Gangdong-gu Pickleball Association', 'Gangdong-gu, Seoul', 'Outdoor', 'Not confirmed', 'Not confirmed', 'Naver Cafe cafe.naver.com/kdpickleball / Gangdong-gu Sports Council 02-427-7330'),
