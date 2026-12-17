@@ -1,7 +1,4 @@
 [
- {"date": "2026-12-17", "ids": ["gwangju_donggu_center"],
-  "ko": "광주 동구국민체육센터 피클볼 모임 시간을 화, 목 18:30~21:30으로 고쳤어요.",
-  "en": "Dong-gu National Sports Center, Gwangju: meetup time corrected to Tue and Thu 18:30-21:30."},
  {"date": "2026-12-16", "ids": ["picklezone"],
   "ko": "피클존 영등포의 전화번호와 카카오톡 오픈채팅 문의 버튼을 넣었어요.",
   "en": "PickleZone Yeongdeungpo: added phone and KakaoTalk open chat contact buttons."},
