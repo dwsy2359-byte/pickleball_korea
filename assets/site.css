@@ -372,3 +372,9 @@ button.btn.ghost{border:2px solid var(--court)}
  .cp .hero{height:64px}
 }
 @media(max-width:560px){.cal-ev{font-size:12px;line-height:15px}}
+/* 2026-12-17 short intro: links moved out of the intro sentence */
+.lede-links{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 18px;padding:0}
+.lede-links a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--card);color:var(--link);font-size:15px;font-weight:600;text-decoration:none}
+.lede-links a:hover{border-color:var(--acc)}
+/* list name links: 44px tap height without making rows taller */
+.list.plain li>a:first-child:not(.btn),.list.plain li>b:first-child>a{display:inline-flex;align-items:center;min-height:44px;margin:-8px 0 -6px}
