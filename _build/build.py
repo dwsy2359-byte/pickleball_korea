@@ -1,7 +1,7 @@
 """Build the bilingual pickleball site into ../site.
 SITE_URL: set your domain (e.g. https://pickle-lab.kr) to add canonical, hreflang and sitemap.xml."""
 import json, os, re, shutil, html
-from en_data import EN, EN_REGION, REVIEW_KO, REVIEW_EN, CLUB_EN, CLUB_PROG_EN, EXTRA_EN
+from en_data import EN, EN_REGION, CLUB_EN, CLUB_PROG_EN, EXTRA_EN
 
 SITE_URL = 'https://playpickleballkorea.com'   # <- 도메인을 사면 여기를 바꾸세요 (끝에 / 없이)
 # 카카오맵 JavaScript 키 (공개용 키, Kakao Developers에 등록한 도메인에서만 동작). 비우면 예전 지도(Leaflet)로 돌아가요.
@@ -261,18 +261,6 @@ def table(rows):
         return f'<td{cls}>{e(v)}</td>'
     return '<table class="facts">' + ''.join(f'<tr><th scope="row">{e(k)}</th>{cell(v)}</tr>' for k, v in rows if v) + '</table>'
 
-def review(lang, i):
-    R = (REVIEW_KO if lang == 'ko' else REVIEW_EN).get(i)
-    if not R: return ''
-    h = '내 후기' if lang == 'ko' else "Our review"
-    note = 'pickle_lab이 직접 다녀와서 쓴 개인 후기예요.' if lang == 'ko' else 'Personal review from a visit by pickle_lab.'
-    st = R[0]
-    if isinstance(st, (int, float)):
-        full, half = int(st), st - int(st) >= 0.5
-        lbl = (f'별 5개 중 {st:g}개' if lang == 'ko' else f'{st:g} out of 5 stars')
-        st = f'<span role="img" aria-label="{lbl}" title="{lbl}">' + '⭐' * full + ('<span class="half" aria-hidden="true"><span>⭐</span></span>' if half else '') + '</span>'
-    return f'<section class="review"><h2>{h} <span class="stars">{st}</span></h2><ul>' + ''.join(f'<li>{e(x)}</li>' for x in R[1]) + f'</ul><p class="small">{note}</p></section>'
-
 def nearby(lang, d, depth_prefix):
     # the six closest courts by straight-line distance, any region
     near = sorted((x for x in PLACES if x['id'] != d['id']), key=lambda x: km(d, x))[:6]
@@ -525,7 +513,7 @@ def court_body(lang, d):
              '<!-- AD SLOT (코트 페이지): 애드센스 승인 뒤 아래 a.hbox 대신 광고 단위 코드를 넣으세요 -->'
              f'<a class="hbox" href="../contact.html#partner"><b>{T("이 자리에 소개해 보세요", "Your ad here")}</b><small>{T("피클볼 플레이어에게 코트, 용품, 레슨, 대회를 알려요", "For courts, gear, coaching and tournaments")}</small><em>{T("광고 문의 →", "Contact us →")}</em></a>',
              f'<section id="way"><h2>{T("찾아오는 길", "Getting there")}</h2>{way}</section>',
-             venue_clubs(d, lang), review(lang, i), nearby(lang, d, ''), report(lang, d), f'<p class="small chk">{checked}</p>', '</article>']
+             venue_clubs(d, lang), nearby(lang, d, ''), report(lang, d), f'<p class="small chk">{checked}</p>', '</article>']
     return '\n'.join(p for p in parts if p)
 
 def fit(sentences, limit=155):
@@ -1228,7 +1216,7 @@ def contact(lang):
 </ul>
 <h2 id="rights">정보 이용 안내</h2>
 <ul>
-<li>이 사이트의 코트 목록, 요금 정리, 지도 데이터, 후기는 pickle_lab이 직접 조사하고 정리한 것이에요.</li>
+<li>이 사이트의 코트 목록, 요금 정리, 지도 데이터는 pickle_lab이 직접 조사하고 정리한 것이에요.</li>
 <li>개인적으로 보거나 링크를 친구, 모임에 공유하는 것은 자유롭게 하셔도 돼요.</li>
 <li>블로그나 SNS에 일부를 인용할 때는 출처(pickle_lab)와 링크를 함께 적어 주세요.</li>
 <li>목록이나 지도 데이터를 통째로 또는 반복해서 복사하거나, 크롤링 같은 자동 수집으로 가져가 다른 사이트, 앱, 서비스에 쓰는 것은 허락 없이 할 수 없어요.</li>
@@ -1269,7 +1257,7 @@ def contact(lang):
 </ul>
 <h2 id="rights">Terms of use</h2>
 <ul>
-<li>The court lists, price summaries, map data and reviews on this site are researched and compiled by pickle_lab.</li>
+<li>The court lists, price summaries, and map data on this site are researched and compiled by pickle_lab.</li>
 <li>You are welcome to use the site and share links with friends and groups.</li>
 <li>When you quote part of it on a blog or social media, please credit pickle_lab with a link.</li>
 <li>Copying the lists or map data in bulk or repeatedly, or collecting them with scrapers or other automated tools for another site, app or service, is not allowed without permission.</li>
