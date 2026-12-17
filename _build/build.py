@@ -122,7 +122,7 @@ def wfile(rel, text):
 PAGES = []  # (rel path, alt rel path) for sitemap
 LASTMOD = {}  # rel path -> date for sitemap (court pages use their checked date)
 
-KO_NAV = [('', '지도'), ('courts/', '코트 목록'), ('guide/solo.html', '오픈플레이'), ('guide/paddle.html', '패들 대여'), ('updates.html', '새 소식'), ('contact.html', '제보/제휴')]
+KO_NAV = [('', '지도'), ('courts/', '코트 목록'), ('guide/solo.html', '오픈플레이'), ('updates.html', '새 소식'), ('contact.html', '제보/제휴')]
 EN_NAV = [('en/', 'Map'), ('en/courts/', 'Courts'), ('en/guide/lessons.html', 'Lessons'), ('en/guide/visitors.html', 'Visitor guide'), ('en/updates.html', "What's new"), ('en/contact.html', 'Contact')]
 if SCHED:
     KO_NAV.insert(2, ('schedule.html', '대회 일정')); EN_NAV.insert(2, ('en/schedule.html', 'Tournaments'))
@@ -169,7 +169,7 @@ def ga_tag():
 def head_common(lang, depth):
     # app manifest, icons and the shared script (favorites, install, offline cache)
     m = rel(depth, 'manifest.webmanifest' if lang == 'ko' else 'en/manifest.webmanifest')
-    return ga_tag() + f'<meta name="naver-site-verification" content="{NAVER_VERIFY}">' + (f'<link rel="manifest" href="{m}"><meta name="theme-color" content="#17457a">'
+    return ga_tag() + f'<meta name="naver-site-verification" content="{NAVER_VERIFY}">' + (f'<link rel="manifest" href="{m}"><meta name="theme-color" content="#24478f">'
             f'<link rel="icon" type="image/png" sizes="48x48" href="{rel(depth, "assets/icons/favicon-48.png")}">'
             f'<link rel="icon" type="image/png" sizes="192x192" href="{rel(depth, "assets/icons/icon-192.png")}">'
             f'<link rel="apple-touch-icon" href="{rel(depth, "assets/icons/apple-touch-icon.png")}">'
@@ -182,13 +182,28 @@ def topbar(lang, depth, path, alt):
     other = '<a class="lang" href="%s" hreflang="%s">%s</a>' % (rel(depth, alt), 'en' if lang == 'ko' else 'ko', 'English' if lang == 'ko' else '한국어')
     return f'<header class="bar"><a class="brand" href="{rel(depth, nav[0][0])}">pickle_lab</a><nav>{links}</nav>{other}</header>'
 
+# link preview picture (KakaoTalk and others, owner 2026-12-17): one 1200x630 image per page type, made by tools/make_og.js
+def og_image(path):
+    p = path
+    if p.startswith('en/'): k = 'en'
+    elif p == '': k = 'home'
+    elif p == 'guide/solo.html' or p.startswith('openplay/'): k = 'openplay'
+    elif p == 'schedule.html' or p.startswith('events/'): k = 'events'
+    elif p.startswith('clubs/'): k = 'clubs'
+    elif p == 'guide/lessons.html': k = 'lessons'
+    elif p.startswith(('courts/', 'region/')) or p == 'guide/paddle.html': k = 'courts'
+    else: k = 'home'
+    assert os.path.exists(os.path.join(ROOT, 'og', k + '.png')), k
+    return (f'<meta property="og:image" content="{SITE_URL}/assets/og/{k}.png">'
+            '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">')
+
 def head_links(lang, path, alt, pair=True):
     h = ''
     if SITE_URL:
         h += f'<link rel="canonical" href="{SITE_URL}/{path}">'
         ko_p, en_p = (path, alt) if lang == 'ko' else (alt, path)
         if pair: h += f'<link rel="alternate" hreflang="ko" href="{SITE_URL}/{ko_p}"><link rel="alternate" hreflang="en" href="{SITE_URL}/{en_p}"><link rel="alternate" hreflang="x-default" href="{SITE_URL}/{ko_p}">'
-        h += f'<meta property="og:url" content="{SITE_URL}/{path}">'
+        h += f'<meta property="og:url" content="{SITE_URL}/{path}">' + og_image(path)
     return h
 
 WARN = []  # printed at the end of the build: search result title/description limits (warnings, the build still runs)
@@ -1932,6 +1947,39 @@ def website_ld():
 
 LEAFLET = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min'
 
+# first screen of the map page (owner 2026-12-17): one line, four big links (open play, clubs, tournaments, court rental), list and map below
+HERO_COURT_V = ('<svg class="court" viewBox="0 0 200 440" aria-hidden="true"><rect class="co" width="200" height="440"/><rect class="cp" x="16" y="16" width="168" height="408"/>'
+                '<rect class="ck" x="16" y="152" width="168" height="136"/><g class="cl" fill="none" stroke-width="3"><rect x="16" y="16" width="168" height="408"/>'
+                '<path d="M16 152h168M16 288h168M100 16v136M100 288v136"/></g><path class="cn" d="M6 220h188" stroke-width="5"/><circle class="cb" cx="140" cy="94" r="10"/></svg>')
+HERO_COURT_H = ('<svg class="courth" viewBox="0 0 440 136" aria-hidden="true"><rect class="co" width="440" height="136"/><rect class="cp" x="14" y="14" width="412" height="108"/>'
+                '<rect class="ck" x="150" y="14" width="140" height="108"/><g class="cl" fill="none" stroke-width="3"><rect x="14" y="14" width="412" height="108"/>'
+                '<path d="M150 14v108M290 14v108M14 68h136M290 68h136"/></g><path class="cn" d="M220 4v128" stroke-width="5"/><circle class="cb" cx="84" cy="42" r="9"/></svg>')
+def map_hero(lang, rows, h1):
+    ko = lang == 'ko'
+    n = lambda f: sum(1 for r in rows if f(r))
+    court, public, club = (n(lambda r, k=k: r['k'] == k) for k in ('court', 'public', 'club'))
+    opn = n(lambda r: r.get('op'))
+    tour = sum(1 for v in SCHED if v['type'] == 'tournament')
+    if ko:
+        sub = f'피클볼장 {court}곳, 공공 코트 {public}곳, 클럽 {club}곳'
+        links = [('guide/solo.html', '오픈플레이', f'{opn}곳'), ('clubs/', '동호회/클럽 찾기', f'{club}곳'),
+                 ('schedule.html', '대회 일정', f'{tour}개'), ('courts/', '코트 대관', f'{court + public}곳')]
+        down = '목록과 지도로 내려가기'
+    else:
+        sub = f'{court} private courts, {public} public courts, {club} clubs'
+        links = [('guide/visitors.html#open-play', 'Open play', f'{opn} places'), ('clubs/', 'Find a club', f'{club} clubs'),
+                 ('schedule.html', 'Tournaments', f'{tour} events'), ('courts/', 'Court rental', f'{court + public} courts')]
+        down = 'Go down to the list and map'
+    if not SCHED: links = [x for x in links if x[0] != 'schedule.html']
+    parts = h1.split('? ', 1)
+    h = f'<span>{parts[0]}?</span> <span>{parts[1]}</span>' if len(parts) == 2 else h1
+    arw = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
+    rows_html = ''.join(f'<li><a href="{u}"><b>{e(t)}</b><small>{e(c)}</small>{arw}</a></li>' for u, t, c in links)
+    return (f'<section class="hero"><div class="hin"><div class="hl">{HERO_COURT_H}<h1>{h}</h1><p class="hs">{e(sub)}</p>'
+            f'<ul class="hrows">{rows_html}</ul>'
+            f'<a class="hdown" href="#places" aria-label="{e(down)}" title="{e(down)}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></a>'
+            f'</div>{HERO_COURT_V}</div></section>')
+
 def map_page(lang):
     rows = map_rows(lang)
     tx = TX[lang]
@@ -1977,7 +2025,8 @@ def map_page(lang):
     dirs = (f'<nav class="dir" aria-label="{"지역별 피클볼 코트" if ko else "Pickleball courts by region"}"><h2>{"지역별 피클볼 코트" if ko else "Pickleball courts by region"}</h2>'
             f'<p>{"코트 이름을 누르면 요금, 패들 대여, 예약 방법이 나와요." if ko else "Tap a court for prices, paddle rental and how to book."}{more}</p><div>{dirs}</div></nav>')
     ask = (f'빠진 곳, 바뀐 요금, 틀린 정보는 {KAKAO["ko"]}이나 인스타그램 {IG} DM으로 알려 주세요. 반영 내역은 <a href="updates.html">새 소식</a>에 올려요.') if lang == 'ko' else (f'Spotted a missing court or a price change? Send a DM on Instagram {IG}. Fixes are listed on <a href="updates.html">What\'s new</a>.')
-    f.update(lang=lang, ask=ask, foot=foot(lang, depth), vis=VIS[lang], note=NOTE[lang],
+    hero = map_hero(lang, rows, f.pop('h1'))
+    f.update(lang=lang, hero=hero, ask=ask, foot=foot(lang, depth), vis=VIS[lang], note=NOTE[lang],
              bar=topbar(lang, depth, path, alt).replace('<nav>', mbtn + '<nav id="mnav">', 1), head_extra=head_links(lang, path, alt) + head_common(lang, depth) + (website_ld() if lang == 'ko' else ''),
              zoom=''.join(f'<button type="button" data-v="{v}">{e(t)}</button>' for v, t in zoom), tabbar=tabbar, dirs=dirs)
     # the old map's boundary and subway data live in one file per language: loaded up front without Kakao, only as a fallback with it
@@ -2002,6 +2051,7 @@ os.makedirs(os.path.join(OUT, 'assets'), exist_ok=True)
 shutil.copy(os.path.join(ROOT, 'site.css'), os.path.join(OUT, 'assets/site.css'))
 wfile('assets/site.js', open(os.path.join(ROOT, 'site.js')).read())
 shutil.copytree(os.path.join(ROOT, 'icons'), os.path.join(OUT, 'assets/icons'), dirs_exist_ok=True)  # made by tools/make_icons.py
+shutil.copytree(os.path.join(ROOT, 'og'), os.path.join(OUT, 'assets/og'), dirs_exist_ok=True)  # made by tools/make_og.js
 shutil.copy(os.path.join(ROOT, 'icons', 'favicon.ico'), os.path.join(OUT, 'favicon.ico'))
 # .nojekyll은 만들지 않는다: Jekyll이 _build, _drafts와 _config.yml의 exclude를 사이트에서 뺀다
 
@@ -2009,7 +2059,7 @@ shutil.copy(os.path.join(ROOT, 'icons', 'favicon.ico'), os.path.join(OUT, 'favic
 for lang, start in (('ko', '/'), ('en', '/en/')):
     m = {'name': '피클볼 지도 pickle_lab' if lang == 'ko' else 'Pickleball in Korea (pickle_lab)', 'short_name': 'pickle_lab', 'lang': lang,
          'description': '전국 피클볼 코트와 모임 지도' if lang == 'ko' else 'Map of pickleball courts and clubs in Korea',
-         'start_url': start, 'scope': '/', 'display': 'standalone', 'background_color': '#f4f7fb', 'theme_color': '#17457a',
+         'start_url': start, 'scope': '/', 'display': 'standalone', 'background_color': '#f7f8f2', 'theme_color': '#24478f',
          'icons': [{'src': '/assets/icons/icon-192.png', 'sizes': '192x192', 'type': 'image/png'},
                    {'src': '/assets/icons/icon-512.png', 'sizes': '512x512', 'type': 'image/png'},
                    {'src': '/assets/icons/icon-maskable-512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'maskable'}]}
