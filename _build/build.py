@@ -656,6 +656,7 @@ def op_cal(lang):
             f'<div class="opcal-h"><h2>{T("오픈플레이 달력", "Open play calendar")}</h2>'
             f'<div class="opcal-nav"><button type="button" class="opcal-p" aria-label="{T("이전 주", "Previous week")}" disabled>&lsaquo;</button>'
             f'<span class="opcal-w"></span><button type="button" class="opcal-n" aria-label="{T("다음 주", "Next week")}" disabled>&rsaquo;</button></div></div>'
+            f'<p class="opcal-wip">{T("달력은 지금 업데이트 중이에요. 일정이 빠져 있거나 바뀔 수 있어요.", "This calendar is being updated. Some sessions may be missing or change.")}</p>'   # 2026-12-17 소유자 요청
             f'<div class="opcal-d" role="group" aria-label="{T("날짜", "Dates")}"></div><div class="opcal-l" aria-live="polite"><p class="small">{T("일정을 불러오는 중이에요...", "Loading the schedule...")}</p></div>'
             f'<p class="small opcal-note">{T("이 사이트에서 신청을 받는 코트의 일정이에요. 오늘부터 2주 뒤까지 보여요.", "Sessions at courts that take sign-ups on this site, from today to two weeks ahead.")}</p></section>')
 
