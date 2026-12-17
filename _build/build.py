@@ -650,7 +650,7 @@ SOLO_LINK = {
     'p316': ('https://open.kakao.com/o/gjo9nTNi', '오픈채팅에서 신청하기', 'Join via KakaoTalk open chat'),
 }
 
-OP_CAL_SHOW = False   # 2026-12-17 소유자 요청: 오픈플레이 달력을 당분간 숨김. 다시 보이려면 True
+OP_CAL_SHOW = True   # False면 오픈플레이 달력 전체를 숨김. 코트 하나만 빼려면 openplay.json 그 코트에 "cal": false
 
 def op_cal(lang):
     # 오픈플레이 달력 (2026-12-16 소유자 요청): 모집판이 열린 코트의 오늘부터 15일치 칸을 주 단위로, 화살표로 넘김.
@@ -658,7 +658,7 @@ def op_cal(lang):
     if not OP_CAL_SHOW: return ''
     ko = lang == 'ko'
     courts = [{'id': i, 'name': re.sub(r'\s*\(.*?\)', '', BYID[i]['name']) if ko else EN[i][0], 'url': f'../openplay/{i}.html'}   # guide/와 en/guide/ 모두 ../openplay/
-              for i in OP_COURTS if i in BYID and op_live(i)]
+              for i in OP_COURTS if i in BYID and op_live(i) and OP_COURTS[i].get('cal', True)]
     if not courts: return ''
     T = (lambda a, b: a) if ko else (lambda a, b: b)
     data = e(json.dumps(courts, ensure_ascii=False))
