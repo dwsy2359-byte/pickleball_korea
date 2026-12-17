@@ -1,5 +1,5 @@
-// KakaoTalk / social preview images (1200x630), one per page type. Design B (owner 2026-12-17): lime background,
-// a map of Korea with the real place positions as dots (this page's places big and coloured), two text lines and a big number.
+// KakaoTalk / social preview images (1200x630), one per page type. Design B (owner 2026-12-17): light background and grey map
+// with a lime strip at the bottom, lime number box (owner's pick), a map of Korea with the real place positions as dots (this page's places big and coloured), two text lines and a big number.
 // Numbers and dots come from og_stats.json, which build.py writes on every build: after the data changes, run
 //   python3 build.py && node tools/make_og.js && python3 build.py
 // from _build (needs Playwright and network access to Google Fonts). Writes og/*.png; build.py copies them to assets/og/.
@@ -24,7 +24,7 @@ const ICON = {
 const KO = ['전국 피클볼 지도', 'Play Pickleball Korea'];
 const IMGS = {
   home: { t: KO, label: '코트와 클럽', n: S.home, u: '곳', icon: 'pin', col: C.navy, hi: d => d[2] !== 'event', kind: true },
-  openplay: { t: KO, label: '오픈플레이', n: S.openplay, u: '곳', icon: 'people', col: C.ink, hi: d => d[3] },
+  openplay: { t: KO, label: '오픈플레이', n: S.openplay, u: '곳', icon: 'people', col: C.lime, hi: d => d[3] },
   events: { t: KO, label: '다가오는 대회', n: S.events, u: '개', icon: 'trophy', col: C.ev, hi: d => d[2] === 'event' },
   courts: { t: KO, label: '피클볼 코트', n: S.courts, u: '곳', icon: 'paddle', col: C.pub, hi: d => d[2] === 'court' || d[2] === 'public', kind: true },
   clubs: { t: KO, label: '클럽', n: S.clubs, u: '곳', icon: 'flag', col: C.club, hi: d => d[2] === 'club' },
@@ -39,23 +39,24 @@ const land = GEO.features.map(f => (f.geometry.type === 'Polygon' ? [f.geometry.
 
 function page(p) {
   const dots = S.dots.map(d => [x(d[1]), y(d[0]), d]).filter(([, Y]) => Y > 10 && Y < 620);
-  const lo = dots.filter(([, , d]) => !p.hi(d)).map(([X, Y]) => `<circle cx="${X}" cy="${Y}" r="6" fill="#14213d" fill-opacity=".22"/>`).join('');
-  const hi = dots.filter(([, , d]) => p.hi(d)).map(([X, Y, d]) => `<circle cx="${X}" cy="${Y}" r="${p.kind ? 10 : 16}" fill="${p.kind ? KCOL[d[2]] : p.col}" stroke="#fff" stroke-width="3"/>`).join('');
+  const lo = dots.filter(([, , d]) => !p.hi(d)).map(([X, Y]) => `<circle cx="${X}" cy="${Y}" r="7" fill="#c3cad8"/>`).join('');
+  const hi = dots.filter(([, , d]) => p.hi(d)).map(([X, Y, d]) => `<circle cx="${X}" cy="${Y}" r="${p.kind ? 10 : 16}" fill="${p.kind ? KCOL[d[2]] : p.col}" stroke="${p.col === C.lime ? C.ink : '#fff'}" stroke-width="3"/>`).join('');
   const nf = p.n < 100 ? 210 : 180, en = p.lang === 'en';
   return `<!DOCTYPE html><html lang="${p.lang || 'ko'}"><head><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@700&family=Noto+Sans+KR:wght@700;900&display=block" rel="stylesheet">
 <style>*{margin:0;box-sizing:border-box}
-body{width:1200px;height:630px;overflow:hidden;position:relative;background:${C.lime};color:${C.ink};font-family:"IBM Plex Sans KR","Noto Sans KR",sans-serif;word-break:keep-all}
+body{width:1200px;height:630px;overflow:hidden;position:relative;background:#f7f8f2;color:${C.ink};font-family:"IBM Plex Sans KR","Noto Sans KR",sans-serif;word-break:keep-all}
 .t{position:absolute;left:130px;top:50%;transform:translateY(-50%)}
 .l1{font-size:${en ? 50 : 68}px;line-height:1.1;white-space:nowrap}.l2{font-size:42px;line-height:1.2;color:${C.navy};margin-top:6px;white-space:nowrap}
-.card{display:inline-flex;flex-direction:column;margin-top:30px;background:${p.col};color:#fff;padding:20px 34px 14px 30px;box-shadow:0 14px 30px rgba(20,33,61,.28)}
+.card{display:inline-flex;flex-direction:column;margin-top:30px;background:${C.lime};color:${C.ink};padding:20px 34px 14px 30px}
 .lb{display:flex;align-items:center;gap:12px;font-size:42px;font-weight:700;line-height:1.2}
-.n{font-family:"Noto Sans KR",sans-serif;font-weight:900;letter-spacing:-.04em;font-size:${nf}px;line-height:.95;color:${C.ball}}
-.n small{font-size:${en ? 54 : 76}px;letter-spacing:0;margin-left:${en ? 16 : 6}px;color:#fff}</style></head><body>
-<svg width="1200" height="630" style="position:absolute;inset:0"><path d="${land}" fill="#fff" fill-opacity=".45" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"/>${lo}${hi}</svg>
+.n{font-family:"Noto Sans KR",sans-serif;font-weight:900;letter-spacing:-.04em;font-size:${nf}px;line-height:.95;color:${C.ink}}
+.n small{font-size:${en ? 54 : 76}px;letter-spacing:0;margin-left:${en ? 16 : 6}px}
+.band{position:absolute;left:0;right:0;bottom:0;height:16px;background:${C.lime}}</style></head><body>
+<svg width="1200" height="630" style="position:absolute;inset:0"><path d="${land}" fill="#e6eadf" stroke="#d3d9cb" stroke-width="1.5"/>${lo}${hi}</svg>
 <div class="t"><div class="l1">${p.t[0]}</div><div class="l2">${p.t[1]}</div>
-<div class="card"><div class="lb">${svg(p.icon, 46, '#fff')}${p.label}</div><div class="n">${p.n}<small>${p.u}</small></div></div></div>
-</body></html>`;
+<div class="card"><div class="lb">${svg(p.icon, 46, C.ink)}${p.label}</div><div class="n">${p.n}<small>${p.u}</small></div></div></div>
+<div class="band"></div></body></html>`;
 }
 
 (async () => {
