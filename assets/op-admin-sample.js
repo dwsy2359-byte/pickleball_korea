@@ -37,7 +37,7 @@
     ['강하은', 'F', '초급', null], ['조예준', 'M', '상급', 4.4], ['윤지우', 'F', '중급', 3.5], ['장서준', 'M', '초중급', 2.9], ['임하린', 'F', '중상급', 3.8],
     ['한시우', 'M', '중급', null], ['오유나', 'F', '초중급', 2.7], ['서현우', 'M', '중급', 3.3], ['신채원', 'F', '초급', null], ['권도현', 'M', '중상급', 4.0], ['황지민', 'F', '중급', 3.1]];
   function person(k) { var p = PEOPLE[k % PEOPLE.length]; return { nickname: p[0], gender: p[1], level: p[2], dupr: p[3], phone: '0100000' + String(1001 + k).slice(-4), dev: 'd' + k }; }
-  function holdMode() { return court.pay_mode === 'link' || court.pay_mode === 'account_hold'; }
+  function holdMode() { return /^(link|account_hold|link_account)$/.test(court.pay_mode); }
   function live(g) { return /^(hold|confirmed|waiting|attended|noshow)$/.test(g.status); }
   function seat(g) { return /^(hold|confirmed|attended|noshow)$/.test(g.status); }
   function slotName(s) { return WD[isodow(s.play_date) - 1] + ' ' + +s.play_date.slice(5, 7) + '/' + +s.play_date.slice(8, 10) + ' ' + s.level + ' ' + t8(s.start_time).slice(0, 5) + '-' + t8(s.end_time).slice(0, 5); }
@@ -241,10 +241,10 @@
       gen(); return clone(t); },
     op_admin_settings: function (b) { own();
       var old = clone(court), N = function (v, lo, hi) { if (v == null || isNaN(v) || v < lo || v > hi) err('invalid'); return v; };
-      if (b.p_pay_mode === 'link' && !/^https:\/\/\S+$/.test(String(b.p_pay_link || ''))) err('invalid');
+      if (/^(link|link_account)$/.test(b.p_pay_mode) && !/^https:\/\/\S+$/.test(String(b.p_pay_link || ''))) err('invalid');
       court.cancel_hours = N(b.p_cancel_hours, 0, 72); court.late_fee_won = N(b.p_late_fee, 0, 100000); court.default_capacity = N(b.p_default_capacity, 1, 100);
       court.min_players = N(b.p_min_players, 0, 100); court.show_names = !!b.p_show_names; court.cancel_mode = b.p_cancel_mode === 'day_before' ? 'day_before' : 'hours';
-      court.pay_mode = /^(account|link|account_hold)$/.test(b.p_pay_mode) ? b.p_pay_mode : 'account'; court.pay_link = String(b.p_pay_link || '');
+      court.pay_mode = /^(account|link|account_hold|link_account)$/.test(b.p_pay_mode) ? b.p_pay_mode : 'account'; court.pay_link = String(b.p_pay_link || '');
       court.hold_minutes = N(b.p_hold_minutes, 5, 1440); court.promote_minutes = N(b.p_promote_minutes, 5, 1440);
       var o = {}, n = {}; Object.keys(court).forEach(function (k) { if (JSON.stringify(old[k]) !== JSON.stringify(court[k])) { o[k] = old[k]; n[k] = court[k]; } });
       log('설정', null, o, n); return clone(court); },

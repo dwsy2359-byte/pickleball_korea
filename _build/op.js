@@ -25,11 +25,11 @@
     payTitle: '참가비 입금 안내', confFor: '확정된 모임', lateFor: '늦은 취소한 모임', payLate: '늦은 취소비 입금 안내', bank: '은행', acct: '계좌번호', holder: '예금주', fee: '참가비', lateFee: '늦은 취소비',
     copy: '복사', copied: '복사됨', payWait: '확정되면 입금 계좌가 보여요.', done: '신청 결과', share: '신청 내용 복사',
     shareTxt: function (s) { return s + ' 신청했어요'; }, empty: '아직 올라온 일정이 없어요.', mineEmpty: '',
-    hold: '결제 대기', holdN: function (n) { return '결제 대기 ' + n; }, holdUntil: function (t) { return t + '까지 결제 후 "결제했어요"를 눌러 주세요.'; }, holdUntilAcct: function (t) { return t + '까지 입금 후 "입금했어요"를 눌러 주세요.'; },
-    payGo: '결제하러 가기', payGoNaver: '네이버 예약에서 결제하기', report: '결제했어요', reportAcct: '입금했어요', noAcct: '계좌 안내가 아직 없어요. 코트에 문의해 주세요.', paidOk: '운영자 결제 확인됨', paidWait: '운영자 확인 전',
+    hold: '결제 대기', holdN: function (n) { return '결제 대기 ' + n; }, holdUntil: function (t) { return t + '까지 결제 후 "결제했어요"를 눌러 주세요.'; }, holdUntilAcct: function (t) { return t + '까지 입금 후 "입금했어요"를 눌러 주세요.'; }, holdUntilBoth: function (t) { return t + '까지 아래 방법 중 하나로 결제하고 "결제했어요"를 눌러 주세요.'; },
+    payGo: '결제하러 가기', payGoNaver: '네이버 예약에서 결제하기', orAcct: '또는 아래 계좌로 입금', report: '결제했어요', reportAcct: '입금했어요', noAcct: '계좌 안내가 아직 없어요. 코트에 문의해 주세요.', paidOk: '운영자 결제 확인됨', paidWait: '운영자 확인 전',
     askReport: '결제를 마쳤나요? 누른 순서대로 순번이 정해져요.', askReportAcct: '입금을 마쳤나요? 누른 순서대로 순번이 정해져요.',
     reported: function (o) { return '확정됐어요 (' + o + '번째). 운영자가 결제를 확인해요.'; },
-    ruleDay: '전날 23:59까지 무료 취소, 당일은 취소 불가.', ruleDayLink: ' 네이버 예약도 따로 취소해 주세요.',
+    ruleDay: '전날 23:59까지 무료 취소, 당일은 취소 불가.', ruleDayLink: ' 네이버 예약도 따로 취소해 주세요.', ruleDayBoth: ' 네이버 예약으로 결제했다면 그쪽도 따로 취소해 주세요.',
     noSameDay: '당일 취소는 안 돼요', payNote: '결제는 신청한 이름으로 해 주세요.',
     linkOk: function (n) { return '신청 ' + n + '개를 불러왔어요. 이 기기에서도 보고 취소할 수 있어요.'; },
     linkWrong: function (n) { return '이 전화번호와 비밀번호로 된 신청이 없어요. 남은 횟수 ' + n + '번.'; },
@@ -55,11 +55,11 @@
     payTitle: 'Paying the fee', confFor: 'Confirmed', lateFor: 'Late cancellation', payLate: 'Paying the late fee', bank: 'Bank', acct: 'Account', holder: 'Account holder', fee: 'Fee', lateFee: 'Late fee',
     copy: 'Copy', copied: 'Copied', payWait: 'The account for the fee appears once you are confirmed.', done: 'Result', share: 'Copy my sign-up (to paste in KakaoTalk)',
     shareTxt: function (s) { return 'Signed up: ' + s; }, empty: 'No sessions posted yet.', mineEmpty: '',
-    hold: 'Awaiting payment', holdN: function (n) { return 'awaiting payment ' + n; }, holdUntil: function (t) { return 'Pay by ' + t + ', then tap "I paid".'; }, holdUntilAcct: function (t) { return 'Transfer by ' + t + ', then tap "I transferred".'; },
-    payGo: 'Go to payment', payGoNaver: 'Pay on Naver Booking', report: 'I paid', reportAcct: 'I transferred', noAcct: 'No account details yet. Please ask the court.', paidOk: 'payment checked by the organizer', paidWait: 'organizer has not checked yet',
+    hold: 'Awaiting payment', holdN: function (n) { return 'awaiting payment ' + n; }, holdUntil: function (t) { return 'Pay by ' + t + ', then tap "I paid".'; }, holdUntilAcct: function (t) { return 'Transfer by ' + t + ', then tap "I transferred".'; }, holdUntilBoth: function (t) { return 'Pay by ' + t + ' in one of the ways below, then tap "I paid".'; },
+    payGo: 'Go to payment', payGoNaver: 'Pay on Naver Booking', orAcct: 'Or transfer to this account', report: 'I paid', reportAcct: 'I transferred', noAcct: 'No account details yet. Please ask the court.', paidOk: 'payment checked by the organizer', paidWait: 'organizer has not checked yet',
     askReport: 'Have you paid? Places go in the order people tap "I paid".', askReportAcct: 'Have you transferred? Places go in the order people tap "I transferred".',
     reported: function (o) { return 'Confirmed (No. ' + o + '). The organizer will check your payment.'; },
-    ruleDay: 'Free cancellation until 23:59 the day before; none on the day.', ruleDayLink: ' Cancel your Naver booking separately too.',
+    ruleDay: 'Free cancellation until 23:59 the day before; none on the day.', ruleDayLink: ' Cancel your Naver booking separately too.', ruleDayBoth: ' If you paid on Naver Booking, cancel there too.',
     noSameDay: 'No cancellations on the day', payNote: 'Please pay under your sign-up name.',
     linkOk: function (n) { return 'Loaded ' + n + ' sign-up' + (n > 1 ? 's' : '') + '. You can see and cancel ' + (n > 1 ? 'them' : 'it') + ' on this device too.'; },
     linkWrong: function (n) { return 'No sign-ups match this phone number and PIN. ' + n + ' tr' + (n === 1 ? 'y' : 'ies') + ' left.'; },
@@ -119,7 +119,7 @@
   }
   function dkey(ph, pin) { var t = String(phoneOk(ph)) + ':' + pin, h = 5381; for (var i = 0; i < t.length; i++) h = (h * 33 + t.charCodeAt(i)) >>> 0; return 'k' + h; }   // 예시 화면용 짧은 해시 (번호 원문은 저장 안 함)
   function demoSave() { try { sessionStorage.setItem('op_demo_' + C.court, JSON.stringify(DM.mine)); } catch (e) {} }
-  // 예시 화면의 결제 방식: account 계좌(바로 확정), link 결제 링크 + 결제 대기, account_hold 계좌 + 결제 대기
+  // 예시 화면의 결제 방식: account 계좌(바로 확정), link 결제 링크 + 결제 대기, account_hold 계좌 + 결제 대기, link_account 둘 다 + 결제 대기
   var DMODE = C.sample ? (C.sample.pay_mode || (C.sample.pay_link ? 'link' : 'account')) : 'account';
   var LINKD = DMODE !== 'account';   // 결제 대기 흐름 (결제 대기, 결제했어요/입금했어요)
   function demoLive(st) { return /^(hold|confirmed|waiting)$/.test(st); }
@@ -164,10 +164,10 @@
     demoSave();
     var p = C.sample.pay;
     return { court: { court_id: C.court, name: C.name, notice: C.sample.notice || '', paused: false, cancel_hours: 3, late_fee_won: LINKD ? 0 : 5000, min_players: C.sample.min == null ? 4 : C.sample.min, show_names: true,
-        levels: ['초급', '초중급', '중급', '중상급', '상급'], pay_set: DMODE !== 'link', pay_mode: DMODE, pay_link: DMODE === 'link' ? C.sample.pay_link || '' : '',
+        levels: ['초급', '초중급', '중급', '중상급', '상급'], pay_set: DMODE !== 'link', pay_mode: DMODE, pay_link: /^link/.test(DMODE) ? C.sample.pay_link || '' : '',
         cancel_mode: C.sample.cancel_mode || 'hours', hold_minutes: 30, promote_minutes: 120 },
       today: st.today, sessions: sessions, names: names, mine: mine,
-      pay: DMODE !== 'link' && p && (conf.length || late.length || (DMODE === 'account_hold' && hold.length)) ? { bank: p.bank, account: p.account, holder: p.holder, fee_won: p.fee_won, note: '입금자명은 신청한 이름으로 해 주세요', late_fee_won: 5000, confirmed_sessions: conf, late_sessions: late, hold_sessions: DMODE === 'account_hold' ? hold : [] } : null };
+      pay: DMODE !== 'link' && p && (conf.length || late.length || (/^(account_hold|link_account)$/.test(DMODE) && hold.length)) ? { bank: p.bank, account: p.account, holder: p.holder, fee_won: p.fee_won, note: '입금자명은 신청한 이름으로 해 주세요', late_fee_won: 5000, confirmed_sessions: conf, late_sessions: late, hold_sessions: /^(account_hold|link_account)$/.test(DMODE) ? hold : [] } : null };
   }
   function demo(fn, b) {
     var st = demoState();
@@ -244,8 +244,8 @@
     return out;
   }
   function live(m) { return m && /^(hold|confirmed|waiting|attended|noshow)$/.test(m.status); }
-  function link() { return D.court.pay_mode === 'link' && D.court.pay_link; }
-  function acctHold() { return D.court.pay_mode === 'account_hold'; }
+  function link() { return /^(link|link_account)$/.test(D.court.pay_mode) && D.court.pay_link; }
+  function acctHold() { return /^(account_hold|link_account)$/.test(D.court.pay_mode); }   // 결제 대기에서 계좌를 받는 코트 (link_account는 결제 링크와 계좌 둘 다)
   function holdMode() { return link() || acctHold(); }   // 결제 대기를 쓰는 코트
   function hm(iso) { var d = new Date(new Date(iso).getTime() + 9 * 3600000); return ('0' + d.getUTCHours()).slice(-2) + ':' + ('0' + d.getUTCMinutes()).slice(-2); }
   function kstToday() { return new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10); }
@@ -264,14 +264,16 @@
     if (m.status === 'late_cancel') return '<p class="op-me late">' + esc(T.late(T.won(D.court.late_fee_won))) + '</p>';
     if (!live(m)) return '';
     var cx = ' <button type="button" class="op-cx" data-cancel="' + m.signup_id + '">' + T.cancel + '</button>';
-    if (m.status === 'hold') {   // 결제 대기: 결제 링크 코트는 결제 버튼, 계좌 코트(account_hold)는 계좌와 복사 버튼
-      var p = D.pay, ac = acctHold();
+    if (m.status === 'hold') {   // 결제 대기: 결제 링크는 결제 버튼, 계좌는 계좌와 복사 버튼 (link_account는 둘 다)
+      var p = D.pay, ac = acctHold(), lk = link();
       var acct = ac && p ? '<p class="op-holdacct">' + esc([p.bank, p.account, p.holder].filter(Boolean).join(' ')) +
         (p.fee_won != null ? ' (' + esc(T.won(p.fee_won)) + ')' : '') + ' <button type="button" class="cpy" data-copy="' + esc(p.account) + '" data-done="' + T.copied + '">' + T.copy + '</button></p>' +
-        (p.note ? '<p class="small">' + esc(p.note) + '</p>' : '') : ac ? '<p class="small">' + T.noAcct + '</p>' : '';
-      return '<div class="op-me hold"><p>' + T.mine + ': <b>' + T.hold + '</b> (' + esc(T.order(m.order)) + ')' + cx + '</p><p class="small">' + esc((ac ? T.holdUntilAcct : T.holdUntil)(hm(m.hold_until))) + '</p>' + acct +
-        '<p class="op-paybtns">' + (ac ? '' : '<a class="op-paylink" href="' + esc(D.court.pay_link) + '" target="_blank" rel="noopener noreferrer">' + (/^https:\/\/([a-z0-9-]+\.)*naver\.(me|com)\//i.test(D.court.pay_link || '') ? T.payGoNaver : T.payGo) + '</a>') +
-        '<button type="button" class="op-report" data-report="' + m.signup_id + '">' + (ac ? T.reportAcct : T.report) + '</button></p></div>';
+        (p.note ? '<p class="small">' + esc(p.note) + '</p>' : '') : ac && !lk ? '<p class="small">' + T.noAcct + '</p>' : '';
+      var go = lk ? '<a class="op-paylink" href="' + esc(D.court.pay_link) + '" target="_blank" rel="noopener noreferrer">' + (/^https:\/\/([a-z0-9-]+\.)*naver\.(me|com)\//i.test(D.court.pay_link || '') ? T.payGoNaver : T.payGo) + '</a>' : '';
+      var rep = '<button type="button" class="op-report" data-report="' + m.signup_id + '">' + (ac && !lk ? T.reportAcct : T.report) + '</button>';
+      // 둘 다 받으면 결제 링크(네이버) 버튼을 먼저, 그 아래 계좌, 맨 아래 결제했어요
+      return '<div class="op-me hold"><p>' + T.mine + ': <b>' + T.hold + '</b> (' + esc(T.order(m.order)) + ')' + cx + '</p><p class="small">' + esc((ac && lk ? T.holdUntilBoth : ac ? T.holdUntilAcct : T.holdUntil)(hm(m.hold_until))) + '</p>' +
+        (ac && lk ? '<p class="op-paybtns">' + go + '</p>' + (acct ? '<p class="small">' + T.orAcct + '</p>' + acct : '') + '<p class="op-paybtns">' + rep + '</p>' : acct + '<p class="op-paybtns">' + go + rep + '</p>') + '</div>';
     }
     var lab = m.status === 'waiting' ? T.waitNo(m.wait_no) + ' (' + T.order(m.order) + ')' : T.confirmed + ' ' + T.order(m.order);
     if (holdMode() && m.status !== 'waiting') lab += ', ' + (m.paid ? T.paidOk : T.paidWait);
@@ -306,7 +308,7 @@
     var c = D.court;
     var nt = (c.paused ? T.paused + ' ' : '') + (c.notice || '');
     $('op-notice').textContent = nt.trim(); $('op-notice').hidden = !nt.trim();
-    $('op-rule').textContent = c.cancel_mode === 'day_before' ? T.ruleDay + (link() ? T.ruleDayLink : '') : c.late_fee_won > 0 ? T.rule(c.cancel_hours, T.won(c.late_fee_won)) : T.ruleFree(c.cancel_hours);
+    $('op-rule').textContent = c.cancel_mode === 'day_before' ? T.ruleDay + (link() ? (acctHold() ? T.ruleDayBoth : T.ruleDayLink) : '') : c.late_fee_won > 0 ? T.rule(c.cancel_hours, T.won(c.late_fee_won)) : T.ruleFree(c.cancel_hours);
     if ($('op-paynote')) { $('op-paynote').textContent = T.payNote; $('op-paynote').hidden = !link(); }
     clearTimeout(holdTimer);   // 결제 대기 시간이 끝나면 다시 불러옴
     var due = (D.mine || []).filter(function (m) { return m.status === 'hold' && m.hold_until; }).map(function (m) { return new Date(m.hold_until).getTime(); });
