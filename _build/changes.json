@@ -1,4 +1,7 @@
 [
+ {"date": "2026-12-18", "ids": [],
+  "ko": "대회 일정에 PPA ASIA 125 가평 코리아헤럴드 챌린지컵 2027 (프로부, 아마추어부, 2월 18일~21일)을 더했어요.",
+  "en": "Added the PPA Asia 125 Gapyeong Korea Herald Challenge Cup 2027 (pro and amateur, Feb 18 to 21) to the tournament schedule."},
  {"date": "2026-12-17", "ids": ["spomotive", "picklezone", "plab_morerally", "picklist", "p316", "p410"],
   "ko": "코트 상세 페이지의 pickle_lab 방문 후기를 내렸어요.",
   "en": "Removed pickle_lab visit reviews from court pages."},
