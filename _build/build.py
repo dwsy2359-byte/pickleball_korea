@@ -1959,12 +1959,12 @@ def map_hero(lang, rows, h1):
         sub = f'피클볼장 {court}곳, 공공 코트 {public}곳, 클럽 {club}곳'
         links = [('guide/solo.html', '오픈플레이', f'{opn}곳'), ('#clubs', '동호회/클럽 찾기', f'{club}곳'),
                  ('schedule.html', '대회 일정', f'{tour}개'), ('#courts', '코트 대관', f'{court + public}곳')]
-        mapb, listb = '지도 열기', '목록으로 보기'
+        mapb, listb, pcb, mh = '지도 열기', '목록으로 보기', '지도에서 찾기', '전국 지도'
     else:
         sub = f'{court} private courts, {public} public courts, {club} clubs'
         links = [('guide/visitors.html#open-play', 'Open play', f'{opn} places'), ('#clubs', 'Find a club', f'{club} clubs'),
                  ('schedule.html', 'Tournaments', f'{tour} events'), ('#courts', 'Court rental', f'{court + public} courts')]
-        mapb, listb = 'Open the map', 'See the list'
+        mapb, listb, pcb, mh = 'Open the map', 'See the list', 'Find on the map', 'Pickleball map of Korea'
     if not SCHED: links = [x for x in links if x[0] != 'schedule.html']
     parts = h1.split('? ', 1)
     h = f'<span>{parts[0]}?</span> <span>{parts[1]}</span>' if len(parts) == 2 else h1
@@ -1972,11 +1972,12 @@ def map_hero(lang, rows, h1):
     rows_html = ''.join(f'<li><a href="{u}"><b>{e(t)}</b><small>{e(c)}</small>{arw}</a></li>' for u, t, c in links)
     # #map, #list, #clubs, #courts open the map page without this first screen (template.html applyHash, owner 2026-12-17)
     ico = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">'
-    acts = (f'<div class="hacts"><a class="hmap" href="#map">{ico}<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2ZM9 4v14M15 6v14"/></svg>{e(mapb)}</a>'
+    # PC (801px and up) shows list and map together, so one button there (hpc); phones keep both (owner 2026-12-18)
+    acts = (f'<div class="hacts"><a class="hmap" href="#map">{ico}<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2ZM9 4v14M15 6v14"/></svg><span class="hpc">{e(pcb)}</span><span class="hmo">{e(mapb)}</span></a>'
             f'<a class="hlist" href="#list">{ico}<path d="M4 6h16M4 12h16M4 18h16"/></svg>{e(listb)}</a></div>')
     return (f'<section class="hero"><div class="hin"><div class="hl">{HERO_COURT_H}<h1>{h}</h1><p class="hs">{e(sub)}</p>'
             f'{acts}<ul class="hrows">{rows_html}</ul>'
-            f'</div>{HERO_COURT_V}</div></section>')
+            f'</div>{HERO_COURT_V}</div><h2 class="hmh">{e(mh)}</h2></section>')
 
 def map_page(lang):
     rows = map_rows(lang)
