@@ -43,7 +43,7 @@ button,select,input{font:inherit}
 
 /* layout */
 .wrap{display:grid;grid-template-columns:minmax(340px,420px) minmax(0,1fr);height:calc(100dvh - var(--barh,52px));min-height:520px}
-.side{overflow-y:auto;overscroll-behavior:contain;border-right:1px solid var(--line);background:var(--bg)}
+.side{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;border-right:1px solid var(--line);background:var(--bg)}
 .mapbox{position:relative;height:100%}
 #map{height:100%;background:light-dark(#cfe3f3,#0b2036)}
 .leaflet-container{font:inherit}
@@ -84,10 +84,10 @@ button,select,input{font:inherit}
 .chip small{font-size:12.5px;color:var(--muted);font-weight:700}
 .chip[aria-pressed=true]{background:var(--court);border-color:var(--court);color:#fff}
 .chip[aria-pressed=true] small{color:#cfe0f3}
-.chip .dot{width:10px;height:10px;border-radius:50%;flex:none}
-.chip .dot.court{box-shadow:0 0 0 2px var(--ball)}
-.chip .dot.club{border-radius:2px;transform:rotate(45deg) scale(.9)}
-.chip .dot.event{border-radius:0;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);width:13px;height:13px}
+/* kind chips: the legend icon (.mp, same colors), sized to the text (owner 2026-12-18) */
+.chip .mp.kd{width:1.15em;height:1.15em;flex:none;border-width:1px;box-shadow:none;transition:none}
+.chip .mp.kd::after{display:none}
+.chip .mp.kd svg{width:.78em;height:.78em}
 .rsel{appearance:none;-webkit-appearance:none;padding-right:30px;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%234f6178' stroke-width='2.4' viewBox='0 0 24 24'%3E%3Cpath d='m5 9 7 7 7-7'/%3E%3C/svg%3E") no-repeat right 11px center}
 .rsel.on{background-color:var(--court);color:#fff;border-color:var(--court)}
 .rpanel{position:fixed;z-index:1200;min-width:210px;max-width:calc(100vw - 16px);overflow:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:6px}
@@ -551,7 +551,7 @@ html.lock{overflow:hidden}
 }
 /* ===== 2026-12-17 디자인 개편 (시안 H1): 밝은 네이비 + 공 노랑/연두, 각진 모서리, 본문 16px 이상, 누르는 곳 44px 이상 ===== */
 *,*::before,*::after{border-radius:0!important}
-.brand::before,.me,.chip .dot:not(.club):not(.event),.dt .ev,.hero .cb{border-radius:50%!important}
+.brand::before,.me,.dt .ev,.hero .cb{border-radius:50%!important}
 body{font-size:16px;line-height:1.6}
 .bar{background:var(--bg)}
 .brand::before{box-shadow:0 0 0 2px var(--court)}
@@ -636,6 +636,15 @@ body.nohero .hero{display:none}
 .hero .courth{display:none}
 .hero .co{fill:var(--lime)}.hero .cp{fill:#2d56a8}.hero .ck{fill:#3c69c2}.hero .cl,.hero .cn{stroke:#fff}.hero .cb{fill:var(--ball);stroke:#14213d;stroke-width:1.5}
 body[data-view=map] .hero{display:none}
+/* first screen layout (owner 2026-12-18): the rotated court must not widen the page; the map title closes the first screen on PC */
+.hero{flex-direction:column;align-items:stretch;overflow-x:clip}
+.hero .hin{margin:auto}
+.hmh,.hacts .hpc{display:none}
+@media(min-width:801px){
+ .hacts .hlist,.hacts .hmo{display:none}
+ .hacts .hpc{display:inline}
+ .hmh{display:block;margin:0;padding:14px 22px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--card);font-size:20px;line-height:1.4}
+}
 @media(min-width:1001px){
  .fside h2{font-size:15px}
  .fside .chip{min-height:44px;font-size:15px}
@@ -668,7 +677,7 @@ body[data-view=map] .hero{display:none}
 </head>
 <body data-view="list">
 <header class="bar"><a class="brand" href="./">pickle_lab</a><nav id="mnav"><a href="./#map" data-mapnav>지도</a><a href="courts/">코트 목록</a><a href="schedule.html">대회 일정</a><a href="guide/solo.html">오픈플레이</a><a href="updates.html">새 소식</a><a href="contact.html">제보/제휴</a></nav><a class="lang" href="en/" hreflang="en">English</a></header>
-<section class="hero"><div class="hin"><div class="hl"><svg class="courth" viewBox="0 0 440 136" aria-hidden="true"><rect class="co" width="440" height="136"/><rect class="cp" x="14" y="14" width="412" height="108"/><rect class="ck" x="150" y="14" width="140" height="108"/><g class="cl" fill="none" stroke-width="3"><rect x="14" y="14" width="412" height="108"/><path d="M150 14v108M290 14v108M14 68h136M290 68h136"/></g><path class="cn" d="M220 4v128" stroke-width="5"/><circle class="cb" cx="84" cy="42" r="9"/></svg><h1><span>어디서 피클볼 치지?</span> <span>전국 코트와 모임 지도</span></h1><p class="hs">피클볼장 26곳, 공공 코트 10곳, 클럽 110곳</p><div class="hacts"><a class="hmap" href="#map"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2ZM9 4v14M15 6v14"/></svg>지도 열기</a><a class="hlist" href="#list"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>목록으로 보기</a></div><ul class="hrows"><li><a href="guide/solo.html"><b>오픈플레이</b><small>11곳</small><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li><li><a href="#clubs"><b>동호회/클럽 찾기</b><small>110곳</small><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li><li><a href="schedule.html"><b>대회 일정</b><small>8개</small><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li><li><a href="#courts"><b>코트 대관</b><small>36곳</small><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li></ul></div><svg class="court" viewBox="0 0 200 440" aria-hidden="true"><rect class="co" width="200" height="440"/><rect class="cp" x="16" y="16" width="168" height="408"/><rect class="ck" x="16" y="152" width="168" height="136"/><g class="cl" fill="none" stroke-width="3"><rect x="16" y="16" width="168" height="408"/><path d="M16 152h168M16 288h168M100 16v136M100 288v136"/></g><path class="cn" d="M6 220h188" stroke-width="5"/><circle class="cb" cx="140" cy="94" r="10"/></svg></div></section>
+<section class="hero"><div class="hin"><div class="hl"><svg class="courth" viewBox="0 0 440 136" aria-hidden="true"><rect class="co" width="440" height="136"/><rect class="cp" x="14" y="14" width="412" height="108"/><rect class="ck" x="150" y="14" width="140" height="108"/><g class="cl" fill="none" stroke-width="3"><rect x="14" y="14" width="412" height="108"/><path d="M150 14v108M290 14v108M14 68h136M290 68h136"/></g><path class="cn" d="M220 4v128" stroke-width="5"/><circle class="cb" cx="84" cy="42" r="9"/></svg><h1><span>어디서 피클볼 치지?</span> <span>전국 코트와 모임 지도</span></h1><p class="hs">피클볼장 26곳, 공공 코트 10곳, 클럽 110곳</p><div class="hacts"><a class="hmap" href="#map"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2ZM9 4v14M15 6v14"/></svg><span class="hpc">지도에서 찾기</span><span class="hmo">지도 열기</span></a><a class="hlist" href="#list"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>목록으로 보기</a></div><ul class="hrows"><li><a href="guide/solo.html"><b>오픈플레이</b><small>11곳</small><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li><li><a href="#clubs"><b>동호회/클럽 찾기</b><small>110곳</small><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li><li><a href="schedule.html"><b>대회 일정</b><small>8개</small><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li><li><a href="#courts"><b>코트 대관</b><small>36곳</small><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li></ul></div><svg class="court" viewBox="0 0 200 440" aria-hidden="true"><rect class="co" width="200" height="440"/><rect class="cp" x="16" y="16" width="168" height="408"/><rect class="ck" x="16" y="152" width="168" height="136"/><g class="cl" fill="none" stroke-width="3"><rect x="16" y="16" width="168" height="408"/><path d="M16 152h168M16 288h168M100 16v136M100 288v136"/></g><path class="cn" d="M6 220h188" stroke-width="5"/><circle class="cb" cx="140" cy="94" r="10"/></svg></div><h2 class="hmh">전국 지도</h2></section>
 <main class="wrap" id="places">
   <aside class="fside" id="fside" aria-label="필터"></aside>
   <aside class="side" aria-label="장소 목록">
@@ -728,6 +737,13 @@ const T={"kinds":{"court":"피클볼장","public":"공공 코트","club":"클럽
 const MAPK='fffe1fbdfbca12f4692c580c6760b1c7',STN=null,MB='assets/mapbase-ko.js',LEAFLET='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min';
 const COL={court:'#24478f',public:'#1f9e74',club:'#e0662f',event:'#7b3fb5'};
 const KINDS=Object.keys(T.kinds);
+/* pin icons: map pins, legend and the kind filter chips use the same ones (owner 2026-12-18) */
+const ICO={court:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><g transform="rotate(35 12 12)"><rect x="6" y="1" width="11.5" height="13.5" rx="4.2"/><rect x="10" y="13.5" width="3.5" height="8.5" rx="1.5"/></g><circle cx="5" cy="5.5" r="2.6"/></svg>',
+ public:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 5 11h3.4L4.5 17h15l-3.9-6H19z" fill="currentColor"/><path d="M12 16v6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>',
+ club:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="9" cy="7.5" r="3.6"/><path d="M2 20.5c0-4.3 3-7 7-7s7 2.7 7 7z"/><circle cx="17.3" cy="8.6" r="2.8"/><path d="M17.5 13.2c2.9.2 4.7 2.7 4.7 6.3h-4.6c0-2.4-.7-4.5-2.2-5.8.6-.3 1.3-.5 2.1-.5z"/></svg>',
+ event:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v6.5a5 5 0 0 1-10 0z" fill="currentColor"/><path d="M7 5.5H4.2v1.2A3.6 3.6 0 0 0 7.8 10.3M17 5.5h2.8v1.2a3.6 3.6 0 0 1-3.6 3.6M12 14.5v4M8 21h8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
+ cls:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 1.5 8.8 12 14l10.5-5.2z" fill="currentColor"/><path d="M6 11.5v4.6c3.6 2.6 8.4 2.6 12 0v-4.6M21.3 9.3v5.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>'};
+const kdot=k=>`<i class="mp kd ${k}">${ICO[k]}</i>`;
 const kof=d=>d.cl?'cls':d.k; /* one-day classes are lessons, not tournaments: they stay out of every kind chip */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -765,7 +781,7 @@ $('#chips').innerHTML=
   `<button class="rsel" id="region" data-rtrig type="button" aria-haspopup="true" aria-expanded="false" aria-controls="rpanel" title="${esc(T.region)}">${esc(T.allRegions)}</button>`+
   OPTS.map(([k,f,t])=>`<button class="chip${k==='open'?' op':''}" type="button" data-o="${k}" aria-pressed="false">${esc(t)}<small>${n(f)}</small></button>`).join('')+
   '<span class="sep" aria-hidden="true"></span>'+
-  KINDS.map(k=>`<button class="chip" type="button" data-k="${k}" aria-pressed="false"><span class="dot ${k}" style="background:${COL[k]}"></span>${esc(T.kinds[k])}<small>${n(d=>kof(d)===k)}</small></button>`).join('')+
+  KINDS.map(k=>`<button class="chip" type="button" data-k="${k}" aria-pressed="false">${kdot(k)}${esc(T.kinds[k])}<small>${n(d=>kof(d)===k)}</small></button>`).join('')+
   '<span class="sep" aria-hidden="true"></span>'+
   IO.map(([v,t])=>`<button class="chip" type="button" data-io="${v}" aria-pressed="false">${esc(t)}</button>`).join('')+
   `<button class="chip favchip" type="button" data-o="fav" aria-pressed="false">★ ${esc(T.fav)}<small id="favn">${FAV.size}</small></button>`;
@@ -956,11 +972,6 @@ const pinOf=id=>{const d=DATA.find(x=>x.id===id);return markers[id]||(d&&d.g?mar
 const memHtml=d=>{const m=MEM[d.id];if(!m)return'';return `<div class="mem"><div class="sub">${esc(d.k==='club'?T.memClub:T.memCourt)} ${m.length}</div><ul>${m.map(c=>`<li><button type="button" data-pick="${esc(c.id)}">${esc(c.name)}</button>${c.prog?`<small>${esc(c.prog.length>70?c.prog.slice(0,70)+'...':c.prog)}</small>`:''}</li>`).join('')}</ul></div>`};
 const OFF=[[0,0],[30,0],[-30,0],[60,0],[-60,0]];
 const SPD=new Date(Date.now()+324e5).toISOString().slice(0,10),isSp=d=>!!d.sp&&d.sp>=SPD;
-const ICO={court:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><g transform="rotate(35 12 12)"><rect x="6" y="1" width="11.5" height="13.5" rx="4.2"/><rect x="10" y="13.5" width="3.5" height="8.5" rx="1.5"/></g><circle cx="5" cy="5.5" r="2.6"/></svg>',
- public:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 5 11h3.4L4.5 17h15l-3.9-6H19z" fill="currentColor"/><path d="M12 16v6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>',
- club:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="9" cy="7.5" r="3.6"/><path d="M2 20.5c0-4.3 3-7 7-7s7 2.7 7 7z"/><circle cx="17.3" cy="8.6" r="2.8"/><path d="M17.5 13.2c2.9.2 4.7 2.7 4.7 6.3h-4.6c0-2.4-.7-4.5-2.2-5.8.6-.3 1.3-.5 2.1-.5z"/></svg>',
- event:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v6.5a5 5 0 0 1-10 0z" fill="currentColor"/><path d="M7 5.5H4.2v1.2A3.6 3.6 0 0 0 7.8 10.3M17 5.5h2.8v1.2a3.6 3.6 0 0 1-3.6 3.6M12 14.5v4M8 21h8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
- cls:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 1.5 8.8 12 14l10.5-5.2z" fill="currentColor"/><path d="M6 11.5v4.6c3.6 2.6 8.4 2.6 12 0v-4.6M21.3 9.3v5.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>'};
 const pinHtml=d=>{const sp=isSp(d)?' sp':'';return `<div class="mp ${d.k}${d.cl?' cls':''}${sp}">${ICO[d.cl?'cls':d.k]}</div>${MEM[d.id]?`<b class="pc">${MEM[d.id].length}</b>`:''}<span class="pl${sp}">${sp?`<em>${esc(T.adTag)}</em>`:''}${esc(d.name.replace(/\s*\(.*?\)/g,''))}</span>`};
 /* names under the pins: from zoom 13, promoted and highlighted ones first, then courts, tournaments, public courts and clubs; a name that would cover another name or pin stays hidden */
 const RANK={court:0,event:1,public:2,club:3};let dcq=0;
@@ -1159,7 +1170,7 @@ $('#chips').addEventListener('scroll',()=>{if(!rpanel.hidden)placePanel()},{pass
 const grp=(h,x,c)=>`<h2>${esc(h)}</h2><div class="chips${c?' '+c:''}">${x}</div>`;
 $('#fside').innerHTML=
   grp(T.fArea,`<button class="rsel fsel" data-rtrig type="button" aria-haspopup="true" aria-expanded="false" aria-controls="rpanel">${esc(T.allRegions)}</button>`)+
-  grp(T.fKind,KINDS.map(k=>`<button class="chip" type="button" data-k="${k}" aria-pressed="false"><span class="dot ${k}" style="background:${COL[k]}"></span>${esc(T.kinds[k])}<small>${n(d=>kof(d)===k)}</small></button>`).join(''),'kinds')+
+  grp(T.fKind,KINDS.map(k=>`<button class="chip" type="button" data-k="${k}" aria-pressed="false">${kdot(k)}${esc(T.kinds[k])}<small>${n(d=>kof(d)===k)}</small></button>`).join(''),'kinds')+
   grp(T.fHow,OPTS.map(([k,f,t])=>`<button class="chip${k==='open'?' op':''}" type="button" data-o="${k}" aria-pressed="false">${esc(t)}<small>${n(f)}</small></button>`).join('')+`<button class="chip" type="button" data-o="fav" aria-pressed="false">★ ${esc(T.fav)}</button>`)+
   grp(T.fIO,IO.map(([v,t])=>`<button class="chip" type="button" data-io="${v}" aria-pressed="false">${esc(t)}</button>`).join(''))+
   `<div class="pwrap"><a class="pslot" href="${esc(T.adHref)}"><b>${esc(T.adSlot)}</b><small>${esc(T.adSub)}</small><em>${esc(T.adCta)}</em></a></div>`;
@@ -1171,7 +1182,7 @@ document.body.insertAdjacentHTML('beforeend',`<div class="fsheet" id="fsheet" ro
   `<div class="fhead"><h2 id="fsh">${esc(T.filters)}</h2><button type="button" data-freset>${esc(T.reset)}</button></div><div class="fbody">`+
   grp(T.fArea,`<button class="chip" type="button" data-rgc="" aria-pressed="true">${esc(T.allRegions)}</button>`+(SUDO.length>1?`<button class="chip" type="button" data-rgc="sudo" aria-pressed="false">${esc(T.sudo)}</button>`:'')+regions.map(r=>`<button class="chip" type="button" data-rgc="${esc(r)}" aria-pressed="false">${esc(r)}<small>${n(d=>d.rg===r)}</small></button>`).join(''))+
   grp(T.fHow,OPTS.map(([k,f,t])=>`<button class="chip${k==='open'?' op':''}" type="button" data-o="${k}" aria-pressed="false">${esc(t)}<small>${n(f)}</small></button>`).join(''))+
-  grp(T.fKind,KINDS.map(k=>`<button class="chip" type="button" data-k="${k}" aria-pressed="false"><span class="dot ${k}" style="background:${COL[k]}"></span>${esc(T.kinds[k])}<small>${n(d=>kof(d)===k)}</small></button>`).join(''),'kinds')+
+  grp(T.fKind,KINDS.map(k=>`<button class="chip" type="button" data-k="${k}" aria-pressed="false">${kdot(k)}${esc(T.kinds[k])}<small>${n(d=>kof(d)===k)}</small></button>`).join(''),'kinds')+
   grp(T.fIO,IO.map(([v,t])=>`<button class="chip" type="button" data-io="${v}" aria-pressed="false">${esc(t)}</button>`).join(''))+
   `</div><button class="fapply" id="fapply" type="button" data-fclose></button></div></div>`);
 const fsheet=$('#fsheet'),fbtn=$('#fbtn');
