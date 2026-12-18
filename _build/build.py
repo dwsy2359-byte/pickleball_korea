@@ -1176,26 +1176,37 @@ def updates(lang):
     K = KIND_KO if lang == 'ko' else {'court': 'Private court', 'public': 'Public court', 'club': 'Club'}
     region = (lambda d: d['region'] + ' ' + d['gu']) if lang == 'ko' else (lambda d: EN[d['id']][1] if d['id'] in EN else CLUB_EN[d['id']][1])
     added = sorted((d for d in L if d.get('added') and pname(lang, d['id'])), key=lambda d: (d['added'], d['name']), reverse=True)
-    li_add = ''.join(f'<li>{plink(lang, d["id"], 0)} <span>{K[d["kind"]]} | {e(region(d))} | {ldate(lang, d["added"])}</span></li>' for d in added)
-    li_ch = ''
+    # keep the page short: newest few shown, the rest folded (owner 2026-12-18)
+    ko = lang == 'ko'
+    def fold(items, n, label):
+        top = ''.join(items[:n]); rest = items[n:]
+        if not rest: return f'<ul class="list plain">{top}</ul>'
+        return (f'<ul class="list plain">{top}</ul><details class="sch-how"><summary>{label.format(r=len(rest))}</summary>'
+                f'<ul class="list plain">{"".join(rest)}</ul></details>')
+    li_add = fold([f'<li>{plink(lang, d["id"], 0)} <span>{K[d["kind"]]} | {e(region(d))} | {ldate(lang, d["added"])}</span></li>' for d in added],
+                  8, '나머지 {r}곳 더 보기' if ko else 'Show {r} more')
+    items = []
     for c in CHANGES:
+        if c.get('hide'): continue  # kept for page dates, not shown
         ls = [plink(lang, i, 0) for i in c['ids']]; ls = [x for x in ls if x]
-        li_ch += f'<li><span>{ldate(lang, c["date"])}</span>{e(c[lang])}' + (f'<span>{", ".join(ls)}</span>' if ls else '') + '</li>'
-    old = sorted((d for d in PLACES), key=lambda d: (d['checked'], d['name']))[:8]
+        if len(ls) > 3: ls = ls[:3] + [(f'외 {len(ls) - 3}곳' if ko else f'and {len(ls) - 3} more')]
+        items.append(f'<li><span>{ldate(lang, c["date"])}</span>{e(c[lang])}' + (f'<span>{", ".join(ls)}</span>' if ls else '') + '</li>')
+    li_ch = fold(items, 6, '이전 소식 {r}개 더 보기' if ko else 'Show {r} older updates')
+    old = sorted((d for d in PLACES), key=lambda d: (d['checked'], d['name']))[:5]
     li_old = ''.join(f'<li>{plink(lang, d["id"], 0)} <span>{ldate(lang, d["checked"])}</span></li>' for d in old)
     if lang == 'ko':
         body = (f'<p class="crumb"><a href="./">홈</a> / 새 소식</p><h1>새 소식: 새로 추가된 곳과 바뀐 정보</h1>'
                 f'<p class="lede">새로 올린 곳과 고친 내용을 날짜순으로 적어 둬요.</p>'
-                f'<h2>최근 추가된 곳</h2><ul class="list plain">{li_add}</ul>'
-                f'<h2>바뀐 정보</h2><ul class="list plain">{li_ch}</ul>'
+                f'<h2>최근 추가된 곳</h2>{li_add}'
+                f'<h2>바뀐 정보</h2>{li_ch}'
                 f'<h2>확인한 지 오래된 곳</h2><p>출처를 확인한 날이 오래된 코트예요. 최근에 다녀오셨다면 바뀐 점을 알려 주세요.</p><ul class="list plain">{li_old}</ul>'
                 f'<h2>제보하기</h2><p>{KAKAO["ko"]}이나 인스타그램 {IG} DM으로 보내 주세요. <a href="contact.html">제보하는 법</a>에 보내면 좋은 내용을 정리해 뒀어요.</p>')
         return shell('ko', 0, 'updates.html', 'en/updates.html', '새 소식: 새로 추가된 피클볼 코트와 바뀐 정보 | 피클볼 지도',
                      '피클볼 지도에 새로 추가된 코트와 클럽, 요금이나 운영 시간이 바뀐 곳을 날짜순으로 정리했어요.', body, lastmod=SITE_DATE)
     body = (f'<p class="crumb"><a href="./">Home</a> / What\'s new</p><h1>What\'s new: added places and updates</h1>'
             f'<p class="lede">Places we added to the map, and details we corrected after a report or a recheck, newest first.</p>'
-            f'<h2>Recently added</h2><ul class="list plain">{li_add}</ul>'
-            f'<h2>Updates</h2><ul class="list plain">{li_ch}</ul>'
+            f'<h2>Recently added</h2>{li_add}'
+            f'<h2>Updates</h2>{li_ch}'
             f'<h2>Not checked for a while</h2><p>Courts whose sources we checked longest ago. Played there recently? Tell us what changed.</p><ul class="list plain">{li_old}</ul>'
             f'<h2>Send a report</h2><p>Send an Instagram DM to {IG}, or join our {KAKAO["en"]} (in Korean). See <a href="contact.html">how to report</a>.</p>')
     return shell('en', 1, 'en/updates.html', 'updates.html', "What's new: added pickleball courts and updates in Korea",

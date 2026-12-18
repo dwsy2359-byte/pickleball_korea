@@ -4,5 +4,7 @@
 exclude:
   - CLAUDE.md
   - HANDOFF.md
+  - README.md
+  - LICENSE
   - audit
   - supabase
