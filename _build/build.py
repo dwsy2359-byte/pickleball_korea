@@ -1628,6 +1628,43 @@ def ev_line(lang, v, k):
     x = v.get(k + '_' + lang) or (v.get(k) if k == 'host' else '')
     return (EV_LABEL[k][0 if lang == 'ko' else 1] + ': ' + x) if x else ''
 
+def _tail_paren(t):  # "main (extra)" -> ("main", "extra"); only a bracket that closes the text at the top level
+    t = (t or '').strip()
+    if not t.endswith(')'): return t, ''
+    dep = 0
+    for i in range(len(t) - 1, -1, -1):
+        dep += {')': 1, '(': -1}.get(t[i], 0)
+        if dep == 0:
+            return (t[:i].rstrip(), t[i + 1:-1]) if i > 0 and t[i - 1] == ' ' else (t, '')
+    return t, ''
+
+def ev_card(lang, v, depth, title=True):
+    """one tournament as a card: date, a label/value table, notes as bullets, then a big organizer button.
+    Used on the schedule page (the calendar dialog copies it) and on each event page."""
+    ko = lang == 'ko'
+    L = lambda k, x: f'<div><dt>{k}</dt><dd>{x}</dd></div>'
+    pl = plink(lang, v['place'], depth) if v.get('place') else ''
+    where = pl or e(v.get('where_' + lang) or '')
+    rows = ''
+    if where: rows += L('장소' if ko else 'Venue', where)
+    host = v.get('host_' + lang) or v.get('host')
+    if host: rows += L(EV_LABEL['host'][0 if ko else 1], e(host))
+    fee = v.get('fee_' + lang) or ''
+    if fee:
+        main, sub = _tail_paren(fee)
+        parts = [x for x in main.split(', ')] if main.count(', ') >= 2 else [main]
+        rows += L(EV_LABEL['fee'][0 if ko else 1], '<br>'.join(e(x if ko else x[:1].upper() + x[1:]) for x in parts) + (f'<small>{e(sub)}</small>' if sub else ''))
+    reg = f'{ldt(lang, v["reg_start"])} ~ {ldt(lang, v["reg_end"])} <i class="evst" data-rs="{v["reg_start"]}" data-re="{v["reg_end"]}"></i>'
+    if v.get('reg_' + lang): reg += f'<small>{"신청" if ko else "Sign up"}: {e(v["reg_" + lang])}</small>'
+    rows += L(EV_LABEL['reg'][0 if ko else 1], reg)
+    note = v.get('note_' + lang) or ''
+    items = [x.strip().rstrip('.') for x in re.split(r'(?<=[^\d])\. ', note) if x.strip()]
+    notes = ('<ul class="evc-note">' + ''.join(f'<li>{e(x)}</li>' for x in items) + '</ul>') if items else ''
+    go = (f'<a class="btn evc-go" href="{e(v["url"])}" target="_blank" rel="noopener"><span>{"주최 측 안내 보고 신청하기" if ko else "Organizer page and sign-up"}</span>'
+          f'<small>{e(v["src"])}{"" if ko else " (in Korean)"}</small><i aria-hidden="true">&#8599;</i></a>')
+    head = f'<b><a href="{rel(depth, ("events/" if ko else "en/events/") + v["id"] + ".html")}">{e(v[lang])}</a></b>' if title else ''
+    return f'{head}<p class="evc-when">{e(ev_when(lang, v))}</p><dl class="evc">{rows}</dl>{notes}{go}'
+
 def ev_calendar(lang):  # every month from this one to the last event, stacked (phones) or two side by side (PC), like a flight date picker; chips open the event details
     import calendar as _cal
     ko = lang == 'ko'
@@ -1675,15 +1712,7 @@ def schedule(lang):
         if not evs: continue
         lis = ''
         for v in evs:
-            pl = plink(lang, v['place'], 0) if v.get('place') else ''
-            note = v.get('note_' + lang) or ''
-            d = BYID.get(v.get('place') or '')
-            where = v.get('where_' + lang) or ''
-            lines = [when(v), (f'{"장소" if lang == "ko" else "Venue"}: ' + (pl if pl else e(where))) if (pl or where) else '',
-                     e(ev_line(lang, v, 'host')), e(ev_line(lang, v, 'fee')),
-                     e(EV_LABEL['reg'][0 if lang == 'ko' else 1] + ': ' + ev_reg(lang, v)) + f' <i class="evst" data-rs="{v["reg_start"]}" data-re="{v["reg_end"]}"></i>', e(note)]
-            src = f'<a href="{e(v["url"])}" target="_blank" rel="noopener">{"주최 측 안내와 신청" if lang == "ko" else "Organizer page and sign-up (in Korean)"}</a> ({e(v["src"])})'
-            lis += f'<li data-end="{v["end"][:10]}" id="{v["id"]}"><b><a href="events/{v["id"]}.html">{e(v[lang])}</a></b>' + ''.join(f'<span>{x}</span>' for x in lines if x) + f'<span class="small">{src}</span></li>'
+            lis += f'<li class="evc-li" data-end="{v["end"][:10]}" id="{v["id"]}">' + ev_card(lang, v, 0 if lang == 'ko' else 1) + '</li>'
         secs += f'<h2>{tk if lang == "ko" else te}</h2><ul class="list plain">{lis}</ul>'
     cal = ev_calendar(lang)
     if lang == 'ko':
@@ -1735,16 +1764,11 @@ def event_page(lang, v):
     path = f'events/{v["id"]}.html' if ko else f'en/events/{v["id"]}.html'
     alt = f'en/events/{v["id"]}.html' if ko else f'events/{v["id"]}.html'
     vn, addr = ev_venue(lang, v)
-    pl = plink(lang, v['place'], depth) if v.get('place') else ''
     note = v.get('note_' + lang) or ''
-    lines = [ev_when(lang, v), f'{"장소" if ko else "Venue"}: ' + (pl if pl else e(v.get('where_' + lang) or '')),
-             e(ev_line(lang, v, 'host')), e(ev_line(lang, v, 'fee')),
-             e(EV_LABEL['reg'][0 if ko else 1] + ': ' + ev_reg(lang, v)) + f' <i class="evst" data-rs="{v["reg_start"]}" data-re="{v["reg_end"]}"></i>', e(note)]
     sched = rel(depth, 'schedule.html' if ko else 'en/schedule.html')
     body = (f'<p class="crumb"><a href="{rel(depth, "" if ko else "en/")}">{"홈" if ko else "Home"}</a> / <a href="{sched}">{"대회 일정" if ko else "Tournaments"}</a></p>'
-            f'<h1>{e(v[lang])}</h1><ul class="list plain"><li>' + ''.join(f'<span>{x}</span>' for x in lines if x) + '</li></ul>'
-            f'<p class="btns"><a class="btn" href="{e(v["url"])}" target="_blank" rel="noopener">{"주최 측 안내와 신청" if ko else "Organizer page and sign-up"}</a>'
-            f'<a class="btn ghost" href="{sched}">{"다른 대회 보기" if ko else "More tournaments"}</a></p>'
+            f'<h1>{e(v[lang])}</h1><ul class="list plain"><li class="evc-li">' + ev_card(lang, v, depth, title=False) + '</li></ul>'
+            f'<p class="btns"><a class="btn ghost" href="{sched}">{"다른 대회 보기" if ko else "More tournaments"}</a></p>'
             f'<p class="small">{"출처" if ko else "Source"}: {e(v["src"])}. ' + ('접수 마감, 참가 자격, 일정은 바뀔 수 있으니 신청 전에 주최 측 안내를 꼭 확인하세요.' if ko else 'Deadlines, eligibility and times can change, so check the organizer page before you sign up.') + '</p>')
     ld = {'@context': 'https://schema.org', '@type': 'Event', 'name': v[lang], 'url': SITE_URL + '/' + path,
           'startDate': ev_iso(v['start']), 'endDate': ev_iso(v['end']),

@@ -18,38 +18,37 @@ END:STANDARD
 END:VTIMEZONE
 BEGIN:VEVENT
 UID:hangang-2026-12-19-ms@playpickleballkorea.com
-DTSTAMP:20261218T114821Z
+DTSTAMP:20261218T172635Z
 DTSTART;TZID=Asia/Seoul:20261219T120000
 DTEND;TZID=Asia/Seoul:20261219T150000
 SUMMARY:Weekend Han River League amateur tournament: men's singles 2.5 (24
   players)
 DESCRIPTION:Organizer: 와우매니지먼트그룹\nEntry fee: ₩50\,000 
  per entry\nRegistration: November 5 00:00 ~ December 17 15:00 (CameraFi S
- tudio app)\n2.5 division: DUPR under 3.0. End time as listed on the organ
- izer page\nSource: 카메라파이 스튜디오 대회 페이지 https://
- studio.camerafi.com/ko/event/6168\nCheck with the organizer before you go
- .
+ tudio app)\n2.5 division: DUPR under 3.0\nSource: 카메라파이 스튜
+ 디오 대회 페이지 https://studio.camerafi.com/ko/event/6168\nCheck 
+ with the organizer before you go.
 LOCATION:83-106 Seonsa-ro\, Gangdong-gu\, Seoul (Gwangnaru Hangang Park)
 URL:https://studio.camerafi.com/ko/event/6168
 END:VEVENT
 BEGIN:VEVENT
 UID:hangang-2026-12-20-xd@playpickleballkorea.com
-DTSTAMP:20261218T114821Z
+DTSTAMP:20261218T172635Z
 DTSTART;TZID=Asia/Seoul:20261220T120000
 DTEND;TZID=Asia/Seoul:20261220T150000
 SUMMARY:Weekend Han River League amateur tournament: mixed doubles 2.5 (32
   teams)
 DESCRIPTION:Organizer: 와우매니지먼트그룹\nEntry fee: ₩60\,000 
  per team\nRegistration: November 5 00:00 ~ December 18 15:00 (CameraFi St
- udio app)\n2.5 division: DUPR under 3.0. End time as listed on the organi
- zer page\nSource: 카메라파이 스튜디오 대회 페이지 https://s
- tudio.camerafi.com/ko/event/6169\nCheck with the organizer before you go.
+ udio app)\n2.5 division: DUPR under 3.0\nSource: 카메라파이 스튜
+ 디오 대회 페이지 https://studio.camerafi.com/ko/event/6169\nCheck 
+ with the organizer before you go.
 LOCATION:83-106 Seonsa-ro\, Gangdong-gu\, Seoul (Gwangnaru Hangang Park)
 URL:https://studio.camerafi.com/ko/event/6169
 END:VEVENT
 BEGIN:VEVENT
 UID:winter-2026-12-26@playpickleballkorea.com
-DTSTAMP:20261218T114821Z
+DTSTAMP:20261218T172635Z
 DTSTART;TZID=Asia/Seoul:20261226T080000
 DTEND;TZID=Asia/Seoul:20261226T200000
 SUMMARY:2nd WIN.TER Pickleball Road to Danang
@@ -64,7 +63,7 @@ URL:https://studio.camerafi.com/ko/event/6143
 END:VEVENT
 BEGIN:VEVENT
 UID:pnr-cup-2027-01-02@playpickleballkorea.com
-DTSTAMP:20261218T114821Z
+DTSTAMP:20261218T172635Z
 DTSTART;TZID=Asia/Seoul:20270102T090000
 DTEND;TZID=Asia/Seoul:20270102T150000
 SUMMARY:PnR CUP Hwaseong (men's doubles C7.5 and C8)
@@ -80,7 +79,7 @@ URL:https://picknrun.co.kr/ko/events/4lc6NnN8MrZW
 END:VEVENT
 BEGIN:VEVENT
 UID:busan-2027-01-09@playpickleballkorea.com
-DTSTAMP:20261218T114821Z
+DTSTAMP:20261218T172635Z
 DTSTART;TZID=Asia/Seoul:20270109T083000
 DTEND;TZID=Asia/Seoul:20270109T180000
 SUMMARY:2027 Busan Pickleball Association President's Cup (national)
@@ -97,7 +96,7 @@ URL:https://busan-pickleball.netlify.app/
 END:VEVENT
 BEGIN:VEVENT
 UID:pnr-classic-2027-01-16@playpickleballkorea.com
-DTSTAMP:20261218T114821Z
+DTSTAMP:20261218T172635Z
 DTSTART;TZID=Asia/Seoul:20270116T090000
 DTEND;TZID=Asia/Seoul:20270116T160000
 SUMMARY:PnR CUP CLASSIC Songdo (men's and mixed doubles C6)
@@ -112,7 +111,7 @@ URL:https://picknrun.co.kr/ko/events/rBkB8AQ7LxG2
 END:VEVENT
 BEGIN:VEVENT
 UID:yeongdeok-2027-01-16@playpickleballkorea.com
-DTSTAMP:20261218T114821Z
+DTSTAMP:20261218T172635Z
 DTSTART;TZID=Asia/Seoul:20270116T090000
 DTEND;TZID=Asia/Seoul:20270116T170000
 SUMMARY:Yeongdeok Pickleball Association President's Cup festival
@@ -126,7 +125,7 @@ URL:https://studio.camerafi.com/ko/event/6187
 END:VEVENT
 BEGIN:VEVENT
 UID:pnr-winter-open-2027@playpickleballkorea.com
-DTSTAMP:20261218T114821Z
+DTSTAMP:20261218T172635Z
 DTSTART;VALUE=DATE:20270122
 DTEND;VALUE=DATE:20270125
 SUMMARY:PnR TOUR 2027 Winter Open
@@ -146,25 +145,24 @@ URL:https://picknrun.co.kr/ko/events/hRxHqM03CRm8
 END:VEVENT
 BEGIN:VEVENT
 UID:ppa-gapyeong-2027-pro@playpickleballkorea.com
-DTSTAMP:20261218T114821Z
+DTSTAMP:20261218T172635Z
 DTSTART;VALUE=DATE:20270218
 DTEND;VALUE=DATE:20270222
 SUMMARY:PPA Asia 125 Gapyeong Korea Herald Challenge Cup 2027 (pro)
 DESCRIPTION:Organizer: 한국피클볼연맹 KPF\nEntry fee: Not confirmed
   (rules attached on the organizer page\, tickets open later)\nRegistratio
  n: December 21 10:00 ~ January 24\, 2027 23:00 (CameraFi Studio (tickets 
- open later))\n9 am to 8 pm each day (organizer page). Korea's first PPA A
- sia 125 event. 90% refund if cancelled during registration\, no refund fr
- om Jan 25\nSource: 카메라파이 스튜디오 대회 페이지 https://
- studio.camerafi.com/ko/event/6273\nCheck with the organizer before you go
- .
+ open later))\nPlay runs 9 am to 8 pm each day. Korea's first PPA Asia 125
+  event. 90% refund if cancelled during registration\, no refund from Jan 
+ 25\nSource: 카메라파이 스튜디오 대회 페이지 https://studio.
+ camerafi.com/ko/event/6273\nCheck with the organizer before you go.
 LOCATION:Gapyeong Indoor Tennis Courts and Han Seok-bong Gymnasium\, 131 M
  unhwa-ro\, Gapyeong-eup\, Gapyeong\, Gyeonggi
 URL:https://studio.camerafi.com/ko/event/6273
 END:VEVENT
 BEGIN:VEVENT
 UID:ppa-gapyeong-2027-amateur@playpickleballkorea.com
-DTSTAMP:20261218T114821Z
+DTSTAMP:20261218T172635Z
 DTSTART;VALUE=DATE:20270218
 DTEND;VALUE=DATE:20270222
 SUMMARY:PPA Asia 125 Gapyeong Korea Herald Challenge Cup 2027 (amateur)
@@ -174,12 +172,12 @@ DESCRIPTION:Organizer: 한국피클볼연맹 KPF\nEntry fee: Per player pe
  ,000\, ₩54\,000\, ₩36\,000\; Gapyeong residents get ₩3\,000 more of
  f during early bird)\nRegistration: December 21 10:00 ~ January 24\, 2027
   23:00 (CameraFi Studio (early bird 10 am Dec 21 to 11 pm Dec 27\, waitli
- st when full))\n9 am to 8 pm each day (organizer page). DUPR ID required 
- (NR players without DUPR can enter). You cannot enter both pro and amateu
- r. Doubles teams are confirmed when both players register and pay. Openin
- g ceremony 11 am Feb 20 at Han Seok-bong Gymnasium\, draws out 2 pm Feb 1
- 0\nSource: 카메라파이 스튜디오 대회 페이지 https://studio.c
- amerafi.com/ko/event/6269\nCheck with the organizer before you go.
+ st when full))\nPlay runs 9 am to 8 pm each day. DUPR ID required (NR pla
+ yers without DUPR can enter). You cannot enter both pro and amateur. Doub
+ les teams are confirmed when both players register and pay. Opening cerem
+ ony 11 am Feb 20 at Han Seok-bong Gymnasium\, draws out 2 pm Feb 10\nSour
+ ce: 카메라파이 스튜디오 대회 페이지 https://studio.camerafi
+ .com/ko/event/6269\nCheck with the organizer before you go.
 LOCATION:Gapyeong Indoor Tennis Courts and Han Seok-bong Gymnasium\, 131 M
  unhwa-ro\, Gapyeong-eup\, Gapyeong\, Gyeonggi
 URL:https://studio.camerafi.com/ko/event/6269
