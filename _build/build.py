@@ -1990,7 +1990,7 @@ def map_page(lang):
                  h1='어디서 피클볼 치지? 전국 코트와 모임 지도',
                  lede='피클볼장, 공공 코트, 클럽과 오픈채팅을 한 지도에 모았어요. 요일, 실내/실외, 패들 대여, 오픈플레이, 레슨으로 거르고, 내 위치에서 가까운 순으로도 볼 수 있어요.',
                  search_ph='이름, 동네 검색', search_label='검색', view_label='보기 전환', list='목록', map='지도',
-                 filter_label='필터', panel_label='장소 목록', map_label='피클볼 장소 지도', about='이 지도 안내와 제보 방법', tabs_label='화면 이동', saved='저장', sched='대회 일정', op='오픈플레이', op_url='guide/solo.html', menu='메뉴')
+                 filter_label='필터', panel_label='장소 목록', map_label='피클볼 장소 지도', about='이 지도 안내와 제보 방법', tabs_label='화면 이동', saved='저장', sched='대회', op='오픈플레이', op_url='guide/solo.html', menu='메뉴')
     else:
         path, alt, depth = 'en/', '', 1
         f = dict(title='Where to play pickleball in Korea: courts, open play, tournaments and paddle rental',
