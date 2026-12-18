@@ -361,9 +361,17 @@ def ico(k): return f'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">{ICO
 COURT_SVG = '<svg class="lines" viewBox="0 0 100 56" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><rect x="2" y="2" width="96" height="52"/><path d="M50 2v52M35 2v52M65 2v52M2 28h33M65 28h33"/></svg>'
 _DOMAIN = re.compile(r'(?:[a-z0-9-]+\.)+(?:com|co\.kr|kr|net|io|me|club)(?:/[^\s,()]*)?', re.I)
 def unk_v(v): return (not v) or '확인 필요' in v or 'not confirmed' in v.lower()
-def _op(d):  # same rule as open_play() on the map
-    s = EN[d['id']][5].lower() if d['kind'] == 'court' else ''
-    return 'open play' in s and not s.startswith('no ') and 'open play not confirmed' not in s
+# 오픈플레이 신청 화면 바로가기. 주소는 data.json의 join/naver에 적힌 것만 쓴다. None이면 data.json의 naver(없으면 네이버 지도 검색).
+SOLO_LINK = {
+    'plab_morerally': ('https://pickleball.plabfootball.com/', '플랩에서 신청하기', 'Sign up on PLAB'),
+    'picklezone': (None, '네이버 지도에서 예약 보기', 'Book via Naver Map'),
+    'spomotive': ('https://reserve.spomotive.com/', '예약 사이트에서 신청하기', 'Book on the SPOMOTIVE site'),
+    'picklehere': ('https://picklenow.club', '피클나우에서 신청하기', 'Book on PickleNow'),
+    'picklist': ('https://open.kakao.com/o/p8Oi7Lqi', '오픈채팅에서 신청하기', 'Join via KakaoTalk open chat'),
+    'p316': ('https://open.kakao.com/o/gjo9nTNi', '오픈채팅에서 신청하기', 'Join via KakaoTalk open chat'),
+}
+def _op(d):  # 오픈플레이 판정은 여기 한 곳: 신청 방법이 확인되어 SOLO_LINK에 있는 코트만 (2026-12-18 소유자). 지도, 홈 숫자, 코트 페이지 태그, 오픈플레이 페이지가 모두 이걸 따른다
+    return d['kind'] == 'court' and d['id'] in SOLO_LINK
 
 def book_link(d, lang):
     """main button: a booking address written in the data, else Naver booking, else the how-to-book section.
@@ -640,15 +648,6 @@ wfile('en/courts/index.html', shell('en', 2, 'en/courts/', 'courts/', 'Picklebal
       f'<p class="crumb"><a href="../">Home</a> / Courts</p><h1>Pickleball courts in Korea</h1><p class="lede">{len(PLACES)} private and public courts. Tap a name for prices and booking.</p><p class="lede-links"><a href="../guide/lessons.html">Lessons and classes</a><a href="../guide/seoul.html">Seoul by neighborhood</a><a href="../guide/outside-seoul.html">Outside Seoul</a></p>' + court_list('en')))
 
 # ---------- guides ----------
-# 오픈플레이 신청 화면 바로가기. 주소는 data.json의 join/naver에 적힌 것만 쓴다. None이면 data.json의 naver(없으면 네이버 지도 검색).
-SOLO_LINK = {
-    'plab_morerally': ('https://pickleball.plabfootball.com/', '플랩에서 신청하기', 'Sign up on PLAB'),
-    'picklezone': (None, '네이버 지도에서 예약 보기', 'Book via Naver Map'),
-    'spomotive': ('https://reserve.spomotive.com/', '예약 사이트에서 신청하기', 'Book on the SPOMOTIVE site'),
-    'picklehere': ('https://picklenow.club', '피클나우에서 신청하기', 'Book on PickleNow'),
-    'picklist': ('https://open.kakao.com/o/p8Oi7Lqi', '오픈채팅에서 신청하기', 'Join via KakaoTalk open chat'),
-    'p316': ('https://open.kakao.com/o/gjo9nTNi', '오픈채팅에서 신청하기', 'Join via KakaoTalk open chat'),
-}
 
 OP_CAL_SHOW = True   # False면 오픈플레이 달력 전체를 숨김. 코트 하나만 빼려면 openplay.json 그 코트에 "cal": false
 
@@ -671,7 +670,7 @@ def op_cal(lang):
             f'<p class="small opcal-note">{T("이 사이트에서 신청을 받는 코트의 일정이에요. 오늘부터 2주 뒤까지 보여요.", "Sessions at courts that take sign-ups on this site, from today to two weeks ahead.")}</p></section>')
 
 def solo_items(lang):
-    ids = ['plab_morerally', 'picklezone', 'spomotive', 'picklehere', 'picklist', 'p316']
+    ids = [i for i in SOLO_LINK if _op(BYID[i])]   # SOLO_LINK 순서 그대로
     out = []
     for i in ids:
         d = next(x for x in PLACES if x['id'] == i)
@@ -1801,10 +1800,7 @@ for f in _sg['features']: f['properties']['n'] = GU_EN[f['properties']['n']]
 SEOUL_EN = json.dumps(_sg, ensure_ascii=False, separators=(',', ':'))  # district labels on the English map
 KO_ORDER = KO_REGIONS
 
-def open_play(d):
-    # private courts whose English drop-in line lists open play (fee may be unconfirmed)
-    s = EN[d['id']][5].lower() if d['kind'] == 'court' else ''
-    return 'open play' in s and not s.startswith('no ') and 'open play not confirmed' not in s
+def open_play(d): return _op(d)   # map rows use the same rule as everything else
 
 def map_rows(lang):
     rows = []
