@@ -18,7 +18,7 @@ END:STANDARD
 END:VTIMEZONE
 BEGIN:VEVENT
 UID:hangang-2026-12-19-ms@playpickleballkorea.com
-DTSTAMP:20261218T065139Z
+DTSTAMP:20261218T114821Z
 DTSTART;TZID=Asia/Seoul:20261219T120000
 DTEND;TZID=Asia/Seoul:20261219T150000
 SUMMARY:2026 주말 한강리그 동호인 피클볼대회: 남자단식 2
@@ -34,7 +34,7 @@ URL:https://studio.camerafi.com/ko/event/6168
 END:VEVENT
 BEGIN:VEVENT
 UID:hangang-2026-12-20-xd@playpickleballkorea.com
-DTSTAMP:20261218T065139Z
+DTSTAMP:20261218T114821Z
 DTSTART;TZID=Asia/Seoul:20261220T120000
 DTEND;TZID=Asia/Seoul:20261220T150000
 SUMMARY:2026 주말 한강리그 동호인 피클볼대회: 혼합복식 2
@@ -50,7 +50,7 @@ URL:https://studio.camerafi.com/ko/event/6169
 END:VEVENT
 BEGIN:VEVENT
 UID:winter-2026-12-26@playpickleballkorea.com
-DTSTAMP:20261218T065139Z
+DTSTAMP:20261218T114821Z
 DTSTART;TZID=Asia/Seoul:20261226T080000
 DTEND;TZID=Asia/Seoul:20261226T200000
 SUMMARY:제2회 WIN.TER PICKLEBALL ROAD TO DANANG
@@ -65,7 +65,7 @@ URL:https://studio.camerafi.com/ko/event/6143
 END:VEVENT
 BEGIN:VEVENT
 UID:pnr-cup-2027-01-02@playpickleballkorea.com
-DTSTAMP:20261218T065139Z
+DTSTAMP:20261218T114821Z
 DTSTART;TZID=Asia/Seoul:20270102T090000
 DTEND;TZID=Asia/Seoul:20270102T150000
 SUMMARY:PnR CUP 화성 (남자복식 C7.5\, C8)
@@ -81,7 +81,7 @@ URL:https://picknrun.co.kr/ko/events/4lc6NnN8MrZW
 END:VEVENT
 BEGIN:VEVENT
 UID:busan-2027-01-09@playpickleballkorea.com
-DTSTAMP:20261218T065139Z
+DTSTAMP:20261218T114821Z
 DTSTART;TZID=Asia/Seoul:20270109T083000
 DTEND;TZID=Asia/Seoul:20270109T180000
 SUMMARY:2027년 부산광역시피클볼협회장기 전국 피클볼대
@@ -99,7 +99,7 @@ URL:https://busan-pickleball.netlify.app/
 END:VEVENT
 BEGIN:VEVENT
 UID:pnr-classic-2027-01-16@playpickleballkorea.com
-DTSTAMP:20261218T065139Z
+DTSTAMP:20261218T114821Z
 DTSTART;TZID=Asia/Seoul:20270116T090000
 DTEND;TZID=Asia/Seoul:20270116T160000
 SUMMARY:PnR CUP CLASSIC 송도 (남자복식 C6\, 혼합복식 C6)
@@ -114,7 +114,7 @@ URL:https://picknrun.co.kr/ko/events/rBkB8AQ7LxG2
 END:VEVENT
 BEGIN:VEVENT
 UID:yeongdeok-2027-01-16@playpickleballkorea.com
-DTSTAMP:20261218T065139Z
+DTSTAMP:20261218T114821Z
 DTSTART;TZID=Asia/Seoul:20270116T090000
 DTEND;TZID=Asia/Seoul:20270116T170000
 SUMMARY:영덕군 피클볼협회장배 피클볼대회 한마음축제
@@ -129,7 +129,7 @@ URL:https://studio.camerafi.com/ko/event/6187
 END:VEVENT
 BEGIN:VEVENT
 UID:pnr-winter-open-2027@playpickleballkorea.com
-DTSTAMP:20261218T065139Z
+DTSTAMP:20261218T114821Z
 DTSTART;VALUE=DATE:20270122
 DTEND;VALUE=DATE:20270125
 SUMMARY:PnR TOUR 2027 Winter Open
@@ -146,5 +146,48 @@ DESCRIPTION:주최: 픽앤런 (PicknRun)\n참가비: 일반 복식 팀당
 LOCATION:안산 포시즌 아레나 (경기 안산시 상록구 광덕4로
   440)
 URL:https://picknrun.co.kr/ko/events/hRxHqM03CRm8
+END:VEVENT
+BEGIN:VEVENT
+UID:ppa-gapyeong-2027-pro@playpickleballkorea.com
+DTSTAMP:20261218T114821Z
+DTSTART;VALUE=DATE:20270218
+DTEND;VALUE=DATE:20270222
+SUMMARY:[PRO] PPA ASIA 125 가평 코리아헤럴드 챌린지컵 2027 (
+ 프로부)
+DESCRIPTION:주최: 한국피클볼연맹 KPF\n참가비: 확인 필요 (
+ 주최 측 페이지에 모집요강 첨부\, 티켓은 추후 오픈)\n
+ 접수: 12월 21일 10:00 ~ 2027년 1월 24일 23:00 (카메라파이 스
+ 튜디오 (티켓 추후 오픈))\n매일 09시~20시 (주최 측 페이
+ 지 기준). 대한민국 첫 PPA Asia 125 대회. 접수 기간 중 취
+ 소하면 90% 환불\, 1월 25일부터 환불 불가\n출처: 카메라
+ 파이 스튜디오 대회 페이지 https://studio.camerafi.com/ko/event
+ /6273\n최신 정보는 주최 측 안내를 확인하세요.
+LOCATION:가평 실내테니스코트\, 한석봉체육관 (경기 가평
+ 군 가평읍 문화로 131)
+URL:https://studio.camerafi.com/ko/event/6273
+END:VEVENT
+BEGIN:VEVENT
+UID:ppa-gapyeong-2027-amateur@playpickleballkorea.com
+DTSTAMP:20261218T114821Z
+DTSTART;VALUE=DATE:20270218
+DTEND;VALUE=DATE:20270222
+SUMMARY:[AMATEUR] PPA ASIA 125 가평 코리아헤럴드 챌린지컵 2027
+  (아마추어부)
+DESCRIPTION:주최: 한국피클볼연맹 KPF\n참가비: 1인 1종목 단
+ 식 80\,000원\, 4.0+ 복식 80\,000원\, 일반 복식 60\,000원\, 주
+ 니어(U16) 40\,000원 (얼리버드 12월 21일~27일은 72\,000원\, 72
+ \,000원\, 54\,000원\, 36\,000원. 가평군민은 얼리버드 기간
+ 에 3\,000원 추가 할인)\n접수: 12월 21일 10:00 ~ 2027년 1월 24
+ 일 23:00 (카메라파이 스튜디오 (얼리버드 12월 21일 10시~2
+ 7일 23시\, 정원이 차면 대기 신청))\n매일 09시~20시 (주최
+  측 페이지 기준). 본인 DUPR ID 연결 필수 (DUPR 없는 NR도 
+ 출전 가능). 프로부와 아마추어부 동시 출전 불가. 복식
+ 은 두 선수 모두 접수\, 결제해야 팀 확정. 개막식 2월 20
+ 일 11:00 한석봉체육관\, 대진표 공개 2월 10일 14:00\n출처:
+  카메라파이 스튜디오 대회 페이지 https://studio.camerafi.co
+ m/ko/event/6269\n최신 정보는 주최 측 안내를 확인하세요.
+LOCATION:가평 실내테니스코트\, 한석봉체육관 (경기 가평
+ 군 가평읍 문화로 131)
+URL:https://studio.camerafi.com/ko/event/6269
 END:VEVENT
 END:VCALENDAR
