@@ -1187,6 +1187,7 @@ def updates(lang):
                   8, '나머지 {r}곳 더 보기' if ko else 'Show {r} more')
     items = []
     for c in CHANGES:
+        if c.get('hide'): continue  # kept for page dates, not shown
         ls = [plink(lang, i, 0) for i in c['ids']]; ls = [x for x in ls if x]
         if len(ls) > 3: ls = ls[:3] + [(f'외 {len(ls) - 3}곳' if ko else f'and {len(ls) - 3} more')]
         items.append(f'<li><span>{ldate(lang, c["date"])}</span>{e(c[lang])}' + (f'<span>{", ".join(ls)}</span>' if ls else '') + '</li>')
